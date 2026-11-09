@@ -32,7 +32,7 @@ const ROOM_TOP := 1888.0
 ## tools/build_otpornik_world.py. The camera stays inside the current one.
 const PORT_RECT := Rect2(0, 0, 2560, 1792)
 const ROOM_RECTS := {
-	"ship_deck": Rect2(64, 1984, 576, 224),
+	"ship_deck": Rect2(64, 1984, 576, 320),
 	"ship_upper": Rect2(960, 1984, 576, 288),
 	"ship_lower": Rect2(1856, 1984, 384, 224),
 }
@@ -305,6 +305,7 @@ func _spawn_ship_spots() -> void:
 		"ship_lower_bunk": "Rest in a bunk",
 		"ship_lower_captain_bed": "Look at the captain's bed",
 		"ship_lower_store": "Look through the store room",
+		"ship_lower_locker": "Open the lockers",
 	}
 	for id: String in spots:
 		var spot := ShipSpot.new()
@@ -539,6 +540,9 @@ func _on_ship_spot(id: String) -> void:
 				davor.health = davor.max_health
 			_tell("", "You rest for a while in a bunk that smells of old wool and engine oil. You feel fully rested.")
 		"ship_lower_captain_bed": _tell("", "A narrow bed in the bow behind a red curtain, with a sea chest at its foot. The captain's place, and the captain is you now.")
+		"ship_lower_locker":
+			if _ui() != null:
+				_ui().open_lasta_storage()
 		"ship_lower_store": _tell("", "Crates, barrels and a shelf of jars. Most of it is spare plates, bolts and lamp oil. Someone left a sack of dried beans.")
 
 func _helm() -> void:

@@ -3,8 +3,8 @@ extends Node
 ## Plays a ship battle on its own, for trying it out:
 ## godot --path . tests/ship_battle_play.tscn for the Purple Parrots, or
 ## add `-- scrap_ship` for the scrap thieves, or `-- hacker_ship` for the
-## hackers who attack the Chvarak diplomatic ship. A new battle starts when one
-## ends.
+## hackers who attack the Chvarak diplomatic ship, or `-- turtle_ship` for the
+## Snow Turtles and their hook. A new battle starts when one ends.
 
 var layer: CanvasLayer
 var enemy_id := "parrot_ship"
@@ -31,6 +31,9 @@ func _new_battle() -> void:
 			battle.player_id = "diplomatic_ship"
 			battle.lines = ChvarakWorld.HACKER_BATTLE_LINES
 			battle.crew = ChvarakWorld.BATTLE_CREW
+		"turtle_ship":
+			battle.lines = SmokvaWorld.TURTLE_BATTLE_LINES
+			battle.crew = ["You", "Veki", "Donat", "Davor", "Opto"]
 		_:
 			battle.lines = SmokvaWorld.PARROT_BATTLE_LINES
 			battle.crew = ["You", "Veki", "Donat"]

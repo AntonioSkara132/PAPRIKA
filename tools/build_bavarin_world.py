@@ -15,7 +15,13 @@ Changes from the concept for play:
 - one piece of the south-east wall is crumbled: that is where the player climbs in;
 - the fence and the crates in front of the prison block are gone, so the fight with
   Martin has open ground, and Davor is chained to a post there;
-- a few more rocks on the dunes give cover from the sentries.
+- a few more rocks on the dunes give cover from the sentries;
+- a fence closes off the landing pads, with a gate on the south side, where the
+  MC's route comes up past the headquarters, and a lever for it on the inside;
+- the fuel tanks stand between Hangar 2 and the armoury, so the strip along the
+  east wall behind the prison block, the armoury, the tanks and the hangar is one
+  narrow alley from the breach up to the escort's pad (Donat's way in); the
+  munitions crate and the explosives that stood in it are by the north wall now.
 
 Walking is a 16-pixel grid in the "Walls" tile layer (1 = blocked). Points the world
 script needs are in the "Markers" layer, each moved to the nearest open cell. The
@@ -71,6 +77,12 @@ POINTS = {
     # Veki brings the Lasta down south of the parade ground at the end (LASTA_LANDING is its top left).
     "lasta_veki": (900, 540), "lasta_door": (860, 540),
     "wreck": (320, 372), "arch": (420, 484),
+    # The gate in the pad fence (the middle of its two cells) and the lever that
+    # opens it, on the inside.
+    "flagship_gate": (1024, 200), "lever": (1000, 168),
+    # Donat's way: the guard at the alley's mouth, looking up the alley, and
+    # the two guards on the escort's pad who take turns watching its top end.
+    "alley_guard": (1256, 408), "pad_guard_0": (1256, 120), "pad_guard_1": (1256, 72),
 }
 # Martin's men: four come out of the prison block with him, four from the parade ground.
 MEN = [(1140, 500), (1190, 506), (1160, 530), (1108, 520),
@@ -84,6 +96,19 @@ SENTRIES = [
     [(1120, 528), (1262, 528)],                # inside: in front of the prison block
     [(1024, 214), (1024, 318)],                # inside: between the headquarters and the hangar
 ]
+
+# The fence round the landing pads: the west side from the north wall down to the
+# headquarters' corner, and the south side from there to Hangar 2, with the gate's
+# opening (GATE_CELLS, a "Door flagship_gate" layer the world script opens) in it.
+FENCE_X = 984
+FENCE_TOP, FENCE_Y = 32, 204
+GATE = (1008, 1040)
+GATE_CELLS = [(63, 12), (64, 12)]
+# A cell in the alley behind Hangar 2, one wide between the hangar and the east wall.
+ALLEY_TOP = (78, 14)
+
+# The village forge and food shop: left edge and bottom of each drawing.
+SHOPS = {"bavarin_forge": (336, 850), "bavarin_food": (650, 742), "bavarin_clothing": (735, 806)}
 
 sprites = []  # (bottom, image, x, kind)
 
@@ -115,6 +140,62 @@ def post():
     return img
 
 
+def fence_side(h):
+    """A piece of the pad fence running north and south: posts and wire seen end on."""
+    img, d = canvas(10, h + 12)
+    d.line([(5, 0), (5, h + 11)], fill=c.STEEL_DARK, width=3)
+    d.line([(4, 0), (4, h + 11)], fill=c.STEEL)
+    for y in range(0, h + 12, 8):
+        d.rectangle((3, y, 7, y + 3), fill=c.STEEL_DARK, outline=INK)
+    d.line([(1, 0), (1, h + 11)], fill=INK)
+    d.line([(9, 0), (9, h + 11)], fill=INK)
+    return img
+
+
+def gate_post():
+    """A post either side of the gate in the pad fence."""
+    img, d = canvas(8, 32)
+    box(d, (1, 2, 6, 31), c.STEEL_DARK)
+    d.rectangle((0, 0, 7, 3), fill=c.STEEL, outline=INK)
+    return img
+
+
+def gate_leaf(open_):
+    """The gate in the pad fence, closed (two barred leaves across the opening)
+    or open (the leaves folded back against the posts). 40 x 30, bottom at the fence."""
+    img, d = canvas(40, 30)
+    if open_:
+        for x in (2, 32):
+            box(d, (x, 6, x + 5, 28), c.STEEL)
+            for y in range(9, 27, 4):
+                d.line([(x + 1, y), (x + 4, y)], fill=c.STEEL_DARK)
+        return img
+    box(d, (2, 4, 37, 28), (0, 0, 0, 0))
+    for x in range(4, 37, 4):
+        d.line([(x, 5), (x, 27)], fill=c.STEEL_DARK)
+    for y in (5, 16, 27):
+        d.line([(2, y), (37, y)], fill=INK, width=2)
+    d.line([(19, 4), (19, 28)], fill=INK)
+    d.line([(20, 4), (20, 28)], fill=INK)
+    box(d, (16, 13, 23, 19), c.RED)
+    d.point((19, 16), fill=INK)
+    return img
+
+
+def lever(pulled):
+    """The lever for the gate, on a box on the fence's inside: down when pulled."""
+    img, d = canvas(14, 24)
+    box(d, (2, 12, 11, 23), c.STEEL_DARK)
+    d.rectangle((4, 15, 9, 18), fill=c.GOLD, outline=INK)
+    if pulled:
+        d.line([(6, 13), (12, 20)], fill=INK, width=2)
+        d.ellipse((10, 18, 13, 21), fill=c.RED, outline=INK)
+    else:
+        d.line([(6, 13), (12, 2)], fill=INK, width=2)
+        d.ellipse((10, 0, 13, 3), fill=c.RED, outline=INK)
+    return img
+
+
 def rock_pile(seed):
     r = random.Random(seed)
     img, d = canvas(34, 22)
@@ -142,8 +223,8 @@ def layout():
     put(c.flagpole(), 820, 300, "pole")
     put(c.prison_block(), 1110, 486, "building")
     put(c.hangar(), 1060, 300, "hangar")
-    for x in (1210, 1236):
-        put(c.fuel_tank(), x, 300 + (x - 1210), "small")
+    for x in (1172, 1210):
+        put(c.fuel_tank(), x, 330, "small")
     put(c.barracks_long(150), 580, 250, "building")
     put(c.barracks_long(130), 580, 360, "building")
     put(load_sprite(OBJ / "republic_barracks_a.png"), 600, 440, "building")
@@ -151,9 +232,18 @@ def layout():
     put(load_sprite(OBJ / "republic_cafeteria.png"), 960, 400, "building")
     put(load_sprite(OBJ / "republic_weapons_storage.png"), 1150, 380, "building")
     crate = load_sprite(OBJ / "republic_munitions_crate.png")
-    for x, y in ((1110, 318), (1250, 420), (870, 216)):
+    # The crate at the alley's top end hides the corner round to the escort
+    # from the guards north of it (bavarin_world.gd POST_GUARDS).
+    for x, y in ((1110, 318), (1176, 60), (870, 216), (1218, 176)):
         put(crate, x, y, "small")
-    put(load_sprite(OBJ / "republic_tnt_pile.png"), 1240, 456, "small")
+    put(load_sprite(OBJ / "republic_tnt_pile.png"), 1210, 62, "small")
+    # The pad fence and its lever; the gate itself is drawn by the world script.
+    for y in range(FENCE_TOP, FENCE_Y - 8, 16):
+        put(fence_side(16), FENCE_X - 5, y + 16, "fence_side")
+    for x0, x1 in ((FENCE_X - 5, GATE[0] - 2), (GATE[1] + 2, 1062)):
+        put(c.cell_yard_fence(x1 - x0), x0, FENCE_Y, "fence")
+    put(gate_post(), GATE[0] - 6, FENCE_Y, "none")
+    put(gate_post(), GATE[1] - 2, FENCE_Y, "none")
     put(load_sprite(OBJ / "republic_cannon.png"), 620, 520, "small")
     for x in range(750, 900, 30):
         put(c.spear_dummy(), x, 380, "small")
@@ -195,6 +285,12 @@ def layout():
     put(c.stall(c.CLOTH[1]), 600, 760, "small")
     put(c.jars(), 610, 806, "small")
     put(c.camel_cart(), 470, 830, "small")
+    # The village forge, food shop and clothier reuse the northern village's
+    # drawings; the map names them as services (tiled_loader: bavarin_forge,
+    # bavarin_food, bavarin_clothing).
+    put(Image.open(ROOT / "assets/art/northern_village/north_forge.png").convert("RGBA"), *SHOPS["bavarin_forge"], "service:bavarin_forge")
+    put(Image.open(ROOT / "assets/art/northern_village/north_food_shop.png").convert("RGBA"), *SHOPS["bavarin_food"], "service:bavarin_food")
+    put(Image.open(ROOT / "assets/art/northern_village/north_clothing_shop.png").convert("RGBA"), *SHOPS["bavarin_clothing"], "service:bavarin_clothing")
     for x, y in ((330, 730), (390, 720), (500, 760), (350, 820), (490, 800), (420, 836), (300, 790)):
         put(c.palm(), x, y, "palm")
     taken = [(x, b - s.height * 0.55, x + s.width, b) for b, s, x, _k in sprites]
@@ -248,12 +344,16 @@ def footprint(kind, x, bottom, w, h):
     """The ground a sprite stands on, blocked for walking."""
     if kind == "none":
         return None
-    if kind == "building":
+    if kind == "building" or kind.startswith("service:"):
         return (x + 3, bottom - min(h * 0.5, 56), x + w - 3, bottom)
     if kind == "hangar":
         return (x + 3, bottom - h * 0.9, x + w - 3, bottom)
     if kind == "house":
         return (x + 4, bottom - min(h * 0.5, 30), x + w - 4, bottom)
+    if kind == "fence":
+        return (x + 1, bottom - 10, x + w - 1, bottom)
+    if kind == "fence_side":
+        return (FENCE_X - 4, bottom - 16, FENCE_X + 4, bottom)
     if kind in ("wall", "breach", "gate"):
         return (x, bottom - 16, x + w, bottom)
     if kind == "tower":
@@ -278,6 +378,10 @@ def footprint(kind, x, bottom, w, h):
 def main():
     ASSETS.mkdir(parents=True, exist_ok=True)
     tvrdium_guard().save(ASSETS / "tvrdium_guard.png")
+    gate_leaf(False).save(ASSETS / "flagship_gate_closed.png")
+    gate_leaf(True).save(ASSETS / "flagship_gate_open.png")
+    lever(False).save(ASSETS / "gate_lever.png")
+    lever(True).save(ASSETS / "gate_lever_pulled.png")
     for old in ASSETS.glob("sprite_*.png"):
         old.unlink()
     ground = Image.new("RGBA", (MAP_W, MAP_H), (0, 0, 0, 255))
@@ -316,7 +420,8 @@ def main():
     obj("ground_backdrop", "ground.png", ground, 0, MAP_H)
     sprites.sort(key=lambda s: s[0])
     for index, (bottom, sprite, x, kind) in enumerate(sprites):
-        obj("bavarin_scenery", f"sprite_{index:03d}.png", sprite, round(x), round(bottom))
+        name = kind.split(":", 1)[1] if kind.startswith("service:") else "bavarin_scenery"
+        obj(name, f"sprite_{index:03d}.png", sprite, round(x), round(bottom))
         rect = footprint(kind, x, bottom, sprite.width, sprite.height)
         for r in (rect if isinstance(rect, list) else [rect] if rect else []):
             md.rectangle(r, fill=0)
@@ -416,12 +521,27 @@ def main():
     marker("lasta_landing", *LASTA_LANDING)
     marker("breach", *BREACH)
 
+    for col, row in GATE_CELLS:
+        assert walk[row][col], "the gate's opening is blocked"
+    assert cell_of(POINTS["flagship_gate"]) in GATE_CELLS, "flagship_gate is not in the gate"
+    # With the gate shut and the alley's top end (ALLEY_TOP) blocked, the pads
+    # cannot be reached from the rest of the base: the fence has no other gap.
+    shut = GATE_CELLS + [ALLEY_TOP]
+    for col, row in shut:
+        walk[row][col] = False
+    fenced = flood(cell_of(POINTS["lever"]))
+    for col, row in shut:
+        walk[row][col] = True
+    assert cell_of(POINTS["bomb_flagship"]) in fenced and cell_of(POINTS["bomb_escort"]) in fenced, "a pad is outside the fence"
+    assert cell_of(POINTS["fight_player"]) not in fenced and cell_of(POINTS["alley_guard"]) not in fenced, "the pad fence has a gap"
     blockers = [0 if walk[y][x] else 1 for y in range(H) for x in range(W)]
+    gate_layer = [1 if (x, y) in GATE_CELLS else 0 for y in range(H) for x in range(W)]
     Image.new("RGBA", (16, 16)).save(ASSETS / "collision.png")
     layers = [dict(id=1, name="Background", type="objectgroup", objects=[o for o in objects if o["name"] == "ground_backdrop"], visible=True, opacity=1),
               dict(id=2, name="Walls", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=blockers),
               dict(id=3, name="Base", type="objectgroup", objects=[o for o in objects if o["name"] != "ground_backdrop"], visible=True, opacity=1, draworder="topdown"),
-              dict(id=4, name="Markers", type="objectgroup", objects=markers, visible=True, opacity=1)]
+              dict(id=4, name="Markers", type="objectgroup", objects=markers, visible=True, opacity=1),
+              dict(id=5, name="Door flagship_gate", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=gate_layer)]
     everything = [o for layer in layers if layer["type"] == "objectgroup" for o in layer["objects"]]
     for i, item in enumerate(everything, 1):
         item["id"] = i
@@ -430,7 +550,7 @@ def main():
     objectset = dict(type="tileset", version="1.10", name="bavarin_objects", tilewidth=MAP_W, tileheight=MAP_H,
                      tilecount=len(tiles), columns=0, tiles=tiles)
     world = dict(type="map", version="1.10", tiledversion="1.11.0", orientation="orthogonal", renderorder="right-down",
-                 infinite=False, width=W, height=H, tilewidth=16, tileheight=16, nextlayerid=5, nextobjectid=len(everything) + 1,
+                 infinite=False, width=W, height=H, tilewidth=16, tileheight=16, nextlayerid=6, nextobjectid=len(everything) + 1,
                  layers=layers, tilesets=[dict(firstgid=1, source="bavarin_terrain.tsj"), dict(firstgid=100, source="bavarin_objects.tsj")])
     for name, data in (("bavarin.tmj", world), ("bavarin_terrain.tsj", terrain), ("bavarin_objects.tsj", objectset)):
         (MAPS / name).write_text(json.dumps(data, indent=2) + "\n")

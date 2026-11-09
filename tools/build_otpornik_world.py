@@ -37,7 +37,9 @@ PORT_W, PORT_H = art.W * SCALE, art.H * SCALE
 # another floor or the port's edge (OtpornikWorld.ROOM_RECTS must match).
 ROOM_Y = PORT_H + 192
 ROOMS = {"ship_deck": (64, ROOM_Y), "ship_upper": (960, ROOM_Y), "ship_lower": (1856, ROOM_Y)}
-MAP_W, MAP_H = PORT_W, ROOM_Y + 288 + 192
+# Room for the tallest floor (half-size heights from create_otpornik_ship_art, at 2x).
+TALLEST = max(112 + ship_art.DECK_DEPTH, 144, 112)
+MAP_W, MAP_H = PORT_W, ROOM_Y + TALLEST * SCALE + 192
 W, H = MAP_W // CELL, MAP_H // CELL
 # The concept's pad-1 ship; the Lasta stands there instead.
 PAD_ONE_SHIP = (722, 680)

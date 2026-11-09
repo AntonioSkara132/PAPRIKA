@@ -15,7 +15,8 @@ signal player_defeated
 
 const SAVE_PATH := "user://paprika_save.json"
 const SAVE_BACKUP_PATH := "user://paprika_save.backup.json"
-const SAVE_SCHEMA := 19
+const SAVE_SCHEMA := 20
+const SKAMP_SAVE_SCHEMA := 20
 const BAVARIN_SAVE_SCHEMA := 19
 const SMOKVA_SAVE_SCHEMA := 18
 const ROCK_SAVE_SCHEMA := 17
@@ -37,7 +38,8 @@ const PAPRIKA_OLD_SOUTH_Y := 352.0
 const PAPRIKA_OLD_SOUTH_ROW := 22
 const PAPRIKA_LAYOUT_SHIFT := 768.0
 const PAPRIKA_FIELD_ROW_SHIFT := 48
-const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin"]
+const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp"]
+const BAVARIN_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin"]
 const SMOKVA_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva"]
 const ROCK_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock"]
 const OTPORNIK_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik"]
@@ -87,10 +89,21 @@ const SMOKVA_UNLOCK_FLAG := "smokva_course_set"
 ## flies there from Smokva once the Purple Parrots' ship is beaten.
 const BAVARIN_ARRIVAL := Vector2(200, 824)
 const BAVARIN_UNLOCK_FLAG := "smokva_ship_battle_won"
+## Skamp, the independent fishing village where Opto lives. The Lasta flies
+## there from Smokva once Davor is freed on Bavarin; she lands on the meadow
+## west of the village.
+const SKAMP_ARRIVAL := Vector2(204, 316)
+const SKAMP_UNLOCK_FLAG := "bavarin_davor_freed"
 ## Set when the MC merges with the Voice in the Dark on R-7 and becomes a Brine.
 const BRINE_FLAG := "brine_merged"
 const BRINE_MAX_HEALTH_BONUS := 52
 const BRINE_DAMAGE_SCALE := 1.5
+## One flag per learned level of Glitching: "glitch_level_1", "glitch_level_2", ...
+const GLITCH_FLAG_PREFIX := "glitch_level_"
+## Set when the MC finishes Davor's drills on the Lasta.
+const DAVOR_DRILLS_FLAG := "davor_drills_done"
+## Tvrdium armor sends this share of every melee hit back to the attacker.
+const TVRDIUM_RETURN_SHARE := 0.25
 ## Set on Rudnik when Captain Bruno promises two seats on the ore ship. A save on
 ## Skoljka needs it, because the ore ship is the only way there.
 const PASSAGE_FLAG := "rudnik_passage_earned"
@@ -127,6 +140,14 @@ var health: int = GameData.STARTING_MAX_HEALTH
 var potion_health := 0
 # Davor's health between saves and planets; -1 means unhurt.
 var davor_health := -1
+# Donat's health between saves and planets, once he travels with the party; -1 means unhurt.
+var donat_health := -1
+# Opto's health between saves and planets, once he travels with the party; -1 means unhurt.
+var opto_health := -1
+## The companions the player is in (instance ids). While there is one the
+## player's own body acts on its own and has double health: `max_health` and
+## `health` are doubled, and the save stores the undoubled numbers.
+var _controlled_bodies := {}
 var gold: int = 0
 var inventory: Dictionary = {"stick": 1, "bread": 1}
 var equipment: Dictionary = {"weapon": "stick", "armor": "", "clothing": ""}
@@ -137,12 +158,15 @@ var completed_unique_jobs: Array[String] = []
 var camp_unlocked: bool = false
 var player_position := Vector2(320, 220)
 var current_planet := "paprika"
-var planet_positions: Dictionary = {"paprika": [320.0, 220.0], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y]}
+var planet_positions: Dictionary = {"paprika": [320.0, 220.0], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y]}
 var current_area := "exterior"
 var military_barracks_position := [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]
 var military_stage := "none"
 var military_storage: Dictionary = {}
 var iskra_storage: Dictionary = {}
+## The lockers on the Lasta's lower deck: item id -> count. The same lockers are
+## reached in the ship on Otpornik and on Smokva.
+var lasta_storage: Dictionary = {}
 var iskra_gang_state: Dictionary = {}
 var iskra_investigation_state: Dictionary = {}
 var military_stored_equipment: Dictionary = {"weapon": "", "armor": "", "clothing": ""}
@@ -208,6 +232,7 @@ func _process(delta: float) -> void:
 		squad_changed.emit()
 
 func start_new_game() -> void:
+	_controlled_bodies.clear()
 	max_health = GameData.STARTING_MAX_HEALTH
 	health = max_health
 	potion_health = 0
@@ -221,15 +246,18 @@ func start_new_game() -> void:
 	camp_unlocked = false
 	player_position = Vector2(320, 220)
 	current_planet = "paprika"
-	planet_positions = {"paprika": [player_position.x, player_position.y], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y]}
+	planet_positions = {"paprika": [player_position.x, player_position.y], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y]}
 	current_area = "exterior"
 	military_barracks_position = [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]
 	military_stage = "none"
 	military_storage.clear()
 	iskra_storage.clear()
+	lasta_storage.clear()
 	iskra_gang_state.clear()
 	iskra_investigation_state.clear()
 	davor_health = -1
+	donat_health = -1
+	opto_health = -1
 	military_stored_equipment = {"weapon": "", "armor": "", "clothing": ""}
 	military_meal_credits = 0
 	military_cannon_hits.clear()
@@ -458,6 +486,34 @@ func can_discard_item(item_id: String) -> bool:
 			return false
 	return true
 
+## Keys, station-only items and the military uniform stay with the player, as for
+## discarding; equipped and squad-assigned copies are not free, so they stay too.
+func can_store_on_lasta(item_id: String) -> bool:
+	var definition := GameData.item(item_id)
+	return not definition.is_empty() and definition.get("kind", "") != "key" and not bool(definition.get("station_only", false)) and item_id != "military_uniform"
+
+## Moves `amount` free copies from the pack into the Lasta's lockers.
+func store_on_lasta(item_id: String, amount: int) -> bool:
+	if not can_store_on_lasta(item_id) or amount <= 0 or amount > free_item_count(item_id):
+		return false
+	if item_id == "field_mine" and not can_discard_item(item_id):
+		return false  # a readied field mine is in the player's hands
+	if not remove_item(item_id, amount):
+		return false
+	lasta_storage[item_id] = int(lasta_storage.get(item_id, 0)) + amount
+	return true
+
+## Moves `amount` copies from the Lasta's lockers back into the pack.
+func take_from_lasta(item_id: String, amount: int) -> bool:
+	var stored := int(lasta_storage.get(item_id, 0))
+	if amount <= 0 or amount > stored or not add_item(item_id, amount):
+		return false
+	if stored == amount:
+		lasta_storage.erase(item_id)
+	else:
+		lasta_storage[item_id] = stored - amount
+	return true
+
 func discard_item(item_id: String, amount: int = 1) -> bool:
 	if not can_discard_item(item_id) or amount <= 0 or amount > free_item_count(item_id) or not remove_item(item_id, amount):
 		return false
@@ -557,48 +613,131 @@ func use_food(item_id: String) -> bool:
 	notify("Bandaged your wounds." if item_id == "bandage" else "Ate %s." % definition["name"])
 	return true
 
-func davor_node() -> Node:
+## The companions who travel with the player and are fed back on their feet
+## (feed_companion). Each is the node in the group of the same name, and each
+## has its health saved in "<id>_health" (-1 unhurt, 0 down).
+const COMPANIONS := ["donat", "davor", "opto"]
+
+## The companion `id` (one of COMPANIONS) in the world, or null.
+func companion_node(id: String) -> Node:
 	var tree := Engine.get_main_loop() as SceneTree
-	return tree.get_first_node_in_group("davor") if tree != null else null
+	return tree.get_first_node_in_group(id) if tree != null and COMPANIONS.has(id) else null
+
+func davor_node() -> Node:
+	return companion_node("davor")
+
+func opto_node() -> Node:
+	return companion_node("opto")
+
+## Stores the health companion `id` has on his own, when he is in the world.
+func capture_companion_health(id: String) -> int:
+	var body := companion_node(id)
+	if body != null:
+		set(id + "_health", _autonomous_health(body))
+	return int(get(id + "_health"))
 
 func capture_davor_health() -> int:
-	var davor := davor_node()
-	if davor != null:
-		davor_health = int(davor.health)
-	return davor_health
+	return capture_companion_health("davor")
+
+func capture_opto_health() -> int:
+	return capture_companion_health("opto")
+
+## Called after a world adds companion `id` at full health: puts him in his
+## group, sets where he is carried when left behind downed (the player's
+## respawn point), and gives him the health he had when the game was saved or
+## the party left the last planet. Saved at 0 he is down until fed.
+func apply_companion_health(id: String, body: Node) -> void:
+	body.add_to_group(id)
+	var world: Node = body.get("_world")
+	if world != null and world.get("player") != null:
+		body.return_point = world.player.respawn_position
+	var saved := int(get(id + "_health"))
+	if saved > 0:
+		body.health = mini(saved, int(body.max_health))
+		body._refresh_health_bar()
+	elif saved == 0 and not bool(body.down):
+		body.knock_down()
+
+## Called after a world adds Opto to the party at full health.
+func apply_opto_health(opto: Node) -> void:
+	apply_companion_health("opto", opto)
+
+func _autonomous_health(body: Node) -> int:
+	return int(body.call("autonomous_health")) if body.has_method("autonomous_health") else int(body.health)
+
+## True while the player is in a companion's body, so their own has double health.
+func player_body_doubled() -> bool:
+	return not _controlled_bodies.is_empty()
+
+## Called by RaidSoldier when the player takes or leaves `body`.
+func set_body_controlled(body: Node, on: bool) -> void:
+	var before := player_body_doubled()
+	if on:
+		_controlled_bodies[body.get_instance_id()] = true
+	else:
+		_controlled_bodies.erase(body.get_instance_id())
+	var after := player_body_doubled()
+	if before == after:
+		return
+	if after:
+		max_health *= 2
+		health *= 2
+	else:
+		max_health = maxi(1, max_health / 2)
+		health = mini(ceili(health / 2.0), max_health)
+	health_changed.emit(health, max_health)
+
+## The player's health as saved: undoubled while they are in a companion's body.
+func _saved_health() -> Vector2i:
+	if player_body_doubled():
+		var saved_max := maxi(1, max_health / 2)
+		return Vector2i(mini(ceili(health / 2.0), saved_max), saved_max)
+	return Vector2i(health, max_health)
 
 # Called after a world spawns Davor at full health.
 func apply_davor_health(davor: Node) -> void:
-	davor.add_to_group("davor")
-	var world: Node = davor.get("_world")
-	if world != null and world.get("player") != null:
-		davor.return_point = world.player.respawn_position
-	if davor_health > 0:
-		davor.health = mini(davor_health, int(davor.max_health))
-		davor._refresh_health_bar()
-	elif davor_health == 0:
-		davor.knock_down()
+	apply_companion_health("davor", davor)
+
+## True when companion `id` is in the world and hurt or down, so food can help him.
+func companion_wounded(id: String) -> bool:
+	var body := companion_node(id)
+	return body != null and (bool(body.down) or int(body.health) < int(body.max_health))
+
+## The companions in the world who are hurt or down, in the order of COMPANIONS.
+func wounded_companions() -> Array[String]:
+	var out: Array[String] = []
+	for id: String in COMPANIONS:
+		if companion_wounded(id):
+			out.append(id)
+	return out
 
 func davor_wounded() -> bool:
-	var davor := davor_node()
-	return davor != null and (bool(davor.down) or int(davor.health) < int(davor.max_health))
+	return companion_wounded("davor")
 
-func feed_davor(item_id: String) -> bool:
+## Gives food `item_id` to companion `id`. A downed companion gets up with a
+## quarter of his health plus what the food heals; companions only get up this
+## way. A hurt one is healed as the player would be. False when he is not hurt,
+## or the item is not food the player has.
+func feed_companion(id: String, item_id: String) -> bool:
 	var definition := GameData.item(item_id)
-	var davor := davor_node()
-	if definition.get("kind", "") != "food" or not davor_wounded() or not remove_item(item_id):
+	var body := companion_node(id)
+	if definition.get("kind", "") != "food" or not companion_wounded(id) or not remove_item(item_id):
 		return false
 	var heal := int(definition.get("heal", 0))
-	if bool(davor.down):
-		davor.revive(int(davor.max_health) / 4 + heal)
-		davor_health = int(davor.health)
-		notify("Davor is back on his feet.")
+	var display_name := String(body.get("soldier_name")) if body.get("soldier_name") != null else id.capitalize()
+	if bool(body.down):
+		body.revive(int(body.max_health) / 4 + heal)
+		set(id + "_health", _autonomous_health(body))
+		notify("%s is back on his feet." % display_name)
 		return true
-	davor.health = mini(int(davor.max_health), int(davor.health) + heal)
-	davor._refresh_health_bar()
-	davor_health = int(davor.health)
-	notify("Davor %s. Health %d/%d." % ["is bandaged" if item_id == "bandage" else "ate " + String(definition["name"]), davor.health, davor.max_health])
+	body.health = mini(int(body.max_health), int(body.health) + heal)
+	body._refresh_health_bar()
+	set(id + "_health", _autonomous_health(body))
+	notify("%s %s. Health %d/%d." % [display_name, "is bandaged" if item_id == "bandage" else "ate " + String(definition["name"]), body.health, body.max_health])
 	return true
+
+func feed_davor(item_id: String) -> bool:
+	return feed_companion("davor", item_id)
 
 func military_claim_uniform() -> bool:
 	if current_planet != "station" or current_area != "exterior" or military_stage != "depot":
@@ -928,6 +1067,76 @@ func become_brine() -> bool:
 ## The player's attack damage, raised once the MC is a Brine.
 func brine_damage(damage: int) -> int:
 	return ceili(damage * BRINE_DAMAGE_SCALE) if is_brine() else damage
+
+## The level of Glitching the MC knows: the highest N with the flag
+## "glitch_level_N", 0 if none. GameData.GLITCH_LEVELS says what each level gives.
+func glitch_level() -> int:
+	var level := 0
+	for n in range(1, GameData.GLITCH_LEVELS.size()):
+		if defeated_persistent_enemies.has(GLITCH_FLAG_PREFIX + str(n)):
+			level = n
+	return level
+
+## Teaches Glitching up to `level` (Donat teaches level 1 on the Lasta). Returns
+## false if the MC already knows that level or the level does not exist.
+func learn_glitch(level: int) -> bool:
+	if level < 1 or level >= GameData.GLITCH_LEVELS.size() or glitch_level() >= level:
+		return false
+	for n in range(1, level + 1):
+		var flag := GLITCH_FLAG_PREFIX + str(n)
+		if not defeated_persistent_enemies.has(flag):
+			defeated_persistent_enemies.append(flag)
+	military_changed.emit()
+	return true
+
+## True if a learned level of Glitching gives `move` ("evade", "combo", ...).
+func knows_glitch_move(move: String) -> bool:
+	for n in range(1, glitch_level() + 1):
+		if (GameData.GLITCH_LEVELS[n].get("moves", []) as Array).has(move):
+			return true
+	return false
+
+func davor_drills_done() -> bool:
+	return defeated_persistent_enemies.has(DAVOR_DRILLS_FLAG)
+
+## Davor's drills on the Lasta: more max health, full health, and from then on
+## faster walking and quicker attacks (move_speed_scale, attack_speed_scale).
+## Happens once.
+func complete_davor_drills() -> bool:
+	if davor_drills_done():
+		return false
+	defeated_persistent_enemies.append(DAVOR_DRILLS_FLAG)
+	max_health += GameData.DAVOR_DRILL_HEALTH
+	restore_health()
+	military_changed.emit()
+	return true
+
+## How much faster the MC walks after Davor's drills.
+func move_speed_scale() -> float:
+	return GameData.DAVOR_DRILL_SPEED_SCALE if davor_drills_done() else 1.0
+
+## How much quicker the MC attacks after Davor's drills; the attack cooldown is
+## divided by it.
+func attack_speed_scale() -> float:
+	return GameData.DAVOR_DRILL_ATTACK_SPEED_SCALE if davor_drills_done() else 1.0
+
+## The hit that Tvrdium armor sends back to a melee attacker: a quarter of the
+## raw damage before armor, at least 1.
+static func tvrdium_return(damage: int) -> int:
+	return maxi(1, roundi(damage * TVRDIUM_RETURN_SHARE))
+
+## The node that struck from `source`: a body in `group` standing within 1 px
+## of it. Melee attackers pass their own position as the source of a hit, so
+## this finds them; a projectile's position matches nobody. A zero source never
+## matches, which is how a returned hit marks itself as not to be returned again.
+static func tvrdium_attacker(tree: SceneTree, source: Vector2, groups: Array) -> Node2D:
+	if tree == null or source == Vector2.ZERO:
+		return null
+	for group in groups:
+		for candidate in tree.get_nodes_in_group(group):
+			if candidate is Node2D and is_instance_valid(candidate) and candidate.has_method("take_damage") and (candidate as Node2D).global_position.distance_to(source) <= 1.0:
+				return candidate
+	return null
 
 func hacker_defeated() -> bool:
 	for enemy_id in defeated_persistent_enemies:
@@ -1286,6 +1495,7 @@ func save_game() -> bool:
 		"military_stage": military_stage,
 		"military_storage": military_storage,
 		"iskra_storage": iskra_storage,
+		"lasta_storage": lasta_storage,
 		"iskra_gang_state": iskra_gang_state,
 		"iskra_investigation_state": iskra_investigation_state,
 		"military_stored_equipment": military_stored_equipment,
@@ -1294,12 +1504,14 @@ func save_game() -> bool:
 		"military_trap_progress": military_trap_progress,
 		"military_cannon_round_active": military_cannon_round_active,
 		"davor_health": capture_davor_health(),
+		"donat_health": capture_companion_health("donat"),
+		"opto_health": capture_opto_health(),
 		"military_cannon_phase": military_cannon_phase,
 		"military_trap_round_active": military_trap_round_active,
 		"military_trap_equipped": military_trap_equipped,
 		"military_trap_mine_position": military_trap_mine_position,
-		"health": health,
-		"max_health": max_health,
+		"health": _saved_health().x,
+		"max_health": _saved_health().y,
 		"potion_health": potion_health,
 		"gold": gold,
 		"inventory": inventory,
@@ -1406,6 +1618,8 @@ func load_game() -> bool:
 		return false
 	if int(data["schema"]) < PAPRIKA_LAYOUT_SCHEMA:
 		data = _migrate_old_paprika_layout(data)
+	# The loaded numbers are undoubled; the bodies of the old world no longer count.
+	_controlled_bodies.clear()
 	max_health = maxi(1, int(data.get("max_health", GameData.STARTING_MAX_HEALTH)))
 	var saved_military_stage := String(data.get("military_stage", "none"))
 	if saved_military_stage == "graduated":
@@ -1458,6 +1672,8 @@ func load_game() -> bool:
 		planet_positions["smokva"] = [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y]
 	if int(data["schema"]) < BAVARIN_SAVE_SCHEMA:
 		planet_positions["bavarin"] = [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y]
+	if int(data["schema"]) < SKAMP_SAVE_SCHEMA:
+		planet_positions["skamp"] = [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y]
 	current_area = String(data.get("current_area", "exterior"))
 	military_barracks_position = data.get("military_barracks_position", [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]).duplicate()
 	military_stage = String(data.get("military_stage", "none"))
@@ -1467,12 +1683,17 @@ func load_game() -> bool:
 	iskra_gang_state = data.get("iskra_gang_state", {}).duplicate(true)
 	iskra_investigation_state = data.get("iskra_investigation_state", {}).duplicate(true)
 	davor_health = int(data.get("davor_health", -1))
+	donat_health = int(data.get("donat_health", -1))
+	opto_health = int(data.get("opto_health", -1))
 	var loaded_davor := davor_node()
 	if loaded_davor != null:
 		apply_davor_health(loaded_davor)
 	iskra_storage = data.get("iskra_storage", {}).duplicate(true)
 	for item_id in iskra_storage:
 		iskra_storage[item_id] = int(iskra_storage[item_id])
+	lasta_storage = data.get("lasta_storage", {}).duplicate(true)
+	for item_id in lasta_storage:
+		lasta_storage[item_id] = int(lasta_storage[item_id])
 	military_stored_equipment = data.get("military_stored_equipment", {"weapon": "", "armor": "", "clothing": ""}).duplicate(true)
 	military_meal_credits = int(data.get("military_meal_credits", 0))
 	military_cannon_hits.clear()
@@ -1497,6 +1718,16 @@ func load_game() -> bool:
 	defeated_persistent_enemies.clear()
 	for enemy_id in data.get("defeated_persistent_enemies", []):
 		defeated_persistent_enemies.append(String(enemy_id))
+	# Saves past Opto's goodbye on Skamp from before Davor's training on the
+	# flight to Smokva was in the game count the training as done.
+	if defeated_persistent_enemies.has("skamp_farewell") and not defeated_persistent_enemies.has("skamp_flight_started"):
+		for flag: String in ["skamp_flight_started", "skamp_flight_seen", "skamp_flight_moving_shield_done", "skamp_flight_two_rings_done", "skamp_flight_golden_armor_done", "skamp_flight_trained", "skamp_flight_done"]:
+			defeated_persistent_enemies.append(flag)
+	# The Snow Turtles board the Lasta on that flight, before she lands. A save
+	# that landed before their fight was in the game goes back on board, in
+	# flight, with the training done, and meets them there.
+	if defeated_persistent_enemies.has("skamp_flight_done") and not defeated_persistent_enemies.has("skamp_flight_turtles_done"):
+		defeated_persistent_enemies.erase("skamp_flight_done")
 	camp_unlocked = bool(data["camp_unlocked"]) if int(data["schema"]) >= CAMP_UNLOCK_SAVE_SCHEMA else (hacker_defeated() or active_jobs.has(CAMP_JOB) or completed_unique_jobs.has(CAMP_JOB))
 	play_seconds = maxf(0.0, float(data.get("play_seconds", 0.0)))
 	fishing_ready_at = float(data.get("fishing_ready_at", 0.0))
@@ -1536,7 +1767,7 @@ func _valid_save(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 	var schema = data.get("schema", -1)
-	if not _is_number(schema) or float(schema) != float(int(schema)) or int(schema) not in [1, 2, SQUAD_SAVE_SCHEMA, PLANET_SAVE_SCHEMA, PAPRIKA_LAYOUT_SCHEMA, BRUDET_TEAM_SAVE_SCHEMA, PAPRIKA_LOCAL_RECRUIT_SCHEMA, CAMP_UNLOCK_SAVE_SCHEMA, STATION_SAVE_SCHEMA, MILITARY_ROUND_SAVE_SCHEMA, ARTICHOKE_SAVE_SCHEMA, POMIDOR_SAVE_SCHEMA, EMBASSY_SAVE_SCHEMA, SKOLJKA_SAVE_SCHEMA, ISKRA_SAVE_SCHEMA, OTPORNIK_SAVE_SCHEMA, ROCK_SAVE_SCHEMA, SMOKVA_SAVE_SCHEMA, BAVARIN_SAVE_SCHEMA]:
+	if not _is_number(schema) or float(schema) != float(int(schema)) or int(schema) not in [1, 2, SQUAD_SAVE_SCHEMA, PLANET_SAVE_SCHEMA, PAPRIKA_LAYOUT_SCHEMA, BRUDET_TEAM_SAVE_SCHEMA, PAPRIKA_LOCAL_RECRUIT_SCHEMA, CAMP_UNLOCK_SAVE_SCHEMA, STATION_SAVE_SCHEMA, MILITARY_ROUND_SAVE_SCHEMA, ARTICHOKE_SAVE_SCHEMA, POMIDOR_SAVE_SCHEMA, EMBASSY_SAVE_SCHEMA, SKOLJKA_SAVE_SCHEMA, ISKRA_SAVE_SCHEMA, OTPORNIK_SAVE_SCHEMA, ROCK_SAVE_SCHEMA, SMOKVA_SAVE_SCHEMA, BAVARIN_SAVE_SCHEMA, SKAMP_SAVE_SCHEMA]:
 		return false
 	schema = int(schema)
 	var item_counts = data.get("inventory", null)
@@ -1550,7 +1781,7 @@ func _valid_save(data: Variant) -> bool:
 	if schema >= PLANET_SAVE_SCHEMA:
 		var planet = data.get("current_planet", null)
 		var positions = data.get("planet_positions", null)
-		var allowed_planets: Array = PLANETS if schema >= BAVARIN_SAVE_SCHEMA else SMOKVA_PLANETS if schema >= SMOKVA_SAVE_SCHEMA else ROCK_PLANETS if schema >= ROCK_SAVE_SCHEMA else OTPORNIK_PLANETS if schema >= OTPORNIK_SAVE_SCHEMA else ISKRA_PLANETS if schema >= ISKRA_SAVE_SCHEMA else SKOLJKA_PLANETS if schema >= SKOLJKA_SAVE_SCHEMA else EMBASSY_PLANETS if schema >= EMBASSY_SAVE_SCHEMA else POMIDOR_PLANETS if schema >= POMIDOR_SAVE_SCHEMA else ARTICHOKE_PLANETS if schema >= ARTICHOKE_SAVE_SCHEMA else STATION_PLANETS if schema >= STATION_SAVE_SCHEMA else LEGACY_PLANETS
+		var allowed_planets: Array = PLANETS if schema >= SKAMP_SAVE_SCHEMA else BAVARIN_PLANETS if schema >= BAVARIN_SAVE_SCHEMA else SMOKVA_PLANETS if schema >= SMOKVA_SAVE_SCHEMA else ROCK_PLANETS if schema >= ROCK_SAVE_SCHEMA else OTPORNIK_PLANETS if schema >= OTPORNIK_SAVE_SCHEMA else ISKRA_PLANETS if schema >= ISKRA_SAVE_SCHEMA else SKOLJKA_PLANETS if schema >= SKOLJKA_SAVE_SCHEMA else EMBASSY_PLANETS if schema >= EMBASSY_SAVE_SCHEMA else POMIDOR_PLANETS if schema >= POMIDOR_SAVE_SCHEMA else ARTICHOKE_PLANETS if schema >= ARTICHOKE_SAVE_SCHEMA else STATION_PLANETS if schema >= STATION_SAVE_SCHEMA else LEGACY_PLANETS
 		if not planet is String or not allowed_planets.has(planet) or not positions is Dictionary or positions.size() != allowed_planets.size():
 			return false
 		for planet_id in allowed_planets:
@@ -1651,6 +1882,13 @@ func _valid_save(data: Variant) -> bool:
 			return false
 		if float(count) <= 0.0 or float(count) != float(int(count)):
 			return false
+	var ship_storage = data.get("lasta_storage", {})
+	if not ship_storage is Dictionary:
+		return false
+	for item_id in ship_storage:
+		var count = ship_storage[item_id]
+		if not can_store_on_lasta(String(item_id)) or not _is_number(count) or float(count) <= 0.0 or float(count) != float(int(count)):
+			return false
 	if schema >= SQUAD_SAVE_SCHEMA and not _valid_squad_save(data, jobs, item_counts, gear):
 		return false
 	if schema >= STATION_SAVE_SCHEMA and not _valid_military_save(data, item_counts, gear):
@@ -1725,6 +1963,8 @@ func _valid_military_save(data: Dictionary, item_counts: Dictionary, gear: Dicti
 	if data["current_planet"] == "smokva" and not Array(data.get("defeated_persistent_enemies", [])).has(SMOKVA_UNLOCK_FLAG):
 		return false
 	if data["current_planet"] == "bavarin" and not Array(data.get("defeated_persistent_enemies", [])).has(BAVARIN_UNLOCK_FLAG):
+		return false
+	if data["current_planet"] == "skamp" and not Array(data.get("defeated_persistent_enemies", [])).has(SKAMP_UNLOCK_FLAG):
 		return false
 	if schema >= MILITARY_ROUND_SAVE_SCHEMA:
 		if (not cannon_round_active and cannon_phase != "empty") or (cannon_round_active and stage != "cannon") or (stage != "cannon" and cannon_phase != "empty"):

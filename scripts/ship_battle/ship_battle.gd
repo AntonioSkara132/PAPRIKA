@@ -28,6 +28,14 @@ extends Control
 ##   "close_in_after" seconds they come straight in. If their hull falls to
 ##   "board_share" first, their ship is wrecked but a phase hacker jumps
 ##   across anyway, and the battle ends "boarded". Either way they board.
+## - The Snow Turtles ("alongside") keep beside the Lasta, flying her way, and
+##   throw snowballs when they face her. Their hook ("hook_side") is fired
+##   from their left side: for "hook_warn" seconds a red strip shows where it
+##   will fly, and it flies along that strip, so steering out of it makes it
+##   miss. A hit ends the battle "harpooned". They can't lose and won't let the
+##   Lasta be lost either: at their "board_share", or when the Lasta's hull
+##   falls to "hook_player_share", they fire it from point blank and it always
+##   catches ("board_result" "harpooned").
 ## The battle is lost when the player's hull reaches 0.
 ##
 ## GameWorld.open_ship_battle() sets `enemy_id`, `player_id`, `lines` and
@@ -79,6 +87,8 @@ const DUST_COUNT := 260
 const HARPOON_AIM := 0.3
 ## A harpoon flies this many times its range before it counts as a miss.
 const HARPOON_REACH := 1.4
+## Width of the red strip that shows where a side hook will fly.
+const HOOK_STRIP := 12.0
 ## How fast a harpooned ship is reeled in, in battle pixels a second.
 const HARPOON_PULL := 40.0
 const PHASE_SECONDS := 0.8
@@ -103,7 +113,8 @@ const PHASE := Color("5fd6d3")
 ## Radio lines by event, each a list of [speaker, text]. Events: "start",
 ## "side_open" ({side} becomes "left (Q)" or "right (E)"), "hit", "low",
 ## "flee", "harpoon" (each time one is fired, when the radio is free),
-## "harpoon_miss", "won", "lost", "harpooned", "boarded".
+## "harpoon_miss", "point_blank" (the Turtles' hook that always catches),
+## "won", "lost", "harpooned", "boarded".
 var lines: Dictionary = {}
 ## Names shown in the HUD for the crew.
 var crew: Array = ["You", "Veki", "Donat"]
@@ -139,6 +150,10 @@ var smoke: Array = []
 ## The harpoon in flight, {pos, vel, life}; empty when there is none.
 var harpoon: Dictionary = {}
 var harpoon_wait := 0.0
+## Seconds left before a side hook flies; 0 when none is coming. While it
+## counts down, `hook_aim` is the direction it will fly in.
+var hook_warning := 0.0
+var hook_aim := Vector2.RIGHT
 ## Teal flashes where a phase hacker leaves and lands: {pos, time}.
 var phase_flashes: Array = []
 var radio_line: Array = []
@@ -203,6 +218,7 @@ func start(ship_id: String = "parrot_ship") -> void:
 	bursts.clear()
 	smoke.clear()
 	harpoon.clear()
+	hook_warning = 0.0
 	phase_flashes.clear()
 	harpoon_wait = float(enemy_definition.get("harpoon_first", 0.0))
 	_said.clear()
@@ -336,9 +352,17 @@ func _damage(ship: BattleShip, amount: int) -> void:
 		return
 	# A ship that flees always gets away, and one whose crew boards anyway is
 	# wrecked at its board share, so neither hull reaches 0.
-	ship.take_hit(amount, 1 if ship == enemy and (flees() or boards()) else 0)
+	var lowest := 1 if ship == enemy and (flees() or boards()) else 0
+	if ship == player and holds_player():
+		lowest = 1
+	ship.take_hit(amount, lowest)
 	if ship == enemy and boards() and enemy.hull <= enemy.max_hull * float(enemy_definition.get("board_share", 0.0)):
-		_wreck_and_board()
+		if enemy_definition.get("board_result", "") == "harpooned":
+			_point_blank_hook()
+		else:
+			_wreck_and_board()
+	elif ship == player and holds_player() and player.hull <= player.max_hull * float(enemy_definition["hook_player_share"]):
+		_point_blank_hook()
 	elif ship == enemy and enemy.sunk():
 		# The engine dies: the ship keeps its last speed and starts to spin.
 		enemy_disabled = true
@@ -360,6 +384,20 @@ func flees() -> bool:
 ## wrecked at its board share.
 func boards() -> bool:
 	return float(enemy_definition.get("board_share", 0.0)) > 0.0
+
+## True when the enemy hooks the player's ship before it can be lost.
+func holds_player() -> bool:
+	return enemy_definition.has("hook_player_share")
+
+## True when the enemy's hook is fired from its left side, after a warning.
+func hooks_from_side() -> bool:
+	return bool(enemy_definition.get("hook_side", false))
+
+## The Turtles' hook from point blank: it always catches, and the battle ends
+## "harpooned".
+func _point_blank_hook() -> void:
+	_say("point_blank")
+	_end("harpooned")
 
 ## The enemy's tactic now: "close_in" once "close_in_after" seconds have passed.
 func current_tactic() -> String:
@@ -392,6 +430,17 @@ func _enemy_turn(delta: float) -> void:
 		if _smoke_wait <= 0.0:
 			_smoke_wait = 0.12
 			smoke.append({"pos": enemy.position - enemy.forward() * enemy.radius, "time": 0.0})
+	elif current_tactic() == "alongside":
+		# Beside the Lasta's right side, flying her way, so their left side, where
+		# the hook is, faces her.
+		var keep := float(enemy_definition.get("keep_distance", 80.0))
+		var spot := player.position + player.side_direction("right") * keep
+		if enemy.position.distance_to(spot) > 40.0:
+			desired = (spot - enemy.position).angle()
+		else:
+			desired = player.heading
+			throttle = clampf(player.speed / enemy.max_speed + 0.15, 0.2, 1.0)
+		_enemy_guns(delta, to_player, distance)
 	elif current_tactic() == "close_in":
 		# Straight at the Lasta, easing off when the claw is about to touch her.
 		desired = to_player.angle()
@@ -450,7 +499,18 @@ func _enemy_guns(delta: float, to_player: Vector2, distance: float) -> void:
 				"life": BOLT_LIFE, "damage": int(enemy_definition["bolt_damage"]), "turn": 0.0, "kind": "bolt"})
 	if enemy_definition.has("scrap_damage") and scrap_wait <= 0.0 and distance <= float(enemy_definition.get("scrap_range", 140.0)) and facing <= SCRAP_AIM:
 		_fire_scrap()
-	if enemy_definition.has("harpoon_speed"):
+	if enemy_definition.has("harpoon_speed") and hooks_from_side():
+		harpoon_wait -= delta
+		if hook_warning > 0.0:
+			hook_warning -= delta
+			if hook_warning <= 0.0:
+				hook_warning = 0.0
+				_fire_harpoon(hook_aim)
+		elif harpoon.is_empty() and harpoon_wait <= 0.0 and distance <= float(enemy_definition.get("harpoon_range", 160.0)) \
+				and enemy.side_facing(player.position) == "left":
+			hook_aim = to_player
+			hook_warning = float(enemy_definition.get("hook_warn", 1.0))
+	elif enemy_definition.has("harpoon_speed"):
 		harpoon_wait -= delta
 		if harpoon.is_empty() and harpoon_wait <= 0.0 and distance <= float(enemy_definition.get("harpoon_range", 160.0)) and facing <= HARPOON_AIM:
 			_fire_harpoon(to_player)
@@ -460,7 +520,7 @@ func _enemy_guns(delta: float, to_player: Vector2, distance: float) -> void:
 func _fire_harpoon(to_player: Vector2) -> void:
 	harpoon_wait = float(enemy_definition.get("harpoon_cooldown", 8.0))
 	var speed := float(enemy_definition.get("harpoon_speed", 130.0))
-	harpoon = {"pos": enemy.position + enemy.forward() * enemy.radius, "vel": to_player.normalized() * speed,
+	harpoon = {"pos": _hook_origin(), "vel": to_player.normalized() * speed,
 		"life": float(enemy_definition.get("harpoon_range", 160.0)) * HARPOON_REACH / speed}
 	if _radio_queue.is_empty():
 		_say("harpoon", false)
@@ -477,10 +537,17 @@ func _tick_harpoon(delta: float) -> void:
 		harpoon.clear()
 		_say("harpoon_miss")
 
+## Where the harpoon's cable starts: the nose, or the left side for a side hook.
+func _hook_origin() -> Vector2:
+	if hooks_from_side():
+		return enemy.position + enemy.side_direction("left") * enemy.radius * 0.8
+	return enemy.position + enemy.forward() * enemy.radius
+
 ## The harpooned ship is reeled in until the two hulls touch.
 func _reel_in(delta: float) -> void:
 	var apart := player.position - enemy.position
-	enemy.heading = apart.angle()
+	# A side hook pulls their left side against her; a nose harpoon, their nose.
+	enemy.heading = apart.angle() + (PI / 2.0 if hooks_from_side() else 0.0)
 	if apart.length() > player.radius + enemy.radius + 2.0:
 		enemy.position += apart.normalized() * minf(HARPOON_PULL * delta, apart.length() - player.radius - enemy.radius - 2.0)
 
@@ -562,6 +629,7 @@ func _end(result: String) -> void:
 	tnt.clear()
 	bolts.clear()
 	harpoon.clear()
+	hook_warning = 0.0
 	_say(result)
 
 func _finish() -> void:
@@ -626,7 +694,9 @@ func _draw() -> void:
 	if state == "fight" or state == "flee":
 		_draw_side_wedges()
 	if state == "harpooned":
-		draw_line(enemy.position + enemy.forward() * enemy.radius - camera, player.position - camera, CABLE, 1.5)
+		draw_line(_hook_origin() - camera, player.position - camera, CABLE, 1.5)
+	if hook_warning > 0.0:
+		_draw_hook_strip()
 	_draw_ship(enemy)
 	_draw_ship(player)
 	if not harpoon.is_empty():
@@ -683,7 +753,7 @@ func _bolt_colour() -> Color:
 ## The harpoon in flight: a slack cable back to the hackers' nose and a barbed head.
 func _draw_harpoon() -> void:
 	var head := Vector2(harpoon["pos"]) - camera
-	var nose := enemy.position + enemy.forward() * enemy.radius - camera
+	var nose := _hook_origin() - camera
 	var sag := (head - nose).orthogonal().normalized() * minf(10.0, head.distance_to(nose) * 0.1)
 	var cable := PackedVector2Array()
 	for i in 9:
@@ -695,6 +765,17 @@ func _draw_harpoon() -> void:
 	draw_colored_polygon(PackedVector2Array([head + along * 6.0, head + across * 3.0, head - across * 3.0]), Color("6e6c78"))
 	draw_line(head - along * 3.0 + across * 4.0, head, CREAM, 1.0)
 	draw_line(head - along * 3.0 - across * 4.0, head, CREAM, 1.0)
+
+## The red strip along which the side hook will fly, brighter as it gets close.
+func _draw_hook_strip() -> void:
+	var start := _hook_origin() - camera
+	var length := float(enemy_definition.get("harpoon_range", 160.0)) * HARPOON_REACH
+	var along := hook_aim.normalized()
+	var across := along.orthogonal() * HOOK_STRIP / 2.0
+	var share := 1.0 - hook_warning / float(enemy_definition.get("hook_warn", 1.0))
+	var strip := PackedVector2Array([start + across, start + along * length + across, start + along * length - across, start - across])
+	draw_colored_polygon(strip, Color(RED, 0.2 + 0.3 * share))
+	draw_polyline(strip + PackedVector2Array([strip[0]]), Color(RED, 0.8), 1.0)
 
 func _draw_stars() -> void:
 	for star: Array in _stars:

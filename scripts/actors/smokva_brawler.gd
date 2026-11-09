@@ -18,7 +18,18 @@ extends Enemy
 ##   in front of him warns of it, then the blade sweeps across it and hits
 ##   whoever is still inside (scripts/actors/slash_arc.gd). Getting behind him
 ##   or out of reach dodges it. He does not go down in the duel; the world ends
-##   the duel before that.
+##   the duel before that. He also glitches (GameData.GLITCH), paying from his
+##   own glitch meter, which refills over time:
+##   - Dash: when the player stays farther than DONAT_DASH_FROM for
+##     DONAT_DASH_AFTER_SECONDS, a thin cyan line shows for
+##     DONAT_DASH_WARN_SECONDS where he will dash, then he dashes along it,
+##     leaving cyan afterimages and taking no damage, and ends in a slash with
+##     the short SECOND_SLASH_WARN_SECONDS warning. Stepping off the line, or
+##     out of the half circle at its end, dodges it.
+##   - Evade: a hit that would land is cancelled DONAT_EVADE_CHANCE of the
+##     time when his meter has evade_cost; for evade_seconds he phases
+##     (GlitchFx.phase) and no hit lands. At most once per DONAT_EVADE_PAUSE,
+##     so the meter and the pause keep the duel winnable.
 ##
 ## They do not simply walk at the player. Between attacks each keeps to the
 ## distance that suits him:
@@ -43,7 +54,10 @@ extends Enemy
 ## (`pressing` false, while Donat is down) circles the player at
 ## WAIT_DISTANCE. When hurt, each fights harder: Puffa below half health dashes twice
 ## in a row, Luster's spiral turns both ways at once, and Donat below
-## DONAT_FURY_SHARE of his health stops feinting and slashes twice.
+## DONAT_FURY_SHARE of his health stops feinting and slashes twice. When his
+## meter has combo_cost, the double slash is a combo instead: combo_hits
+## slashes, each after its own SECOND_SLASH_WARN_SECONDS warning, slash i
+## (from 0) doing 1 + combo_growth * i times his damage.
 
 signal decoy_made(decoy: SmokvaBrawler)
 
@@ -91,6 +105,24 @@ const FEINT_CHANCE := 0.3
 const FEINT_SECONDS := 0.3
 ## Below this share of his health Donat stops feinting and slashes twice.
 const DONAT_FURY_SHARE := 0.8
+## Donat dashes at a player who stays farther away than this for
+## DONAT_DASH_AFTER_SECONDS, as an archer does.
+const DONAT_DASH_FROM := 90.0
+const DONAT_DASH_AFTER_SECONDS := 0.5
+## The cyan line before his dash shows for less time than Puffa's red one.
+const DONAT_DASH_WARN_SECONDS := 0.35
+## The duel's dash reaches farther than GLITCH.dash_distance (the ally's
+## dash, which closes walking gaps): the player keeps away at bow range, and a
+## dash that ends short of his reach would show nothing. Puffa's is longer still.
+const DONAT_DASH_LENGTH := 140.0
+const DONAT_DASH_COOLDOWN := 3.5
+const DONAT_EVADE_CHANCE := 0.33
+const DONAT_EVADE_PAUSE := 2.0
+## Every DONAT_EVADE_BARK_EVERY-th evade he says one of these.
+const DONAT_EVADE_BARKS := ["Too slow.", "Missed.", "Lag much?", "Nope."]
+const DONAT_EVADE_BARK_EVERY := 2
+## Seconds between the cyan copies Donat leaves along his dash.
+const AFTERIMAGE_SECONDS := 0.03
 ## Where a Parrot whose turn it is not circles.
 const WAIT_DISTANCE := 90.0
 
@@ -137,6 +169,24 @@ var _feint := false
 var _second_slash := false
 var _second_dash := false
 var _shout: Label
+## Donat's glitching in the duel (see the header).
+var glitch_meter: float = float(GameData.GLITCH["meter_max"])
+## True from his dash warning until the dash ends.
+var _glitch_dash := false
+## True for the slash that ends a dash: it has no second slash or combo after it.
+var _dash_slash := false
+var _glitch_dash_cooldown := 0.0
+## How long the player has stayed farther than DONAT_DASH_FROM.
+var _far_time := 0.0
+var _afterimage_wait := 0.0
+var _evade_left := 0.0
+var _evade_pause := 0.0
+var _evade_count := 0
+## Slashes still to come after the current one in a double slash or combo,
+## whether the series is a combo, and which slash of it this is (from 0).
+var _followups := 0
+var _combo := false
+var _slash_index := 0
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
@@ -158,6 +208,7 @@ func _physics_process(delta: float) -> void:
 	if enemy_id == "donat_duel":
 		# The slash is Donat's only attack; the ordinary strike never comes round.
 		_attack_cooldown = 1.0
+		_tick_glitch(delta)
 	if power_state != Power.NONE:
 		_power_time -= delta
 		_step_power(delta)
@@ -316,9 +367,13 @@ func _flank(target: Node2D, distance: float, delta: float) -> bool:
 ## off. Someone who walks into his reach gets slashed straight away.
 func _duel_footwork(target: Node2D, distance: float, delta: float) -> bool:
 	var reach := _attack_reach()
+	_far_time = _far_time + delta if distance > DONAT_DASH_FROM else 0.0
 	if _step_out > 0.0:
 		_step_out -= delta
 		_circle(target, reach + DONAT_CIRCLE + 20.0, 1.0, delta)
+		return true
+	if _far_time >= DONAT_DASH_AFTER_SECONDS and _glitch_dash_cooldown <= 0.0 and glitch_meter >= float(GameData.GLITCH["dash_cost"]) and _clear_line(target.global_position):
+		_start_glitch_dash_warning(target)
 		return true
 	if distance <= reach and (_stepping_in or distance <= reach - 4.0) and _power_cooldown <= 0.0:
 		_stepping_in = false
@@ -402,7 +457,10 @@ func _step_power(delta: float) -> void:
 			if _power_time <= 0.0:
 				_release_power()
 		Power.ACTIVE:
-			_step_dash(delta)
+			if _glitch_dash:
+				_step_glitch_dash(delta)
+			else:
+				_step_dash(delta)
 		Power.DAZED, Power.OPEN:
 			velocity = Vector2.ZERO
 			if _power_time <= 0.0:
@@ -421,18 +479,32 @@ func _release_power() -> void:
 			power_state = Power.OPEN
 			_power_time = 0.45
 		"donat_duel":
+			if _glitch_dash:
+				_release_glitch_dash()
+				return
 			if _feint:
 				_end_feint()
 				return
 			_clear_warning()
 			_slash()
 			var target := _nearest_target()
-			if _furious() and not _second_slash and target != null:
-				# The second slash comes from the other side, with a shorter warning.
+			if _furious() and not _second_slash and not _dash_slash and target != null:
 				_second_slash = true
+				_slash_index = 0
+				var combo_cost := float(GameData.GLITCH["combo_cost"])
+				_combo = glitch_meter >= combo_cost
+				if _combo:
+					glitch_meter -= combo_cost
+					_followups = int(GameData.GLITCH["combo_hits"]) - 1
+				else:
+					_followups = 1
+			if _followups > 0 and target != null:
+				# Each next slash comes from the other side, with a shorter warning.
+				_followups -= 1
+				_slash_index += 1
 				_start_slash_warning(target, false, SECOND_SLASH_WARN_SECONDS)
 				return
-			_second_slash = false
+			_end_slash_series()
 			power_state = Power.OPEN
 			_power_time = SLASH_OPEN_SECONDS
 
@@ -468,6 +540,20 @@ func _blocked_at(point: Vector2) -> Dictionary:
 		if not hit.is_empty() and (nearest.is_empty() or global_position.distance_to(hit["position"]) < global_position.distance_to(nearest["position"])):
 			nearest = hit
 	return nearest
+
+## Adds Puffa's dash to Enemy.seconds_until_hit: while it is being warned of,
+## or under way, it is a hit on whoever stands on its line.
+func seconds_until_hit(target: Node2D) -> float:
+	var close := super.seconds_until_hit(target)
+	if enemy_id != "parrot_puffa" or power_state not in [Power.WARN, Power.ACTIVE] or _dash_direction == Vector2.ZERO:
+		return close
+	var offset := target.global_position - global_position
+	var along := offset.dot(_dash_direction)
+	var reach := DASH_LENGTH if power_state == Power.WARN else _dash_left
+	if along < 0.0 or along > reach + 8.0 or absf(offset.dot(_dash_direction.orthogonal())) > 12.0:
+		return close
+	var travel := along / DASH_SPEED
+	return minf(close, (_power_time + travel) if power_state == Power.WARN else travel)
 
 # ---------- Puffa's dash ----------
 
@@ -552,6 +638,8 @@ func dazed() -> bool:
 # ---------- Ruff's decoy ----------
 
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
+	if enemy_id == "donat_duel" and _glitch_evades(amount):
+		return
 	if is_decoy:
 		if health > 0 and amount > 0:
 			health = 0
@@ -559,10 +647,16 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 		return
 	super.take_damage(amount, source_position)
 	if enemy_id == "parrot_ruff" and not split_done and health > 0 and health <= max_health / 2:
-		_split()
+		split_done = true
+		# The hit that splits him is often an arrow, whose body_entered signal
+		# runs while the physics server is still working through collisions;
+		# adding the decoy's body then fails with "Can't change this state
+		# while flushing queries". Deferred, the split runs once that is done.
+		_split.call_deferred()
 
 func _split() -> void:
-	split_done = true
+	if health <= 0 or is_queued_for_deletion() or not is_inside_tree():
+		return
 	var world := get_parent().get_parent() as GameWorld
 	var spots := [global_position + Vector2(-DECOY_SPREAD, 0), global_position + Vector2(DECOY_SPREAD, 0)]
 	if world != null and world.tiled_loader != null:
@@ -705,9 +799,134 @@ func _slash() -> void:
 	var tween := create_tween()
 	tween.tween_property(_sprite, "position", rest + _dash_direction * 3.0, 0.06)
 	tween.tween_property(_sprite, "position", rest, 0.2)
+	var damage := int(definition.get("damage", 28))
+	if _combo:
+		damage = int(round(damage * (1.0 + float(GameData.GLITCH["combo_growth"]) * _slash_index)))
 	for candidate in get_tree().get_nodes_in_group("party_target"):
 		if candidate is Node2D and candidate.visible and candidate.has_method("take_damage") and SlashArc.hits(at, _dash_direction, _attack_reach(), (candidate as Node2D).global_position):
-			candidate.take_damage(int(definition.get("damage", 28)), at)
+			candidate.take_damage(damage, at)
+
+func _end_slash_series() -> void:
+	_second_slash = false
+	_dash_slash = false
+	_combo = false
+	_followups = 0
+	_slash_index = 0
+
+# ---------- Donat's glitching ----------
+
+## Refills Donat's meter and counts down his evade and the pauses between powers.
+func _tick_glitch(delta: float) -> void:
+	glitch_meter = minf(float(GameData.GLITCH["meter_max"]), glitch_meter + float(GameData.GLITCH["refill_per_second"]) * delta)
+	_glitch_dash_cooldown = maxf(0.0, _glitch_dash_cooldown - delta)
+	_evade_pause = maxf(0.0, _evade_pause - delta)
+	if _evade_left > 0.0:
+		_evade_left -= delta
+		if _evade_left <= 0.0:
+			_end_evade()
+
+func evading() -> bool:
+	return _evade_left > 0.0
+
+func glitch_dashing() -> bool:
+	return _glitch_dash and power_state == Power.ACTIVE
+
+## True when Donat takes no damage from this hit: he is dashing or phasing
+## already, or he starts an evade now.
+func _glitch_evades(amount: int) -> bool:
+	if health <= 0 or amount <= 0:
+		return false
+	if evading() or glitch_dashing():
+		return true
+	var cost := float(GameData.GLITCH["evade_cost"])
+	if _evade_pause > 0.0 or glitch_meter < cost or _rng.randf() >= DONAT_EVADE_CHANCE:
+		return false
+	glitch_meter -= cost
+	_evade_left = float(GameData.GLITCH["evade_seconds"])
+	_evade_pause = DONAT_EVADE_PAUSE
+	# The player walks through him while he phases.
+	collision_layer = 0
+	GlitchFx.phase(self, _sprite, _evade_left)
+	_evade_count += 1
+	if _evade_count % DONAT_EVADE_BARK_EVERY == 1:
+		shout(String(DONAT_EVADE_BARKS[floori(_evade_count / float(DONAT_EVADE_BARK_EVERY)) % DONAT_EVADE_BARKS.size()]))
+	return true
+
+func _end_evade() -> void:
+	_evade_left = 0.0
+	collision_layer = 8
+	_clear_glitch_fx(self)
+
+## Ends the glitch look on `body` at once. The effect leaves the tree first, so a
+## new GlitchFx.phase in the same frame starts a fresh one instead of finding
+## this one, which is only queued for deletion.
+static func _clear_glitch_fx(body: Node) -> void:
+	for child in body.get_children():
+		if child is GlitchFx:
+			body.remove_child(child)
+			child._finish()
+
+## The thin cyan line that shows where Donat will dash, ending at the edge of
+## his reach from the target, or at the first wall or furniture before that.
+func _start_glitch_dash_warning(target: Node2D) -> void:
+	_glitch_dash = true
+	_far_time = 0.0
+	_stepping_in = false
+	power_state = Power.WARN
+	_power_time = DONAT_DASH_WARN_SECONDS
+	_glitch_dash_cooldown = DONAT_DASH_COOLDOWN
+	glitch_meter -= float(GameData.GLITCH["dash_cost"])
+	_dash_direction = (target.global_position - global_position).normalized()
+	var length := clampf(global_position.distance_to(target.global_position) - _attack_reach() * 0.6, 8.0, DONAT_DASH_LENGTH)
+	var end := global_position + _dash_direction * length
+	var wall := _blocked_at(end)
+	if not wall.is_empty():
+		length = maxf(0.0, global_position.distance_to(Vector2(wall["position"]) + Vector2(0, 3)) - 4.0)
+		end = global_position + _dash_direction * length
+	_dash_left = length
+	_clear_warning()
+	var line := Line2D.new()
+	line.width = 3.0
+	line.default_color = Color(GlitchFx.CYAN, 0.55)
+	line.points = PackedVector2Array([global_position + Vector2(0, -3), end + Vector2(0, -3)])
+	line.z_index = 899
+	get_parent().add_child(line)
+	_warning = line
+	# He flickers cyan while he lines it up.
+	var tween := create_tween()
+	tween.tween_property(_sprite, "modulate", Color(0.6, 1.4, 1.4), DONAT_DASH_WARN_SECONDS * 0.5)
+	tween.tween_property(_sprite, "modulate", Color(0.8, 1.2, 1.2), DONAT_DASH_WARN_SECONDS * 0.5)
+
+func _release_glitch_dash() -> void:
+	_clear_warning()
+	_sprite.modulate = _base_modulate()
+	power_state = Power.ACTIVE
+	_afterimage_wait = 0.0
+
+func _step_glitch_dash(delta: float) -> void:
+	_afterimage_wait -= delta
+	if _afterimage_wait <= 0.0:
+		_afterimage_wait = AFTERIMAGE_SECONDS
+		GlitchFx.afterimage(_sprite)
+	var step := minf(float(GameData.GLITCH["dash_speed"]) * delta, _dash_left)
+	_dash_left -= step
+	var collision := move_and_collide(_dash_direction * step)
+	if collision != null or _dash_left <= 0.0:
+		_finish_glitch_dash()
+
+## The dash ends in a slash with the short warning, so the player can still step out.
+func _finish_glitch_dash() -> void:
+	_glitch_dash = false
+	_dash_left = 0.0
+	velocity = Vector2.ZERO
+	spawn_position = global_position
+	var target := _nearest_target()
+	if target == null:
+		power_state = Power.OPEN
+		_power_time = 0.3
+		return
+	_dash_slash = true
+	_start_slash_warning(target, false, SECOND_SLASH_WARN_SECONDS)
 
 func reset_after_player_defeat() -> void:
 	_clear_warning()
@@ -716,7 +935,16 @@ func reset_after_player_defeat() -> void:
 	_heavy = false
 	definition["damage"] = _base_damage
 	_feint = false
-	_second_slash = false
+	_end_slash_series()
 	_stepping_in = false
 	_step_out = 0.0
+	_glitch_dash = false
+	_dash_left = 0.0
+	_glitch_dash_cooldown = 0.0
+	_far_time = 0.0
+	_evade_pause = 0.0
+	_evade_count = 0
+	if evading():
+		_end_evade()
+	glitch_meter = float(GameData.GLITCH["meter_max"])
 	super.reset_after_player_defeat()

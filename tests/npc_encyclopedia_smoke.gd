@@ -30,15 +30,24 @@ func _run() -> void:
 	# Ruff's decoy is described in Ruff's entry and Donat's duel in Donat's.
 	for enemy_id in GameData.ENEMIES:
 		check(ids.has(enemy_id) or enemy_id in ["bandit", "camp_bandit", "parrot_ruff_decoy", "donat_duel", "martin_admin"], "Missing hostile " + enemy_id)
-	for id in ["donat", "kreso", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "martin", "voice_in_the_dark", "otpornik_foreman", "klara_rog"]:
+	for id in ["donat", "kreso", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "martin", "voice_in_the_dark", "otpornik_foreman", "klara_rog", "opto", "dalibor", "skamp_villager", "bavarin_villager"]:
 		check(ids.has(id), "Missing person " + id)
 	check(NpcEncyclopedia.subgroups("Julius Organization").has("Purple Parrots"), "Purple Parrots under Julius")
+	check(_find(entries, "julius")["category"] == "Julius Organization" and _find(entries, "julius")["subgroup"] == "Julius" and NpcEncyclopedia.subgroups("Julius Organization")[0] == "Julius", "Julius heads his own organisation's list")
+	check(String(_find(entries, "julius")["intro"]).contains("offer stays open"), "Julius's entry tells of his offer on Skamp")
 	check(NpcEncyclopedia.subgroups("Sea of Propuh").has("Purple Parrots"), "Purple Parrots also in the Sea of Propuh")
+	check(NpcEncyclopedia.subgroups("Sea of Propuh").has("Bordeu Kiwis"), "Bordeu Kiwis in the Sea of Propuh")
+	check(_find(entries, "opto")["subgroup"] == "Companions" and NpcEncyclopedia.stats(_find(entries, "opto")).contains("Health 120"), "Opto is a companion with 120 health")
+	check(NpcEncyclopedia.stats(_find(entries, "opto")).contains("Small Ring 14 damage") and NpcEncyclopedia.stats(_find(entries, "opto")).contains("Golden Armor: armor 10 for 6 s") and String(_find(entries, "opto")["intro"]).contains("C Golden Armor"), "Opto's entry lists his trained powers and keys")
+	check(["donat", "davor", "opto"].all(func(id: String) -> bool: return NpcEncyclopedia.stats(_find(entries, id)).contains("food revives him")), "Donat's, Davor's and Opto's entries say food gets them up")
+	check(NpcEncyclopedia.subgroups("Sea of Propuh").has("Skamp") and String(_find(entries, "dalibor")["intro"]).contains("official of the Old Republic") and not String(_find(entries, "dalibor")["intro"]).contains("Admin"), "Dalibor is listed under Skamp as a Republic official")
+	check(NpcEncyclopedia.stats(_find(entries, "kiwi_burrow")).contains("Level 12") and NpcEncyclopedia.stats(_find(entries, "kiwi_burrow")).contains("Reward 160"), "Burrow's stats: level 12, reward 160")
+	check(String(_find(entries, "kiwi_flaps")["intro"]).contains("from 14 damage for the first to 22"), "Flaps' entry gives his combo numbers")
 	var listed_hackers := {}
 	for entry in entries:
 		if entry["category"] == "Other hostiles" and entry["subgroup"] == "Hackers":
 			listed_hackers[entry["id"]] = true
-	for id in ["hacker", "phase_hacker", "void_hacker", "hacker_trooper", "roko", "parrot_puffa", "parrot_ruff", "parrot_luster", "donat", "fishbowl", "floppy", "fivecap", "plug", "bonbon"]:
+	for id in ["hacker", "phase_hacker", "void_hacker", "hacker_trooper", "roko", "parrot_puffa", "parrot_ruff", "parrot_luster", "kiwi_scoot", "kiwi_snoot", "kiwi_burrow", "kiwi_flaps", "julius", "donat", "fishbowl", "floppy", "fivecap", "plug", "bonbon"]:
 		check(listed_hackers.has(id), "Hacker listed under Other hostiles, Hackers: " + id)
 	check(_find(entries, "donat")["category"] == "Allies", "Donat keeps his own entry under Allies")
 	check(_find(entries, "klara_rog")["subgroup"] == "Chvarak" and _find(entries, "klara_rog")["category"] == "Cauliflower Confederation", "Klara Rog, the diplomatic ship's pilot, is listed under Chvarak")

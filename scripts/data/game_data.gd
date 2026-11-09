@@ -4,6 +4,38 @@ extends RefCounted
 ## Extra health one Life Potion gives.
 const LIFE_POTION_HEALTH := 16
 const STARTING_MAX_HEALTH := 20
+
+## Glitching (the Art of Glitching), the hacker way of slipping out of the moment.
+## A glitcher has a meter that refills over time; each move costs part of it.
+## Evade: a short phase in which no hit lands and other bodies pass through.
+## Combo: several strikes in a row, quicker than ordinary attacks, each sword
+## strike harder than the one before (combo_growth more per strike); with a bow,
+## several arrows in a row. Dash is Donat's own: a fast burst in the direction
+## he moves, unhurt while it lasts. GLITCH_LEVELS lists what each level of the
+## skill gives; level 1 is what Donat teaches on the Lasta. Later levels (phasing
+## through walls, seeing through objects) are added as new entries.
+const GLITCH := {
+	"meter_max": 100.0,
+	"refill_per_second": 16.0,
+	"evade_cost": 30.0,
+	"evade_seconds": 0.45,
+	"evade_speed_share": 1.35,
+	"combo_cost": 50.0,
+	"combo_hits": 3,
+	"combo_step_seconds": 0.12,
+	"combo_growth": 0.25,
+	"dash_cost": 25.0,
+	"dash_distance": 72.0,
+	"dash_speed": 330.0,
+}
+const GLITCH_LEVELS := [
+	{},
+	{"name": "Glitching I", "moves": ["evade", "combo"]},
+]
+## Davor's drills on the Lasta: more health, faster feet, quicker attacks.
+const DAVOR_DRILL_HEALTH := 20
+const DAVOR_DRILL_SPEED_SCALE := 1.2
+const DAVOR_DRILL_ATTACK_SPEED_SCALE := 1.2
 const FIELD_REGROWTH_SECONDS := 120.0
 const TRAVEL_FARE := 1000
 
@@ -32,6 +64,8 @@ const ITEMS := {
 	"greenhouse_salad": {"name": "Greenhouse Salad", "kind": "food", "buy": 8, "sell": 3, "heal": 9},
 	"dock_dumplings": {"name": "Dock Crew Dumplings", "kind": "food", "buy": 15, "sell": 6, "heal": 16},
 	"copper_pot_roast": {"name": "Copper-Pot Roast", "kind": "food", "buy": 24, "sell": 10, "heal": 26},
+	"grilled_langoustines": {"name": "Grilled Langoustines", "kind": "food", "buy": 13, "sell": 5, "heal": 15},
+	"dried_figs": {"name": "Dried Figs", "kind": "food", "buy": 4, "sell": 1, "heal": 4},
 	"life_potion": {"name": "Life Potion", "kind": "potion", "buy": 120, "sell": 40},
 	"sea_glass_cloth": {"name": "Sea-Glass Cloth", "kind": "trade", "buy": 17, "sell": 7},
 	"fishing_rod": {"name": "Fishing Rod", "kind": "tool", "buy": 65, "sell": 30},
@@ -70,8 +104,11 @@ const ITEMS := {
 	"green_tunic": {"name": "Green Villager Tunic", "kind": "clothing", "buy": 18, "color": "green"},
 	"purple_tunic": {"name": "Purple Villager Tunic", "kind": "clothing", "buy": 24, "color": "purple"},
 	"orange_tunic": {"name": "Orange Pomidor Tunic", "kind": "clothing", "buy": 30, "color": "orange"},
+	"beige_tunic": {"name": "Beige Desert Tunic", "kind": "clothing", "buy": 30, "color": "beige"},
 	"sea_glass_tunic": {"name": "Sea-Glass Tunic", "kind": "clothing", "buy": 34, "color": "sea_glass"},
 	"coral_tunic": {"name": "Coral Tunic", "kind": "clothing", "buy": 30, "color": "coral"},
+	"russet_tunic": {"name": "Russet Skamp Tunic", "kind": "clothing", "buy": 32, "color": "russet"},
+	"pine_tunic": {"name": "Pine Skamp Tunic", "kind": "clothing", "buy": 32, "color": "pine"},
 	"military_uniform": {"name": "Military Training Uniform", "kind": "clothing", "buy": 0, "sell": 0, "color": "green"},
 	"practice_mine": {"name": "Practice Mine", "kind": "training", "buy": 0, "sell": 0, "station_only": true},
 	"service_bow": {"name": "Service Bow", "kind": "weapon", "buy": 0, "sell": 0, "power": 2, "reach": 170.0, "cooldown": 0.66, "ranged": true},
@@ -237,6 +274,22 @@ const ENEMIES := {
 	"parrot_puffa": {"name": "Puffa", "level": 10, "max_health": 360, "damage": 24, "dash_damage": 30, "speed": 54.0, "reach": 26.0, "armor": 4, "attack_cooldown": 1.0, "event": "smokva_parrot_defeated", "reward": 110},
 	"parrot_luster": {"name": "Luster", "level": 11, "max_health": 420, "damage": 26, "bolt_damage": 14, "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 0.9, "event": "smokva_parrot_defeated", "reward": 140},
 	"donat_duel": {"name": "Donat", "level": 12, "max_health": 600, "damage": 28, "speed": 62.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.1, "event": "", "reward": 0},
+	# The Bordeu Kiwis in the raid on Skamp (scripts/actors/skamp_kiwi.gd). Levels rank the hackers
+	# against each other. They never die: at 0 health a Kiwi is beaten, pays its reward and runs to the
+	# ship, so there is no event. Power numbers: Snoot's peck is peck_damage a strike; Burrow's burst
+	# is burst_damage; Flaps' eggs are egg_damage plus a yolk slow, his combo eggs go from
+	# combo_damage to combo_damage_last, and glide_speed is his speed in the air.
+	"kiwi_scoot": {"name": "Scoot", "level": 10, "max_health": 340, "damage": 22, "speed": 64.0, "reach": 22.0, "armor": 3, "attack_cooldown": 0.8, "event": "", "reward": 110},
+	"kiwi_snoot": {"name": "Snoot", "level": 11, "max_health": 420, "damage": 26, "peck_damage": 9, "speed": 56.0, "reach": 34.0, "armor": 3, "attack_cooldown": 0.95, "event": "", "reward": 140},
+	"kiwi_burrow": {"name": "Burrow", "level": 12, "max_health": 460, "damage": 30, "burst_damage": 34, "speed": 50.0, "reach": 24.0, "armor": 5, "attack_cooldown": 1.25, "event": "", "reward": 160},
+	"kiwi_flaps": {"name": "Flaps", "level": 13, "max_health": 640, "damage": 28, "egg_damage": 18, "combo_damage": 14, "combo_damage_last": 22, "speed": 58.0, "glide_speed": 84.0, "reach": 26.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 200},
+	# The Snow Turtles, who board the Lasta on the flight from Skamp (scripts/actors/snow_turtle.gd).
+	"turtle_shelly": {"name": "Shelly", "level": 10, "max_health": 380, "damage": 22, "run_damage": 30, "speed": 72.0, "reach": 22.0, "armor": 3, "attack_cooldown": 0.8, "event": "", "reward": 0},
+	"turtle_carrotnose": {"name": "Mr. CarrotNose", "level": 11, "max_health": 440, "damage": 24, "snowman_cost": 30, "speed": 52.0, "reach": 24.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"turtle_fidger": {"name": "Fidger", "level": 12, "max_health": 480, "damage": 26, "spin_damage": 10, "speed": 64.0, "reach": 22.0, "armor": 4, "attack_cooldown": 0.85, "event": "", "reward": 0},
+	"turtle_sandro": {"name": "Sandro", "level": 12, "max_health": 480, "damage": 26, "speed": 60.0, "reach": 26.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"turtle_pumpoo": {"name": "Pumpoo", "level": 14, "max_health": 760, "damage": 32, "jet_damage": 20, "speed": 54.0, "reach": 28.0, "armor": 5, "attack_cooldown": 1.1, "event": "", "reward": 0},
+	"turtle_snowman": {"name": "Snowman", "level": 1, "max_health": 60, "damage": 0, "speed": 0.0, "reach": 0.0, "armor": 0, "attack_cooldown": 9.0, "event": "", "reward": 0},
 	"phase_hacker": {"name": "Phase Hacker", "level": 5, "max_health": 95, "damage": 13, "speed": 54.0, "event": "hacker_defeated", "reward": 80},
 	"finling": {"name": "Finling", "level": 2, "max_health": 14, "damage": 4, "speed": 50.0, "event": "river_monster_defeated", "reward": 6},
 	"lake_maw": {"name": "Lake Maw", "level": 3, "max_health": 42, "damage": 8, "speed": 36.0, "event": "river_monster_defeated", "reward": 16},
@@ -250,7 +303,9 @@ const ENEMIES := {
 	"collector": {"name": "Debt Collector", "level": 3, "max_health": 40, "damage": 7, "speed": 50.0, "reach": 24.0, "armor": 1, "attack_cooldown": 1.0, "event": "bandit_defeated", "reward": 10},
 	"republic_guardsman": {"name": "Republic Guardsman", "level": 6, "max_health": 60, "damage": 8, "speed": 42.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 15},
 	# Martin's men at Bavarin in Tvrdium armor, and Martin himself (scripts/actors/martin_boss.gd).
-	"republic_tvrdium_guard": {"name": "Tvrdium Guard", "level": 7, "max_health": 70, "damage": 14, "speed": 46.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 30},
+	# "tvrdium": true marks a wearer of Tvrdium armor, which sends a quarter of
+	# every melee hit back to the attacker (Enemy.take_damage).
+	"republic_tvrdium_guard": {"name": "Tvrdium Guard", "level": 7, "max_health": 70, "damage": 14, "speed": 46.0, "reach": 34.0, "armor": 5, "tvrdium": true, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 30},
 	"martin_admin": {"name": "Martin", "level": 11, "max_health": 700, "damage": 24, "sword_damage": 22, "arrow_damage": 18, "jump_damage": 24, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"yard_scavenger_sword": {"name": "Yard Scavenger", "level": 5, "max_health": 60, "damage": 9, "speed": 50.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.0, "event": "bandit_defeated", "reward": 15},
 	"yard_scavenger_spear": {"name": "Scavenger Spearman", "level": 5, "max_health": 55, "damage": 8, "speed": 46.0, "reach": 40.0, "armor": 2, "attack_cooldown": 1.2, "event": "bandit_defeated", "reward": 15},
@@ -291,6 +346,19 @@ const SHIPS := {
 	"scrap_ship": {"name": "Scrap Thieves", "art": "res://assets/art/ship_battle/scrap_ship.png", "hull": 70, "max_speed": 50.0, "accel": 30.0, "turn_rate": 1.0, "radius": 18.0,
 		"tactic": "close_in", "scrap_damage": 2, "scrap_pieces": 6, "scrap_cooldown": 2.2, "scrap_range": 140.0, "claw_damage": 8,
 		"colour": "c4784a", "beaten_text": "THEIR ENGINE IS DEAD"},
+	# The Bordeu Kiwis over Skamp: they stand off and fire green bolts, and up close Scoot's hype
+	# ring goes out as a spiral of bolts. At 0 hull their engine dies and they go down onto Skamp.
+	"kiwi_ship": {"name": "Bordeu Kiwis", "art": "res://assets/art/ship_battle/kiwi_ship.png", "hull": 140, "max_speed": 72.0, "accel": 46.0, "turn_rate": 1.9, "radius": 16.0,
+		"tactic": "standoff", "keep_distance": 140.0, "bolt_damage": 5, "bolt_cooldown": 2.4, "bolt_colour": "aaf05a", "ring_damage": 4, "ring_cooldown": 8.0,
+		"colour": "8cbf3c", "beaten_text": "THEIR ENGINE IS DEAD"},
+	# The Snow Turtles on the flight from Skamp: they fly beside the Lasta, throw snowballs, and hook
+	# her from their left side after a red warning strip. They can't lose and won't let her be
+	# lost: at their board share, or when her hull is low, the hook catches from point blank.
+	"turtle_ship": {"name": "Snow Turtles", "art": "res://assets/art/ship_battle/turtle_ship.png", "hull": 130, "max_speed": 76.0, "accel": 48.0, "turn_rate": 1.9, "radius": 18.0,
+		"tactic": "alongside", "keep_distance": 90.0, "bolt_damage": 3, "bolt_cooldown": 2.2, "bolt_colour": "eaf6fc",
+		"harpoon_first": 14.0, "harpoon_cooldown": 6.0, "harpoon_range": 140.0, "harpoon_speed": 150.0, "hook_side": true, "hook_warn": 1.0,
+		"board_share": 0.25, "board_result": "harpooned", "hook_player_share": 0.3,
+		"colour": "68b4d8", "beaten_text": "HOOKED", "harpoon_text": "HOOKED"},
 	"hacker_ship": {"name": "Hackers", "art": "res://assets/art/ship_battle/hacker_ship.png", "hull": 160, "max_speed": 84.0, "accel": 52.0, "turn_rate": 1.9, "radius": 17.0,
 		"tactic": "standoff", "keep_distance": 170.0, "close_in_after": 75.0, "bolt_damage": 4, "bolt_cooldown": 3.0, "bolt_colour": "5fd6d3",
 		"harpoon_first": 22.0, "harpoon_cooldown": 8.0, "harpoon_range": 160.0, "harpoon_speed": 130.0, "board_share": 0.35,

@@ -1,51 +1,365 @@
 class_name DonatFighter
 extends RaidSoldier
 
-## Donat in the fight with the Purple Parrots. His strike is a slash that hits
-## every enemy within SLASH_REACH in the half circle in front of him
-## (scripts/actors/slash_arc.gd), not only the one he aimed at.
+## Donat as an ally: in the fight with the Purple Parrots on Smokva, in the
+## travelling party after Bavarin (TravelParty) and on Bavarin. His strike is a
+## slash that hits every enemy within SLASH_REACH in the half circle in front
+## of him (scripts/actors/slash_arc.gd), not only the one he aimed at.
 ##
-## While the player and Donat have switched bodies (scripts/world/smokva_world.gd)
-## the player moves this body with the movement keys and slashes with the
-## attack key, and his own fighting AI is off.
+## He knows the Art of Glitching, with three powers that each cost from his
+## glitch meter (glitch_meter, up to GameData.GLITCH.meter_max), which refills
+## at refill_per_second all the time, also while the player is in his body:
+##
+## - Evade (glitch_evade): for evade_seconds no hit lands on him, other bodies
+##   pass through him, he moves evade_speed_share times faster and his sprite
+##   glitches (GlitchFx.phase).
+## - Combo (glitch_combo): combo_hits slashes combo_step_seconds apart; slash i
+##   (counting from 0) does 1 + combo_growth * i times his strike damage.
+## - Dash (glitch_dash): a burst at dash_speed over at most dash_distance in the
+##   direction he moves, or faces when standing. It stops at the first wall or
+##   ground he cannot stand on, he takes no damage while it lasts, and it leaves
+##   fading cyan copies behind (GlitchFx.afterimage).
+##
+## While the player is in this body (RaidSoldier.controlled) they move it with
+## the movement keys, slash with the attack key and call the three powers
+## through the keys the player script routes to them; his own fighting AI is
+## off. Otherwise his AI uses the powers on its own:
+##
+## - Evade: he reads attacks before they land. Every frame he asks the enemies
+##   near him how long until their hit on him lands (Enemy.seconds_until_hit:
+##   a close attack in its red wind-up, Puffa's dash on its line) and works out
+##   when hostile arrows and bolts on a course at him will arrive. When a hit is
+##   AI_EVADE_LEAD seconds away he evades, breaking off a combo if he is in one.
+##   He does not evade at random, and a hit he did not see coming lands.
+## - Combo and dash cost meter only when enough stays for an evade
+##   (AI_EVADE_RESERVE) while enemies are near, and never more often than once
+##   per AI_POWER_PAUSE: a combo instead of a plain slash half the time, and a
+##   dash at an enemy farther than AI_DASH_DISTANCE in attack and hunt orders,
+##   or after the leader when he falls more than AI_CATCH_UP_DISTANCE behind in
+##   follow.
 
 const SLASH_REACH := 34.0
+## How often the AI picks a combo over a plain slash when it can pay for one.
+const AI_COMBO_CHANCE := 0.5
+## The AI evades when a hit it can see coming is this many seconds away: late
+## enough that the attacker is committed, early enough to be phasing when it
+## lands (evade_seconds is 0.45).
+const AI_EVADE_LEAD := 0.12
+## Enemies farther than this are not watched for hits.
+const AI_THREAT_SIGHT := 140.0
+## A hostile arrow or bolt counts as on course when it will pass this close.
+const AI_ARROW_MISS := 8.0
+## While enemies are within AI_THREAT_SIGHT the AI keeps this share of an
+## evade's cost (1.0 = one whole evade) in the meter after a combo or a dash.
+const AI_EVADE_RESERVE := 1.0
+## In attack and hunt orders the AI dashes at an enemy farther than this.
+const AI_DASH_DISTANCE := 90.0
+## Enemies farther than this are walked to, not dashed at.
+const AI_DASH_SIGHT := 200.0
+## In follow the AI dashes after the leader when farther than this from them.
+const AI_CATCH_UP_DISTANCE := 110.0
+## Seconds after one AI power before the AI uses another (a random share of it
+## is added, so he does not glitch on a fixed beat).
+const AI_POWER_PAUSE := 1.2
+## Seconds between afterimages during a dash.
+const AFTERIMAGE_SECONDS := 0.03
 
-## True while the player is in this body.
-var controlled := false
+var glitch_meter: float = float(GameData.GLITCH["meter_max"])
 var _left_first := true
+var _evade_left := 0.0
+## The speed before an evade raised it; restored when the evade ends.
+var _evade_base_speed := 0.0
+## Slashes of the current combo already made, and how many it has in all.
+var _combo_done := 0
+var _combo_total := 0
+var _combo_wait := 0.0
+var _dash_direction := Vector2.ZERO
+var _dash_left := 0.0
+var _afterimage_wait := 0.0
+var _ai_pause := 0.0
+var _rng := RandomNumberGenerator.new()
+
+func _ready() -> void:
+	super._ready()
+	_rng.randomize()
+	# 320 on his own, 160 with the player in his body: his strength is his powers.
+	halve_when_controlled = true
+
+func glitch_meter_max() -> float:
+	return float(GameData.GLITCH["meter_max"])
+
+func evading() -> bool:
+	return _evade_left > 0.0
+
+func comboing() -> bool:
+	return _combo_total > 0
+
+func dashing() -> bool:
+	return _dash_left > 0.0
+
+## True while any of the three powers is running.
+func glitching() -> bool:
+	return evading() or comboing() or dashing()
+
+func _can_glitch(cost: float) -> bool:
+	return not down and not returning and not leaping() and not glitching() and glitch_meter >= cost
+
+## Starts an evade. False when he is down, busy with a power or short of meter.
+func glitch_evade() -> bool:
+	var cost := float(GameData.GLITCH["evade_cost"])
+	if not _can_glitch(cost):
+		return false
+	glitch_meter -= cost
+	_evade_left = float(GameData.GLITCH["evade_seconds"])
+	_evade_base_speed = speed
+	speed *= float(GameData.GLITCH["evade_speed_share"])
+	# Nobody collides with him while he phases; walls and water still stop him.
+	collision_layer = 0
+	GlitchFx.phase(self, _sprite, _evade_left)
+	return true
+
+## Starts a combo in the direction he faces. False when he is down, busy with
+## a power or short of meter.
+func glitch_combo() -> bool:
+	var cost := float(GameData.GLITCH["combo_cost"])
+	if not _can_glitch(cost):
+		return false
+	glitch_meter -= cost
+	_combo_total = int(GameData.GLITCH["combo_hits"])
+	_combo_done = 0
+	_combo_wait = 0.0
+	_combo_slash()
+	return true
+
+## Starts a dash along the movement keys while the player is in this body,
+## otherwise along `facing`. False when he is down, busy with a power, short
+## of meter, or a wall stands right in front of him.
+func glitch_dash() -> bool:
+	var direction := facing
+	if controlled:
+		var movement := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if movement.length_squared() > 0.01:
+			direction = movement
+	return _dash_toward(direction, float(GameData.GLITCH["dash_distance"]))
+
+func _dash_toward(direction: Vector2, length: float) -> bool:
+	var cost := float(GameData.GLITCH["dash_cost"])
+	if direction.length_squared() < 0.0001 or not _can_glitch(cost):
+		return false
+	direction = direction.normalized()
+	var room := _dash_room(direction, minf(length, float(GameData.GLITCH["dash_distance"])))
+	if room < 4.0:
+		return false
+	glitch_meter -= cost
+	facing = direction
+	_dash_direction = direction
+	_dash_left = room
+	_afterimage_wait = 0.0
+	velocity = Vector2.ZERO
+	return true
+
+## How far along `direction`, up to `length`, the ground can be stood on. When
+## he already stands off the walk grid (at its edge) only walls stop the dash.
+func _dash_room(direction: Vector2, length: float) -> float:
+	if _world == null or _world.tiled_loader == null:
+		return length
+	var ground := _world.tiled_loader
+	if not ground.is_walkable_position(global_position):
+		return length
+	var distance := 0.0
+	while distance < length:
+		var next := minf(distance + 4.0, length)
+		if not ground.is_walkable_position(global_position + direction * next):
+			return distance
+		distance = next
+	return length
+
+func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
+	if evading() or dashing():
+		return
+	super.take_damage(amount, source_position)
+	if down:
+		cancel_glitch()
+
+## Puts the soldier down without a hit, as when a save stored them downed.
+func knock_down() -> void:
+	cancel_glitch()
+	super.knock_down()
+
+## Ends any power at once, as when he goes down.
+func cancel_glitch() -> void:
+	if evading():
+		_end_evade()
+	_combo_total = 0
+	_combo_done = 0
+	_dash_left = 0.0
+	# The effect leaves the tree first, so an evade in the same frame starts a
+	# fresh one (GlitchFx.phase would otherwise find this one, which is only
+	# queued for deletion, and extend it).
+	for child in get_children():
+		if child is GlitchFx:
+			remove_child(child)
+			child._finish()
+
+func _end_evade() -> void:
+	_evade_left = 0.0
+	speed = _evade_base_speed
+	if not down:
+		collision_layer = 4 | 64
+
+func _physics_process(delta: float) -> void:
+	var meter_max := glitch_meter_max()
+	glitch_meter = minf(meter_max, glitch_meter + float(GameData.GLITCH["refill_per_second"]) * delta)
+	_ai_pause = maxf(0.0, _ai_pause - delta)
+	if evading():
+		_evade_left -= delta
+		if _evade_left <= 0.0:
+			_end_evade()
+	if comboing():
+		_combo_wait -= delta
+		if _combo_wait <= 0.0:
+			_combo_slash()
+	if dashing():
+		z_index = 100 + int(global_position.y)
+		_step_dash(delta)
+		return
+	if not controlled and charmed_left <= 0.0:
+		_ai_read_threats()
+		_ai_dash()
+		if dashing():
+			return
+	super._physics_process(delta)
+
+func _step_dash(delta: float) -> void:
+	_afterimage_wait -= delta
+	if _afterimage_wait <= 0.0:
+		_afterimage_wait = AFTERIMAGE_SECONDS
+		GlitchFx.afterimage(_sprite)
+	var step := minf(float(GameData.GLITCH["dash_speed"]) * delta, _dash_left)
+	_dash_left -= step
+	var collision := move_and_collide(_dash_direction * step)
+	if collision != null or _dash_left <= 0.0:
+		_dash_left = 0.0
+		velocity = Vector2.ZERO
+		# The walking path was planned from where he started.
+		_path_goal = Vector2.INF
+
+## Seconds until the next hit he can see coming lands on him, INF if none.
+func seconds_to_next_hit() -> float:
+	var soonest := INF
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if node is Enemy and node != self and (node as Enemy).health > 0 and global_position.distance_to((node as Node2D).global_position) <= AI_THREAT_SIGHT:
+			soonest = minf(soonest, (node as Enemy).seconds_until_hit(self))
+	if get_parent() != null:
+		for node in get_parent().get_children():
+			if node is Projectile and not (node as Projectile).from_player:
+				soonest = minf(soonest, _arrow_arrival(node as Projectile))
+	return soonest
+
+## When `arrow` reaches him, or INF if it will pass him by or fall short.
+func _arrow_arrival(arrow: Projectile) -> float:
+	# Arrows fly at about chest height; his feet are 3 px below where they aim.
+	var offset := global_position + Vector2(0, -4) - arrow.global_position
+	var along := offset.dot(arrow.direction)
+	if along < 0.0 or along > arrow.max_distance - arrow._travelled + 4.0:
+		return INF
+	if absf(offset.dot(arrow.direction.orthogonal())) > AI_ARROW_MISS:
+		return INF
+	return along / maxf(1.0, arrow.speed)
+
+## Evades a hit that is about to land, if he can pay for it. A combo under way
+## is broken off for it; a dash already makes him untouchable.
+func _ai_read_threats() -> void:
+	if down or returning or leaping() or evading() or dashing():
+		return
+	var cost := float(GameData.GLITCH["evade_cost"])
+	if glitch_meter < cost or seconds_to_next_hit() > AI_EVADE_LEAD:
+		return
+	if comboing():
+		_combo_total = 0
+		_combo_done = 0
+		_cooldown = strike_cooldown
+	glitch_evade()
+
+## True when the AI may spend `cost` and still keep enough for an evade while
+## enemies are near.
+func _ai_can_spend(cost: float) -> bool:
+	var reserve := 0.0
+	if _world != null and _world.nearest_hostile(global_position, AI_THREAT_SIGHT) != null:
+		reserve = float(GameData.GLITCH["evade_cost"]) * AI_EVADE_RESERVE
+	return glitch_meter - cost >= reserve
+
+## The AI's dash: at a far enemy in attack and hunt orders, after the leader in follow.
+func _ai_dash() -> void:
+	if _ai_pause > 0.0 or down or returning or leaping() or not fights or _world == null or _world.player == null:
+		return
+	if not _ai_can_spend(float(GameData.GLITCH["dash_cost"])):
+		return
+	var goal := Vector2.INF
+	var stop_short := 0.0
+	if order in ["attack", "hunt"]:
+		var target := _choose_target(_reach())
+		if target != null:
+			var distance := global_position.distance_to(target.global_position)
+			if distance > AI_DASH_DISTANCE and distance <= AI_DASH_SIGHT:
+				goal = target.global_position
+				# Land at the edge of his reach, not on top of the enemy.
+				stop_short = _reach() * 0.7
+	elif order == "follow":
+		var leader := _world.party_leader()
+		if leader != null and global_position.distance_to(leader.global_position) > AI_CATCH_UP_DISTANCE:
+			goal = leader.global_position + FOLLOW_SLOTS[slot % FOLLOW_SLOTS.size()]
+	if not goal.is_finite() or not _clear_line(goal):
+		return
+	if _dash_toward(goal - global_position, global_position.distance_to(goal) - stop_short):
+		_ai_paused()
+
+## True when no wall or water lies on the straight line to `point`.
+func _clear_line(point: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(global_position + Vector2(0, -3), point + Vector2(0, -3), collision_mask, [get_rid()])
+	return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+
+func _ai_paused() -> void:
+	_ai_pause = AI_POWER_PAUSE * _rng.randf_range(1.0, 1.6)
 
 func _reach() -> float:
 	return SLASH_REACH
 
-func _physics_process(delta: float) -> void:
-	if not controlled:
-		super._physics_process(delta)
-		return
-	z_index = 100 + int(global_position.y)
-	_cooldown = maxf(0.0, _cooldown - delta)
-	velocity = Vector2.ZERO
-	if down:
-		if _get_up_left > 0.0:
-			_get_up_left -= delta
-			if _get_up_left <= 0.0:
-				get_up()
-		return
-	if _world == null or _world.player == null or _world.player.ui_is_open() or get_tree().paused:
-		return
-	var movement := Input.get_vector("move_left", "move_right", "move_up", "move_down")
-	if movement.length_squared() > 0.01:
-		facing = movement.normalized()
-	velocity = movement * speed
-	move_and_slide()
-
 func _strike(_target: Node2D) -> void:
-	if _cooldown > 0.0 or down:
+	if _cooldown > 0.0 or down or comboing():
+		return
+	if not controlled and _target != null and _ai_pause <= 0.0 and _ai_can_spend(float(GameData.GLITCH["combo_cost"])) and _rng.randf() < AI_COMBO_CHANCE and glitch_combo():
+		_ai_paused()
 		return
 	_cooldown = strike_cooldown
+	_slash(_strike_damage())
+
+func _strike_damage() -> int:
+	return strike_damage if strike_damage > 0 else 10
+
+## One slash of the combo; the last one starts the ordinary strike cooldown.
+func _combo_slash() -> void:
+	if down:
+		_combo_total = 0
+		return
+	if not controlled and _world != null:
+		# His AI turns to the nearest enemy in reach between the slashes.
+		var enemy := _world.nearest_hostile(global_position, SLASH_REACH + 6.0)
+		if enemy != null:
+			facing = (enemy.global_position - global_position).normalized()
+	var share := 1.0 + float(GameData.GLITCH["combo_growth"]) * _combo_done
+	_slash(int(round(_strike_damage() * share)))
+	_combo_done += 1
+	_combo_wait = float(GameData.GLITCH["combo_step_seconds"])
+	if _combo_done >= _combo_total:
+		_combo_total = 0
+		_combo_done = 0
+		_cooldown = strike_cooldown
+
+func _slash(damage: int) -> void:
 	var at := global_position
 	SlashArc.swing(get_parent(), at, facing, SLASH_REACH, _left_first)
 	_left_first = not _left_first
 	for node in get_tree().get_nodes_in_group("damageable"):
 		if node is Enemy and node.visible and not node.is_queued_for_deletion() and SlashArc.hits(at, facing, SLASH_REACH, (node as Node2D).global_position):
-			node.take_damage(strike_damage, at)
+			node.take_damage(damage, at)

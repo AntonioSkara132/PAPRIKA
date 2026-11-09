@@ -3,7 +3,7 @@
   "version": "1.10",
   "name": "smokva_objects",
   "tilewidth": 960,
-  "tileheight": 1264,
+  "tileheight": 3516,
   "tilecount": 1,
   "columns": 0,
   "tiles": [
@@ -11,7 +11,7 @@
       "id": 0,
       "image": "../assets/art/smokva/ground.png",
       "imagewidth": 480,
-      "imageheight": 632
+      "imageheight": 1758
     }
   ]
 }

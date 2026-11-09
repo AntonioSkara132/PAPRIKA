@@ -362,6 +362,70 @@ func _run() -> void:
 	check(battle.state == "lost" and battle.end_banner() == "THEY'RE COMING ALONGSIDE", "The diplomatic ship's lost banner comes from its ship data")
 	await _capture(battle, "ship_battle_council_lost")
 
+	# The Snow Turtles: a warning strip, then the hook from their left side.
+	battle = _new_battle("turtle_ship")
+	await get_tree().process_frame
+	check(battle.enemy.display_name == "Snow Turtles" and battle.current_tactic() == "alongside", "The Turtles fly alongside")
+	_hold(battle, Vector2(500, 300), 0.0, Vector2(500, 390), 0.0)
+	_freeze_enemy(battle)
+	battle.harpoon_wait = 0.0
+	_step(battle, STEP)
+	check(battle.hook_warning > 0.0 and battle.harpoon.is_empty(), "The red strip shows before the hook flies")
+	await _capture(battle, "ship_battle_turtle_strip", 0.5)
+	_step(battle, 0.6)
+	check(not battle.harpoon.is_empty() or battle.state == "harpooned", "The hook flies after the warning")
+	_step(battle, 1.0)
+	check(battle.state == "harpooned" and battle.end_banner() == "HOOKED", "Staying in the strip, the Lasta is hooked: HOOKED")
+	await _capture(battle, "ship_battle_turtle_hooked", 0.8)
+
+	# Steering out of the strip makes the hook miss.
+	battle = _new_battle("turtle_ship")
+	await get_tree().process_frame
+	_hold(battle, Vector2(500, 300), 0.0, Vector2(500, 390), 0.0)
+	_freeze_enemy(battle)
+	battle.harpoon_wait = 0.0
+	_step(battle, STEP)
+	battle.player.position = Vector2(700, 300)
+	_step(battle, 3.0)
+	check(battle.state == "fight" and battle._said.has("harpoon_miss"), "Out of the strip, the hook misses and the fight goes on")
+
+	# Off their nose there is no hook: it only flies from the left side.
+	battle = _new_battle("turtle_ship")
+	await get_tree().process_frame
+	_hold(battle, Vector2(600, 300), 0.0, Vector2(500, 300), 0.0)
+	_freeze_enemy(battle)
+	battle.harpoon_wait = 0.0
+	_step(battle, STEP)
+	check(battle.hook_warning == 0.0, "No hook while the Lasta is off their nose")
+
+	# The battle can't be lost: low on hull, the Lasta is hooked from point blank.
+	battle = _new_battle("turtle_ship")
+	await get_tree().process_frame
+	battle.lines["point_blank"] = [["Pumpoo", "Point blank!"]]
+	battle._damage(battle.player, 60)
+	check(battle.state == "fight", "Above the hook share the fight goes on")
+	battle._damage(battle.player, 1000)
+	check(battle.state == "harpooned" and battle.player.hull >= 1 and battle._said.has("point_blank"), "Low on hull, the Lasta is hooked from point blank, not lost")
+	# Nor can the Turtles: at their board share the hook catches anyway.
+	battle = _new_battle("turtle_ship")
+	await get_tree().process_frame
+	battle._damage(battle.enemy, 1000)
+	check(battle.state == "harpooned" and battle.enemy.hull >= 1 and not battle.enemy_disabled, "At their board share the Turtles hook the Lasta from point blank")
+	var apart := battle.player.position.distance_to(battle.enemy.position)
+	_step(battle, 1.0)
+	check(battle.player.position.distance_to(battle.enemy.position) < apart - 20.0, "The hooked ships are pulled together")
+
+	# They keep beside the Lasta.
+	battle = _new_battle("turtle_ship")
+	await get_tree().process_frame
+	_hold(battle, Vector2(500, 500), 0.0, Vector2(900, 300), PI)
+	battle.player.speed = 30.0
+	battle.harpoon_wait = 100.0
+	battle.bolt_wait = 100.0
+	_step(battle, 8.0)
+	var beside := battle.player.position + battle.player.side_direction("right") * 90.0
+	check(battle.enemy.position.distance_to(beside) < 70.0, "The Turtles come up beside the Lasta's right side (%.0f off)" % battle.enemy.position.distance_to(beside))
+
 	# Pausing.
 	battle = _new_battle()
 	await get_tree().process_frame

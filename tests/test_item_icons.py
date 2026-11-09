@@ -24,7 +24,7 @@ class ItemIconTests(unittest.TestCase):
 
     def test_explicit_mapping_covers_every_item_and_basic_arrow(self):
         expected = self.registered | {"basic_arrow", "bronze_arrow", "iron_arrow"}
-        self.assertEqual(len(expected), 68)
+        self.assertEqual(len(expected), 73)
         self.assertEqual(set(art.ITEM_IDS), expected)
         self.assertEqual(set(self.paths), expected)
         self.assertIn('static func icon_path(item_id: String) -> String:',
@@ -71,7 +71,7 @@ class ItemIconTests(unittest.TestCase):
             ("basic_arrow", "bronze_arrow", "iron_arrow", "banishing_arrow"),
             ("wood_sword", "bronze_sword", "iron_sword", "tvrdium_sword"),
             ("red_tunic", "blue_tunic", "green_tunic", "purple_tunic",
-             "orange_tunic", "sea_glass_tunic", "coral_tunic"),
+             "orange_tunic", "sea_glass_tunic", "coral_tunic", "beige_tunic"),
             ("practice_mine", "field_mine"),
         ):
             pictures = []

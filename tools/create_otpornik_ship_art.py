@@ -31,6 +31,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 CONCEPT_OUT = ROOT / "art/concepts/otpornik_ship_concept.png"
+DECK_CONCEPT_OUT = ROOT / "art/concepts/lasta_roof_concept.png"
 ASSETS = ROOT / "assets/art/otpornik"
 FONT = ImageFont.load_default()
 
@@ -72,6 +73,8 @@ SCORCH = (58, 52, 56)
 CONCRETE = (150, 154, 158)
 CONCRETE_2 = (138, 142, 148)
 YELLOW = (236, 192, 56)
+# extra north-south depth of the top deck (half-size pixels) over its first 112 px
+DECK_DEPTH = 48
 
 
 def canvas(w, h, fill=(0, 0, 0, 0)):
@@ -402,39 +405,47 @@ def ship_exterior():
 
 # ---------- the three floors ----------
 
-def top_deck():
-    """Flat top of the hull, planked, iron railing round the edge."""
+def top_deck(apron=True):
+    """Flat top of the hull, planked, iron railing round the edge.
+
+    The railing is DECK_DEPTH px further apart north to south than in the first version
+    (98 px between the rails), so there is open deck for fights and spars. With `apron`
+    the port's concrete shows past the hull edges (the Lasta parked in Otpornik); without
+    it, stars (in flight, or parked on Smokva's rock)."""
     rng = random.Random(31)
-    w, h = 288, 112
+    dy = DECK_DEPTH
+    mid = 56 + dy // 2
+    w, h = 288, 112 + dy
     img, d = canvas(w, h, SPACE + (255,))
-    # the port apron far below, seen past the hull edges
-    for y in range(0, h, 16):
-        for x in range(0, w, 16):
-            d.rectangle((x, y, x + 15, y + 15), fill=CONCRETE if (x // 16 + y // 16) % 2 else CONCRETE_2)
-    d.line((0, 100, w, 96), fill=YELLOW, width=2)
-    hull = [(8, 22), (230, 22), (262, 36), (280, 56), (262, 76), (230, 92), (8, 92)]
-    d.polygon([(x + 2, y + 6) for x, y in hull], fill=(60, 56, 70))
+    if apron:
+        for y in range(0, h, 16):
+            for x in range(0, w, 16):
+                d.rectangle((x, y, x + 15, y + 15), fill=CONCRETE if (x // 16 + y // 16) % 2 else CONCRETE_2)
+        d.line((0, 100 + dy, w, 96 + dy), fill=YELLOW, width=2)
+    else:
+        for _ in range(90):
+            d.point((rng.randrange(w), rng.randrange(h)), fill=rng.choice((STAR, GLOW, (120, 110, 170))))
+    hull = [(8, 22), (230, 22), (262, 36), (280, mid), (262, 76 + dy), (230, 92 + dy), (8, 92 + dy)]
+    if apron:
+        d.polygon([(x + 2, y + 6) for x, y in hull], fill=(60, 56, 70))
     d.polygon(hull, fill=HULL, outline=INK)
     plated_wall(d, rng, (10, 24, 228, 32))
-    plated_wall(d, rng, (10, 82, 228, 90))
+    plated_wall(d, rng, (10, 82 + dy, 228, 90 + dy))
     d.polygon(hull, outline=INK)
-    planks(d, rng, (16, 32, 226, 82))
+    planks(d, rng, (16, 32, 226, 82 + dy))
     # the nose top: plated, a dome over the control room
-    d.polygon([(228, 26), (258, 38), (274, 56), (258, 74), (228, 88)], fill=HULL_LIGHT, outline=INK)
-    d.ellipse((234, 42, 262, 70), fill=GLASS, outline=INK)
-    d.arc((238, 46, 258, 66), 200, 260, fill=GLASS_LIGHT, width=2)
+    d.polygon([(228, 26), (258, 38), (274, mid), (258, 74 + dy), (228, 88 + dy)], fill=HULL_LIGHT, outline=INK)
+    d.ellipse((234, mid - 14, 262, mid + 14), fill=GLASS, outline=INK)
+    d.arc((238, mid - 10, 258, mid + 10), 200, 260, fill=GLASS_LIGHT, width=2)
     # stern: four square exhaust stacks over the drive
     for i in range(4):
-        y = 30 + i * 13
+        y = mid - 26 + i * 13
         d.rectangle((2, y, 14, y + 10), fill=IRON, outline=INK)
         d.rectangle((4, y + 2, 12, y + 8), fill=SCORCH)
-    d.polygon([(16, 32), (40, 32), (30, 82), (16, 82)], fill=(96, 72, 56))
-    # railing round the deck, open at the nose dome and the stern stacks
-    railing_h(d, 16, 226, 32)
-    railing_h(d, 16, 226, 82)
-    railing_v(d, 18, 34, 80)
-    railing_v(d, 226, 34, 44)
-    railing_v(d, 226, 70, 80)
+    d.polygon([(16, 32), (40, 32), (30, 82 + dy), (16, 82 + dy)], fill=(96, 72, 56))
+    # tie-down rings for the cargo and the tarp
+    for x, y in ((24, 96), (66, 96), (66, 126), (24, 126), (192, 104), (220, 104)):
+        d.ellipse((x - 2, y - 2, x + 2, y + 2), outline=IRON_LIGHT)
     # hatch down to the upper floor, with a warning sign
     hatch(d, 120, 50)
     d.rectangle((132, 40, 160, 46), fill=YELLOW, outline=INK)
@@ -445,28 +456,48 @@ def top_deck():
     d.rectangle((85, 22, 91, 26), fill=RED, outline=INK)
     d.line((88, 26, 40, 36), fill=IRON_LIGHT)
     d.line((88, 26, 140, 34), fill=IRON_LIGHT)
-    # bench, coiled cable, a telescope, crates lashed down, a pot plant
-    d.rectangle((180, 70, 206, 76), fill=WOOD_DARK, outline=INK)
-    d.rectangle((182, 66, 204, 70), fill=WOOD_LIGHT, outline=INK)
-    d.ellipse((50, 64, 62, 74), outline=IRON_LIGHT, width=2)
-    d.ellipse((53, 67, 59, 71), outline=IRON)
+    # a telescope on its tripod and a coil of rope by the north rail
     d.line((196, 50, 210, 38), fill=BRASS, width=3)
     d.line((196, 50, 192, 58), fill=IRON)
     d.line((196, 50, 200, 58), fill=IRON)
-    crate(d, 150, 66)
-    crate(d, 162, 68, 10, 8, (140, 100, 70))
-    d.line((148, 70, 174, 70), fill=(196, 170, 110))
-    d.rectangle((210, 70, 216, 76), fill=COPPER, outline=INK)
-    d.ellipse((208, 64, 218, 71), fill=GREEN, outline=INK)
-    # wear: burnt planks, a missing board, an oil stain
-    stains(d, rng, (40, 40, 200, 76), 6, (OIL, (96, 70, 52)), (3, 8))
+    for r in (8, 6, 4):
+        d.ellipse((172 - r, 52 - r * 3 // 4, 172 + r, 52 + r * 3 // 4), outline=(196, 170, 110), width=2)
+    d.line((180, 52, 186, 46), fill=(196, 170, 110))
+    # cargo roped down at the stern: crates and a barrel under crossed ropes
+    crate(d, 28, 100, 14, 12)
+    crate(d, 44, 104, 12, 10, (140, 100, 70))
+    crate(d, 30, 114, 12, 8, (110, 80, 60))
+    barrel(d, 48, 114)
+    for p0, p1 in (((24, 96), (66, 126)), ((66, 96), (24, 126))):
+        d.line(p0 + p1, fill=(196, 170, 110))
+    # a tarp over spare planks, roped to two rings
+    d.polygon([(194, 108), (218, 106), (220, 122), (196, 124)], fill=(110, 120, 80), outline=INK)
+    d.line((196, 112, 218, 110), fill=(84, 96, 60))
+    d.line((192, 104, 206, 116, 220, 104), fill=(196, 170, 110))
+    # a bench by the south rail with a pot plant beside it
+    d.rectangle((120, 118, 146, 124), fill=WOOD_DARK, outline=INK)
+    d.rectangle((122, 114, 144, 118), fill=WOOD_LIGHT, outline=INK)
+    d.rectangle((152, 118, 158, 124), fill=COPPER, outline=INK)
+    d.ellipse((150, 112, 160, 119), fill=GREEN, outline=INK)
+    # wear: burnt planks, a missing board, oil stains
+    # small dark-wood stains, kept below the hatch, sign and telescope row
+    stains(d, rng, (44, 64, 184, 100), 5, ((96, 70, 52), (84, 62, 46)), (2, 4))
     d.rectangle((70, 54, 82, 58), fill=INK)
     d.line((70, 56, 82, 56), fill=IRON)
+    # railing round the deck, open at the nose dome and the stern stacks
+    railing_h(d, 16, 226, 32)
+    railing_h(d, 16, 226, 82 + dy)
+    railing_v(d, 18, 34, 80 + dy)
+    railing_v(d, 226, 34, mid - 12)
+    railing_v(d, 226, mid + 14, 80 + dy)
     return img, {
-        # A step inside the railing (y 32 and 82, x 18), so nobody stands on the fence.
-        "walk": (28, 44, 212, 68),
-        "blocked": [(84, 36, 93, 47), (110, 42, 130, 57), (148, 64, 175, 78), (178, 64, 220, 78), (190, 38, 212, 58), (68, 52, 84, 60)],
-        "hatch": (120, 62), "ladder": (150, 46), "mast": (88, 48),
+        # A step inside the railing (y 32 and 130, x 18), so nobody stands on the fence.
+        "walk": (28, 44, 212, 68 + dy),
+        "blocked": [(84, 36, 93, 47), (110, 42, 130, 57), (162, 44, 182, 60), (190, 38, 212, 58), (68, 52, 84, 60),
+                    (24, 96, 66, 126), (190, 102, 222, 126), (118, 112, 160, 126)],
+        "hatch": (120, 62), "ladder": (150, 46), "mast": (88, 50),
+        "dummy": (100, 88), "davor": (148, 86), "donat": (172, 92),
+        "ring_0": (40, 56), "ring_1": (82, 112), "ring_2": (200, 66), "ring_3": (176, 112), "ring_4": (124, 98),
     }
 
 
@@ -645,7 +676,43 @@ def lower_floor():
         "blocked": [(14, 36, 58, 66), (14, 78, 60, 98), (60, 34, 68, 60), (72, 30, 106, 50), (108, 30, 142, 50),
                     (144, 34, 178, 96), (124, 80, 146, 96), (68, 82, 106, 100), (120, 36, 142, 57), (102, 70, 113, 80), (84, 72, 94, 82)],
         "stairs": (131, 62), "bunk": (90, 58), "captain_bed": (138, 72), "store": (40, 72),
+        "locker": (76, 76),  # in front of the row of lockers
     }
+
+
+def build_deck_concept():
+    """Sheet for approval: the deeper top deck, parked and in flight, and its floor plan."""
+    parked, info = top_deck()
+    flying, _ = top_deck(apron=False)
+    s = 2
+    sheet = Image.new("RGBA", (1240, 790), (40, 34, 58, 255))
+    d = ImageDraw.Draw(sheet)
+
+    def panel(img, x, y, title, note, scale=s):
+        sheet.alpha_composite(img.resize((img.width * scale, img.height * scale), Image.NEAREST), (x, y + 18))
+        d.rectangle((x, y, x + int(d.textlength(title, font=FONT)) + 8, y + 13), fill=YELLOW, outline=INK)
+        d.text((x + 4, y + 1), title, font=FONT, fill=INK)
+        d.text((x, y + 22 + img.height * scale), note, font=FONT, fill=CREAM)
+
+    panel(parked, 24, 16, "TOP DECK - PARKED IN OTPORNIK",
+          f"Planks, railing all round ({82 + DECK_DEPTH - 32} px between the rails). Hatch with SEAL sign, mast light,\n"
+          "telescope, rope coil, cargo and a tarp roped down, bench and pot plant.")
+    panel(flying, 640, 16, "TOP DECK - IN FLIGHT / ON SMOKVA", "The same deck with stars round the hull.")
+    plan = flying.copy()
+    pd = ImageDraw.Draw(plan, "RGBA")
+    pd.rectangle(info["walk"], outline=(90, 230, 110, 255))
+    for box in info["blocked"]:
+        pd.rectangle(box, fill=(230, 60, 60, 90), outline=(230, 60, 60, 255))
+    plan_big = plan.resize((plan.width * s, plan.height * s), Image.NEAREST)
+    bd = ImageDraw.Draw(plan_big)
+    for name, value in info.items():
+        if name in ("walk", "blocked"):
+            continue
+        x, y = value[0] * s, value[1] * s
+        bd.ellipse((x - 3, y - 3, x + 3, y + 3), fill=YELLOW, outline=INK)
+        bd.text((x + 5, y - 6), name, font=FONT, fill=CREAM)
+    panel(plan_big, 24, 400, "FLOOR PLAN", "Green: walkable area. Red: blocked. Yellow: points.", scale=1)
+    return sheet
 
 
 def build_concept():
@@ -655,7 +722,9 @@ def build_concept():
     lower, _ = lower_floor()
     machines = [drive_machine(p) for p in range(4)]
     s = 2
-    sheet = Image.new("RGBA", (1240, 1040), (40, 34, 58, 255))
+    mid = 300 + DECK_DEPTH * s  # the second row starts below the top deck panel
+    low = mid + 350  # the third row starts below the upper floor panel
+    sheet = Image.new("RGBA", (1240, low + 390), (40, 34, 58, 255))
     d = ImageDraw.Draw(sheet)
 
     def panel(img, x, y, title, note):
@@ -668,15 +737,15 @@ def build_concept():
           "Old patched hull, LASTA in faded paint. Ladder to the top deck; side door and ramp to the upper floor.")
     panel(deck, 520, 16, "TOP DECK",
           "Planked roof of the hull, iron railing round the edge. Hatch down; 'SEAL' sign: closed in flight.")
-    panel(upper, 24, 300, "UPPER FLOOR - CONTROL ROOM AND DRIVE",
+    panel(upper, 24, mid, "UPPER FLOOR - CONTROL ROOM AND DRIVE",
           "Nose: console, two chairs, big taped viewports. Middle: map table, ladder up, stairs down.\n"
           "Rear: drive with four square cylinders on stone flagstones. Posters between the viewports.")
-    panel(lower, 24, 650, "LOWER FLOOR - BUNKS AND STORE",
+    panel(lower, 24, low, "LOWER FLOOR - BUNKS AND STORE",
           "Two bunks, captain's bed with a curtain, lockers, laundry line. Stone store room with crates and barrels.")
-    panel(lower.crop((60, 6, 130, 60)).resize((140, 108), Image.NEAREST), 440, 650, "DETAIL - BUNKS", "")
+    panel(lower.crop((60, 6, 130, 60)).resize((140, 108), Image.NEAREST), 440, low, "DETAIL - BUNKS", "")
     for i, m in enumerate(machines):
-        panel(m, 760 + (i % 2) * 200, 650 + (i // 2) * 150, f"DRIVE FRAME {i + 1}", "")
-    panel(upper.crop((40, 8, 216, 40)), 640, 316, "DETAIL - NORTH WALL", "Viewports, pin-up posters, calendar, tally marks.")
+        panel(m, 760 + (i % 2) * 200, low + (i // 2) * 150, f"DRIVE FRAME {i + 1}", "")
+    panel(upper.crop((40, 8, 216, 40)), 640, mid + 16, "DETAIL - NORTH WALL", "Viewports, pin-up posters, calendar, tally marks.")
     return sheet
 
 
@@ -698,6 +767,8 @@ def main():
     CONCEPT_OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(CONCEPT_OUT)
     print(CONCEPT_OUT.relative_to(ROOT))
+    build_deck_concept().convert("RGB").save(DECK_CONCEPT_OUT)
+    print(DECK_CONCEPT_OUT.relative_to(ROOT))
 
 
 if __name__ == "__main__":

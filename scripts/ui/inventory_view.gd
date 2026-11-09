@@ -241,8 +241,16 @@ func _build_detail() -> void:
 		var use := _button("Eat" if _selected_id != "bandage" else "Use", Vector2(action_x, 45), Vector2(65, 20), func() -> void: GameState.use_food(_selected_id); refresh(), _detail)
 		use.disabled = GameState.health >= GameState.max_health
 		action_x += 70
-		if GameState.davor_wounded():
-			_button("Give to Davor", Vector2(action_x, 45), Vector2(116, 20), func() -> void: GameState.feed_davor(_selected_id); refresh(), _detail)
+		# One button for each companion who is hurt or down, with his health.
+		var wounded := GameState.wounded_companions()
+		var width := minf(150.0, (354.0 - action_x - 4.0 * (wounded.size() - 1)) / maxf(1.0, wounded.size()))
+		for id: String in wounded:
+			var body := GameState.companion_node(id)
+			var who := String(body.get("soldier_name")) if body.get("soldier_name") != null else id.capitalize()
+			var shown := "down" if bool(body.down) else "%d/%d" % [int(body.health), int(body.max_health)]
+			var give := _button(("Give to %s %s" if width >= 130.0 else "%s %s") % [who, shown], Vector2(action_x, 45), Vector2(width, 20), func() -> void: GameState.feed_companion(id, _selected_id); refresh(), _detail)
+			give.tooltip_text = "Give to %s (%s)" % [who, "down" if bool(body.down) else "health " + shown]
+			action_x += int(width) + 4
 	elif kind == "potion":
 		var drink := _button("Drink", Vector2(action_x, 45), Vector2(67, 20), func() -> void: GameState.drink_life_potion(); refresh(), _detail)
 		drink.disabled = GameState.potion_health > 0

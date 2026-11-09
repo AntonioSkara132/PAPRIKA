@@ -2,7 +2,8 @@
 """Build Smokva, Krešo's bar on a space rock, from the approved concept (create_smokva_concept.py).
 
 The rock with the yard fills the top of the map; the bar's single room lies in open space
-below it, and the world script moves the player between them through the bar's door. Both
+below it, and below that the Lasta's control room (the ship's upper floor, used parked and
+in flight), her lower floor and her top deck, and the world script moves the player between them through the bar's door. Both
 are drawn at half size and shown at 2x. The Lasta is not part of the backdrop: the world
 script places her on the pad.
 
@@ -24,6 +25,7 @@ import create_otpornik_ship_art as ship_art
 import create_smokva_concept as concept
 import create_hacker_designs as hackers  # the sprites; SmokvaWorld.ROUTINES places them
 import create_parrot_concept as parrots
+import create_turtle_boarding_concept as boarding  # the Snow Turtles' boarding fight
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/art/smokva"
@@ -37,7 +39,25 @@ IN_W, IN_H = concept.IW, concept.IH
 ROOM_AT = (280, OUT_H * SCALE + 192)
 ROOM_RECT = (ROOM_AT[0], ROOM_AT[1], ROOM_AT[0] + IN_W * SCALE, ROOM_AT[1] + IN_H * SCALE)
 MAP_W = OUT_W * SCALE
-MAP_H = ROOM_RECT[3] + 192
+# The Lasta's control room in flight, below the bar with the same gap, centred across the
+# map. upper_floor() gives its art and floor plan at half size (SmokvaWorld must match).
+FLIGHT_W, FLIGHT_H = 288 * SCALE, 144 * SCALE
+FLIGHT_AT = ((MAP_W - FLIGHT_W) // 2, ROOM_RECT[3] + 192)
+FLIGHT_RECT = (FLIGHT_AT[0], FLIGHT_AT[1], FLIGHT_AT[0] + FLIGHT_W, FLIGHT_AT[1] + FLIGHT_H)
+# The Lasta's lower floor (bunks and store), below the control room with the same gap.
+LOWER_W, LOWER_H = 192 * SCALE, 112 * SCALE
+LOWER_AT = ((MAP_W - LOWER_W) // 2, FLIGHT_RECT[3] + 192)
+LOWER_RECT = (LOWER_AT[0], LOWER_AT[1], LOWER_AT[0] + LOWER_W, LOWER_AT[1] + LOWER_H)
+# The Lasta's top deck, below the lower floor with the same gap, centred across the map.
+DECK_W, DECK_H = 288 * SCALE, (112 + ship_art.DECK_DEPTH) * SCALE
+DECK_AT = ((MAP_W - DECK_W) // 2, LOWER_RECT[3] + 192)
+DECK_RECT = (DECK_AT[0], DECK_AT[1], DECK_AT[0] + DECK_W, DECK_AT[1] + DECK_H)
+# The boarding arena (the Lasta's top deck with the Snow Turtles' ship hooked alongside), below
+# the top deck with the same gap. boarding.arena() gives its art and floor plan at half size.
+BOARD_W, BOARD_H = boarding.ARENA_W * SCALE, boarding.ARENA_H * SCALE
+BOARD_AT = ((MAP_W - BOARD_W) // 2, DECK_RECT[3] + 192)
+BOARD_RECT = (BOARD_AT[0], BOARD_AT[1], BOARD_AT[0] + BOARD_W, BOARD_AT[1] + BOARD_H)
+MAP_H = BOARD_RECT[3] + 192
 W, H = MAP_W // CELL, MAP_H // CELL
 
 # Points outside, at half size.
@@ -47,6 +67,7 @@ OUTSIDE_POINTS = {
     "dock_sign": (66, 124), "bridge": (168, 166), "gate": (210, 166),
     "bar_door": (318, 102), "olive": (262, 206), "swing": (318, 180),
     "fig": (226, 222), "lounge": (418, 166),
+    "lasta_ramp": (92, 196),  # at the foot of the parked Lasta's ramp
 }
 # Points in the room, at half size from its top left.
 ROOM_POINTS = {
@@ -55,12 +76,46 @@ ROOM_POINTS = {
     "darts": (56, 116), "table_soccer": (48, 72), "wc_door": (184, 60),
     "photo": (72, 28),
 }
+# Points in the control room, at half size from its top left (upper_floor()'s coordinates).
+FLIGHT_POINTS = {
+    "flight_entry": (168, 106),  # first, so the room's flood starts here
+    "flight_helm": (198, 72), "flight_davor": (150, 106), "flight_donat": (186, 106),
+    # open floor between the ladder and the map table: 16 px to the wall face above, 40+ px
+    # on the other sides
+    "flight_dummy": (156, 60),
+    "flight_ring_0": (106, 48), "flight_ring_1": (204, 46), "flight_ring_2": (28, 120),
+    "flight_ring_3": (206, 96), "flight_ring_4": (92, 122),
+    "flight_table": (168, 96), "flight_drive": (100, 76), "flight_posters": (124, 44),
+    "flight_airlock": (188, 124), "flight_stairs": (124, 100), "flight_ladder": (132, 66),
+}
+# Points on the lower floor, at half size from its top left (lower_floor()'s coordinates).
+LOWER_POINTS = {
+    "lower_entry": (124, 68),  # first, so the floor's flood starts here: at the foot of the stairs
+    "lower_stairs": (131, 60), "lower_bunk": (90, 58), "lower_store": (40, 72),
+    "lower_locker": (76, 76),  # in front of the row of lockers
+}
+# The top deck's points come from top_deck() as deck_<name>; deck_entry, the party's
+# arrival from the hatch, is added here (half size from the deck's top left).
+DECK_ENTRY = (140, 60)
 # Krešo stands behind the counter, out of reach of the walk grid.
 KRESO_AT = (150, 32)
 
 
 def lobe_inset(cx, cy, rx, ry, seed, inset):
     return [(cx + (x - cx) * inset, cy + (y - cy) * inset) for x, y in concept.lobe(cx, cy, rx, ry, seed)]
+
+
+def board_open(board, sx, sy):
+    """True when (sx, sy), in the arena's half-size pixels, is inside one of its walk shapes
+    (rectangles, and the oval of the Turtles' shell roof) and off its furniture."""
+    inside = False
+    for kind, (x0, y0, x1, y1) in board["walk"]:
+        if kind == "oval":
+            cx, cy, rx, ry = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+            inside = inside or ((sx - cx) / rx) ** 2 + ((sy - cy) / ry) ** 2 <= 1.0
+        else:
+            inside = inside or (x0 <= sx <= x1 and y0 <= sy <= y1)
+    return inside and not any(bx0 <= sx <= bx1 and by0 <= sy <= by1 for bx0, by0, bx1, by1 in board["blocked"])
 
 
 def outside_walk():
@@ -135,11 +190,25 @@ def main():
 
     full = Image.new("RGBA", (MAP_W // SCALE, MAP_H // SCALE), ship_art.SPACE + (255,))
     fd = ImageDraw.Draw(full)
-    for i in range(700):
-        x, y = (i * 7919) % full.width, (i * 104729) % full.height
-        fd.point((x, y), fill=(ship_art.STAR, ship_art.GLOW, (120, 110, 170))[i % 3])
+    # Stars over the rock and bar area keep the pattern they had before the control room
+    # was added below; the control room's band gets its own.
+    for top, height, count in ((0, (ROOM_RECT[3] + 192) // SCALE, 700), ((ROOM_RECT[3] + 192) // SCALE, (MAP_H - ROOM_RECT[3] - 192) // SCALE, 300)):
+        for i in range(count):
+            x, y = (i * 7919) % full.width, top + (i * 104729) % height
+            fd.point((x, y), fill=(ship_art.STAR, ship_art.GLOW, (120, 110, 170))[i % 3])
     full.alpha_composite(Image.open(ASSETS / "outside.png"), (0, 0))
     full.alpha_composite(Image.open(ASSETS / "room.png"), (ROOM_AT[0] // SCALE, ROOM_AT[1] // SCALE))
+    flight_img, flight = ship_art.upper_floor(with_machine=False)
+    full.alpha_composite(flight_img, (FLIGHT_AT[0] // SCALE, FLIGHT_AT[1] // SCALE))
+    lower_img, lower = ship_art.lower_floor()
+    full.alpha_composite(lower_img, (LOWER_AT[0] // SCALE, LOWER_AT[1] // SCALE))
+    deck_img, deck = ship_art.top_deck(apron=False)
+    full.alpha_composite(deck_img, (DECK_AT[0] // SCALE, DECK_AT[1] // SCALE))
+    deck_points = {"deck_entry": DECK_ENTRY}  # first, so the deck's flood starts here
+    deck_points.update({f"deck_{k}": v for k, v in deck.items() if k not in ("walk", "blocked")})
+    board_img, board = boarding.arena()
+    full.alpha_composite(board_img, (BOARD_AT[0] // SCALE, BOARD_AT[1] // SCALE))
+    board_points = {f"board_{k}": v for k, v in board["points"].items()}
     full.save(ASSETS / "ground.png")
 
     walk = [[False] * W for _ in range(H)]
@@ -155,6 +224,19 @@ def main():
                 walk[row][col] = open_at(walk_out, x // SCALE, y // SCALE)
             elif ROOM_RECT[0] <= x < ROOM_RECT[2] and ROOM_RECT[1] <= y < ROOM_RECT[3]:
                 walk[row][col] = open_at(walk_in, (x - ROOM_AT[0]) // SCALE, (y - ROOM_AT[1]) // SCALE)
+            else:
+                if BOARD_RECT[0] <= x < BOARD_RECT[2] and BOARD_RECT[1] <= y < BOARD_RECT[3]:
+                    sx, sy = (x - BOARD_AT[0]) / SCALE, (y - BOARD_AT[1]) / SCALE
+                    walk[row][col] = board_open(board, sx, sy)
+                    continue
+                for rect, info in ((FLIGHT_RECT, flight), (LOWER_RECT, lower), (DECK_RECT, deck)):
+                    if rect[0] <= x < rect[2] and rect[1] <= y < rect[3]:
+                        # Same rule as Otpornik's floors: inside the walk rectangle and the
+                        # cell centre not on furniture.
+                        sx, sy = (x - rect[0]) / SCALE, (y - rect[1]) / SCALE
+                        x0, y0, x1, y1 = info["walk"]
+                        walk[row][col] = x0 <= sx <= x1 and y0 <= sy <= y1 and not any(
+                            bx0 <= sx <= bx1 and by0 <= sy <= by1 for bx0, by0, bx1, by1 in info["blocked"])
 
     def flood(start):
         seen = {start}
@@ -192,13 +274,27 @@ def main():
 
     outside = region(lambda r: r * CELL < OUT_H * SCALE, OUTSIDE_POINTS["arrival"], (0, 0))
     place(OUTSIDE_POINTS, (0, 0), outside)
-    room = region(lambda r: r * CELL >= ROOM_RECT[1], ROOM_POINTS["room_entry"], ROOM_AT)
+    room = region(lambda r: ROOM_RECT[1] <= r * CELL < FLIGHT_RECT[1], ROOM_POINTS["room_entry"], ROOM_AT)
     place(ROOM_POINTS, ROOM_AT, room)
+    flight_cells = region(lambda r: FLIGHT_RECT[1] <= r * CELL < LOWER_RECT[1], FLIGHT_POINTS["flight_entry"], FLIGHT_AT)
+    place(FLIGHT_POINTS, FLIGHT_AT, flight_cells)
+    lower_cells = region(lambda r: LOWER_RECT[1] <= r * CELL < DECK_RECT[1], LOWER_POINTS["lower_entry"], LOWER_AT)
+    place(LOWER_POINTS, LOWER_AT, lower_cells)
+    deck_cells = region(lambda r: DECK_RECT[1] <= r * CELL < BOARD_RECT[1], DECK_ENTRY, DECK_AT)
+    place(deck_points, DECK_AT, deck_cells)
+    board_cells = region(lambda r: r * CELL >= BOARD_RECT[1], board["points"]["party_mc"], BOARD_AT)
+    place(board_points, BOARD_AT, board_cells)
+    # Top-left corner of the animated drive sprite, not a place to stand.
+    marker("flight_machine", FLIGHT_AT[0] + flight["machine"][0] * SCALE, FLIGHT_AT[1] + flight["machine"][1] * SCALE)
     door = next(m for m in markers if m["name"] == "bar_door")
     gate_cells = [c for c in outside if abs(c[0] * 16 + 8 - door["x"]) < 40 and abs(c[1] * 16 + 8 - door["y"]) < 40]
     assert gate_cells, "the bar door cannot be reached from outside"
     marker("kreso", ROOM_AT[0] + KRESO_AT[0] * SCALE, ROOM_AT[1] + KRESO_AT[1] * SCALE)
-    for name, (x, y) in (("room_rect_origin", ROOM_AT), ("room_rect_end", ROOM_RECT[2:])):
+    for name, (x, y) in (("room_rect_origin", ROOM_AT), ("room_rect_end", ROOM_RECT[2:]),
+                         ("flight_rect_origin", FLIGHT_AT), ("flight_rect_end", FLIGHT_RECT[2:]),
+                         ("lower_rect_origin", LOWER_AT), ("lower_rect_end", LOWER_RECT[2:]),
+                         ("deck_rect_origin", DECK_AT), ("deck_rect_end", DECK_RECT[2:]),
+                         ("board_rect_origin", BOARD_AT), ("board_rect_end", BOARD_RECT[2:])):
         marker(name, x, y)
 
     blockers = [0 if walk[y][x] else 1 for y in range(H) for x in range(W)]
@@ -220,10 +316,15 @@ def main():
                  layers=layers, tilesets=[dict(firstgid=1, source="smokva_terrain.tsj"), dict(firstgid=100, source="smokva_objects.tsj")])
     for name, data in (("smokva.tmj", world), ("smokva_terrain.tsj", terrain), ("smokva_objects.tsj", objectset)):
         (MAPS / name).write_text(json.dumps(data, indent=2) + "\n")
-    print(f"Smokva: {W}x{H} tiles, {len(outside)} outside cells, {len(room)} room cells, {len(markers)} markers")
+    print(f"Smokva: {W}x{H} tiles, {len(outside)} outside cells, {len(room)} room cells, "
+          f"{len(flight_cells)} control room cells, {len(lower_cells)} lower floor cells, {len(deck_cells)} deck cells, {len(board_cells)} boarding cells, {len(markers)} markers")
     print("Room rect:", ROOM_RECT)
+    print("Control room rect:", FLIGHT_RECT)
+    print("Lower floor rect:", LOWER_RECT)
+    print("Top deck rect:", DECK_RECT)
+    print("Boarding rect:", BOARD_RECT)
     for m in markers:
-        if m["name"] in ("arrival", "room_entry", "bar_door", "kreso"):
+        if m["name"] in ("arrival", "room_entry", "bar_door", "kreso") or m["name"].startswith(("flight_", "lower_", "deck_", "board_", "lasta")):
             print(m["name"], m["x"], m["y"])
 
 

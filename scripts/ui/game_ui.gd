@@ -28,10 +28,23 @@ const BASE_SIZE := Vector2(640, 360)
 const UI_PIXEL_SCALE := 2.0
 
 var health_bar: ProgressBar
+## A thin cyan bar under the health bar: the glitch meter of the body the
+## player controls. Shown only for a body that can glitch.
+var glitch_bar: ProgressBar
 var status_label: Label
+## What _refresh_status last showed for the controlled body, so _process
+## redraws the status only when that body's health changes.
+var _shown_body_health: Array = []
 var location_label: Label
 ## Status, location and objective panels along the top; a story scene can hide them to show the whole room.
 var _top_panels: Array[Control] = []
+## Tab hides the top panels, the squad panel and the key list to clear the view;
+## notices, the interaction prompt and story scenes still show. A story scene's
+## own choice (set_top_panels_visible) is kept apart and applies again when Tab
+## brings the HUD back.
+var hud_hidden := false
+var _story_shows_top := true
+var _controls_label: Label
 var equipment_label: Label
 var job_label: Label
 var squad_label: Label
@@ -81,6 +94,10 @@ var _text_prompt_old_focus: WeakRef
 var _text_prompt_token := 0
 
 func _process(delta: float) -> void:
+	_refresh_glitch_bar()
+	var body_health := _controlled_health()
+	if body_health != _shown_body_health:
+		_refresh_status()
 	if not GameState.squad_deployed:
 		return
 	_squad_refresh_elapsed += delta
@@ -152,7 +169,10 @@ func _input(event: InputEvent) -> void:
 			open_order_bar()
 			get_viewport().set_input_as_handled()
 			return
-	if event.is_action_pressed("inventory"):
+	if event.is_action_pressed("toggle_hud") and not modal_overlay.visible:
+		toggle_hud()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("inventory"):
 		open_inventory()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("jobs"):
@@ -207,7 +227,10 @@ func open_service(service_id: String, display_name: String) -> void:
 		"beer_hall": _build_beer_hall()
 		"pomidor_ship": _build_pomidor_ship()
 		"chvarak_ship": _build_chvarak_ship()
-		"pomidor_forge", "pomidor_clothing": _build_gear_shop(service_id)
+		"pomidor_forge", "pomidor_clothing", "bavarin_forge", "bavarin_clothing": _build_gear_shop(service_id)
+		"bavarin_food": _build_bavarin_food_shop()
+		"skamp_food": _build_skamp_food_shop()
+		"skamp_clothing": _build_gear_shop(service_id)
 		"station_depot": _build_station_depot()
 		"station_barracks": _build_station_barracks()
 		"station_canteen": _build_station_canteen()
@@ -453,6 +476,14 @@ func _build_hud() -> void:
 	health_bar.add_theme_stylebox_override("background", _style(Color("342536"), Color("11101b")))
 	health_bar.add_theme_stylebox_override("fill", _style(RED, RED))
 	status_box.add_child(health_bar)
+	glitch_bar = ProgressBar.new()
+	glitch_bar.name = "GlitchBar"
+	glitch_bar.custom_minimum_size = Vector2(176, 3)
+	glitch_bar.show_percentage = false
+	glitch_bar.add_theme_stylebox_override("background", _bar_style(Color("1b2a33")))
+	glitch_bar.add_theme_stylebox_override("fill", _bar_style(CYAN))
+	glitch_bar.visible = false
+	status_box.add_child(glitch_bar)
 	status_label = _label("", 10, CREAM)
 	status_box.add_child(status_label)
 	equipment_label = _label("", 8, GOLD)
@@ -522,7 +553,8 @@ func _build_hud() -> void:
 	order_row.add_child(order_input)
 	order_bar.visible = false
 
-	var controls := _label("WASD move  E interact  SPACE attack/mine  V weapon  I pack  J jobs  N people  M planets  H eat  1/2/3 party  Q/R/T orders  F5/F9 save/load", 6, Color(0.92, 0.88, 0.78, 0.92))
+	var controls := _label("WASD move  E interact  SPACE attack/mine  V weapon  I pack  J jobs  N people  M planets  H eat  1/2/3 party  Q/R/T orders  TAB hide HUD  F5/F9 save/load", 6, Color(0.92, 0.88, 0.78, 0.92))
+	_controls_label = controls
 	controls.position = Vector2(8, 349)
 	controls.size = Vector2(624, 10)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -582,11 +614,24 @@ func _refresh_all() -> void:
 	_refresh_squad()
 
 func set_top_panels_visible(shown: bool) -> void:
-	for panel in _top_panels:
-		panel.visible = shown
+	_story_shows_top = shown
+	_apply_hud_visibility()
 
 func top_panels_visible() -> bool:
-	return _top_panels.is_empty() or _top_panels[0].visible
+	return _top_panels.is_empty() or _story_shows_top
+
+func toggle_hud() -> void:
+	hud_hidden = not hud_hidden
+	_apply_hud_visibility()
+	if hud_hidden:
+		GameState.notify("HUD hidden. Tab shows it again.")
+
+func _apply_hud_visibility() -> void:
+	for panel in _top_panels:
+		panel.visible = _story_shows_top and not hud_hidden
+	if _controls_label != null:
+		_controls_label.visible = not hud_hidden
+	squad_panel.visible = GameState.squad_deployed and not hud_hidden
 
 func refresh_location() -> void:
 	var titled_world := get_tree().get_first_node_in_group("game_world")
@@ -606,10 +651,65 @@ func _in_council_chamber() -> bool:
 	var world := get_tree().get_first_node_in_group("game_world")
 	return world is PomidorWorld and world.in_council_chamber()
 
+## The body the player controls, if it has a glitch meter: the MC once he has
+## learned Glitching, or another body with a meter of its own, such as Donat.
+func _glitch_body() -> Node:
+	var world := get_tree().get_first_node_in_group("game_world")
+	if world == null or not world.has_method("controlled_actor"):
+		return null
+	var body: Node = world.controlled_actor()
+	if not is_instance_valid(body) or not body.has_method("glitch_meter_max") or body.get("glitch_meter") == null:
+		return null
+	if body is Player and GameState.glitch_level() <= 0:
+		return null
+	return body
+
+func _refresh_glitch_bar() -> void:
+	if glitch_bar == null:
+		return
+	var body := _glitch_body()
+	glitch_bar.visible = body != null
+	if body != null:
+		glitch_bar.max_value = float(body.glitch_meter_max())
+		glitch_bar.value = float(body.get("glitch_meter"))
+
+## The name and health of the companion or squad member the player controls,
+## as [name, health, max_health, down], or [] while the player is in their own
+## body. The HUD health bar follows the controlled body, because that is the
+## one the enemies are hitting.
+func _controlled_health() -> Array:
+	var world := get_tree().get_first_node_in_group("game_world") if is_inside_tree() else null
+	if world == null or not world.has_method("controlled_actor"):
+		return []
+	var body: Node = world.controlled_actor()
+	if body == null or body == world.get("player"):
+		return []
+	if body is RaidSoldier:
+		var soldier := body as RaidSoldier
+		return [soldier.soldier_name, soldier.health, soldier.max_health, soldier.down]
+	if body is Villager:
+		var villager := body as Villager
+		var member: Dictionary = GameState.squad_members.get(villager.villager_id, {})
+		return [villager.villager_name, int(member.get("health", 0)), int(member.get("max_health", 24)), false]
+	return []
+
 func _refresh_status() -> void:
-	health_bar.max_value = GameState.max_health
-	health_bar.value = GameState.health
-	status_label.text = "YOU HP %d/%d%s    GOLD %d" % [GameState.health, GameState.max_health, " +%d potion" % GameState.potion_health if GameState.potion_health > 0 else "", GameState.gold]
+	var body := _controlled_health()
+	_shown_body_health = body
+	var potion := " +%d potion" % GameState.potion_health if GameState.potion_health > 0 else ""
+	if body.is_empty():
+		health_bar.max_value = GameState.max_health
+		health_bar.value = GameState.health
+		status_label.text = "YOU HP %d/%d%s    GOLD %d" % [GameState.health, GameState.max_health, potion, GameState.gold]
+	else:
+		health_bar.max_value = maxi(1, int(body[2]))
+		health_bar.value = 0 if bool(body[3]) else int(body[1])
+		var body_hp := "DOWN" if bool(body[3]) else "HP %d/%d" % [int(body[1]), int(body[2])]
+		status_label.text = "%s %s    GOLD %d" % [String(body[0]).to_upper(), body_hp, GameState.gold]
+		# The gear line belongs to the player's own body, which is not the one
+		# fighting, so it gives that body's health instead.
+		equipment_label.text = "YOUR OWN BODY: HP %d/%d%s" % [GameState.health, GameState.max_health, potion]
+		return
 	var weapon_id := String(GameState.equipment.get("weapon", ""))
 	var weapon: String = GameData.item(weapon_id).get("name", "Unarmed") if not weapon_id.is_empty() else "Unarmed"
 	var armor_id := String(GameState.equipment.get("armor", ""))
@@ -641,7 +741,7 @@ func _refresh_job() -> void:
 	job_label.text = "JOBS (%d) — J TO VIEW\n%s\n%d / %d%s" % [GameState.active_jobs.size(), definition.get("name", job_id), int(GameState.active_jobs[job_id]), int(definition.get("target", 1)), ready]
 
 func _refresh_squad() -> void:
-	squad_panel.visible = GameState.squad_deployed
+	squad_panel.visible = GameState.squad_deployed and not hud_hidden
 	if not GameState.squad_deployed:
 		return
 	var active_name := _member_name(GameState.controlled_member_id)
@@ -842,6 +942,37 @@ func _open_modal(title: String) -> void:
 	modal_overlay.visible = true
 	_add_heading(title)
 
+## The lockers on the Lasta's lower deck, opened from the ship on Otpornik or Smokva.
+## Each stack can be moved one at a time or all at once; the list is rebuilt after
+## every move.
+func open_lasta_storage() -> void:
+	_active_service_id = "lasta_storage"
+	_open_modal("The Lasta — lockers")
+	_add_body("Store spare belongings here. Keys, equipped gear and anything your squad carries stay with you. The lockers are saved with the game.")
+	_add_heading("In your pack")
+	var any := false
+	for item_id: String in GameState.inventory:
+		var count := GameState.free_item_count(item_id)
+		if count <= 0 or not GameState.can_store_on_lasta(item_id):
+			continue
+		any = true
+		var item_name: String = GameData.item(item_id)["name"]
+		_add_action_button("Store %s × %d" % [item_name, count], func() -> void: GameState.store_on_lasta(item_id, count); open_lasta_storage())
+		if count > 1:
+			_add_action_button("Store 1 %s" % item_name, func() -> void: GameState.store_on_lasta(item_id, 1); open_lasta_storage())
+	if not any:
+		_add_body("Nothing to store.")
+	_add_heading("In the lockers")
+	if GameState.lasta_storage.is_empty():
+		_add_body("Empty")
+	for item_id: String in GameState.lasta_storage:
+		var count := int(GameState.lasta_storage[item_id])
+		var item_name: String = GameData.item(item_id)["name"]
+		_add_action_button("Take %s × %d" % [item_name, count], func() -> void: GameState.take_from_lasta(item_id, count); open_lasta_storage())
+		if count > 1:
+			_add_action_button("Take 1 %s" % item_name, func() -> void: GameState.take_from_lasta(item_id, 1); open_lasta_storage())
+	_add_close_button()
+
 func _build_food_shop(northern: bool = false) -> void:
 	_add_body("Fresh food and produce trading. Food restores health.")
 	_add_heading("Buy")
@@ -870,6 +1001,26 @@ func _build_skoljka_apothecary() -> void:
 	_add_action_button("%s — %d gold" % [definition["name"], definition["buy"]], func() -> void: GameState.buy_item("life_potion"); _reopen_service())
 	_add_heading("Sell")
 	_add_food_sell_buttons("life_potion")
+
+func _build_bavarin_food_shop() -> void:
+	_add_body("Bread and stew for the village, citrus from the oasis, and dates that nobody buys because everyone has their own. Food restores health.")
+	_add_heading("Buy")
+	for item_id in ["bread", "stew", "smoked_fish", "citrus"]:
+		var definition := GameData.item(item_id)
+		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
+	_add_heading("Sell food")
+	for item_id in ["bread", "stew", "smoked_fish", "citrus"]:
+		_add_food_sell_buttons(item_id)
+
+func _build_skamp_food_shop() -> void:
+	_add_body("Mare sells the morning's catch at the end of the fish market and grills langoustines on vine cuttings for anyone who can't wait. The figs are her mother's, dried on the roof. Food restores health.")
+	_add_heading("Buy")
+	for item_id in ["grilled_langoustines", "smoked_fish", "fish_stew", "olive_bread", "dried_figs"]:
+		var definition := GameData.item(item_id)
+		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
+	_add_heading("Sell food and catches")
+	for item_id in ["river_fish", "grilled_langoustines", "smoked_fish", "fish_stew", "olive_bread", "dried_figs"]:
+		_add_food_sell_buttons(item_id)
 
 func _build_skoljka_food_shop() -> void:
 	_add_body("Tala serves hot kelp broth and shellfish stew at the plaza. Food restores health. The company ordered meals for a night repair shift before anyone reported a leak.")
@@ -902,6 +1053,12 @@ func _build_gear_shop(service_id: String) -> void:
 		"north_forge":
 			_add_body("Bronze swords, spears, bows, and armor.")
 			sections = {"Swords": ["bronze_sword"], "Spears": ["bronze_spear"], "Bows": ["bronze_bow"], "Armor": ["bronze_armor"]}
+		"bavarin_clothing":
+			_add_body("Light beige cloth for the desert: it keeps the sun off and hides the sand. Half the village wears it, and so do the soldiers on their days off.")
+			sections = {"Clothing": ["beige_tunic"]}
+		"bavarin_forge":
+			_add_body("The village smith mends the base's gear and sells iron to anyone with gold. Tvrdium goes to Martin's own guards and is not for sale.")
+			sections = {"Swords": ["iron_sword"], "Spears": ["iron_spear"], "Bows": ["iron_bow"], "Armor": ["iron_armor"]}
 		"river_forge", "pomidor_forge":
 			_add_body("Brudet's iron swords, spears, bows, and armor." if service_id == "river_forge" else "Pomidor's smiths work iron for the Council guard and anyone who can pay.")
 			sections = {"Swords": ["iron_sword"], "Spears": ["iron_spear"], "Bows": ["iron_bow"], "Armor": ["iron_armor"]}
@@ -911,6 +1068,9 @@ func _build_gear_shop(service_id: String) -> void:
 		"iskra_forge":
 			_add_body("The navy has reserved this month's Tvrdium production. Iron weapons and armor are available to visitors.")
 			sections = {"Swords": ["iron_sword"], "Spears": ["iron_spear"], "Bows": ["iron_bow"], "Armor": ["iron_armor"]}
+		"skamp_clothing":
+			_add_body("Nedo dyes his cloth with what Skamp has: rust from the roof tiles and the autumn leaves, and pine green from the trees on the headland. Fishermen wear them because they hide tar and fish scales.")
+			sections = {"Clothing": ["russet_tunic", "pine_tunic"]}
 		"skoljka_clothing":
 			_add_body("Lumi makes sea-glass and coral clothes for life below the waves. Workers need colors that look like home, not company overalls.")
 			sections = {"Clothing": ["sea_glass_tunic", "coral_tunic"]}
@@ -928,7 +1088,7 @@ func _build_gear_shop(service_id: String) -> void:
 			var equip_button := _add_action_button(equip_text, func() -> void: GameState.equip_item(item_id); _reopen_service())
 			equip_button.disabled = equipped or available <= 0
 			_add_action_button("Buy another %s — %d gold" % [definition["name"], int(definition["buy"])], func() -> void: GameState.buy_item(item_id); _reopen_service())
-	if service_id in ["north_forge", "river_forge", "pomidor_forge", "iskra_forge"]:
+	if service_id in ["north_forge", "river_forge", "pomidor_forge", "iskra_forge", "bavarin_forge"]:
 		var arrow_id := "bronze_arrow" if service_id == "north_forge" else "iron_arrow"
 		var arrows := GameData.item(arrow_id)
 		_add_heading("Arrows")
@@ -1629,7 +1789,7 @@ func _equip_recruit(villager_id: String, slot: String, item_id: String) -> void:
 	_reopen_service()
 
 func _reopen_service() -> void:
-	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library"]:
+	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing"]:
 		open_service(_active_service_id, _active_service_name)
 	elif _active_service_id == "inventory":
 		_refresh_inventory_panel()
@@ -1738,6 +1898,12 @@ func _panel_at(panel_position: Vector2, panel_size: Vector2, border: Color = Col
 	panel.size = panel_size
 	panel.add_theme_stylebox_override("panel", _style(PANEL, border))
 	return panel
+
+## A flat box with no margins, for bars thinner than _style's margins allow.
+func _bar_style(color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = color
+	return style
 
 func _style(background: Color, border: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()

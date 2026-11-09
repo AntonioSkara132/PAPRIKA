@@ -155,7 +155,7 @@ def draw_icon(item_id):
         d.line((5, 7, 11, 7), fill="#e2d7b9")
         d.polygon([(6, 8), (10, 8), (8, 11)], fill="#6d777d")
     elif item_id.endswith("tunic") or item_id == "military_uniform":
-        color = {"red_tunic": "#c4524a", "blue_tunic": "#4e81b0", "green_tunic": "#609564", "purple_tunic": "#8965a4", "orange_tunic": "#d9854b", "sea_glass_tunic": "#69afa5", "coral_tunic": "#d37c76", "military_uniform": "#708267"}[item_id]
+        color = {"red_tunic": "#c4524a", "blue_tunic": "#4e81b0", "green_tunic": "#609564", "purple_tunic": "#8965a4", "orange_tunic": "#d9854b", "sea_glass_tunic": "#69afa5", "coral_tunic": "#d37c76", "beige_tunic": "#d6c094", "russet_tunic": "#a03610", "pine_tunic": "#315d44", "military_uniform": "#708267"}[item_id]
         d.polygon([(5, 2), (7, 3), (9, 3), (11, 2), (14, 6), (12, 8), (11, 7), (12, 14), (4, 14), (5, 7), (3, 8), (1, 6)], fill=color, outline=INK)
         d.line((6, 4, 8, 6, 10, 4), fill="#e9d4b0")
         d.line((5, 10, 11, 10), fill="#704d54")
@@ -168,6 +168,21 @@ def draw_icon(item_id):
         d.rectangle((7, 2, 8, 5), fill="#a5a29a", outline=INK)
         d.point((7, 7), fill="#efc272" if item_id == "practice_mine" else "#e16b54")
         d.point([(3, 9), (12, 9)], fill="#d0c5a7")
+    elif item_id == "grilled_langoustines":
+        # Two langoustines on a plate, with grill marks and their claws forward.
+        d.ellipse((1, 8, 14, 14), fill="#e3dac2", outline=INK)
+        for y in (4, 8):
+            d.line((3, y, 11, y), fill="#e07446", width=2)
+            d.line((3, y + 1, 11, y + 1), fill="#a8432a")
+            d.line((11, y, 14, y - 2), fill="#a8432a")
+            d.point([(1, y), (2, y + 1)], fill="#a8432a")
+            d.point([(5, y), (8, y)], fill="#5e2a1e")
+    elif item_id == "dried_figs":
+        # Three dried figs threaded on a string.
+        d.line((1, 3, 14, 3), fill="#a98a5e")
+        for x in (3, 8, 12):
+            d.polygon([(x, 4), (x + 3, 9), (x + 1, 13), (x - 2, 13), (x - 3, 9)], fill="#7a4a5a", outline=INK)
+            d.point((x - 1, 10), fill="#c98f7a")
     elif item_id == "bandage":
         d.polygon([(2, 6), (10, 2), (14, 9), (6, 13)], fill="#f1e4c7", outline=INK)
         d.polygon([(5, 5), (9, 3), (12, 9), (8, 11)], fill="#d8baa0")
@@ -191,7 +206,8 @@ ITEM_IDS = (
     "rye_bread", "berry_pie", "smoked_fish", "purple_cloth", "river_fish",
     "fish_stew", "olive_bread", "citrus", "tomato_soup", "stuffed_peppers",
     "ale", "orange_cloth", "kelp_broth", "shellfish_stew", "greenhouse_salad",
-    "dock_dumplings", "copper_pot_roast", "life_potion", "sea_glass_cloth",
+    "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs",
+    "life_potion", "sea_glass_cloth",
     "fishing_rod", "banishing_arrow", "martin_letter", "board_credentials",
     "embassy_letters", "winch_gear", "skoljka_company_part",
     "skoljka_forged_work_order", "skoljka_repair_orders", "stick",
@@ -201,7 +217,7 @@ ITEM_IDS = (
     "bronze_arrow", "iron_arrow", "wood_armor", "bronze_armor", "iron_armor",
     "tvrdium_armor", "red_tunic", "blue_tunic", "green_tunic",
     "purple_tunic", "orange_tunic", "sea_glass_tunic", "coral_tunic",
-    "military_uniform", "practice_mine", "service_bow", "field_mine",
+    "beige_tunic", "russet_tunic", "pine_tunic", "military_uniform", "practice_mine", "service_bow", "field_mine",
     "bandage", "basic_arrow",
 )
 

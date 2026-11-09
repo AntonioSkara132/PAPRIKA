@@ -68,7 +68,7 @@ func _check_map() -> void:
 		_check(not world.tiled_loader.get_walk_path(world.marker("breach_in"), world.marker(id)).is_empty(), "walk path inside the wall to " + id)
 	_check(world.tiled_loader.get_walk_path(world.marker("arrival"), world.marker("breach_in")).is_empty(), "the base cannot be walked into without climbing")
 	_check(not world.watched(world.marker("dunes_start")) and world.watched(world.marker("breach_out")) and world.in_base(world.marker("breach_in")), "the dunes checkpoint is out of the watch")
-	_check(world.sentries.size() == 6 and world.searchlights.size() == 3, "six sentries and three searchlights")
+	_check(world.sentries.size() == 9 and world.searchlights.size() == 3, "nine sentries (three of them post guards) and three searchlights")
 	for id: String in BavarinWorld.SPOTS:
 		_check(world.marker(id) != GameState.BAVARIN_ARRIVAL or id == "arrival", "a marker for the spot " + id)
 
@@ -86,6 +86,47 @@ func _check_people() -> void:
 	ui.cancel_scene()
 	_check(not world.davor.visible and not world.davor.is_in_group("interactable"), "Davor is not by the Lasta yet")
 	_check(not world.donat.is_in_group("interactable"), "only Donat the fighter is about")
+	_check_shops()
+
+## The village forge and food shop: iron and food for gold, never Tvrdium.
+func _check_shops() -> void:
+	var shops := {}
+	for node in world.tiled_loader.find_children("*", "WorldService", true, false):
+		shops[(node as WorldService).service_id] = node
+	_check(shops.has("bavarin_forge") and shops.has("bavarin_food") and shops.has("bavarin_clothing"), "the village has a forge, a food shop and a clothier")
+	if shops.size() < 3:
+		return
+	for id: String in shops:
+		var door: Vector2 = shops[id].get_interaction_position()
+		var stand := world.tiled_loader.nearest_walkable_position(door + Vector2(0, 8))
+		_check(stand.is_finite() and stand.distance_to(door) < Player.INTERACTION_DISTANCE and world.tiled_loader.get_walk_path(world.marker("arrival"), stand).size() > 1, "%s can be walked to" % id)
+	var gold := GameState.gold
+	GameState.gold = 500
+	shops["bavarin_forge"].interact(world.player)
+	var texts := _modal_texts()
+	_check(ui._active_service_id == "bavarin_forge" and texts.contains("Iron Armor") and not texts.contains("Buy another Tvrdium"), "the forge sells iron, not Tvrdium")
+	var had := int(GameState.inventory.get("iron_armor", 0))
+	_check(GameState.buy_item("iron_armor") and int(GameState.inventory.get("iron_armor", 0)) == had + 1, "Iron Armor can be bought")
+	ui.close_modal()
+	shops["bavarin_food"].interact(world.player)
+	texts = _modal_texts()
+	_check(ui._active_service_id == "bavarin_food" and texts.contains("Bread") and texts.contains("Citrus"), "the food shop sells food")
+	ui.close_modal()
+	shops["bavarin_clothing"].interact(world.player)
+	_check(ui._active_service_id == "bavarin_clothing" and _modal_texts().contains("Beige Desert Tunic"), "the clothier sells the beige tunic")
+	ui.close_modal()
+	var outfit := String(GameState.equipment.get("clothing", ""))
+	_check(GameState.buy_item("beige_tunic") and GameState.equip_item("beige_tunic") and world.player._sprite.texture.resource_path.ends_with("player_beige.png"), "the beige tunic is bought, worn and drawn")
+	if not outfit.is_empty():
+		GameState.equip_item(outfit)
+	GameState.gold = gold
+
+func _modal_texts() -> String:
+	var all := []
+	for node in ui.find_children("*", "", true, false):
+		if (node is Button or node is Label) and node.is_visible_in_tree():
+			all.append(String(node.text))
+	return "\n".join(all)
 
 func _check_bombs_given() -> void:
 	world.talk_to_veki()
@@ -264,6 +305,7 @@ func _check_climb_and_bombs() -> void:
 	world.player.global_position = world.marker("breach_in")
 	world._bring_donat()
 	world._grace = 2.0
+	await _press("order_hold")
 	var donat_at := world.donat_fighter.global_position
 	world.player.global_position = world.marker("breach_in") + Vector2(-60, 0)
 	for i in 20:
@@ -275,6 +317,28 @@ func _check_climb_and_bombs() -> void:
 	for i in 20:
 		await get_tree().physics_frame
 	_check(world.player.global_position == body_at, "the MC's body stands still meanwhile")
+	# Walked somewhere in Donat's body and left there, he stays put.
+	var left_at := world._walkable(donat_at + Vector2(0, -40))
+	world.donat_fighter.global_position = left_at
+	await _press("party_player")
+	for i in 40:
+		await get_tree().physics_frame
+	_check(world.donat_fighter.global_position.distance_to(left_at) < 6.0, "back in their own body, Donat stays where the player left him")
+	await _press("order_follow")
+	_check(world.donat_fighter.order == "follow", "Q tells Donat to follow")
+	for i in 90:
+		await get_tree().physics_frame
+	_check(world.donat_fighter.global_position.distance_to(world.player.global_position) < 40.0, "and he walks to the player")
+	await _press("order_hold")
+	var holding_at := world.donat_fighter.global_position
+	world.player.global_position = world.marker("breach_in")
+	for i in 40:
+		await get_tree().physics_frame
+	_check(world.donat_fighter.order == "hold" and world.donat_fighter.global_position.distance_to(holding_at) < 6.0, "R tells him to hold where he stands")
+	await _press("order_attack")
+	_check(world.donat_fighter.order == "attack", "T tells him to attack")
+	await _press("order_hold")
+	await _press("party_first")
 	# The guards can see the body that was left behind.
 	world._grace = 0.0
 	world.player.global_position = sentry.global_position + sentry.looking() * 30.0
@@ -286,7 +350,9 @@ func _check_climb_and_bombs() -> void:
 	_check(not world.bodies_switched and world.player.global_position == world.marker("breach_in") and world.donat_fighter.global_position.distance_to(world.player.global_position) < 40.0, "caught, both start again inside the wall")
 	world._grace = 2.0
 
-	# Each plants one bomb.
+	# Donat opens the pad gate, then each plants one bomb.
+	world.pull_lever(world.donat_fighter)
+	_check(world.gate_open() and world.has_flag("flagship_gate_open") and GameState.defeated_persistent_enemies.has("bavarin_flagship_gate_open"), "the lever opens the gate to Martin's pad")
 	_check(world.plant_bomb("bomb_flagship", world.player), "the MC's bomb goes on Martin's ship")
 	_check(world._bomb_lights.has("bomb_flagship") and not world._spots["bomb_flagship"].is_in_group("interactable"), "its light blinks on the hull")
 	_check(not world.plant_bomb("bomb_flagship", world.donat_fighter), "only one bomb on a ship")
@@ -321,6 +387,7 @@ func _check_climb_and_bombs() -> void:
 	legacy["schema"] = GameState.SMOKVA_SAVE_SCHEMA
 	legacy["current_planet"] = "smokva"
 	legacy["planet_positions"].erase("bavarin")
+	legacy["planet_positions"].erase("skamp")
 	_check(GameState._valid_save(legacy), "schema 18 saves from before Bavarin stay valid")
 	legacy["current_planet"] = "bavarin"
 	_check(not GameState._valid_save(legacy), "a schema 18 save cannot be on Bavarin")
@@ -474,9 +541,11 @@ func _check_fight() -> void:
 
 	# A Banishing hit on Donat knocks him out.
 	world.donat_fighter.revive(world.donat_fighter.max_health)
-	world.donat_fighter.get_up_seconds = 5.0
 	martin.hit_with_banishing(world.donat_fighter, 18)
 	_check(world.donat_fighter.down and world.donat_fighter.get_up_seconds == 0.0, "a Banishing hit floors Donat for good")
+	GameState.add_item("bread", 1)
+	_check(not GameState.companion_wounded("donat") and not GameState.feed_companion("donat", "bread"), "food cannot get a banished Donat up")
+	GameState.remove_item("bread")
 	world.player.damage_scale = 0.0
 	martin.take_damage(99999)
 	_check(martin.health >= 1 and is_instance_valid(martin) and not martin.is_queued_for_deletion(), "Martin cannot be killed")
@@ -539,13 +608,322 @@ func _check_ending() -> void:
 	for i in 100:
 		await get_tree().physics_frame
 	await _capture("free")
-	world.talk_to_veki()
-	_check(_scene_texts().contains("plotting"), "Veki has no course yet")
-	ui.cancel_scene()
 	world.capture_player_position()
 	_check(GameState.save_game() and game._load_saved_game(), "saving and loading after the rescue")
 	world = game.world as BavarinWorld
 	_check(world.davor.visible and world._landed_lasta.visible and not world._ship_fires.is_empty() and not is_instance_valid(world.donat_fighter), "the load keeps the rescue")
+	world.talk_to_veki()
+	_check(_scene_texts().contains("Back to Smokva") and ui._scene_choices.size() == 2, "Veki offers to fly back to Smokva")
+	_check(world.story_status_text().contains("fly back to Smokva"), "the status says to fly back to Smokva")
+	ui._end_scene(ui._scene_choices[1]["action"])
+	await get_tree().process_frame
+	_check(game.world == world, "\"Not yet\" stays on Bavarin")
+	world.talk_to_veki()
+	ui._end_scene(ui._scene_choices[0]["action"])
+	for i in 3:
+		await get_tree().process_frame
+	await _check_back_on_smokva()
+
+func _check_back_on_smokva() -> void:
+	var smokva := game.world as SmokvaWorld
+	_check(smokva != null and GameState.current_planet == "smokva", "the Lasta flies back to Smokva")
+	if smokva == null:
+		return
+	_check(smokva.back_from_bavarin() and smokva.party != null and is_instance_valid(smokva.party_davor) and is_instance_valid(smokva.party_donat), "Donat and Davor travel with the player on Smokva")
+	_check(not smokva.donat.visible and not smokva.donat.is_in_group("interactable"), "the Donat who sat in the bar is not there twice")
+	await _check_flight(smokva)
+	_check(smokva.story_status_text().contains("Back on Smokva with Davor"), "the status says they are back")
+	smokva._talk_to_veki()
+	_check(_scene_texts().contains("Skamp") and ui._scene_choices.size() == 2, "Veki offers to fly to Skamp")
+	ui.cancel_scene()
+	smokva.party_davor.interact(smokva.player)
+	_check(_scene_texts().contains("Martin will lick his wounds"), "talking to Davor")
+	ui.cancel_scene()
+	smokva.party_donat.interact(smokva.player)
+	_check(_scene_texts().contains("snores"), "Donat has new lines on Smokva")
+	ui.cancel_scene()
+	await _check_party_keys(smokva)
+	smokva.capture_player_position()
+	_check(GameState.save_game() and game._load_saved_game(), "saving and loading on Smokva")
+	smokva = game.world as SmokvaWorld
+	await get_tree().process_frame
+	_check(smokva != null and is_instance_valid(smokva.party_davor) and smokva.party.controlled == 0 and not ui.scene_playing(), "the load keeps the party, in the player's body, and does not replay the arrival")
+
+## The flight back: the party starts in the Lasta's control room, trains with
+## Donat (Glitching I) and Davor, then Veki lands and Krešo has the Kizaru news.
+func _check_flight(smokva: SmokvaWorld) -> void:
+	await get_tree().process_frame
+	_check(smokva.in_flight() and smokva.area() == "flight" and smokva.area(smokva.party_davor.global_position) == "flight", "the party starts in the Lasta's control room, in flight")
+	_check(smokva.location_title().contains("IN FLIGHT") and smokva.has_flag("flight_seen") and _scene_texts().contains("dust current"), "the flight starts with a short scene")
+	ui.cancel_scene()
+	_check(not smokva.in_room(), "the control room does not count as the bar")
+	smokva._talk_to_veki()
+	_check(_scene_texts().contains("Use it") and ui._scene_choices.is_empty(), "Veki does not land before the training")
+	ui.cancel_scene()
+	smokva._on_spot("flight_airlock")
+	_check(smokva.area() == "deck", "in flight the airlock leads out and up the outside ladder to the top deck")
+	ui.cancel_scene()
+	smokva._on_spot("deck_ladder")
+	_check(smokva.area() == "flight", "and the outside ladder back in through the airlock")
+	ui.cancel_scene()
+	ui.cancel_scene()
+	# Donat teaches Glitching I, then the Evade drill.
+	smokva.party_donat.interact(smokva.player)
+	_check(_scene_texts().contains("That's Evade") and GameState.glitch_level() == 0, "Donat explains Glitching")
+	_skip_lines()
+	ui.advance_scene()
+	_check(GameState.glitch_level() == 1 and GameState.knows_glitch_move("evade") and GameState.knows_glitch_move("combo") and not GameState.knows_glitch_move("dash"), "Donat teaches Evade and Combo, not his Dash")
+	_check(_pick("Evade drill") and smokva.training.drill == "evade", "the Evade drill starts")
+	_check(smokva.area() == "deck" and smokva.area(smokva.party_donat.global_position) == "deck" and smokva.location_title().contains("TOP DECK"), "the drill takes the party up to the top deck")
+	smokva.player.glitch_meter = smokva.player.glitch_meter_max()
+	var frames := 0
+	var hurt_before := GameState.health
+	while smokva.training.drill == "evade" and frames < 1800:
+		if smokva.training._phase == "warn" and smokva.training._time > 0.4 and not smokva.player.is_phasing():
+			smokva.player.glitch_evade()
+		await get_tree().physics_frame
+		frames += 1
+	_check(smokva.has_flag("evade_drill_done") and GameState.health == hurt_before, "evading through Donat's slashes finishes the drill without a scratch")
+	ui.cancel_scene()
+	# The combo drill: every strike on the dummy.
+	smokva.party_donat.interact(smokva.player)
+	_check(_pick("Combo drill") and smokva.training.drill == "combo", "the Combo drill starts")
+	smokva.party.move_all(smokva.tiled_loader.nearest_walkable_position(smokva.training.dummy.global_position + Vector2(-14, 0)))
+	smokva.party_donat.global_position = smokva.tiled_loader.nearest_walkable_position(smokva.training.dummy.global_position + Vector2(40, 30))
+	smokva.party_davor.global_position = smokva.tiled_loader.nearest_walkable_position(smokva.training.dummy.global_position + Vector2(40, 40))
+	frames = 0
+	while smokva.training.drill == "combo" and frames < 900:
+		smokva.party_donat.set_order("hold")
+		smokva.party_davor.set_order("hold")
+		smokva.player.global_position = smokva.tiled_loader.nearest_walkable_position(smokva.training.dummy.global_position + Vector2(-14, 0))
+		smokva.player.facing = Vector2.RIGHT
+		if not smokva.player.is_comboing() and smokva.training._combo_window < 0.0:
+			smokva.player.glitch_meter = smokva.player.glitch_meter_max()
+			smokva.player.glitch_combo()
+		await get_tree().physics_frame
+		frames += 1
+	_check(smokva.has_flag("combo_drill_done") and smokva.has_flag("donat_lessons_done"), "two full combos on the dummy finish Donat's lessons")
+	_check(_scene_texts().contains("Glitching I"), "Donat says the MC has Glitching I")
+	ui.cancel_scene()
+	# Davor's footwork: run to each ring in turn.
+	smokva.party_davor.interact(smokva.player)
+	_check(_pick("Footwork") and smokva.training.drill == "footwork", "Davor's footwork drill starts")
+	for ring in 5:
+		smokva.player.global_position = smokva.marker("deck_ring_%d" % ring)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+	_check(smokva.has_flag("footwork_drill_done"), "reaching every ring finishes the footwork drill")
+	ui.cancel_scene()
+	# Timing: a hit while guarded costs one, a hit while it glows counts.
+	var health_before := GameState.max_health
+	smokva.party_davor.interact(smokva.player)
+	_check(_pick("Timing") and smokva.training.drill == "timing", "Davor's timing drill starts")
+	smokva.training.count = 1
+	smokva.training._phase = "guard"
+	smokva.training._time = 5.0
+	smokva.training.dummy.take_damage(5)
+	_check(smokva.training.count == 0, "striking before the dummy glows costs one")
+	frames = 0
+	while smokva.training.drill == "timing" and frames < 3600:
+		if smokva.training._phase == "open" and not smokva.training._open_hit:
+			_check(smokva.training.dummy.is_open(), "the dummy glows while it is open")
+			smokva.training.dummy.take_damage(5)
+		await get_tree().physics_frame
+		frames += 1
+	_check(smokva.has_flag("timing_drill_done") and GameState.davor_drills_done(), "four timed hits finish Davor's drills")
+	_check(GameState.max_health == health_before + GameData.DAVOR_DRILL_HEALTH and is_equal_approx(GameState.move_speed_scale(), 1.2) and is_equal_approx(GameState.attack_speed_scale(), 1.2), "Davor's drills give +20 max health, faster feet and quicker attacks")
+	_skip_lines()
+	ui.advance_scene()
+	# Landing.
+	smokva._talk_to_veki()
+	_check(_pick("Land on Smokva"), "Veki offers to land once the training is done")
+	_check(not smokva.in_flight() and smokva.area() == "yard" and smokva.has_flag("back_seen") and _scene_texts().contains("still smoking a little from Bavarin"), "the Lasta lands and the arrival plays a short scene")
+	ui.cancel_scene()
+	_check(smokva.story_status_text().contains("Krešo"), "the status sends the player to Krešo")
+	smokva._talk_to_kreso()
+	_check(_scene_texts().contains("Dvornik, Kizaru of the Republic") and _scene_texts().contains("Elite Armor") and smokva.has_flag("kizaru_news"), "Krešo has the Kizaru news")
+	_check(_scene_texts().contains("10,000 gold") and _scene_texts().contains("8,000 gold") and _scene_texts().contains("20,000 gold") and _scene_texts().contains("It used to be forty"), "the posters put bounties on the MC, Donat and Davor")
+	_check(_scene_texts().contains("Velvet Pups") and _scene_texts().contains("Creator") and _scene_texts().contains("Karlo founded the Republic") and not _scene_texts().contains("The one who built it") and _scene_texts().contains("R-7") and _scene_texts().contains("burn a planet") and _scene_texts().contains("That's all I know."), "Davor tells his story after the posters")
+	ui.cancel_scene()
+	# The parked Lasta can be boarded.
+	smokva._on_spot("lasta_ramp")
+	_check(smokva.area() == "flight" and not smokva.location_title().contains("IN FLIGHT"), "the ramp leads into the parked Lasta")
+	smokva._on_spot("flight_stairs")
+	_check(smokva.area() == "lower", "the stairs lead to the lower deck")
+	await _check_lockers(smokva)
+	_check_hud_toggle()
+	smokva._on_spot("lower_stairs")
+	_check(smokva.area() == "flight", "and back up")
+	smokva._on_spot("flight_ladder")
+	_check(smokva.area() == "deck", "the ladder leads up to the top deck")
+	smokva._on_spot("deck_hatch")
+	_check(smokva.area() == "flight", "and the hatch back down")
+	smokva._on_spot("flight_airlock")
+	_check(smokva.area() == "yard", "the airlock leads out onto the pad")
+
+## Tab hides the HUD's panels and brings them back.
+func _check_hud_toggle() -> void:
+	var tab := InputEventAction.new()
+	tab.action = "toggle_hud"
+	tab.pressed = true
+	ui._input(tab)
+	_check(ui.hud_hidden and not ui._top_panels.any(func(panel: Control) -> bool: return panel.visible) and not ui._controls_label.visible, "Tab hides the HUD")
+	ui._input(tab)
+	_check(not ui.hud_hidden and ui._top_panels.all(func(panel: Control) -> bool: return panel.visible), "and Tab shows it again")
+
+## The lockers on the Lasta's lower deck: store and take, one or all, saved with the game.
+func _check_lockers(smokva: SmokvaWorld) -> void:
+	_check(smokva.area(smokva.marker("lower_locker")) == "lower" and smokva.tiled_loader.is_walkable_position(smokva.marker("lower_locker")), "the lockers stand on the lower deck")
+	GameState.add_item("bread", 3)
+	var bread := int(GameState.inventory.get("bread", 0))
+	var weapon := String(GameState.equipment["weapon"])
+	smokva._on_spot("lower_locker")
+	_check(ui.modal_overlay.visible and ui._active_service_id == "lasta_storage", "the lockers open")
+	_check(GameState.store_on_lasta("bread", 1) and int(GameState.inventory.get("bread", 0)) == bread - 1 and int(GameState.lasta_storage.get("bread", 0)) == 1, "one bread goes into the lockers")
+	_check(GameState.store_on_lasta("bread", bread - 1) and not GameState.inventory.has("bread") and int(GameState.lasta_storage["bread"]) == bread, "and then the rest")
+	_check(GameState.free_item_count(weapon) > 0 or not GameState.store_on_lasta(weapon, 1), "the equipped weapon stays with the player")
+	for item_id: String in GameData.ITEMS:
+		if GameData.item(item_id).get("kind", "") == "key":
+			GameState.add_item(item_id)
+			_check(not GameState.store_on_lasta(item_id, 1), "keys stay with the player")
+			GameState.inventory.erase(item_id)
+			break
+	_check(not GameState.store_on_lasta("military_uniform", 1), "the military uniform stays with the player")
+	ui.close_modal()
+	# The lockers survive a save and a load.
+	GameState.save_game()
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	_check(saved is Dictionary and saved["lasta_storage"].get("bread", 0) == bread and GameState._valid_save(saved), "the save keeps the lockers")
+	var bad: Dictionary = saved.duplicate(true)
+	bad["lasta_storage"] = {"bread": -1}
+	_check(not GameState._valid_save(bad), "a save with a negative locker count is refused")
+	GameState.lasta_storage.clear()
+	GameState.load_game()
+	_check(int(GameState.lasta_storage.get("bread", 0)) == bread, "the load brings the lockers back")
+	_check(GameState.take_from_lasta("bread", 1) and int(GameState.inventory.get("bread", 0)) == 1, "one bread comes back out")
+	_check(not GameState.take_from_lasta("bread", bread), "no more than the lockers hold")
+	_check(GameState.take_from_lasta("bread", bread - 1) and GameState.lasta_storage.is_empty() and int(GameState.inventory["bread"]) == bread, "and then the rest")
+	await get_tree().process_frame
+
+## Runs the scene choice whose label starts with `label`.
+func _pick(label: String) -> bool:
+	for choice: Dictionary in ui._scene_choices:
+		if String(choice["label"]).begins_with(label):
+			ui._end_scene(choice["action"])
+			return true
+	return false
+
+## 1, 2, 3 switch bodies; Q, R, T order the others.
+func _check_party_keys(smokva: SmokvaWorld) -> void:
+	var party := smokva.party
+	# Health while controlled: Donat and Davor halve, the player's own body doubles.
+	smokva.party_davor.health = 200
+	GameState.health = GameState.max_health - 1
+	var mc_max := GameState.max_health
+	var mc_health := GameState.health
+	_press_in(smokva, "party_second")
+	_check(smokva.party_davor.max_health == 130 and smokva.party_davor.health == 100, "in Davor's body his health is halved (260 -> 130)")
+	_check(GameState.max_health == mc_max * 2 and GameState.health == mc_health * 2, "and the player's own body, on its own, has double health")
+	GameState.save_game()
+	var saved = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
+	_check(int(saved["max_health"]) == mc_max and int(saved["health"]) == mc_health, "a save made in Davor's body stores the undoubled health")
+	_press_in(smokva, "party_first")
+	_check(smokva.party_davor.max_health == 260 and smokva.party_davor.health == 200 and smokva.party_donat.max_health == 160, "switching to Donat gives Davor back his 260 and halves Donat's 320")
+	_check(GameState.max_health == mc_max * 2, "the player's own body stays doubled")
+	_press_in(smokva, "party_player")
+	_check(smokva.party_donat.max_health == 320 and GameState.max_health == mc_max and GameState.health == mc_health, "back in their own body everyone has their usual health")
+	_press_in(smokva, "party_second")
+	_check(smokva.controlled_actor() == smokva.party_davor and smokva.party_davor.controlled and not smokva.party_donat.controlled, "3 puts the player in Davor's body")
+	_check(smokva.story_status_text().contains("Davor's body"), "the status says whose body")
+	# In Davor's body Space swings even with nobody near, and Shift leaps.
+	var davor := smokva.party_davor
+	davor._cooldown = 0.0
+	smokva.attack_as(davor)
+	_check(davor._cooldown > 0.0, "Space swings Davor's sword with nobody in reach")
+	var hop_from := davor.global_position
+	davor.facing = Vector2.RIGHT
+	var open_ground := true
+	for x in range(4, 52, 4):
+		open_ground = open_ground and smokva.tiled_loader.is_walkable_position(hop_from + Vector2(x, 0))
+	var shift := InputEventAction.new()
+	shift.action = "glitch_dash"
+	shift.pressed = true
+	smokva.player._unhandled_input(shift)
+	_check(davor.leaping(), "Shift makes Davor leap")
+	for i in 50:
+		await get_tree().physics_frame
+	_check(not davor.leaping() and davor.global_position.x > hop_from.x + 10.0 and (not open_ground or davor.global_position.distance_to(hop_from + Vector2(RaidSoldier.CONTROLLED_HOP, 0)) < 6.0), "and he lands ahead of where he jumped")
+	# Next to something he can jump, such as a fence, he lands on its far side.
+	var nav := smokva.tiled_loader
+	var edge := Vector2.INF
+	for y in range(40, 560, 8):
+		for x in range(40, 920, 8):
+			var at := Vector2(x, y)
+			if nav.is_walkable_position(at) and not nav.is_walkable_position(at + Vector2(12, 0)) and nav.get_walk_path(at, at + Vector2(48, 0)).size() > 12:
+				davor.global_position = at
+				if davor.leap_landing(at + Vector2(64, 0)).is_finite():
+					edge = at
+					break
+		if edge.is_finite():
+			break
+	if edge.is_finite():
+		davor.global_position = edge
+		davor.facing = Vector2.RIGHT
+		smokva.player._unhandled_input(shift)
+		for i in 50:
+			await get_tree().physics_frame
+		_check(davor.global_position.x > edge.x + 16.0 and nav.is_walkable_position(davor.global_position), "Shift next to an obstacle jumps Davor over it")
+	else:
+		_check(false, "found an obstacle for Davor to jump")
+	_press_in(smokva, "order_hold")
+	_check(smokva.party_donat.order == "hold" and party.player_order == "hold", "R tells Donat and the player's own body to hold")
+	var held_at := smokva.player.global_position
+	var donat_at := smokva.party_donat.global_position
+	var away := _walkable_near(smokva, smokva.party_davor.global_position + Vector2(90, 0))
+	smokva.party_davor.global_position = away
+	for i in 60:
+		await get_tree().physics_frame
+	_check(smokva.player.global_position.distance_to(held_at) < 8.0 and smokva.party_donat.global_position.distance_to(donat_at) < 8.0, "holding bodies stay put")
+	_press_in(smokva, "order_attack")
+	_check(smokva.party_donat.order == "attack" and party.player_order == "attack", "T tells them to attack")
+	_press_in(smokva, "order_follow")
+	_check(smokva.party_donat.order == "follow" and party.player_order == "follow", "Q tells them to follow")
+	for i in 240:
+		await get_tree().physics_frame
+	_check(smokva.player.global_position.distance_to(away) < 40.0 and smokva.party_donat.global_position.distance_to(away) < 40.0, "on follow both walk after Davor's body")
+	_press_in(smokva, "party_first")
+	_check(smokva.controlled_actor() == smokva.party_donat and smokva.party_donat.controlled and not smokva.party_davor.controlled, "2 puts the player in Donat's body")
+	var arcs := _count_slash_arcs(smokva)
+	smokva.attack_as(smokva.party_donat)
+	_check(_count_slash_arcs(smokva) > arcs, "the attack key slashes with Donat")
+	smokva._on_spot("bar_door")
+	_check(smokva.in_room() and smokva.in_room(smokva.player.global_position) and smokva.in_room(smokva.party_davor.global_position), "the door takes the whole party into the bar")
+	smokva._on_spot("room_door")
+	_check(not smokva.in_room() and not smokva.in_room(smokva.player.global_position), "and back out")
+	smokva.party_donat.take_damage(10000)
+	_check(smokva.party.controlled == 0 and smokva.controlled_actor() == smokva.player, "when Donat's body goes down the player is back in their own")
+	_press_in(smokva, "party_first")
+	_check(smokva.party.controlled == 0, "a body that is down cannot be taken")
+	smokva.party_donat.revive(smokva.party_donat.max_health)
+	_press_in(smokva, "party_player")
+	_check(smokva.controlled_actor() == smokva.player, "1 puts the player back in their own body")
+
+func _press_in(smokva: SmokvaWorld, action: String) -> void:
+	var event := InputEventAction.new()
+	event.action = action
+	event.pressed = true
+	smokva._unhandled_input(event)
+
+func _walkable_near(smokva: SmokvaWorld, at: Vector2) -> Vector2:
+	var spot := smokva.tiled_loader.nearest_walkable_position(at)
+	return spot if spot.is_finite() else at
+
+func _count_slash_arcs(smokva: SmokvaWorld) -> int:
+	var count := 0
+	for node in smokva.actors_root.get_children() + smokva.get_children():
+		if node is SlashArc and not node.is_queued_for_deletion():
+			count += 1
+	return count
 
 func _scene_texts() -> String:
 	var all := []

@@ -27,18 +27,28 @@ extends GameWorld
 ## 4. Inside, the MC and Donat split up and each carries one bomb ("mc_planted",
 ##    "donat_planted"). The ally-control keys switch between the player's body (1)
 ##    and Donat's (2). The body the player leaves stands where it is, and the
-##    guards can see it too. With both bombs on the hulls ("bomb_flagship",
-##    "bomb_escort") the two are together again.
+##    guards can see it too. The bombs are fixed: the MC's goes on Martin's ship
+##    ("bomb_flagship"), Donat's on the escort ("bomb_escort"); carrier() says
+##    who carries which. A fence closes off both pads. Its gate faces the MC's
+##    way in and is shut; the lever that opens it is inside the fence. Donat
+##    gets in through the alley along the east wall, past POST_GUARDS: the
+##    alley guard looks up the alley all the time, and the two pad guards take
+##    turns watching its top end. Walking, Donat is seen; nobody sees him while
+##    he dashes (Shift, DonatFighter.glitch_dash). He pulls the lever first
+##    ("flagship_gate_open", so the gate stays open after an alarm), then
+##    plants on the escort; then the MC walks in through the gate and plants on
+##    Martin's ship. With both bombs on the hulls the two are together again.
 ## 5. At Davor, chained to a post in front of the prison block, Martin comes out
 ##    with his men, and the player and Donat fight them. 1 and 2 switch bodies
 ##    again; whoever the player is not in fights on their own. A knock-out starts
 ##    the fight again. Martin's Banishing Sword and Arrows do not banish the MC,
 ##    who is a Brine; the first time one hits, the fight stops for a scene
-##    ("brine_shrugged"). A Banishing hit knocks Donat out for
-##    BANISHED_DOWN_SECONDS.
+##    ("brine_shrugged"). A Banishing hit knocks Donat out for the rest of the
+##    fight, and food cannot get him up until it ends.
 ## 6. When Martin is down to MARTIN_BEATEN_SHARE of his health, Veki sets off the
 ##    bombs, Martin's men drag him away alive ("martin_beaten"), the player frees
-##    Davor ("davor_freed") and Veki lands the Lasta inside the base.
+##    Davor ("davor_freed") and Veki lands the Lasta inside the base. Talking
+##    to Veki then flies the party back to Smokva (SmokvaWorld.back_from_bavarin).
 ##
 ## The story steps are flags in GameState.defeated_persistent_enemies with
 ## FLAG_PREFIX, so saves need nothing new.
@@ -68,6 +78,32 @@ const SENTRY_SPEED := 28.0
 const SENTRY_PAUSE := 2.4
 const SENTRY_TEXTURES := ["republic_soldier_2.png", "republic_soldier_3.png", "republic_soldier.png", "republic_soldier_4.png", "republic_soldier_2.png", "republic_soldier_3.png"]
 
+## Guards on Donat's way to the escort. Each stands at its marker and turns its
+## head to a timetable instead of walking a route: `looks` are the directions
+## faced in turn, `hold` the seconds each is held (with TURN_SECONDS of turning
+## after each), `start` how far into the timetable the guard is at load, and
+## `reach` the cone's length. They stand in the lee of the hangar, so the
+## sandstorm does not shorten their cones.
+## - The alley guard at the alley's mouth looks up the alley all the time. His
+##   cone covers 90 px of it, about 1 s of walking for Donat (speed 92), while
+##   SPOT_SECONDS is 0.5. A dash from just behind him (72 px in 0.22 s, unseen)
+##   leaves about 20 px, 0.2 s, in sight.
+## - The two pad guards stand north of the alley's top end and take turns
+##   looking down into it; for the rest of their cycle each looks west, away
+##   from it. Their cones (159 and 207 px, so both end at the same place) reach
+##   down the alley to about y 279 for Donat's feet. From there to the top end
+##   and round the corner west, behind the crate at the corner, is about 100 px,
+##   1.1 s of walking. Twice per cycle (3.78 s) both look west together for a gap
+##   of about 0.25 to 0.3 s: too short to walk that far (walking stays in sight
+##   for at least 0.64 s), long enough for a dash and the steps after it (at
+##   most 0.37 s in sight). tests/bavarin_dash_smoke.gd measures both.
+const TURN_SECONDS := 0.2
+const POST_GUARDS := [
+	{"marker": "alley_guard", "texture": "republic_guardsman.png", "looks": [Vector2.UP], "hold": [1.0], "start": 0.0, "reach": 90.0},
+	{"marker": "pad_guard_0", "texture": "republic_soldier_4.png", "looks": [Vector2.DOWN, Vector2.LEFT], "hold": [1.5, 1.88], "start": 0.0, "reach": 159.0},
+	{"marker": "pad_guard_1", "texture": "republic_soldier.png", "looks": [Vector2.DOWN, Vector2.LEFT], "hold": [1.5, 1.88], "start": 1.89, "reach": 207.0},
+]
+
 ## The searchlights: the tower each shines from, the two ends of its sweep and
 ## the seconds for one sweep there and back.
 const SEARCHLIGHTS := [
@@ -92,8 +128,6 @@ const MEN_KINDS := ["republic_tvrdium_guard", "republic_swordsman", "republic_tv
 const GUARDS_LEFT_FOR_SECOND_WAVE := 2
 const SECOND_WAVE_SECONDS := 30.0
 const MARTIN_BEATEN_SHARE := 0.25
-## How long a Banishing hit keeps Donat down.
-const BANISHED_DOWN_SECONDS := 12.0
 const WINE_PRICE := 10
 ## The villager who likes dates sells the date wine.
 const WINE_SELLER := 3
@@ -106,6 +140,13 @@ const SHIPS := {
 	"bomb_flagship": {"texture": "republic_warship_flagship.png", "at": Vector2(980, 78), "light": Vector2(1048, 138), "name": "Martin's ship"},
 	"bomb_escort": {"texture": "republic_warship_escort.png", "at": Vector2(1142, 108), "light": Vector2(1192, 152), "name": "the escort"},
 }
+## Who carries the bomb for each ship ("mc" or "donat"); see carrier().
+const BOMB_CARRIER := {"bomb_flagship": "mc", "bomb_escort": "donat"}
+## Donat's hint plays when his body comes this close to the alley guard, the
+## MC's when the MC comes this close to the shut gate.
+const ALLEY_HINT_DISTANCE := 72.0
+const GATE_HINT_DISTANCE := 40.0
+const GATE_GROUP := "flagship_gate"
 
 const VILLAGERS := [
 	{"title": "Villager", "art": "res://assets/art/iskra/npcs/market_keeper.png", "line": "In the Sea of Propuh, hackers are everywhere, but I feel safer with the Admin being here."},
@@ -133,6 +174,7 @@ const SPOTS := {
 	"breach_in": "Climb back out over the wall",
 	"bomb_flagship": "Plant a bomb on Martin's ship",
 	"bomb_escort": "Plant a bomb on the escort",
+	"lever": "Pull the gate lever",
 	"davor": "Go to Davor",
 	"lasta_door": "Board the Lasta",
 }
@@ -180,6 +222,12 @@ var _chained_davor: Sprite2D
 var _chain: Line2D
 var _drill: Array = []
 var _shown_title := ""
+var _gate: Sprite2D
+var _lever: Sprite2D
+## The hints shown since the world loaded: Donat's at the alley, and the MC's
+## at the shut gate (shown again once the MC has walked away from it).
+var alley_hint_shown := false
+var gate_hint_shown := false
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -188,6 +236,8 @@ func _ready() -> void:
 	add_child(actors_root)
 	tiled_loader = TiledLoader.new()
 	tiled_loader.name = "TiledWorld"
+	# The village forge and food shop (GameUI.open_service).
+	tiled_loader.service_requested.connect(_on_service_requested)
 	add_child(tiled_loader)
 	if not tiled_loader.load_map(BAVARIN_MAP):
 		push_error("Bavarin map could not be loaded.")
@@ -251,12 +301,14 @@ func story_status_text() -> String:
 		if fight_stage == "duel":
 			return "The duel with Martin. Donat is down. Purple on the ground is his Banishing Sword or Arrow; red is where he lands from a jump."
 		return "Fight Martin's men (%d standing). Press 1 for your body, 2 for Donat's. You are in %s." % [men.size() + _second_wave_left.size(), "Donat's body" if bodies_switched else "your own body"]
+	if has_flag("davor_freed"):
+		return "Davor is free and Martin's ships are burning. Talk to Veki at the Lasta to fly back to Smokva."
 	if has_flag("martin_beaten"):
-		return "Davor is free and Martin's ships are burning. Veki has landed the Lasta in the base."
+		return "Martin is beaten. Free Davor from his chain."
 	if bombs_planted() == 2:
 		return "Both bombs are planted. Get to Davor, chained in front of the prison block."
 	if has_flag("wall_climbed"):
-		return "Split up: you and Donat each plant one bomb on a warship (%d/2). Press 1 for your body, 2 for Donat's; the one you leave stands still and can be seen. You are in %s." % [bombs_planted(), "Donat's body" if bodies_switched else "your own body"]
+		return "Split up (%d/2 bombs). %s 1: your body, 2: Donat's; in Donat's body Shift dashes, and nobody sees him mid-dash. From your own body, Q, R, T tell Donat to follow, hold or attack; he can be seen too. You are in %s." % [bombs_planted(), _split_plan(), "Donat's body" if bodies_switched else "your own body"]
 	if has_flag("davor_located"):
 		return "Davor is in the cells, chained to the post in front of them at dusk. Sneak over the dunes to the crumbled wall in the south-east corner of the base. Move when the sandstorm blows."
 	if has_flag("wine_bought"):
@@ -266,6 +318,31 @@ func story_status_text() -> String:
 	if has_flag("bombs_given"):
 		return "Find out where Davor is held. Someone in the village may know."
 	return "The Lasta is hidden in the canyon. Talk to Veki."
+
+## What is left to do while split up, in order.
+func _split_plan() -> String:
+	if not gate_open():
+		return "Donat goes up the alley behind Hangar 2 and pulls the lever inside the pad fence to open the gate."
+	var left: Array = []
+	for id: String in SHIPS:
+		if not has_flag(id):
+			left.append("%s on %s" % ["Donat's bomb" if carrier(id) == "donat" else "your bomb", String(SHIPS[id]["name"])])
+	return "The gate is open. Left to plant: " + ", ".join(left) + "."
+
+## True when the gate in the pad fence stands open. Once Martin's ship has its
+## bomb (or the story is past it) the gate no longer matters and stays open.
+func gate_open() -> bool:
+	return has_flag("flagship_gate_open") or has_flag("bomb_flagship") or has_flag("martin_beaten")
+
+## Who carries the bomb for ship `id`: "mc" or "donat". Normally BOMB_CARRIER;
+## in a save from before the bombs were fixed, where one of the two already
+## used their bomb on the other's ship, the one still carrying a bomb.
+func carrier(id: String) -> String:
+	var who := String(BOMB_CARRIER[id])
+	var other := "donat" if who == "mc" else "mc"
+	if has_flag(who + "_planted") and not has_flag(other + "_planted"):
+		return other
+	return who
 
 func has_flag(id: String) -> bool:
 	return GameState.defeated_persistent_enemies.has(FLAG_PREFIX + id)
@@ -343,6 +420,14 @@ func _spawn_scenery() -> void:
 		var sprite := _sprite_at(OBJ + String(ship["texture"]), ship["at"], 1.0, Vector2(ship["at"]).y + texture.get_height())
 		sprite.name = "Warship_" + id
 		_ships[id] = sprite
+	# The gate in the pad fence (its cells are the map's "Door flagship_gate"
+	# layer) and the lever for it on the fence's inside.
+	var gate_at := marker("flagship_gate")
+	_gate = _sprite_at(ART + "flagship_gate_closed.png", Vector2(gate_at.x - 20, gate_at.y - 22), 1.0, gate_at.y + 4)
+	_gate.name = "FlagshipGate"
+	var lever_at := marker("lever")
+	_lever = _sprite_at(ART + "gate_lever.png", Vector2(lever_at.x - 12, lever_at.y - 20), 1.0, lever_at.y)
+	_lever.name = "GateLever"
 	# Davor, chained to the post in front of the prison block.
 	_chained_davor = _sprite_at("res://assets/art/engineeria/davor.png", marker("davor") - Vector2(9, 24), 1.0, marker("davor").y)
 	_chained_davor.name = "ChainedDavor"
@@ -377,6 +462,7 @@ func _sync_story() -> void:
 		(child as CollisionShape2D).set_deferred("disabled", not beaten)
 	for id: String in SHIPS:
 		_set_bomb_light(id, has_flag(id) and not beaten)
+	_sync_gate()
 	if beaten and _ship_fires.is_empty():
 		_burn_ships()
 	_chained_davor.visible = not has_flag("davor_freed")
@@ -406,6 +492,14 @@ func _sync_story() -> void:
 		light.visible = not beaten
 	_refresh_spots()
 	_refresh_status()
+
+## Shuts or opens the gate in the pad fence (its collision and walk cells) and
+## sets the lever to match.
+func _sync_gate() -> void:
+	var open := gate_open()
+	tiled_loader.set_group_blocked(GATE_GROUP, not open)
+	_gate.texture = load(ART + ("flagship_gate_open.png" if open else "flagship_gate_closed.png")) as Texture2D
+	_lever.texture = load(ART + ("gate_lever_pulled.png" if has_flag("flagship_gate_open") else "gate_lever.png")) as Texture2D
 
 ## Shows or hides someone to talk to; a hidden one cannot be talked to either.
 func _show_staff(staff: StationStaff, on: bool) -> void:
@@ -504,8 +598,12 @@ func _spawn_follower() -> void:
 	donat_fighter.speed = 92.0
 	donat_fighter.strike_damage = int(GameData.enemy("donat_duel").get("damage", 28))
 	donat_fighter.strike_cooldown = 1.1
-	donat_fighter.get_up_seconds = 5.0
 	actors_root.add_child(donat_fighter)
+	# Food from the inventory gets him up again (GameState.feed_companion); he
+	# does not get up on his own. Left behind downed, he is carried back to
+	# where the player respawns.
+	donat_fighter.add_to_group("donat")
+	donat_fighter.return_point = player.respawn_position
 	donat_fighter._refresh_health_bar()
 	donat_fighter.set_order("follow")
 
@@ -560,9 +658,13 @@ func next_line(who: String, lines: Array) -> String:
 	return String(lines[count % lines.size()])
 
 func talk_to_veki() -> void:
-	if has_flag("martin_beaten"):
-		_tell("Veki", "Everyone aboard who's coming aboard? Good. I'm still plotting where we go from here.")
-		GameState.notify("The rest of the Sea of Propuh is not in the game yet.")
+	if has_flag("davor_freed"):
+		_tell("Veki", "Everyone aboard who's coming aboard? Good. Back to Smokva, then. Krešo owes me a drink, and the hull owes me a patch.", [
+			_choice("Fly back to Smokva", func() -> void: story_travel_requested.emit("smokva")),
+			_choice("Not yet", Callable()),
+		])
+	elif has_flag("martin_beaten"):
+		_tell("Veki", "Get Davor off that chain first. I'm not leaving without him.")
 	elif has_flag("bombs_given") and not has_flag("davor_located"):
 		_tell("Veki", "Ask around the village. Soldiers come down for water and dates; somebody's heard something.")
 	elif has_flag("bombs_given"):
@@ -722,6 +824,7 @@ func _refresh_spots() -> void:
 		"breach_in": not beaten,
 		"bomb_flagship": not beaten and has_flag("bombs_given") and not has_flag("bomb_flagship"),
 		"bomb_escort": not beaten and has_flag("bombs_given") and not has_flag("bomb_escort"),
+		"lever": not beaten and has_flag("wall_climbed") and not gate_open(),
 		"davor": not has_flag("davor_freed"),
 		"lasta_door": beaten,
 	}
@@ -744,7 +847,7 @@ func move_player(to: Vector2) -> void:
 		ui.refresh_location()
 
 func _on_spot(id: String, actor: Node = null) -> void:
-	if actor != null and actor == donat_fighter and id not in ["bomb_flagship", "bomb_escort"]:
+	if actor != null and actor == donat_fighter and id not in ["bomb_flagship", "bomb_escort", "lever"]:
 		_bark(donat_fighter, "Do that one yourself. In your own body.")
 		return
 	match id:
@@ -763,6 +866,8 @@ func _on_spot(id: String, actor: Node = null) -> void:
 			climb_wall(false)
 		"bomb_flagship", "bomb_escort":
 			plant_bomb(id, donat_fighter if actor != null and actor == donat_fighter else player)
+		"lever":
+			pull_lever(donat_fighter if actor != null and actor == donat_fighter else player)
 		"davor":
 			if has_flag("martin_beaten"):
 				free_davor()
@@ -783,14 +888,19 @@ func climb_wall(inward: bool) -> bool:
 		_set_switched(false)
 	move_player(marker("breach_in") if inward else marker("breach_out"))
 	_bring_donat()
+	if splitting() and is_instance_valid(donat_fighter):
+		donat_fighter.hold_at(donat_fighter.global_position, "wait")
 	if inward and not has_flag("wall_climbed"):
 		set_flag("wall_climbed")
+		_refresh_spots()
 		_scene([
 			_line("", "You find footholds in the crumbled stone and drop down on the other side. Donat lands next to you, grumbling about his knees."),
-			_line("Donat", "Two ships, two bombs, two of us. Give me one. You take one ship, I take the other."),
+			_line("Donat", "Two ships, two bombs, two of us. Give me one. Yours goes on Martin's ship, mine on the escort."),
+			_line("Donat", "Martin's pad is fenced off, and the gate's shut. That fence has a lever on the inside. I'll get round and open it. You wait."),
+			_line("Donat", "There's an alley behind that hangar, along the wall. A few guards won't stop me. I glitch; they blink; I'm past."),
 			_line("Donat", "And use that trick of yours. Look through my eyes, walk my legs. I'll stand still and try not to sneeze."),
 		], func() -> void:
-			GameState.notify("Split up. Press 2 to take over Donat and 1 to go back to your own body. Each of you plants one bomb. If either is seen, you both start again here."))
+			GameState.notify("Split up. Press 2 to take over Donat and 1 to go back to your own body. Donat opens the gate to Martin's pad from the inside, then plants on the escort; then you plant on Martin's ship. Shift dashes in Donat's body. If either is seen, you both start again here."))
 	_refresh_status()
 	return true
 
@@ -798,15 +908,38 @@ func climb_wall(inward: bool) -> bool:
 func splitting() -> bool:
 	return sneaking() and has_flag("wall_climbed") and bombs_planted() < 2
 
-## Plants a bomb on warship `id`. `actor` is the body pressing E: the MC and
-## Donat each carry one bomb.
+## Pulls the lever inside the pad fence: the gate opens and stays open.
+func pull_lever(actor: Node2D = null) -> bool:
+	if gate_open() or fight_active or not has_flag("wall_climbed"):
+		return false
+	set_flag("flagship_gate_open")
+	_sync_gate()
+	_refresh_spots()
+	_refresh_status()
+	_bark(actor if is_instance_valid(actor) else player, "Gate's open.")
+	GameState.notify("The gate in the pad fence swings open. %s" % ("Now Donat plants his bomb on the escort; then press 1 and take yours through the gate to Martin's ship." if not has_flag("bomb_escort") else "Press 1 and take your bomb through the gate to Martin's ship."))
+	return true
+
+## Plants a bomb on warship `id`. `actor` is the body pressing E: the MC
+## carries the bomb for Martin's ship and Donat the one for the escort
+## (carrier()). Donat opens the gate before he plants his.
 func plant_bomb(id: String, actor: Node2D = null) -> bool:
 	if has_flag(id) or not has_flag("bombs_given") or fight_active:
 		return false
 	var by_donat := actor != null and actor == donat_fighter
+	var body: Node2D = actor if is_instance_valid(actor) else player
+	if carrier(id) != ("donat" if by_donat else "mc"):
+		if by_donat:
+			_tell("Donat", "That's Martin's ship. The boss's bomb goes on the boss's ship. Mine's for the escort.")
+		else:
+			_tell("You", "This one's Donat's. Mine goes on Martin's ship.")
+		return false
+	if by_donat and id == "bomb_escort" and not gate_open():
+		_tell("Donat", "Gate first. Once this one's on, I'm not hanging about here.")
+		return false
 	var carried := "donat_planted" if by_donat else "mc_planted"
 	if has_flag(carried):
-		_bark(actor if actor != null else player, "Mine's on already. The other bomb is with %s." % ("you" if by_donat else "Donat"))
+		_bark(body, "Mine's on already.")
 		return false
 	set_flag(carried)
 	set_flag(id)
@@ -847,8 +980,9 @@ func reach_davor() -> void:
 
 # ---------- the watch: sentries and searchlights ----------
 
-## A sentry walking back and forth along a route, looking about at each end.
-## Its view cone is cut short by walls, rocks and buildings.
+## A sentry walking back and forth along a route, looking about at each end,
+## or a guard at a post (POST_GUARDS) turning his head to a timetable. The
+## view cone is cut short by walls, rocks and buildings.
 class BavarinSentry extends Node2D:
 	var route := PackedVector2Array()
 	var target := 1
@@ -856,6 +990,13 @@ class BavarinSentry extends Node2D:
 	var facing := Vector2.RIGHT
 	var look_angle := 0.0
 	var cone: Polygon2D
+	## A guard at a post: the directions he faces in turn and the seconds each
+	## is held. Empty for a sentry on a route.
+	var looks: Array = []
+	var holds: Array = []
+	## The cone's length when the sandstorm does not shorten it (`sheltered`).
+	var reach := CONE_LENGTH
+	var sheltered := false
 	var _clock := 0.0
 	var _sprite: Sprite2D
 
@@ -864,6 +1005,44 @@ class BavarinSentry extends Node2D:
 		global_position = points[0]
 		facing = (points[1] - points[0]).normalized()
 		_clock = offset_seconds
+		_make_body(texture_path)
+
+	## A guard standing at `at` (one of POST_GUARDS: `settings`).
+	func setup_post(texture_path: String, at: Vector2, settings: Dictionary) -> void:
+		route = PackedVector2Array([at, at])
+		global_position = at
+		looks = settings["looks"]
+		holds = settings["hold"]
+		reach = float(settings["reach"])
+		sheltered = true
+		_clock = float(settings["start"])
+		facing = facing_at(_clock)
+		_make_body(texture_path)
+
+	## Seconds in one round of a post guard's timetable.
+	func cycle_seconds() -> float:
+		var total := 0.0
+		for hold: float in holds:
+			total += hold
+		return total + (TURN_SECONDS * looks.size() if looks.size() > 1 else 0.0)
+
+	## Where a post guard faces `seconds` into his timetable.
+	func facing_at(seconds: float) -> Vector2:
+		if looks.size() < 2:
+			return Vector2(looks[0]).normalized()
+		var t := fmod(seconds, cycle_seconds())
+		for i in looks.size():
+			var from: Vector2 = Vector2(looks[i]).normalized()
+			if t < float(holds[i]):
+				return from
+			t -= float(holds[i])
+			if t < TURN_SECONDS:
+				var to: Vector2 = Vector2(looks[(i + 1) % looks.size()]).normalized()
+				return from.rotated(from.angle_to(to) * t / TURN_SECONDS)
+			t -= TURN_SECONDS
+		return Vector2(looks[0]).normalized()
+
+	func _make_body(texture_path: String) -> void:
 		_sprite = Sprite2D.new()
 		_sprite.texture = load(texture_path) as Texture2D
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -878,6 +1057,12 @@ class BavarinSentry extends Node2D:
 
 	func step(delta: float) -> void:
 		_clock += delta
+		if not looks.is_empty():
+			facing = facing_at(_clock)
+			look_angle = 0.0
+			_sprite.flip_h = facing.x < -0.1
+			z_index = 100 + int(global_position.y)
+			return
 		if pause > 0.0:
 			pause -= delta
 			look_angle = sin(_clock * 2.4) * 0.9
@@ -956,6 +1141,13 @@ func _spawn_watch() -> void:
 		add_child(sentry.cone)
 		sentries.append(sentry)
 		i += 1
+	for settings: Dictionary in POST_GUARDS:
+		var guard := BavarinSentry.new()
+		guard.name = String(settings["marker"]).to_pascal_case()
+		guard.setup_post(OBJ + String(settings["texture"]), marker(String(settings["marker"])), settings)
+		actors_root.add_child(guard)
+		add_child(guard.cone)
+		sentries.append(guard)
 	for j in SEARCHLIGHTS.size():
 		var light := BavarinSearchlight.new()
 		light.name = "Searchlight_%d" % j
@@ -1007,6 +1199,10 @@ func storm_phase() -> String:
 func cone_length() -> float:
 	return CONE_LENGTH * (GUST_CONE if storm_phase() == "gust" else 1.0)
 
+## The length of `sentry`'s cone now: the guards at posts are out of the wind.
+func sentry_reach(sentry: BavarinSentry) -> float:
+	return sentry.reach if sentry.sheltered else cone_length()
+
 func light_radii() -> Vector2:
 	return LIGHT_RADII * (GUST_LIGHT if storm_phase() == "gust" else 1.0)
 
@@ -1018,9 +1214,9 @@ func step_watch(delta: float) -> void:
 	_storm_cover.modulate.a = move_toward(_storm_cover.modulate.a, {"calm": 0.0, "warning": 0.1, "gust": 0.38}[phase] if near_watch else 0.0, delta * 0.8)
 	_storm_label.text = {"calm": "", "warning": "The wind is rising...", "gust": "SANDSTORM: the guards can hardly see"}[phase] if near_watch else ""
 	var space := get_world_2d().direct_space_state
-	var length := cone_length()
 	for sentry: BavarinSentry in sentries:
 		sentry.step(delta)
+		var length := sentry_reach(sentry)
 		var points := PackedVector2Array([sentry.eye()])
 		var looking := sentry.looking()
 		for r in CONE_RAYS + 1:
@@ -1049,14 +1245,16 @@ func seen_by() -> String:
 	if player == null or _grace > 0.0:
 		return ""
 	var space := get_world_2d().direct_space_state
-	var length := cone_length()
 	for watched_body: Node2D in watched_bodies():
 		if not watched(watched_body.global_position):
+			continue
+		# Mid-dash Donat is half glitched out, and nobody sees him.
+		if watched_body is DonatFighter and (watched_body as DonatFighter).dashing():
 			continue
 		var body := watched_body.global_position + Vector2(0, -6)
 		for sentry: BavarinSentry in sentries:
 			var offset := body - sentry.eye()
-			if offset.length() > length or offset.length() < 0.1:
+			if offset.length() > sentry_reach(sentry) or offset.length() < 0.1:
 				continue
 			if absf(sentry.looking().angle_to(offset)) > CONE_HALF_ANGLE:
 				continue
@@ -1108,6 +1306,22 @@ func caught(seer: String) -> void:
 		donat_fighter.hold_at(donat_fighter.global_position, "wait")
 	GameState.notify("Intruder! %s seen%s. You both slip away and start again %s." % [who, " in the searchlight" if seer == "searchlight" else "", "inside the wall" if inside else "at the edge of the dunes"])
 
+## While split up: Donat's hint the first time his body comes near the alley
+## guard, and the MC's each time the MC walks up to the shut gate.
+func check_hints() -> void:
+	if not splitting() or not is_instance_valid(donat_fighter):
+		return
+	if not alley_hint_shown and not gate_open() and donat_fighter.global_position.distance_to(marker("alley_guard")) < ALLEY_HINT_DISTANCE:
+		alley_hint_shown = true
+		_tell("Donat", "Can't walk past him, he looks straight up the alley. Get right behind him, then Shift. The two at the top take turns; watch for the gap, then Shift again.")
+	var at_gate := player.global_position.distance_to(marker("flagship_gate")) < GATE_HINT_DISTANCE
+	if at_gate and not gate_hint_shown and not gate_open() and not bodies_switched:
+		gate_hint_shown = true
+		_tell("You", "Shut, and no handle on this side. Donat said he'd open it from the inside.")
+		GameState.notify("Press 2 to take over Donat. He gets in through the alley behind Hangar 2 and pulls the lever.")
+	elif not at_gate and player.global_position.distance_to(marker("flagship_gate")) > GATE_HINT_DISTANCE * 2.0:
+		gate_hint_shown = false
+
 func sneaking() -> bool:
 	return not fight_active and not has_flag("martin_beaten")
 
@@ -1152,8 +1366,8 @@ func start_fight() -> bool:
 	_spawn_follower()
 	donat_fighter.global_position = marker("fight_donat")
 	donat_fighter.revive(donat_fighter.max_health)
+	donat_fighter.add_to_group("donat")
 	donat_fighter.set_order("attack")
-	donat_fighter.get_up_seconds = 5.0
 	for sentry: BavarinSentry in sentries:
 		sentry.visible = false
 		sentry.cone.visible = false
@@ -1222,9 +1436,10 @@ func _banish_donat() -> void:
 		return
 	if bodies_switched:
 		_set_switched(false)
-	donat_fighter.get_up_seconds = 0.0
 	if not donat_fighter.down:
 		donat_fighter.knock_down()
+	# Out of the "donat" group, the inventory cannot feed him back up (_end_fight puts him back).
+	donat_fighter.remove_from_group("donat")
 	donat_fighter._sprite.modulate = Color(0.7, 0.55, 0.9)
 	screen_flash(Color(0.7, 0.3, 1.0, 0.4), 0.4)
 
@@ -1319,6 +1534,10 @@ func _set_switched(on: bool) -> void:
 	_camera_on(donat_fighter if bodies_switched else player)
 	_body_path = PackedVector2Array()
 	_body_repath = 0.0
+	if was and not bodies_switched and is_instance_valid(donat_fighter) and (splitting() or donat_fighter.order == "hold"):
+		# Donat stays where the player left him; his old hold point is
+		# wherever he stood before the player took him over.
+		donat_fighter.hold_at(donat_fighter.global_position, "wait")
 	if was != bodies_switched:
 		screen_flash(Color(1, 1, 1, 0.5), 0.25)
 	_refresh_status()
@@ -1347,7 +1566,28 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_switched(true)
 			get_viewport().set_input_as_handled()
 			return
+		for order: String in ["follow", "hold", "attack"]:
+			if event.is_action_pressed("order_" + order):
+				order_donat(order)
+				get_viewport().set_input_as_handled()
+				return
 	super._unhandled_input(event)
+
+## Q, R and T while the player is in their own body: Donat follows the
+## player, holds where he stands, or goes for the nearest enemy. Only while
+## split up or fighting Martin's men.
+func order_donat(order: String) -> bool:
+	if bodies_switched or not is_instance_valid(donat_fighter) or donat_fighter.down or fight_stage == "duel":
+		return false
+	if not splitting() and fight_stage != "men":
+		return false
+	if order == "hold":
+		donat_fighter.hold_at(donat_fighter.global_position, "wait")
+	else:
+		donat_fighter.set_order(order)
+	_bark(donat_fighter, {"follow": "Right behind you.", "hold": "I'll stay put.", "attack": "Who do I hit?"}[order])
+	_refresh_status()
+	return true
 
 ## While the player is in Donat's body, the movement keys and attack move it
 ## (DonatFighter.controlled), and Donat drives the player's body.
@@ -1431,11 +1671,10 @@ func _physics_process(delta: float) -> void:
 		return
 	step_watch(delta)
 	step_stealth(delta)
-	if splitting():
-		# Split up, Donat stays where he was left while the player is not in him.
-		if is_instance_valid(donat_fighter) and not bodies_switched and donat_fighter.order != "hold":
-			donat_fighter.hold_at(donat_fighter.global_position, "wait")
-	elif is_instance_valid(donat_fighter) and donat_fighter.global_position.distance_to(player.global_position) > 160.0:
+	check_hints()
+	# Split up, Donat does what he was last told (order_donat); he starts
+	# out holding where he stands (climb_wall, _set_switched, caught).
+	if not splitting() and is_instance_valid(donat_fighter) and donat_fighter.global_position.distance_to(player.global_position) > 160.0:
 		# Donat is carried along if he falls far behind.
 		_bring_donat()
 
@@ -1530,7 +1769,7 @@ func land_lasta() -> void:
 	var tween := create_tween()
 	tween.tween_property(_landed_lasta, "position", landing, 1.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tween.tween_callback(func() -> void: shake_camera(0.3, 2.0))
-	GameState.notify("Davor is free. The rest of the Sea of Propuh is not in the game yet.")
+	GameState.notify("Davor is free. Talk to Veki to fly back to Smokva.")
 
 ## Clears the fight away without deciding anything; used between rounds and on load.
 func _end_fight() -> void:
@@ -1554,6 +1793,7 @@ func _end_fight() -> void:
 	if is_instance_valid(donat_fighter):
 		donat_fighter.controlled = false
 		donat_fighter.revive(donat_fighter.max_health)
+		donat_fighter.add_to_group("donat")
 		donat_fighter.set_order("follow")
 	_camera_on(player)
 	_refresh_status()

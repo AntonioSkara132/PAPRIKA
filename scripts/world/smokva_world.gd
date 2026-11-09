@@ -36,6 +36,49 @@ extends GameWorld
 ## load goes back to before the fight and the player starts it again by
 ## talking to Donat. The Lasta flies here from R-7 or Otpornik, and Otpornik is
 ## not offered again from Smokva.
+##
+## After Bavarin (BavarinWorld) the Lasta comes back here with Davor freed
+## (back_from_bavarin), and from then on Veki flies to Skamp (SkampWorld). Donat and Davor travel with the player as a party
+## (TravelParty, _sync_party): 1, 2 and 3 put the player in their own body,
+## Donat's or Davor's, and Q, R and T order the others to follow, hold or
+## attack.
+##
+## The flight back is played: the party starts in the Lasta's control room
+## (in_flight, the "flight" area below the bar on the map) and trains on her
+## top deck, up the ladder (the "deck" area), on the
+## way (LastaTraining). Donat teaches the MC Glitching I, Evade and Combo, with
+## two drills; Davor runs his own two drills and his boost comes after them
+## (GameState.complete_davor_drills). When all four are done Veki lands, the
+## first arrival plays a short scene ("back_seen"), and Krešo has news: a
+## Republic wanted poster for the MC signed by Dvornik, one of the three Kizaru
+## ("kizaru_news"). After that Veki flies on to Skamp. Saves from before the flight
+## was added, which already have "back_seen", are counted as landed.
+##
+## The flight from Skamp, after Opto's goodbye to Dalibor (SkampWorld.farewell),
+## is played the same way (flight() is "skamp"): Davor trains Opto on the top
+## deck with the player in Opto's body (SKAMP_FLIGHT_DRILLS, LastaTraining),
+## and Veki lands only once every drill is done. The last drill gives Opto his
+## trained powers (OptoFighter.trained). Its flags have the "skamp_flight_"
+## prefix (SKAMP_FLIGHT_PREFIX). Another teacher's drills for this flight go
+## in SKAMP_FLIGHT_DRILLS under the teacher's name.
+##
+## On that flight, once the drills are done, Veki spots the Snow Turtles'
+## ship instead of landing. A ship battle with them (TURTLE_BATTLE_LINES)
+## always ends with their grappling hook in the Lasta ("harpooned"), and the
+## five Turtles (scripts/actors/snow_turtle.gd) come over the planks to fight
+## the party on the two roofs: the Lasta's top deck and their own ship's roof,
+## the "board" area below the top deck on the map. Nobody dies: a beaten
+## Turtle sits down, and when all five sit the Turtles say it was a test,
+## admit the attack on the diplomats' ship at Chvarak, propose the attack on
+## Julius, and warn that Dvornik's ship is on Smokva. A knocked-out player is
+## helped up by Pumpoo and the fight starts again. The flags have the
+## "skamp_flight_" prefix: "turtles_hooked" once the hook is in, so a load
+## goes straight back to the roof fight, and "turtles_done" after it. Veki
+## does not land after the warning; the Dvornik chapter comes there.
+##
+## The same two decks are the parked Lasta's inside when she stands on the pad:
+## the ramp (lasta_ramp) leads up to the airlock in the control room, and the
+## stairs go between the control room and the lower deck.
 
 const SMOKVA_MAP := "res://maps/smokva.tmj"
 const ART := "res://assets/art/smokva/"
@@ -191,6 +234,32 @@ const PHOTO := ART + "davor_photo.png"
 
 ## The Lasta on the pad, top left in map pixels.
 const LASTA_AT := Vector2(46, 262)
+## The drills that finish each teacher's part of the flight (LastaTraining).
+const DONAT_DRILLS := ["evade", "combo"]
+const DAVOR_DRILLS := ["footwork", "timing"]
+## The drills on the flight from Skamp, by teacher. Each is done once its flag
+## (drill_flag) is set.
+const SKAMP_FLIGHT_DRILLS := {"davor": ["moving_shield", "two_rings", "golden_armor"]}
+const SKAMP_FLIGHT_PREFIX := "skamp_flight_"
+## The names the teachers offer the Skamp flight drills under.
+## On ice a body's slide turns towards where it is walking at this rate (per
+## second), and carries it this share of its walking speed on top.
+const ICE_GRIP := 1.4
+const ICE_SLIDE := 0.9
+const DRILL_NAMES := {"moving_shield": "Moving shield", "two_rings": "Two rings", "golden_armor": "Golden Armor"}
+## Radio lines in the ship battle with the Snow Turtles, who hook the Lasta.
+const TURTLE_BATTLE_LINES := {
+	"start": [["Pumpoo", "Lasta! Lovely ship. We'd like a closer look. A much closer look."],
+		["Veki", "Who flies a ship shaped like a soup bowl?"],
+		["Davor", "Keep them off our side, Veki. That launcher on their roof isn't for show."]],
+	"side_open": [["Veki", "They're off our {side}. Fire!"]],
+	"hit": [["Opto", "They're throwing snow at us! In space!"]],
+	"low": [["Veki", "She can't take much more. They're not even trying to sink us."]],
+	"harpoon": [["Veki", "Red strip off their side! That's a hook. Get out of it!"]],
+	"harpoon_miss": [["Pumpoo", "Missed! Reel it in, Fidger. Again!"]],
+	"point_blank": [["Pumpoo", "Enough dancing. Hook her!"],
+		["Veki", "They're right on top of us. I can't shake them!"]],
+}
 ## Radio lines in the ship battle with the Purple Parrots (scripts/ship_battle/ship_battle.gd).
 const PARROT_BATTLE_LINES := {
 	"start": [["Luster", "Did you think Julius would let you just fly off? He still wants that face."],
@@ -215,6 +284,12 @@ var hackers: Dictionary = {}
 var _talks: Dictionary = {}
 ## Donat at his table, or by the Lasta once he has joined.
 var donat: StationStaff
+## The player, Donat and Davor once they are back from Bavarin.
+var party: TravelParty
+var party_donat: DonatFighter
+var party_davor: RaidSoldier
+## Opto travels with the party once he has joined on Skamp.
+var party_opto: OptoFighter
 var parrot_fight_active := false
 var duel_active := false
 var duel_time := 0.0
@@ -238,6 +313,25 @@ var _flicker: Tween
 var _body_path := PackedVector2Array()
 var _body_path_index := 0
 var _body_repath := 0.0
+## The Lasta's two decks, from the map's rect markers.
+var flight_rect := Rect2()
+var lower_rect := Rect2()
+var deck_rect := Rect2()
+var training: LastaTraining
+## The Snow Turtles' boarding fight (see the header).
+var board_rect := Rect2()
+var turtle_fight_active := false
+## The Turtles whose turn it is to close in (see _direct_turtles), and how long
+## until the turn passes.
+var turtle_turn: Array[SnowTurtle] = []
+var turtle_turn_time := 0.0
+var turtles: Array[SnowTurtle] = []
+var _turtles_ending := false
+## Each body's slide on Pumpoo's ice, by instance id.
+var _ice_drift: Dictionary = {}
+var drive_sprite: Sprite2D
+var _drive_frames: Array[Texture2D] = []
+var _drive_time := 0.0
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -256,6 +350,10 @@ func _ready() -> void:
 		if layer["name"] == "Markers":
 			for point: Dictionary in layer["objects"]:
 				markers[point["name"]] = Vector2(point["x"], point["y"])
+	flight_rect = Rect2(marker("flight_rect_origin"), marker("flight_rect_end") - marker("flight_rect_origin"))
+	lower_rect = Rect2(marker("lower_rect_origin"), marker("lower_rect_end") - marker("lower_rect_origin"))
+	deck_rect = Rect2(marker("deck_rect_origin"), marker("deck_rect_end") - marker("deck_rect_origin"))
+	board_rect = Rect2(marker("board_rect_origin"), marker("board_rect_end") - marker("board_rect_origin"))
 	_spawn_player(GameState.SMOKVA_ARRIVAL, "res://art/concepts/source/player.png")
 	player.respawn_position = marker("respawn")
 	player.respawn_location_name = "Smokva"
@@ -271,6 +369,11 @@ func _ready() -> void:
 	actors_root.add_child(veki)
 	veki.service_requested.connect(func(_id: String, _title: String) -> void: _talk_to_veki())
 	_spawn_spots()
+	_spawn_drive()
+	training = LastaTraining.new(self)
+	add_child(training)
+	training.place_dummy(marker("deck_dummy"))
+	training.drill_finished.connect(_on_drill_finished)
 	_spawn_hackers()
 	_spawn_donat()
 	GameState.health_changed.connect(_on_health_changed)
@@ -283,14 +386,43 @@ func _ready() -> void:
 func marker(id: String) -> Vector2:
 	return Vector2(markers.get(id, GameState.SMOKVA_ARRIVAL))
 
+## Where `at` is (the controlled body by default): "yard", "bar", "flight"
+## (the Lasta's control room), "lower" (her lower deck), "deck" (her top deck)
+## or "board" (her top deck with the Snow Turtles' ship hooked alongside).
+func area(at: Vector2 = Vector2.INF) -> String:
+	var spot := controlled_actor().global_position if at == Vector2.INF and player != null else at
+	if flight_rect.grow(32.0).has_point(spot):
+		return "flight"
+	if lower_rect.grow(32.0).has_point(spot):
+		return "lower"
+	if deck_rect.grow(32.0).has_point(spot):
+		return "deck"
+	if board_rect.grow(32.0).has_point(spot):
+		return "board"
+	if spot.y >= ROOM_RECT.position.y - 96.0 and spot.y <= ROOM_RECT.end.y + 96.0:
+		return "bar"
+	return "yard"
+
+## True in Krešo's bar.
 func in_room(at: Vector2 = Vector2.INF) -> bool:
-	var spot := player.global_position if at == Vector2.INF and player != null else at
-	return spot.y >= ROOM_RECT.position.y - 96.0
+	return area(at) == "bar"
+
+func in_ship(at: Vector2 = Vector2.INF) -> bool:
+	return area(at) in ["flight", "lower", "deck", "board"]
+
+func _area_rect() -> Rect2:
+	match area():
+		"bar": return ROOM_RECT
+		"flight": return flight_rect
+		"lower": return lower_rect
+		"deck": return deck_rect
+		"board": return board_rect
+	return OUTSIDE_RECT
 
 func refresh_camera() -> void:
 	if _camera == null:
 		return
-	var rect := ROOM_RECT if in_room() else OUTSIDE_RECT
+	var rect := _area_rect()
 	var view := get_viewport_rect().size / _camera.zoom
 	var grow := Vector2(maxf(0.0, view.x - rect.size.x), maxf(0.0, view.y - rect.size.y)) / 2.0
 	_camera.limit_left = int(rect.position.x - grow.x)
@@ -300,15 +432,34 @@ func refresh_camera() -> void:
 	_camera.reset_smoothing()
 
 func location_title() -> String:
-	return "SMOKVA · THE BAR" if in_room() else "SMOKVA · THE YARD"
+	match area():
+		"bar": return "SMOKVA · THE BAR"
+		"flight": return "LASTA · CONTROL ROOM, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, CONTROL ROOM"
+		"lower": return "LASTA · LOWER DECK, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, LOWER DECK"
+		"deck": return "LASTA · TOP DECK, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, TOP DECK"
+		"board": return "LASTA · TOP DECK, HOOKED TO THE SNOW TURTLES"
+	return "SMOKVA · THE YARD"
 
 func story_status_text() -> String:
+	if turtle_fight_active:
+		var standing := turtles.filter(func(turtle: SnowTurtle) -> bool: return is_instance_valid(turtle) and not turtle.sitting).size()
+		return "Fight the Snow Turtles on the two roofs (%d still standing). You are in %s." % [standing, party.controlled_name() if party != null else "your own body"]
 	if yard_standoff:
 		return "You are in Donat's body."
 	if parrot_fight_active:
 		return "Fight the Purple Parrots (%d left). You are in %s." % [_parrots.size(), "Donat's body" if bodies_switched else "your own body"]
 	if duel_active:
 		return "Duel with Donat: break his guard, or stay on your feet for %d seconds." % ceili(maxf(0.0, DUEL_HOLD_SECONDS - duel_time))
+	if training != null and training.running():
+		return training.status_text()
+	if in_flight():
+		return _flight_status()
+	if back_from_bavarin() and not has_flag("kizaru_news"):
+		return "Back on Smokva. Krešo waves you over to the bar: he has news."
+	if back_from_bavarin():
+		if is_instance_valid(party_opto):
+			return "Back on Smokva with Davor and Opto. Veki can fly you to Skamp. 1-4: your body, Donat's, Davor's, Opto's. Q, R, T: the others follow, hold or attack. You are in %s." % (party.controlled_name() if party != null else "your own body")
+		return "Back on Smokva with Davor. Veki can fly you to Skamp. 1, 2, 3: your body, Donat's, Davor's. Q, R, T: the others follow, hold or attack. You are in %s." % (party.controlled_name() if party != null else "your own body")
 	if has_flag("ship_battle_won"):
 		return "The Parrots got away into the current. Talk to Veki to fly to Bavarin."
 	if has_flag("donat_joined"):
@@ -318,6 +469,55 @@ func story_status_text() -> String:
 	if has_flag("asked_ship"):
 		return "Ask Donat, at the second table in the bar, about the Republic ship."
 	return "Krešo's bar. Darts and table soccer are inside." if not in_room() else "Talk to Krešo at the bar, or play darts or table soccer."
+
+## True once Davor has been freed on Bavarin; the Lasta then brings everyone back here.
+func back_from_bavarin() -> bool:
+	return GameState.defeated_persistent_enemies.has(BavarinWorld.FLAG_PREFIX + "davor_freed")
+
+## True on a flight to Smokva, before Veki lands.
+func in_flight() -> bool:
+	return flight() != ""
+
+## The flight the Lasta is on: "bavarin" on the way back from Bavarin ("back_seen"
+## counts as landed, for saves made before that flight was in the game),
+## "skamp" on the way from Skamp after Opto's goodbye, "" on the pad.
+func flight() -> String:
+	if back_from_bavarin() and not has_flag("flight_done") and not has_flag("back_seen"):
+		return "bavarin"
+	if back_from_bavarin() and GameState.defeated_persistent_enemies.has(SkampWorld.FLAG_PREFIX + "farewell") and not skamp_flight_flag("done"):
+		return "skamp"
+	return ""
+
+func skamp_flight_flag(id: String) -> bool:
+	return GameState.defeated_persistent_enemies.has(SKAMP_FLIGHT_PREFIX + id)
+
+func set_skamp_flight_flag(id: String) -> void:
+	if not skamp_flight_flag(id):
+		GameState.defeated_persistent_enemies.append(SKAMP_FLIGHT_PREFIX + id)
+		GameState.military_changed.emit()
+
+## Every drill of the flight from Skamp, all teachers together.
+func skamp_flight_drills() -> Array:
+	var all := []
+	for teacher: String in SKAMP_FLIGHT_DRILLS:
+		all.append_array(SKAMP_FLIGHT_DRILLS[teacher])
+	return all
+
+## The story flag that records drill `id` as done.
+func drill_flag(id: String) -> String:
+	if id in skamp_flight_drills():
+		return SKAMP_FLIGHT_PREFIX + id + "_done"
+	return FLAG_PREFIX + id + "_drill_done"
+
+func drill_done(id: String) -> bool:
+	return GameState.defeated_persistent_enemies.has(drill_flag(id))
+
+## Who runs drill `id`: "donat" or "davor".
+func teacher_of(id: String) -> String:
+	for teacher: String in SKAMP_FLIGHT_DRILLS:
+		if id in SKAMP_FLIGHT_DRILLS[teacher]:
+			return teacher
+	return "donat" if id in DONAT_DRILLS else "davor"
 
 func has_flag(id: String) -> bool:
 	return GameState.defeated_persistent_enemies.has(FLAG_PREFIX + id)
@@ -346,13 +546,28 @@ func apply_loaded_state() -> void:
 	close_bar_game()
 	close_ship_battle()
 	_end_fights()
+	_end_turtle_fight()
 	_sync_story()
+	if training != null:
+		training.stop()
 	player.global_position = _safe_loaded_position(GameState.player_position)
+	if in_flight() and not in_ship(player.global_position):
+		player.global_position = marker("flight_entry")
 	GameState.player_position = player.global_position
+	_sync_party()
+	# A load (or the arrival after a flight) brings the companions' saved wounds.
+	_apply_party_health()
+	_sync_veki()
 	refresh_camera()
+	if (flight() == "bavarin" and not has_flag("flight_seen")) or (flight() == "skamp" and not skamp_flight_flag("seen")):
+		call_deferred("_flight_intro")
+	elif turtles_boarding():
+		# A load during the boarding starts the roof fight again.
+		call_deferred("start_turtle_fight")
 
 func _on_player_respawned() -> void:
 	super._on_player_respawned()
+	_sync_party()
 	refresh_camera()
 
 func _sprite_at(texture: String, top_left: Vector2, scale_by: float, bottom_y: float) -> Sprite2D:
@@ -385,6 +600,20 @@ class BarSpot extends Node2D:
 
 const SPOTS := {
 	"lasta": "Look at the Lasta",
+	"lasta_ramp": "Go up the ramp into the Lasta",
+	"flight_airlock": "Go out through the airlock",
+	"flight_stairs": "Go down to the lower deck",
+	"lower_stairs": "Go up to the control room",
+	"flight_ladder": "Climb up to the top deck",
+	"deck_hatch": "Climb down to the control room",
+	"deck_ladder": "Climb down the outside ladder",
+	"deck_mast": "Look at the mast",
+	"flight_drive": "Look at the drive",
+	"flight_table": "Look at the chart table",
+	"flight_posters": "Look at the posters",
+	"lower_bunk": "Lie down on a bunk",
+	"lower_store": "Look at the stores",
+	"lower_locker": "Open the lockers",
 	"dock_sign": "Read the sign",
 	"olive": "Look at the olive tree",
 	"swing": "Sit on the swing",
@@ -413,7 +642,10 @@ func _spawn_spots() -> void:
 		_spots[id] = spot
 
 func move_player(to: Vector2) -> void:
-	player.global_position = to
+	if party != null:
+		party.move_all(to)
+	else:
+		player.global_position = to
 	player.velocity = Vector2.ZERO
 	GameState.remember_player_position(to)
 	refresh_camera()
@@ -424,6 +656,33 @@ func move_player(to: Vector2) -> void:
 func _on_spot(id: String) -> void:
 	match id:
 		"lasta": _tell("", "The Lasta stands on the pad with her ramp down. Veki is beside her.")
+		"lasta_ramp": board_lasta()
+		"flight_airlock":
+			if in_flight():
+				# The Sea of Propuh has air to breathe, and nobody falls off a ship in flight.
+				_tell("", "You step out of the airlock into the open. The wind of the dust current smells of rust and figs. You climb the outside ladder to the top deck.")
+				move_player(marker("deck_entry"))
+			else:
+				move_player(_walkable(marker("lasta_ramp") + Vector2(0, 16)))
+		"flight_stairs": move_player(marker("lower_entry"))
+		"lower_stairs": move_player(_walkable(marker("flight_stairs") + Vector2(0, -16)))
+		"flight_ladder": move_player(marker("deck_entry"))
+		"deck_hatch": move_player(_walkable(marker("flight_ladder") + Vector2(0, 16)))
+		"deck_ladder":
+			if in_flight():
+				_tell("", "You climb down the outside ladder and in through the airlock.")
+				move_player(_walkable(marker("flight_airlock") + Vector2(0, -16)))
+			else:
+				move_player(_walkable(marker("lasta_ramp") + Vector2(0, 16)))
+		"deck_mast": _tell("", "A beacon and a bundle of antenna wire on an iron mast. The red light blinks slowly." if in_flight() else "A beacon and a bundle of antenna wire on an iron mast. The red light is off while she stands on the pad.")
+		"flight_drive": _tell("", "Four square cylinders pump on their bed of flagstones. Under them, behind the brass window, the star drive glows." if in_flight() else "The drive sleeps behind its brass window, still warm.")
+		"flight_table": _tell("", "Veki's charts of the Sea of Propuh, pinned under a mug. Smokva is circled twice, Bavarin crossed out hard.")
+		"flight_posters": _tell("", "Old posters on the wood panels: a dust-race, a fish market, a band nobody aboard has heard of.")
+		"lower_bunk":
+			GameState.restore_health()
+			_tell("", "You lie down on a narrow bunk. The drive hums through the hull. You feel rested.")
+		"lower_locker": _open_lockers()
+		"lower_store": _tell("", "Crates of dried figs, water, rope and spare filters, strapped down against the jumps.")
 		"dock_sign": _tell("", "SMOKVA, painted in gold on an old plank. Under it, smaller: \"Landing free. Drinks are not.\"")
 		"olive": _tell("", "An old olive tree in a round bed, its trunk twisted like rope. A lamp in the grass lights it from below.")
 		"swing":
@@ -445,11 +704,18 @@ func _on_spot(id: String) -> void:
 
 # ---------- people ----------
 
+## The Lasta's lockers on the lower deck (GameState.lasta_storage).
+func _open_lockers() -> void:
+	if _ui() != null:
+		_ui().open_lasta_storage()
+
 func _ui() -> GameUI:
 	return get_tree().get_first_node_in_group("game_ui") as GameUI
 
 func _line(speaker: String, text: String) -> Dictionary:
 	var focus: Node2D = veki if speaker == "Veki" else null
+	if speaker == "Davor" and is_instance_valid(party_davor):
+		focus = party_davor
 	if speaker == "Donat":
 		focus = player if bodies_switched else _donat_body()
 	for id: String in hackers:
@@ -463,6 +729,8 @@ func _donat_body() -> Node2D:
 		return donat_fighter
 	if is_instance_valid(donat_duel):
 		return donat_duel
+	if is_instance_valid(party_donat):
+		return party_donat
 	return donat
 
 func _scene(lines: Array, finished: Callable = Callable(), choices: Array = []) -> void:
@@ -498,6 +766,9 @@ func _talk_to_kreso() -> void:
 	if has_flag("photo_seen"):
 		choices.append(_choice("Ask about the photo", ask_about_photo))
 	choices.append(_choice("Not now", Callable()))
+	if back_from_bavarin() and not in_flight() and not has_flag("kizaru_news"):
+		kizaru_news(choices)
+		return
 	if not has_flag("kreso_eyes"):
 		# The first time, Krešo notices the Brine's eyes. Years ago a young
 		# Brine drank here with Davor, and Krešo won't say more about it.
@@ -505,6 +776,66 @@ func _talk_to_kreso() -> void:
 		_scene(KRESO_EYES_LINES.map(func(line: Array) -> Dictionary: return _line(line[0], line[1])), Callable(), choices)
 		return
 	_tell("Krešo", next_line("kreso", KRESO_LINES), choices)
+
+## Back from Bavarin, Krešo shows the player the Republic's wanted poster: the
+## Kizaru Dvornik, one of the three best the Republic has, in Elite Armor and
+## with its best weapons, is coming for the one who beat Martin.
+func kizaru_news(choices: Array = []) -> void:
+	set_flag("kizaru_news")
+	_scene([
+		_line("Krešo", "You. Here. Quiet. Don't look at the window, they can read lips. I read that somewhere."),
+		_line("", "Krešo slaps three folded posters on the counter, each under the navy and gold seal of the Republic. The first is a drawing of your face, not a kind one."),
+		_line("", "WANTED BY THE REPUBLIC, for the raid on Bavarin and the attack on Admin Martin. Bring alive. Reward: 10,000 gold. Signed: Dvornik, Kizaru of the Republic."),
+		_line("", "The second is Donat, red hair and all. WANTED: the hacker who helped him. Reward: 8,000 gold."),
+		_line("", "The third is Davor. WANTED: Davor, the old soldier. Reward: 20,000 gold."),
+		_line("Krešo", "A trader brought them this morning. Fifty of each, all over the Sea. Very big rewards. I am not tempted. Very much."),
+		_line("Donat", "Eight thousand? I'm worth less than the new kid?"),
+		_line("Donat", "And twenty for HIM? He's old! What did you do, old man?"),
+		_line("Davor", "Twenty. Hah. It used to be forty."),
+		_line("Donat", "...What?"),
+		_line("Davor", "(He laughs and doesn't explain.)"),
+		_line("Donat", "Dvornik. Of course. Martin cries, and the Republic sends a Kizaru."),
+		_line("Krešo", "The Kizaru are the three best the Republic has. Elite Armor. Weapons nobody else gets. They don't send them for pickpockets."),
+		_line("Krešo", "The last place a Kizaru visited, they had to rename. There was nothing left to call it."),
+		_line("Davor", "Dvornik. I know the name."),
+		_line("Donat", "And?"),
+		_line("Davor", "And nothing. Not here."),
+		_line("Krešo", "Not here is right. Drink something, pay for it, and if anyone asks, I never saw you. That costs extra, by the way."),
+	] + DAVOR_STORY_LINES.map(func(line: Array) -> Dictionary: return _line(line[0], line[1])), func() -> void: _refresh_status(), choices)
+
+## After the posters Davor explains the forty thousand. What he tells is all he
+## knows: the Velvet Pups' attack on the capital, Block destroyed, the Creator
+## (not seen for a hundred years, since before Karlo founded the Republic on
+## Block) coming out of the shadows to stop
+## it, his apprentice killing the Creator and losing his body, the grave on R-7,
+## and how he earned the bounty after refusing the New Republic. The apprentice
+## is the Voice from R-7, but nobody names him.
+const DAVOR_STORY_LINES := [
+	["Donat", "Forty thousand. You owe us a story, old man."],
+	["Davor", "(He sighs and sits down.) Fine. Krešo, three beers. On my tab."],
+	["Krešo", "Your tab is older than him. (He points at Donat.)"],
+	["Davor", "Before the split there was one Republic. Its heart was Block, the Command Block on Blockovia. All of the Republic's power came from it."],
+	["Davor", "I was an Admin then. The best of them, they said."],
+	["Davor", "Then came the Velvet Pups. A hacker organisation. Terrorists. They hit the capital itself, and in that fight Block was destroyed. That much you can read in any library."],
+	["Donat", "And the part you can't?"],
+	["Davor", "Every child knows Karlo founded the Republic. He found Block, and the years are counted from that day."],
+	["Davor", "Older stories told of a Creator, from before the Republic. Nobody had seen him in a hundred years. We thought he was dead, or just a story."],
+	["Davor", "Then, in the middle of that fight, he walked out. Alive."],
+	["Davor", "He'd been ruling all along, from the shadows. None of us knew. Not even the Admins."],
+	["Davor", "He'd seen his Republic burning, and came to stop it himself."],
+	["Davor", "Some would say he kept the Republic standing. Others, that he played god with it. I only saw him that once. I don't know which is true."],
+	["Davor", "My apprentice stood against him. A Brine. (He looks at your eyes.) Like you."],
+	["Davor", "The Creator died. My apprentice lost his body."],
+	["Davor", "I buried him on a rock nobody remembers. R-7."],
+	["", "(You think of the voice in the cave.)"],
+	["Davor", "After that I didn't want to be an Admin anymore. I left and wandered. I thought the Republic would govern itself."],
+	["Donat", "So how does a wanderer get to forty thousand?"],
+	["Davor", "The New Republic wanted me back. I said no. Then a few Admins went to burn a planet that wouldn't join them. I stopped them."],
+	["Davor", "That's where the forty came from. It's dropped since. Age, I suppose."],
+	["Donat", "And the Creator, who was he really?"],
+	["Davor", "That's all I know."],
+	["", "(Donat glances at the photo on the wall. \"D. and the kid.\")"],
+]
 
 ## The faded photo between the TV and the back door: Davor at about 40 and the
 ## Voice at about 20, a Brine already, drinking at this counter years ago. Only
@@ -599,7 +930,28 @@ func talk_to_hacker(id: String) -> void:
 ## ship is waiting (start_ship_battle). After the battle the Lasta is back on
 ## the pad for repairs, and Veki flies the party on to Bavarin (BavarinWorld).
 func _talk_to_veki() -> void:
-	if has_flag("ship_battle_won"):
+	if in_flight():
+		_talk_to_veki_in_flight()
+	elif back_from_bavarin():
+		var offer := [
+			_choice("Fly to Skamp", func() -> void: story_travel_requested.emit("skamp")),
+			_choice("Not yet", Callable()),
+		]
+		var veki_line := _line("Veki", "She's patched enough for a short hop. Skamp is on the western edge of the Sea: fishermen, nobody's flag, and a meadow I can land on. Shall we?")
+		if has_flag("kiwi_warning") or GameState.defeated_persistent_enemies.has(SkampWorld.FLAG_PREFIX + "invited"):
+			_scene([veki_line], Callable(), offer)
+			return
+		# The first time Veki offers Skamp, Krešo warns them about the Kiwis.
+		set_flag("kiwi_warning")
+		_scene([
+			veki_line,
+			_line("", "Krešo leans out of the bar door and shouts across the pad."),
+			_line("Krešo", "Skamp? Hey! A trader in here this morning saw the Bordeu Kiwis heading that way."),
+			_line("Krešo", "Kiwis. Hackers. They take everything that isn't nailed down. And then the nails."),
+			_line("Davor", "Then the fishermen there could use some company."),
+			_line("Krešo", "Bring me back a langoustine. And my nails."),
+		], Callable(), offer)
+	elif has_flag("ship_battle_won"):
 		_tell("Veki", "The hull is patched, more or less. I'll set her down in a canyon south of Martin's base, where nobody looks. Bavarin?", [
 			_choice("Fly to Bavarin", func() -> void: story_travel_requested.emit("bavarin")),
 			_choice("Not yet", Callable()),
@@ -644,6 +996,355 @@ func _ship_battle_finished(result: String) -> void:
 			_line("Veki", "Talk to me when you want another go."),
 		])
 
+# ---------- the Snow Turtles' boarding ----------
+
+## True after the Turtles' hook caught the Lasta and before the roof fight is won.
+func turtles_boarding() -> bool:
+	return flight() == "skamp" and skamp_flight_flag("turtles_hooked") and not skamp_flight_flag("turtles_done")
+
+## Instead of Smokva, the scope shows the Snow Turtles' ship.
+func turtles_spotted() -> void:
+	if ship_battle_open() or turtle_fight_active:
+		return
+	if skamp_flight_flag("turtles_hooked"):
+		start_turtle_fight()
+		return
+	training.stop()
+	_scene([
+		_line("Veki", "Smokva's on the scope. And something else. Something round and white, coming up on our right."),
+		_line("Donat", "That's a shell. A big shell with a launcher on its back."),
+		_line("Davor", "Everyone to the guns. Whatever it is, it's not here to sell us figs."),
+	], open_turtle_battle)
+
+func open_turtle_battle() -> ShipBattle:
+	return open_ship_battle("turtle_ship", TURTLE_BATTLE_LINES, ["You", "Veki", "Donat", "Davor", "Opto"], _turtle_battle_finished)
+
+## However the battle went, the Turtles' hook ends up in the Lasta (they hook
+## from point blank before either ship can sink), and they come aboard.
+func _turtle_battle_finished(_result: String) -> void:
+	set_skamp_flight_flag("turtles_hooked")
+	start_turtle_fight(true)
+
+## The party on the Lasta's top deck by the hatch, the five Turtles on their
+## own roof alongside; they come over the planks.
+func start_turtle_fight(first: bool = false) -> void:
+	if not turtles_boarding() or party == null:
+		return
+	_end_turtle_fight()
+	training.stop()
+	turtle_fight_active = true
+	_turtles_ending = false
+	GameState.restore_health()
+	party.select(0)
+	move_player(marker("board_party_mc"))
+	var spots := {party_donat: "board_party_donat", party_davor: "board_party_davor", party_opto: "board_party_opto"}
+	for companion: RaidSoldier in _companions():
+		companion.revive(companion.max_health)
+		companion.end_charm()
+		companion.global_position = marker(String(spots[companion]))
+		companion.set_order("attack")
+	for kind: String in SnowTurtle.KINDS:
+		var turtle := SnowTurtle.create(kind, marker("board_" + kind))
+		if kind == "pumpoo":
+			turtle.refill_point = marker("board_pump")
+		actors_root.add_child(turtle)
+		turtle.beaten.connect(_on_turtle_beaten)
+		turtles.append(turtle)
+	refresh_camera()
+	_refresh_status()
+	var lines := []
+	if first:
+		lines.append_array([
+			_line("", "The hook bites into the Lasta's hull with a bang, and the chain goes tight. The two ships grind together, roof to deck."),
+			_line("", "On the round white roof alongside, five figures in teal shells drop two planks across the gap."),
+			_line("Pumpoo", "Knock knock! The Snow Turtles, come to call. Don't get up. We'll come to you."),
+			_line("Veki", "(From the hatch.) They scratched my paint. Somebody hit them for me."),
+			_line("Shelly", "Five of us, four of you. Pumpoo, you said it would be fair."),
+			_line("Pumpoo", "It is fair. They have a ship. Turtles, over the planks!"),
+		])
+	else:
+		lines.append_array([
+			_line("Pumpoo", "Again! From the top. Mind the ice this time."),
+		])
+	_hold_turtle_fight(true)
+	_scene(lines, func() -> void:
+		_hold_turtle_fight(false)
+		if first:
+			GameState.notify("The Snow Turtles board the Lasta. Each power shows a warning first and leaves the Turtle open after. Ice is slippery for everyone."))
+
+func _companions() -> Array[RaidSoldier]:
+	var out: Array[RaidSoldier] = []
+	for companion in [party_donat, party_davor, party_opto]:
+		if is_instance_valid(companion):
+			out.append(companion)
+	return out
+
+## Stops or starts the fight while a scene plays.
+func _hold_turtle_fight(on: bool) -> void:
+	var nodes: Array = []
+	nodes.append_array(turtles)
+	nodes.append_array(_companions())
+	for node in actors_root.get_children():
+		if node is SnowTurtle.Snowman or node is SnowTurtle.Snowball or node is SnowTurtle.IcePatch or node is SnowTurtle.SnowCloud or node is Projectile or node is OptoFighter.OptoShield:
+			nodes.append(node)
+	for node in nodes:
+		if is_instance_valid(node):
+			node.set_physics_process(not on)
+			if node is CharacterBody2D:
+				(node as CharacterBody2D).velocity = Vector2.ZERO
+
+## Takes the Turtles and everything their powers left off the map.
+func _end_turtle_fight() -> void:
+	for turtle in turtles:
+		if is_instance_valid(turtle):
+			turtle.queue_free()
+	turtles.clear()
+	for node in actors_root.get_children():
+		if node is SnowTurtle or node is SnowTurtle.Snowman or node is SnowTurtle.Snowball or node is SnowTurtle.IcePatch or node is SnowTurtle.SnowCloud or node is OptoFighter.OptoShield or node is SlashArc or (node is Projectile and not (node as Projectile).from_player):
+			node.queue_free()
+	if is_instance_valid(party_opto):
+		party_opto.cancel_cast()
+	for companion in _companions():
+		companion.end_charm()
+		companion.set_physics_process(true)
+		var paint := companion.get_node_or_null("TurtlePaint")
+		if paint != null:
+			paint.queue_free()
+		if companion.order == "attack":
+			companion.set_order("follow")
+	if player != null and player.get_node_or_null("TurtlePaint") != null:
+		player.get_node("TurtlePaint").queue_free()
+	_ice_drift.clear()
+	turtle_turn.clear()
+	turtle_turn_time = 0.0
+	turtle_fight_active = false
+	_turtles_ending = false
+
+func _on_turtle_beaten(_turtle: SnowTurtle) -> void:
+	_refresh_status()
+	if not turtle_fight_active or _turtles_ending:
+		return
+	for turtle in turtles:
+		if is_instance_valid(turtle) and not turtle.sitting:
+			return
+	_turtles_ending = true
+	_turtles_won.call_deferred()
+
+## All five sit on the roofs. It was a test; then the hard part.
+func _turtles_won() -> void:
+	_hold_turtle_fight(true)
+	for node in actors_root.get_children():
+		if node is SnowTurtle.Snowball or node is SnowTurtle.SnowCloud or (node is Projectile and not (node as Projectile).from_player):
+			node.queue_free()
+	for companion in _companions():
+		companion.end_charm()
+		companion.revive(maxi(companion.health, companion.max_health / 2))
+	GameState.restore_health()
+	_scene([
+		_line("", "The last Turtle sits down hard on the ice, and the roofs go quiet but for the chain creaking between the ships."),
+		_line("Pumpoo", "(He gets up, rubbing his jaw, and laughs.) Ow. Fair. Good. Very good. Better than we heard."),
+		_line("Davor", "Heard from whom?"),
+		_line("Pumpoo", "From everyone. The face on the Republic's posters, the one who beat Martin, and the Kiwis on Skamp. We had to see for ourselves. It was a test."),
+		_line("Shelly", "A test you passed. Mostly. That one (she points at Donat) is mean."),
+		_line("Donat", "Thank you."),
+		_line("Sandro", "And sorry about the paint. It comes off. Mostly."),
+	], _turtles_confess)
+
+func _turtles_confess() -> void:
+	_scene([
+		_line("Pumpoo", "Now the hard part. You should hear it from us before you hear it from anyone else."),
+		_line("Pumpoo", "Chvarak. The diplomats' ship, on the pad. That was us. Julius paid us, and we took the job."),
+		_line("", "For a moment nobody moves. The chain creaks."),
+		_line("You", "There were people on that ship. I walked them to it. I'm still carrying what they were carrying."),
+		_line("Davor", "(His hand is on his sword.) Give me one reason not to cut your chain and let you drift."),
+		_line("Fidger", "(He stops tapping his foot, for once.) We didn't know who they were. Julius said cargo. It wasn't cargo."),
+		_line("Mr. CarrotNose", "We found out after. We've been finding out ever since. Brrr. Not from the cold."),
+		_line("Pumpoo", "No reason. Only that Julius is behind Chvarak and a lot more, Paprika included, and we know his house. We're going to hit him. We'd rather do it with you."),
+		_line("Opto", "He came to Skamp. He offered us gold like it was nothing."),
+		_line("Davor", "(A long breath. The hand comes off the sword.) Then we settle Chvarak after Julius. Not before. Not instead."),
+		_line("Pumpoo", "Fair."),
+	], _turtles_warn)
+
+func _turtles_warn() -> void:
+	_scene([
+		_line("Shelly", "One more thing, before you fly into it. We passed Smokva on the way here."),
+		_line("Shelly", "There's a Republic ship on the pad by Krešo's bar. Navy and gold, big. Elite markings."),
+		_line("Davor", "Dvornik."),
+		_line("Pumpoo", "Probably. The bar was dark. Your Krešo is either hiding or he isn't free to come out."),
+		_line("Veki", "(From the hatch.) Then I'm not putting her down on that pad until we know which."),
+		_line("Pumpoo", "We'll keep out of Smokva; Dvornik knows our shell. Send word when you're ready for Julius. Turtles, home!"),
+		_line("", "The Turtles pick up their planks. The hook lets go with a clank, and the round white ship drops away into the current."),
+	], _turtles_gone)
+
+func _turtles_gone() -> void:
+	set_skamp_flight_flag("turtles_done")
+	_end_turtle_fight()
+	_sync_party_holds()
+	move_player(marker("deck_entry"))
+	refresh_camera()
+	_refresh_status()
+	GameState.notify("The Snow Turtles are allies now. Dvornik's ship is on Smokva.")
+
+## Knocked out: Pumpoo helps everyone up and the fight starts again.
+func _turtle_fight_lost() -> void:
+	if not turtle_fight_active:
+		return
+	_hold_turtle_fight(true)
+	_scene([
+		_line("", "Your feet go out from under you on the ice, and a Turtle's blow puts you flat on the deck."),
+		_line("Pumpoo", "(He offers you a big teal hand and pulls you up.) Again! You were almost interesting."),
+	], func() -> void: start_turtle_fight())
+
+const TURTLE_ATTACKERS := 2
+const TURTLE_TURN_SECONDS := 6.0
+
+## How the Turtles fight as a team. TURTLE_ATTACKERS of them have the turn
+## and go for the party member with the least health left; the turn passes
+## every TURTLE_TURN_SECONDS to those who waited longest, and at once to
+## someone else when one of them is left open. Turtles standing guard or low
+## on health get the turn only when nobody else can take it. Pumpoo calls
+## each new turn. Every open Turtle gets one waiting Turtle to stand guard in
+## front of it.
+func _direct_turtles(delta: float) -> void:
+	var standing: Array[SnowTurtle] = []
+	for turtle in turtles:
+		if is_instance_valid(turtle) and not turtle.sitting:
+			standing.append(turtle)
+	if standing.is_empty():
+		return
+	turtle_turn_time -= delta
+	turtle_turn = turtle_turn.filter(func(turtle: SnowTurtle) -> bool: return turtle in standing and not turtle.is_open())
+	var ready := standing.filter(func(turtle: SnowTurtle) -> bool: return not turtle.is_open())
+	var wanted := mini(TURTLE_ATTACKERS, ready.size())
+	var new_turn := turtle_turn_time <= 0.0
+	if new_turn or turtle_turn.size() < wanted:
+		if new_turn:
+			turtle_turn.clear()
+			turtle_turn_time = TURTLE_TURN_SECONDS
+		var waiting := ready.filter(func(turtle: SnowTurtle) -> bool: return not (turtle in turtle_turn))
+		waiting.sort_custom(func(a: SnowTurtle, b: SnowTurtle) -> bool: return _turn_claim(a) > _turn_claim(b))
+		var called: Array[SnowTurtle] = []
+		while turtle_turn.size() < wanted and not waiting.is_empty():
+			var next: SnowTurtle = waiting.pop_front()
+			turtle_turn.append(next)
+			called.append(next)
+		_call_turtle_turn(called, standing)
+	var everyone := standing.size() <= TURTLE_ATTACKERS
+	for turtle in standing:
+		turtle.on_turn = everyone or turtle in turtle_turn
+		turtle.waited = 0.0 if turtle.on_turn else turtle.waited + delta
+		turtle.focus_target = _weakest_party_member(turtle) if turtle.on_turn else null
+	_post_turtle_guards(standing)
+
+## How strongly a waiting Turtle is owed the turn: the longer it waited the
+## more, but one standing guard or low on health only when nobody else is free.
+func _turn_claim(turtle: SnowTurtle) -> float:
+	var claim := turtle.waited
+	if is_instance_valid(turtle.guarding):
+		claim -= 100.0
+	if turtle.low_health():
+		claim -= 200.0
+	return claim
+
+## Pumpoo calls out who goes in, if he is standing to do it.
+func _call_turtle_turn(called: Array[SnowTurtle], standing: Array[SnowTurtle]) -> void:
+	if called.is_empty() or standing.size() <= TURTLE_ATTACKERS:
+		return
+	var pumpoo: SnowTurtle
+	for turtle in standing:
+		if turtle.kind() == "pumpoo":
+			pumpoo = turtle
+	if pumpoo == null or pumpoo.is_open():
+		return
+	var names := []
+	for turtle in called:
+		if turtle != pumpoo:
+			names.append(String(turtle.definition.get("name", turtle.kind())))
+	if names.is_empty():
+		return
+	pumpoo.shout(("%s, with me!" if pumpoo in called else "%s, go!") % " and ".join(names))
+
+## The party member `turtle` should go for: the one with the smallest share
+## of health left that it can see, the player on a tie. Charmed companions are
+## on the Turtles' side for now and are left alone.
+func _weakest_party_member(turtle: SnowTurtle) -> Node2D:
+	var best: Node2D
+	var best_share := INF
+	for body in turtle._visible_party():
+		var share := 1.0
+		if body == player:
+			share = float(GameState.health) / maxf(1.0, float(GameState.max_health)) - 0.01
+		elif body is RaidSoldier:
+			share = float((body as RaidSoldier).health) / maxf(1.0, float((body as RaidSoldier).max_health))
+		if share < best_share:
+			best = body
+			best_share = share
+	return best
+
+## One waiting Turtle stands in front of each open one; guards whose Turtle
+## is no longer open go back to waiting.
+func _post_turtle_guards(standing: Array[SnowTurtle]) -> void:
+	for turtle in standing:
+		if is_instance_valid(turtle.guarding) and (turtle.guarding.sitting or not turtle.guarding.is_open() or turtle.on_turn or turtle.is_open()):
+			turtle.guarding = null
+	for open_turtle in standing:
+		if not open_turtle.is_open():
+			continue
+		var guarded := standing.any(func(turtle: SnowTurtle) -> bool: return turtle.guarding == open_turtle)
+		if guarded:
+			continue
+		var guard: SnowTurtle
+		var best := INF
+		for turtle in standing:
+			if turtle == open_turtle or turtle.on_turn or turtle.is_open() or is_instance_valid(turtle.guarding):
+				continue
+			var distance := turtle.global_position.distance_to(open_turtle.global_position)
+			if distance < best:
+				guard = turtle
+				best = distance
+		if guard != null:
+			guard.guarding = open_turtle
+			guard.shout("I've got you, %s!" % String(open_turtle.definition.get("name", open_turtle.kind())))
+
+## Sandro's paint slows whoever wears it.
+func movement_factor(_at: Vector2, mover: Node = null) -> float:
+	return SnowTurtle.Paint.SLOW if turtle_fight_active and SnowTurtle.Paint.on(mover) else 1.0
+
+## In the boarding fight nobody's attack looks for Sandro in disguise, and a
+## Turtle in a snow cloud can be picked out only from close by.
+func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
+	if not turtle_fight_active:
+		return super.nearest_hostile(origin, radius)
+	var nearest: Enemy
+	var best := radius
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if not node is Enemy or not node.visible or node.is_queued_for_deletion() or node.is_in_group("turtle_disguised"):
+			continue
+		if SnowTurtle.SnowCloud.hides(get_tree(), (node as Node2D).global_position, origin):
+			continue
+		var distance := origin.distance_to((node as Node2D).global_position)
+		if distance < best:
+			nearest = node
+			best = distance
+	return nearest
+
+## On Pumpoo's ice everyone keeps sliding the way they were going: the slide
+## follows a change of direction only slowly, and goes on after they stop.
+func _slide_on_ice(delta: float) -> void:
+	var bodies: Array = get_tree().get_nodes_in_group("party_target") + get_tree().get_nodes_in_group("snow_turtle")
+	for body in bodies:
+		if not body is CharacterBody2D or not is_instance_valid(body):
+			continue
+		var mover := body as CharacterBody2D
+		var id := mover.get_instance_id()
+		if not SnowTurtle.IcePatch.under(get_tree(), mover.global_position) or (mover is SnowTurtle and (mover as SnowTurtle).sitting):
+			_ice_drift.erase(id)
+			continue
+		var drift: Vector2 = _ice_drift.get(id, mover.velocity)
+		drift = drift.lerp(mover.velocity, clampf(ICE_GRIP * delta, 0.0, 1.0))
+		_ice_drift[id] = drift
+		mover.move_and_collide(drift * ICE_SLIDE * delta)
+
 # ---------- bar games ----------
 
 func bar_game_open() -> bool:
@@ -678,12 +1379,385 @@ func _spawn_donat() -> void:
 	donat.service_requested.connect(func(_id: String, _title: String) -> void: talk_to_donat())
 	_sync_story()
 
+## Gives Donat, Davor and Opto the health saved for them (GameState). A
+## companion saved down stays down until he is fed.
+func _apply_party_health() -> void:
+	for pair: Array in [["donat", party_donat], ["davor", party_davor], ["opto", party_opto]]:
+		if is_instance_valid(pair[1]):
+			GameState.apply_companion_health(pair[0], pair[1])
+
+## After Bavarin, Donat and Davor follow the player as a TravelParty. On a load
+## everyone starts next to the player, in the player's own body, at full health
+## (apply_loaded_state then gives them their saved health); after the player is
+## knocked out they start again at full health too.
+func _sync_party() -> void:
+	if not back_from_bavarin() or player == null:
+		return
+	if party == null:
+		party = TravelParty.new(self)
+		add_child(party)
+		party_donat = DonatFighter.new()
+		party_donat.name = "PartyDonat"
+		party_donat.configure("donat", "Donat", ART + "donat.png", _walkable(player.global_position + Vector2(-18, 14)), "sword", 0, self)
+		party_donat.max_health = 320
+		party_donat.health = 320
+		party_donat.armor = 3
+		party_donat.speed = 92.0
+		party_donat.strike_damage = int(GameData.enemy("donat_duel").get("damage", 28))
+		party_donat.strike_cooldown = 1.1
+		actors_root.add_child(party_donat)
+		party_donat._refresh_health_bar()
+		party_donat.set_talk(talk_to_donat)
+		party.add_companion(party_donat)
+		party_davor = RaidSoldier.new()
+		party_davor.name = "PartyDavor"
+		party_davor.configure("davor", "Davor", "res://assets/art/engineeria/davor.png", _walkable(player.global_position + Vector2(18, 14)), "sword", 1, self)
+		party_davor.max_health = 260
+		party_davor.health = 260
+		party_davor.halve_when_controlled = true  # 130 with the player in his body
+		party_davor.speed = 100.0
+		party_davor.strike_damage = 30
+		party_davor.strike_cooldown = 0.6
+		party_davor.follow_sight = 140.0
+		party_davor.can_leap = true
+		actors_root.add_child(party_davor)
+		party_davor._refresh_health_bar()
+		party_davor.set_talk(talk_to_davor)
+		party.add_companion(party_davor)
+	# Opto, once he has joined on Skamp (SkampWorld).
+	if party_opto == null and GameState.defeated_persistent_enemies.has(SkampWorld.FLAG_PREFIX + "opto_joined"):
+		party_opto = OptoFighter.create(self, _walkable(player.global_position + Vector2(0, 22)), 2)
+		actors_root.add_child(party_opto)
+		party_opto._refresh_health_bar()
+		party_opto.set_talk(talk_to_opto)
+		party.add_companion(party_opto)
+	elif party_opto != null and party_opto.down:
+		party_opto.revive(party_opto.max_health / 2)
+	party.select(0)
+	for companion: RaidSoldier in [party_donat, party_davor]:
+		companion.revive(companion.max_health)
+		companion.global_position = _walkable(player.global_position + Vector2(-18 if companion == party_donat else 18, 14))
+		companion.set_order("follow")
+	if party_opto != null:
+		party_opto.global_position = _walkable(player.global_position + Vector2(0, 22))
+		party_opto.set_order("follow")
+	party.player_order = "follow"
+
+# ---------- the flight back from Bavarin, and the Lasta's inside ----------
+
+func _spawn_drive() -> void:
+	for phase in 4:
+		_drive_frames.append(load("res://assets/art/otpornik/drive_%d.png" % phase) as Texture2D)
+	drive_sprite = Sprite2D.new()
+	drive_sprite.name = "Drive"
+	drive_sprite.texture = _drive_frames[0]
+	drive_sprite.centered = false
+	drive_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	drive_sprite.scale = Vector2(2, 2)
+	drive_sprite.position = marker("flight_machine")
+	drive_sprite.z_index = 100 + int(drive_sprite.position.y + _drive_frames[0].get_height() * 2)
+	add_child(drive_sprite)
+
+func _process(delta: float) -> void:
+	# The drive pumps in flight and stands still on the pad.
+	if drive_sprite != null and in_flight():
+		_drive_time += delta
+		drive_sprite.texture = _drive_frames[int(_drive_time * 6.0) % _drive_frames.size()]
+
+## Veki flies the Lasta from the helm, and waits by her on the pad otherwise.
+func _sync_veki() -> void:
+	if veki == null:
+		return
+	veki.global_position = marker("flight_helm") if in_flight() else marker("veki_post")
+	veki.z_index = 100 + int(veki.global_position.y)
+
+## Up the ramp into the parked Lasta, through the airlock.
+func board_lasta() -> void:
+	if parrot_fight_active or duel_active or yard_standoff:
+		return
+	move_player(_walkable(marker("flight_airlock") + Vector2(0, -16)))
+
+func drills_done(drills: Array) -> bool:
+	for id: String in drills:
+		if not drill_done(id):
+			return false
+	return true
+
+func _flight_status() -> String:
+	var left := []
+	if flight() == "skamp":
+		for teacher: String in SKAMP_FLIGHT_DRILLS:
+			if not drills_done(SKAMP_FLIGHT_DRILLS[teacher]):
+				left.append("Davor (Opto's powers)" if teacher == "davor" else "Donat")
+		if left.is_empty() and skamp_flight_flag("turtles_done"):
+			return "On the Lasta, flying to Smokva. The Snow Turtles say Dvornik's ship is on Smokva. Talk to Veki at the helm."
+		if left.is_empty():
+			return "On the Lasta, flying to Smokva. The training is done: talk to Veki at the helm."
+		return "On the Lasta, flying to Smokva from Skamp. Train with %s on the top deck." % " and ".join(left)
+	if not drills_done(DONAT_DRILLS):
+		left.append("Donat (Glitching)")
+	if not drills_done(DAVOR_DRILLS):
+		left.append("Davor (drills)")
+	if left.is_empty():
+		return "On the Lasta, flying to Smokva. The training is done: talk to Veki at the helm to land."
+	return "On the Lasta, flying to Smokva. Train with %s." % " and ".join(left)
+
+## Once, when the flight starts.
+func _flight_intro() -> void:
+	if flight() == "skamp":
+		_skamp_flight_intro()
+		return
+	if has_flag("flight_seen") or not in_flight():
+		return
+	set_flag("flight_seen")
+	_scene([
+		_line("", "Bavarin falls behind. The Lasta climbs into the dust current, and the drive settles into its beat."),
+		_line("Veki", "A few hours to Smokva. Nobody touch anything that blinks."),
+		_line("Davor", "A few hours is enough. Martin found you once; the Republic will find you again. You need quicker feet."),
+		_line("Donat", "And I'm not dragging you out of every fight. Come and talk to me. I'll show you how a hacker moves."),
+		_line("Davor", "Up on the top deck, both of you. There's room to swing a sword up there."),
+	])
+
+func _talk_to_veki_in_flight() -> void:
+	var done := drills_done(skamp_flight_drills()) if flight() == "skamp" else (drills_done(DONAT_DRILLS) and drills_done(DAVOR_DRILLS))
+	if not done:
+		_tell("Veki", "Still a while to Smokva. Use it. Those two won't stop arguing until you've trained with both of them.")
+		return
+	if flight() == "skamp" and not skamp_flight_flag("turtles_done"):
+		turtles_spotted()
+		return
+	if flight() == "skamp":
+		# The Dvornik chapter on Smokva comes here; until it is built Veki holds off.
+		_tell("Veki", "Land next to a Kizaru's ship? Not until we know what we're walking into. Give me a plan first.")
+		GameState.notify("The fight for Smokva against Dvornik is not in the game yet.")
+		return
+	_tell("Veki", "Smokva's on the scope. Shall I set her down?", [
+		_choice("Land on Smokva", land_on_smokva),
+		_choice("Not yet", Callable()),
+	])
+
+## The end of the flight: the party walks down the ramp onto the pad.
+func land_on_smokva() -> void:
+	training.stop()
+	if flight() == "skamp":
+		set_skamp_flight_flag("done")
+		_sync_veki()
+		move_player(marker("arrival"))
+		_refresh_status()
+		_scene([
+			_line("", "The Lasta settles on Smokva's pad. Krešo is in the bar door before the ramp is down."),
+			_line("Krešo", "You're back! Did you bring my langoustine? And who's the new one? He looks honest. I don't trust honest."),
+			_line("Opto", "Hello. I'm Opto. I brought figs."),
+			_line("Veki", "They're my figs."),
+		])
+		return
+	set_flag("flight_done")
+	_sync_veki()
+	move_player(marker("arrival"))
+	_refresh_status()
+	_welcome_back()
+
+## Donat's lessons in the control room: the first talk teaches Glitching I,
+## then he runs the Evade and Combo drills, as often as the player likes.
+func _talk_to_donat_in_flight() -> void:
+	if flight() == "skamp":
+		if SKAMP_FLIGHT_DRILLS.has("donat"):
+			_talk_to_skamp_teacher("donat")
+		else:
+			_tell("Donat", next_line("donat_skamp_flight", [
+				"Davor's turn. I'm just here to shoot at the pilot.",
+				"The kid glows when he's angry. Like a lamp. A very upset lamp.",
+			]))
+		return
+	if training.running():
+		_tell("Donat", "Done already? Fine.", [
+			_choice("Stop the drill", _stop_drill),
+			_choice("Keep going", Callable()),
+		])
+		return
+	if GameState.glitch_level() < 1:
+		_scene([
+			_line("Donat", "Right. Glitching. Every hacker learns it first, or they don't stay hackers long."),
+			_line("Donat", "The world is code under the paint. If you know where to look, you can slip out of it for a moment: half here, half nowhere."),
+			_line("Donat", "Half nowhere, a blade goes through you. That's Evade. Press C as it comes. It eats your glitch meter, the cyan bar, so don't waste it."),
+			_line("Donat", "And while you're slipping, you can hit from three places at once. That's Combo: X, and the strikes come one after another, each harder than the last."),
+			_line("Donat", "Dash is mine. You get Evade and Combo. Show me you can use them."),
+		], func() -> void:
+			GameState.learn_glitch(1)
+			GameState.notify("You learned Glitching I: Evade (C) and Combo (X).")
+			_refresh_status()
+			_offer_donat_drills())
+		return
+	_offer_donat_drills()
+
+func _offer_donat_drills() -> void:
+	_tell("Donat", "Which one? And stand in your own body for it.", [
+		_choice("Evade drill" + (" (done)" if has_flag("evade_drill_done") else ""), func() -> void: _start_drill("evade")),
+		_choice("Combo drill" + (" (done)" if has_flag("combo_drill_done") else ""), func() -> void: _start_drill("combo")),
+		_choice("Not now", Callable()),
+	])
+
+## Davor's drills: quick feet between the rings, and striking at the right moment.
+func _talk_to_davor_in_flight() -> void:
+	if flight() == "skamp":
+		_talk_to_skamp_teacher("davor")
+		return
+	if training.running():
+		_tell("Davor", "Stopping? Then rest. We go again when you're ready.", [
+			_choice("Stop the drill", _stop_drill),
+			_choice("Keep going", Callable()),
+		])
+		return
+	_tell("Davor", "No tricks from me. Feet and timing; that's what keeps a soldier alive. Which first?", [
+		_choice("Footwork" + (" (done)" if has_flag("footwork_drill_done") else ""), func() -> void: _start_drill("footwork")),
+		_choice("Timing" + (" (done)" if has_flag("timing_drill_done") else ""), func() -> void: _start_drill("timing")),
+		_choice("Not now", Callable()),
+	])
+
+## A teacher's drills on the flight from Skamp (SKAMP_FLIGHT_DRILLS), as often
+## as the player likes.
+func _talk_to_skamp_teacher(teacher: String) -> void:
+	var speaker := "Davor" if teacher == "davor" else "Donat"
+	if training.running():
+		_tell(speaker, "Stopping? Rest, then. We go again when you're ready.", [
+			_choice("Stop the drill", _stop_drill),
+			_choice("Keep going", Callable()),
+		])
+		return
+	var choices := []
+	for id: String in SKAMP_FLIGHT_DRILLS[teacher]:
+		choices.append(_choice(String(DRILL_NAMES.get(id, id)) + (" (done)" if drill_done(id) else ""), func() -> void: _start_drill(id)))
+	choices.append(_choice("Not now", Callable()))
+	var line := "Opto. Your powers, done properly. You'll be in his body for these. Which first?" if teacher == "davor" else "Which one?"
+	_tell(speaker, line, choices)
+
+## Once, when the flight from Skamp starts.
+func _skamp_flight_intro() -> void:
+	if skamp_flight_flag("seen") or flight() != "skamp":
+		return
+	set_skamp_flight_flag("seen")
+	_scene([
+		_line("", "Skamp drops away behind the Lasta: red roofs, then a red smudge on the sea, then nothing."),
+		_line("Veki", "A few hours to Smokva. And the figs are mine. Dalibor said so."),
+		_line("Davor", "Opto. Those powers of yours are strong, and you use them like a hammer. One ring for everything, and a shield that stays where you drop it."),
+		_line("Opto", "A week ago I didn't know I had them."),
+		_line("Davor", "Then we use the hours. Up on the top deck. Veki, I'll need you up there too, for a little while."),
+		_line("Veki", "Me? I fly the ship."),
+		_line("Davor", "In the current she flies herself. You told me so."),
+		_line("Donat", "And I get to shoot at the pilot? Best flight ever."),
+	])
+
+## The drills are on the top deck: the party goes up the ladder first.
+func _start_drill(id: String) -> void:
+	if area() != "deck":
+		move_player(marker("deck_entry"))
+	training.start(id)
+	var lines := {
+		"evade": "I'll swing at you. When the red arc shows, press C and let it go through you.",
+		"combo": "Stand at the dummy and press X. All three strikes have to land.",
+		"footwork": "Rings, one after another. Get to each before it goes out.",
+		"timing": "Watch the dummy. When it glows, strike. Not before.",
+		"moving_shield": "Shift for the shield. It walks with you now. Take Veki to the far ring; Donat will be shooting at her.",
+		"two_rings": "One straw man close: the Small Ring, Space. Three further out: the Large Ring, X.",
+		"golden_armor": "I'll swing at you. When the red arc shows, C, and your armor turns gold. Not before.",
+	}
+	var teacher: Node2D = party_donat if teacher_of(id) == "donat" else party_davor
+	_bark(teacher, lines[id])
+
+func _stop_drill() -> void:
+	training.stop()
+	_sync_party_holds()
+	_refresh_status()
+
+## After a drill the teachers follow the player again.
+func _sync_party_holds() -> void:
+	for companion: RaidSoldier in [party_donat, party_davor, party_opto]:
+		if is_instance_valid(companion):
+			companion.set_order("follow")
+
+func _on_drill_finished(id: String) -> void:
+	if not drill_done(id):
+		GameState.defeated_persistent_enemies.append(drill_flag(id))
+		GameState.military_changed.emit()
+	_sync_party_holds()
+	if id in skamp_flight_drills():
+		party.select(0)
+		_refresh_status()
+		_skamp_drill_finished(id)
+		return
+	_refresh_status()
+	if id in DONAT_DRILLS and drills_done(DONAT_DRILLS) and not has_flag("donat_lessons_done"):
+		set_flag("donat_lessons_done")
+		_scene([
+			_line("Donat", "Evade and Combo. That's Glitching I. Don't let it go to your head."),
+			_line("Donat", "Level twelve, near enough. A month ago you couldn't hit a Parrot."),
+		])
+	elif id in DAVOR_DRILLS and drills_done(DAVOR_DRILLS) and GameState.complete_davor_drills():
+		_scene([
+			_line("Davor", "That's it. Your feet are quicker, and your blade comes back faster."),
+			_line("Davor", "And you'll last longer when it goes wrong. It always goes wrong."),
+		], func() -> void: GameState.notify("Davor's drills: +%d max health, %d%% faster on your feet, %d%% quicker attacks." % [GameData.DAVOR_DRILL_HEALTH, roundi((GameData.DAVOR_DRILL_SPEED_SCALE - 1.0) * 100.0), roundi((GameData.DAVOR_DRILL_ATTACK_SPEED_SCALE - 1.0) * 100.0)]))
+	else:
+		_tell("Donat" if id in DONAT_DRILLS else "Davor", "Done. Another, or rest?")
+
+## After a drill on the flight from Skamp. The last of Davor's gives Opto his
+## trained powers.
+func _skamp_drill_finished(id: String) -> void:
+	if drills_done(SKAMP_FLIGHT_DRILLS["davor"]) and not OptoFighter.trained():
+		GameState.defeated_persistent_enemies.append(OptoFighter.TRAINED_FLAG)
+		GameState.military_changed.emit()
+		var lines := [
+			_line("Davor", "That's enough for one flight. Small ring for one, large for a crowd, the shield goes where you go, and the gold when the blade comes."),
+			_line("Opto", "My arms feel like wet rope."),
+			_line("Davor", "They will for a day. Then they won't."),
+		]
+		if GameState.defeated_persistent_enemies.has(LastaTraining.FATHER_FLAG):
+			lines.append_array([
+				_line("Opto", "You said my father did the same thing. With the armor."),
+				_line("Davor", "I did. Go and get some sleep, Opto."),
+			])
+		_scene(lines, func() -> void:
+			GameState.notify("Opto's training: Space Small Ring, X Large Ring, Shift a shield that moves with him, C Golden Armor."))
+		return
+	_tell("Donat" if teacher_of(id) == "donat" else "Davor", "Done. Another, or rest?")
+
+## The first time the Lasta is back from Bavarin.
+func _welcome_back() -> void:
+	if has_flag("back_seen"):
+		return
+	set_flag("back_seen")
+	_scene([
+		_line("", "The Lasta settles on the pad in front of Krešo's bar, still smoking a little from Bavarin."),
+		_line("Veki", "Home. Well, Krešo's. Close enough."),
+		_line("Davor", "Smokva. I haven't been here in years. Is Krešo still pouring the same terrible wine?"),
+		_line("Donat", "Worse. And I'll drink it anyway, after the week I've had."),
+		_line("", "In the bar door, Krešo is waving at you with both arms, then looking over his shoulder, then waving again."),
+	])
+
+func talk_to_davor() -> void:
+	if in_flight():
+		_talk_to_davor_in_flight()
+		return
+	_tell("Davor", next_line("davor", [
+		"Martin will lick his wounds and come back. Let him. We'll be here.",
+		"Krešo still has that photo up? He never could throw anything away.",
+		"Thank you for coming for me. I mean it. Don't make it a habit, though.",
+	]))
+
 ## Puts Donat and the Parrots where the finished story steps leave them.
 func _sync_story() -> void:
 	if donat != null:
 		donat.visible = true
 		donat.global_position = marker("veki_post") + Vector2(40, 8) if has_flag("donat_joined") else place("donat_seat")
 		donat.z_index = 100 + int(donat.global_position.y)
+	if donat != null:
+		# Back from Bavarin, Donat walks with the party (party_donat) instead.
+		var away := back_from_bavarin()
+		donat.visible = not away
+		if away and donat.is_in_group("interactable"):
+			donat.remove_from_group("interactable")
+		elif not away and not donat.is_in_group("interactable"):
+			donat.add_to_group("interactable")
 	for id: String in PARROTS:
 		if has_flag("parrots_beaten") and hackers.has(id):
 			hackers[id].queue_free()
@@ -693,8 +1767,29 @@ func _sync_story() -> void:
 		if hackers[id].held:
 			hackers[id].release()
 
+func talk_to_opto() -> void:
+	if flight() == "skamp":
+		_tell("Opto", next_line("opto_flight", [
+			"I've never been off Skamp. The sea looks the same from up here. Bigger.",
+			"Dad packed six jars of figs. Veki has found all six.",
+			"Davor says I fight like a hammer. I mend nets. Nets don't fight back.",
+		]))
+		return
+	_tell("Opto", next_line("opto", [
+		"So this is Krešo's bar. Dad said never to drink anything here that's blue.",
+		"Everything is purple here. Even the floor. Is that the Parrots' doing?",
+		"I promised Dad I'd write. Does Smokva have a post office? Does anywhere?",
+	]))
+
 func talk_to_donat() -> void:
-	if has_flag("donat_joined"):
+	if in_flight():
+		_talk_to_donat_in_flight()
+	elif back_from_bavarin():
+		_tell("Donat", next_line("donat_back", [
+			"Your friend Davor snores. Did you know that? The whole flight.",
+			"Martin's ships are scrap and his face was worth the trip. Now leave me alone with my drink.",
+		]))
+	elif has_flag("donat_joined"):
 		_tell("Donat", "Bavarin. Tell your pilot to hurry. And don't stand so close to me.")
 	elif has_flag("parrots_beaten"):
 		_tell("Donat", "You owe me a duel. In the yard, in my own body, so it's fair. Ready?", [
@@ -955,20 +2050,36 @@ func _bark(body: Node2D, text: String) -> Label:
 func controlled_actor() -> CharacterBody2D:
 	if bodies_switched and is_instance_valid(donat_fighter):
 		return donat_fighter
+	if party != null:
+		return party.controlled_actor()
 	return super.controlled_actor()
+
+func party_leader() -> Node2D:
+	return party.controlled_actor() if party != null else player
 
 func attack_as(actor: CharacterBody2D) -> void:
 	if actor == donat_fighter and is_instance_valid(donat_fighter):
 		donat_fighter._strike(null)
 		return
+	if party != null and party.attack_as(actor):
+		return
 	super.attack_as(actor)
+
+## 1, 2, 3 and Q, R, T for the party after Bavarin (TravelParty).
+func _unhandled_input(event: InputEvent) -> void:
+	if party != null and player != null and not player.ui_is_open() and not get_tree().paused and not bar_game_open():
+		if party.handle_input(event):
+			get_viewport().set_input_as_handled()
+			_refresh_status()
+			return
+	super._unhandled_input(event)
 
 ## Donat in the player's body: he walks to the nearest Parrot and hits it with
 ## the player's weapon. With a bow he lines up with it first, since arrows fly
 ## straight along the way the body faces.
 func drive_player_body(body: Player, delta: float) -> bool:
 	if not bodies_switched:
-		return false
+		return party != null and party.drive_player_body(body, delta)
 	body.velocity = Vector2.ZERO
 	if body.ui_is_open() or get_tree().paused:
 		return true
@@ -1015,6 +2126,11 @@ func _refresh_status() -> void:
 		ui.refresh_location()
 
 func _physics_process(delta: float) -> void:
+	if turtle_fight_active and not get_tree().paused:
+		var ui := _ui()
+		if ui == null or not ui.scene_playing():
+			_slide_on_ice(delta)
+			_direct_turtles(delta)
 	if parrot_fight_active and not _fight_ending:
 		var standing := _parrots.size()
 		_parrots = _parrots.filter(func(enemy) -> bool: return is_instance_valid(enemy) and (enemy as Enemy).health > 0)
@@ -1066,6 +2182,12 @@ func _pass_parrot_turns(delta: float) -> void:
 ## A hit that would knock the player out ends the round instead: in the fight
 ## with the Parrots Krešo wakes them and they go again; in the duel Donat wins.
 func _on_health_changed(health: int, max_health: int) -> void:
+	if turtle_fight_active and not _turtles_ending and health <= 0:
+		GameState.health = 1
+		GameState.health_changed.emit.call_deferred(1, max_health)
+		_turtles_ending = true
+		_turtle_fight_lost.call_deferred()
+		return
 	if (not parrot_fight_active and not duel_active) or _fight_ending or health > 0:
 		return
 	GameState.health = 1

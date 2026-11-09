@@ -4,6 +4,9 @@ extends CharacterBody2D
 signal prompt_changed(text: String)
 signal position_changed(position: Vector2)
 signal respawned
+## Emitted with "evade" or "combo" when that glitch move starts (not when it is
+## refused). The Lasta training drills listen to it.
+signal glitch_move_used(move: String)
 
 const SPEED := 90.0
 const INTERACTION_DISTANCE := 31.0
@@ -30,6 +33,19 @@ var _holding_field_mine := false
 var damage_scale := 1.0
 var _costume_texture_path := ""
 var _brine_eye: ColorRect
+## Glitching (see GameData.GLITCH). The meter starts full and refills over time;
+## Evade and Combo spend it. It is not saved.
+var glitch_meter: float = float(GameData.GLITCH.meter_max)
+## Seconds of Evade left. While it runs no hit lands and other bodies pass
+## through the MC (his collision layer is 0); walls still block him.
+var _evade_left := 0.0
+var _layer_before_evade := 2
+## A Combo in progress: strikes still to come, the index of the next one, and
+## the time until it.
+var _combo_strikes_left := 0
+var _combo_index := 0
+var _combo_wait := 0.0
+var _glitch_short_notice := 0.0
 
 func configure(texture_path: String, spawn_position: Vector2, bounds: Rect2) -> void:
 	global_position = spawn_position
@@ -104,6 +120,16 @@ func _build(texture_path: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
+	glitch_meter = minf(glitch_meter_max(), glitch_meter + float(GameData.GLITCH.refill_per_second) * delta)
+	_glitch_short_notice = maxf(0.0, _glitch_short_notice - delta)
+	if _evade_left > 0.0:
+		_evade_left -= delta
+		if _evade_left <= 0.0:
+			_end_evade()
+	if _combo_strikes_left > 0:
+		_combo_wait -= delta
+		if _combo_wait <= 0.0:
+			_combo_strike()
 	_invulnerability = maxf(0.0, _invulnerability - delta)
 	_prompt_scan_timer -= delta
 	if _prompt_scan_timer <= 0.0:
@@ -121,7 +147,9 @@ func _physics_process(delta: float) -> void:
 		var input_direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		var training_run := GameState.current_planet == "station" and String(GameState.military_stage) == "run"
 		var sprinting := training_run and Input.is_action_pressed("station_sprint")
-		velocity = input_direction * (SPEED * 1.55 if sprinting else SPEED)
+		velocity = input_direction * (SPEED * 1.55 if sprinting else SPEED) * GameState.move_speed_scale()
+		if is_phasing():
+			velocity *= float(GameData.GLITCH.evade_speed_share)
 		if world != null:
 			velocity *= world.movement_factor(global_position, self)
 		if input_direction.length_squared() > 0.01:
@@ -166,8 +194,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			if GameState.military_trap_equipped:
 				GameState.military_equip_practice_mine(false)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("glitch_evade") or event.is_action_pressed("glitch_combo") or event.is_action_pressed("glitch_dash"):
+		var move := "glitch_evade" if event.is_action_pressed("glitch_evade") else ("glitch_combo" if event.is_action_pressed("glitch_combo") else "glitch_dash")
+		if active == self:
+			# Dash is Donat's own move; in the MC's body Shift does nothing here.
+			if move == "glitch_evade":
+				glitch_evade()
+			elif move == "glitch_combo":
+				glitch_combo()
+		elif active != null and active.has_method(move):
+			active.call(move)
+		elif move == "glitch_dash" and active != null and active.has_method("raise_shield"):
+			# Shift in Opto's body raises his shield.
+			active.call("raise_shield")
+		elif move == "glitch_dash" and active != null and active.has_method("controlled_leap"):
+			# Davor has no Dash; Shift in his body is his leap.
+			active.call("controlled_leap")
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("use_food"):
-		for food_id in ["bread", "stew", "rye_bread", "berry_pie", "smoked_fish", "olive_bread", "fish_stew", "citrus", "kelp_broth", "shellfish_stew", "greenhouse_salad", "dock_dumplings", "copper_pot_roast", "bandage"]:
+		for food_id in ["bread", "stew", "rye_bread", "berry_pie", "smoked_fish", "olive_bread", "fish_stew", "citrus", "kelp_broth", "shellfish_stew", "greenhouse_salad", "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs", "bandage"]:
 			if active == self and GameState.use_food(food_id):
 				break
 			if active is Villager and GameState.heal_recruit(active.villager_id, food_id):
@@ -175,7 +220,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _attack(preferred_target: Node2D = null) -> void:
-	if _attack_cooldown > 0.0:
+	if _attack_cooldown > 0.0 or is_comboing():
 		return
 	var weapon := GameState.weapon_definition()
 	if weapon.is_empty():
@@ -183,17 +228,102 @@ func _attack(preferred_target: Node2D = null) -> void:
 		return
 	var attack_damage := GameState.brine_damage(GameData.weapon_damage(weapon))
 	var reach := float(weapon.get("reach", 24.0))
-	_attack_cooldown = float(weapon.get("cooldown", 0.5))
+	_attack_cooldown = _weapon_cooldown(weapon)
 	if bool(weapon.get("ranged", false)):
-		attack_damage = GameState.brine_damage(GameState.fire_arrow_damage())
-		var projectile := Projectile.new()
-		get_parent().add_child(projectile)
-		projectile.configure(global_position + facing * 10.0 + Vector2(0, -7), facing, attack_damage, 190.0, reach, true)
+		_fire_arrow(reach)
 	else:
 		var target := preferred_target if preferred_target != null else _nearest_damageable(reach)
 		if target != null and global_position.distance_to(target.global_position) <= reach:
 			target.take_damage(attack_damage, global_position)
 		_show_melee_swing(reach)
+
+## The weapon's cooldown, shortened after Davor's drills.
+func _weapon_cooldown(weapon: Dictionary) -> float:
+	return float(weapon.get("cooldown", 0.5)) / GameState.attack_speed_scale()
+
+## Looses one arrow the way the MC faces. A paid arrow is used up.
+func _fire_arrow(reach: float) -> void:
+	var projectile := Projectile.new()
+	get_parent().add_child(projectile)
+	projectile.configure(global_position + facing * 10.0 + Vector2(0, -7), facing, GameState.brine_damage(GameState.fire_arrow_damage()), 190.0, reach, true)
+
+func glitch_meter_max() -> float:
+	return float(GameData.GLITCH.meter_max)
+
+## True while Evade runs: hits do not land and bodies pass through.
+func is_phasing() -> bool:
+	return _evade_left > 0.0
+
+func is_comboing() -> bool:
+	return _combo_strikes_left > 0
+
+## Evade (Glitching I). Returns false and does nothing if the MC has not learned
+## it, has too little glitch, or is already phasing.
+func glitch_evade() -> bool:
+	if not GameState.knows_glitch_move("evade") or is_phasing() or not _spend_glitch(float(GameData.GLITCH.evade_cost)):
+		return false
+	_evade_left = float(GameData.GLITCH.evade_seconds)
+	_layer_before_evade = collision_layer
+	collision_layer = 0
+	GlitchFx.phase(self, _sprite, _evade_left)
+	glitch_move_used.emit("evade")
+	return true
+
+func _end_evade() -> void:
+	_evade_left = 0.0
+	collision_layer = _layer_before_evade
+
+## Combo (Glitching I). With a sword: GLITCH.combo_hits strikes in quick
+## succession, each harder than the one before. With a bow: that many arrows in
+## a row. The ordinary attack cooldown starts after the last one. The glitch
+## look plays during it, but it gives no protection; only Evade does that.
+func glitch_combo() -> bool:
+	if not GameState.knows_glitch_move("combo") or is_comboing():
+		return false
+	if GameState.weapon_definition().is_empty():
+		GameState.notify("Equip a weapon before attacking.")
+		return false
+	if not _spend_glitch(float(GameData.GLITCH.combo_cost)):
+		return false
+	_combo_strikes_left = int(GameData.GLITCH.combo_hits)
+	_combo_index = 0
+	_combo_wait = 0.0
+	GlitchFx.phase(self, _sprite, _combo_strikes_left * float(GameData.GLITCH.combo_step_seconds) + 0.1)
+	_combo_strike()
+	glitch_move_used.emit("combo")
+	return true
+
+func _combo_strike() -> void:
+	var weapon := GameState.weapon_definition()
+	if weapon.is_empty():
+		_combo_strikes_left = 0
+		return
+	var reach := float(weapon.get("reach", 24.0))
+	if bool(weapon.get("ranged", false)):
+		_fire_arrow(reach)
+	else:
+		var growth := 1.0 + float(GameData.GLITCH.combo_growth) * _combo_index
+		var strike_damage := GameState.brine_damage(roundi(GameData.weapon_damage(weapon) * growth))
+		var target := _nearest_damageable(reach)
+		if target != null:
+			target.take_damage(strike_damage, global_position)
+		_show_melee_swing(reach)
+	_combo_index += 1
+	_combo_strikes_left -= 1
+	_combo_wait = float(GameData.GLITCH.combo_step_seconds)
+	if _combo_strikes_left == 0:
+		_attack_cooldown = _weapon_cooldown(weapon)
+
+## Takes `cost` from the meter if it holds that much. When it does not, says so
+## at most once a second.
+func _spend_glitch(cost: float) -> bool:
+	if glitch_meter < cost:
+		if _glitch_short_notice <= 0.0:
+			_glitch_short_notice = 1.0
+			GameState.notify("Not enough glitch.")
+		return false
+	glitch_meter -= cost
+	return true
 
 func _nearest_damageable(reach: float) -> Node2D:
 	var best: Node2D
@@ -222,9 +352,17 @@ func _show_melee_swing(reach: float) -> void:
 	tween.tween_property(line, "modulate:a", 0.0, 0.14)
 	tween.tween_callback(line.queue_free)
 
-func take_damage(raw_damage: int, _source_position: Vector2 = Vector2.ZERO, bypass_armor: bool = false) -> void:
-	if _invulnerability > 0.0 or GameState.health <= 0:
+func take_damage(raw_damage: int, source_position: Vector2 = Vector2.ZERO, bypass_armor: bool = false) -> void:
+	if _invulnerability > 0.0 or GameState.health <= 0 or is_phasing() or OptoFighter.shielded(self):
 		return
+	# Tvrdium armor sends a quarter of every melee hit back to the attacker,
+	# however much of the hit the armor stops, as spiked armor would. Hits that
+	# go around armor are not returned, and neither are hits dodged by Evade or
+	# landing during the short invulnerability after a hit.
+	if not bypass_armor and String(GameState.equipment.get("armor", "")) == "tvrdium_armor":
+		var attacker := GameState.tvrdium_attacker(get_tree(), source_position, ["damageable"])
+		if attacker != null and attacker != self:
+			attacker.take_damage(GameState.tvrdium_return(raw_damage), Vector2.ZERO)
 	var applied := GameState.damage_player(roundi(raw_damage * damage_scale), bypass_armor)
 	if applied <= 0:
 		return
@@ -250,6 +388,10 @@ func take_banishing_hit() -> void:
 
 func _respawn() -> void:
 	GameState.set_controlled_member("player")
+	if is_phasing():
+		_end_evade()
+	_combo_strikes_left = 0
+	glitch_meter = glitch_meter_max()
 	GameState.lose_potion_health()
 	global_position = respawn_position
 	GameState.player_position = global_position
@@ -279,6 +421,8 @@ func _update_nearest_interactable() -> void:
 		var priority := 0 if node is WorldService else 1
 		if node is StationStaff and node.service_id == "iskra:inv_davor":
 			priority = 2
+		if node.has_method("interaction_priority"):
+			priority = int(node.interaction_priority())
 		if distance <= allowed_distance and (priority < best_priority or (priority == best_priority and distance < best_distance)):
 			best = node
 			best_distance = distance

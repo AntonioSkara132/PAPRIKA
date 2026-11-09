@@ -86,10 +86,10 @@ func _run() -> void:
 
 	# The three floors.
 	for id in ["ship_upper_airlock", "ship_upper_ladder", "ship_upper_stairs", "ship_upper_helm", "ship_upper_drive", "ship_upper_table", "ship_upper_posters",
-			"ship_deck_hatch", "ship_deck_ladder", "ship_deck_mast", "ship_lower_stairs", "ship_lower_bunk", "ship_lower_captain_bed", "ship_lower_store"]:
+			"ship_deck_hatch", "ship_deck_ladder", "ship_deck_mast", "ship_lower_stairs", "ship_lower_bunk", "ship_lower_captain_bed", "ship_lower_store", "ship_lower_locker"]:
 		_check(world.tiled_loader.is_walkable_position(world.marker(id)), id + " stands on the floor")
 	for room_ids in [["ship_upper_airlock", "ship_upper_ladder", "ship_upper_stairs", "ship_upper_helm", "ship_upper_drive", "ship_upper_table", "ship_upper_posters"],
-			["ship_deck_hatch", "ship_deck_ladder", "ship_deck_mast"], ["ship_lower_stairs", "ship_lower_bunk", "ship_lower_captain_bed", "ship_lower_store"]]:
+			["ship_deck_hatch", "ship_deck_ladder", "ship_deck_mast"], ["ship_lower_stairs", "ship_lower_bunk", "ship_lower_captain_bed", "ship_lower_store", "ship_lower_locker"]]:
 		for id: String in room_ids.slice(1):
 			_check(not world.tiled_loader.get_walk_path(world.marker(room_ids[0]), world.marker(id)).is_empty(), "walk path to " + id)
 	world._on_ship_spot("lasta")
@@ -137,6 +137,7 @@ func _run() -> void:
 	legacy["planet_positions"].erase("rock")
 	legacy["planet_positions"].erase("smokva")
 	legacy["planet_positions"].erase("bavarin")
+	legacy["planet_positions"].erase("skamp")
 	_check(GameState._valid_save(legacy), "schema 15 saves stay valid")
 
 	await _scrap_battle_checks()

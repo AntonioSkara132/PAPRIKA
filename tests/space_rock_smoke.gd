@@ -119,6 +119,7 @@ func _run() -> void:
 	legacy["planet_positions"].erase("rock")
 	legacy["planet_positions"].erase("smokva")
 	legacy["planet_positions"].erase("bavarin")
+	legacy["planet_positions"].erase("skamp")
 	_check(GameState._valid_save(legacy), "schema 16 saves stay valid")
 	_check(game._load_saved_game(), "loading the R-7 save")
 	world = game.world as SpaceRockWorld

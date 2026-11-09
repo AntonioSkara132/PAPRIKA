@@ -124,6 +124,11 @@ func recruit(villager_id: String) -> bool:
 func drive_player_body(_body: Player, _delta: float) -> bool:
 	return false
 
+## The body companions in "follow" (RaidSoldier) walk after: the player's,
+## unless the player is in another body that leads, as in a TravelParty.
+func party_leader() -> Node2D:
+	return player
+
 var ship_battle: ShipBattle
 var _battle_layer: CanvasLayer
 

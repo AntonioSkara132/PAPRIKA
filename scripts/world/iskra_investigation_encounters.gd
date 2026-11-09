@@ -149,7 +149,10 @@ func _profile(actor_id: String) -> Dictionary:
 		armor = [5, 5, 3, 3, 2, 2][index]
 	elif actor_id.begins_with("pelican_guard_") and index < 3:
 		armor = 3
-	return {"name": "Tvrdium Guard" if tvrdium else "Squirrel Guard" if actor_id.begins_with("squirrel") else "Pelican Guard", "max_health": 38, "damage": 14 if tvrdium else 8, "speed": 53.0, "armor": armor, "reach": 34.0 if tvrdium else 26.0, "attack_cooldown": 0.95, "reward": 0, "event": "iskra_investigation_enemy_defeated"}
+	# `tvrdium` above means a tvrdium blade; only the guards with armor 5 wear
+	# tvrdium armor, and those send back part of every melee hit.
+	var tvrdium_armor := actor_id.begins_with("squirrel_guard_") and armor == 5
+	return {"name": "Tvrdium Guard" if tvrdium else "Squirrel Guard" if actor_id.begins_with("squirrel") else "Pelican Guard", "max_health": 38, "damage": 14 if tvrdium else 8, "speed": 53.0, "armor": armor, "tvrdium": tvrdium_armor, "reach": 34.0 if tvrdium else 26.0, "attack_cooldown": 0.95, "reward": 0, "event": "iskra_investigation_enemy_defeated"}
 
 func _role(actor_id: String) -> String:
 	if actor_id == "assassin":

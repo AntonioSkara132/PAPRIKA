@@ -310,7 +310,7 @@ func _run() -> void:
 
 	# Otpornik's helm no longer matters: once at Smokva the Lasta does not go back.
 	world._talk_to_veki()
-	_check(ui._scene_choices.is_empty(), "no flight back to Otpornik")
+	_check(not ui._scene_choices.any(func(choice) -> bool: return str(choice.get("label", "")).contains("Otpornik")), "no flight back to Otpornik")
 	ui.cancel_scene()
 	_finish()
 
@@ -533,6 +533,7 @@ func _story() -> void:
 	# Ruff: at half health a decoy without the feather; it pops after one hit.
 	ruff.process_mode = Node.PROCESS_MODE_INHERIT
 	ruff.take_damage(ruff.max_health / 2 + 20)
+	await get_tree().process_frame  # the split is deferred until physics is done
 	var decoy := ruff.decoy
 	_check(ruff.split_done and decoy != null and decoy.is_decoy, "Ruff splits at half health")
 	_check(decoy._sprite.texture.resource_path.ends_with("hackers/fur_ruff.png") and ruff._sprite.texture.resource_path.ends_with("parrot_ruff.png"), "only the real Ruff keeps the feather")
@@ -628,6 +629,8 @@ func _story() -> void:
 	fighter = world.donat_fighter
 	fighter.global_position = _open_area(40.0)
 	fighter._cooldown = 0.0
+	# A pause keeps his AI from starting a combo instead of the one slash checked here.
+	fighter._ai_pause = 1.0
 	fighter.facing = Vector2.RIGHT
 	puffa.global_position = fighter.global_position + Vector2(20, -8)
 	luster.global_position = fighter.global_position + Vector2(18, 10)
@@ -775,6 +778,8 @@ func _story() -> void:
 	for i in 60:
 		await get_tree().physics_frame
 	GameState.restore_health()
+	# With an empty glitch meter he cannot evade this blow.
+	duel.glitch_meter = 0.0
 	duel.take_damage(100000)
 	_check(duel.health == 1 and is_instance_valid(duel) and not duel.is_queued_for_deletion(), "Donat does not go down")
 	await get_tree().physics_frame

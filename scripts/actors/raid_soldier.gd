@@ -33,6 +33,10 @@ const LEAP_DETOUR := 1.3
 const LEAP_HEIGHT := 26.0
 ## A soldier that can leap walks straight at an obstacle and jumps once it is this close.
 const LEAP_TAKEOFF := 36.0
+## How long Sandro's mind control (SnowTurtle) turns a companion against the party.
+const CHARM_SECONDS := 5.0
+## A charmed companion hits the party for this share of its strike damage.
+const CHARM_DAMAGE_SHARE := 0.5
 const FOLLOW_SLOTS := [Vector2(-18, 16), Vector2(18, 16), Vector2(-34, 30), Vector2(34, 30), Vector2(-12, 40), Vector2(12, 40), Vector2(-30, 54), Vector2(30, 54)]
 
 var soldier_id := ""
@@ -98,6 +102,31 @@ var _health_bar: Line2D
 ## The weapon drawn in the soldier's hand; it rises with the sprite in a leap.
 var _gear: Line2D
 var _world: GameWorld
+## True while the player is in this body, as when switching bodies with Donat
+## on Smokva or moving through the travelling party (TravelParty). The movement
+## keys move it, and the fighting AI is off. For a companion with
+## halve_when_controlled, taking control halves its maximum and current health
+## and giving it up doubles them back; while any companion is controlled the
+## player's own body has double health (GameState.set_body_controlled).
+var controlled := false:
+	set(on):
+		if on == controlled:
+			return
+		controlled = on
+		if on and charmed_left > 0.0:
+			end_charm()
+		_scale_health_for_control(on)
+		GameState.set_body_controlled(self, on)
+## Donat and Davor: the player in their body fights better than their AI, so
+## they need only half the health (see controlled).
+var halve_when_controlled := false
+## The autonomous maximum, kept while the health is halved.
+var _full_max_health := 0
+## What talking to this companion does; see set_talk.
+var talk := Callable()
+## Seconds left of Sandro's mind control: the companion attacks the nearest of
+## the party instead of the enemy (see charm).
+var charmed_left := 0.0
 
 func configure(id: String, display_name: String, texture_path: String, position: Vector2, weapon_kind: String, formation_slot: int, world: GameWorld) -> void:
 	soldier_id = id
@@ -155,6 +184,26 @@ func _ready() -> void:
 	add_to_group("party_target")
 	add_to_group("raid_soldier")
 
+## Lets the player talk to this companion with the interact key. The prompt
+## only goes to a companion when nothing else is in reach (interaction_priority),
+## since companions in "follow" are always close.
+func set_talk(action: Callable) -> void:
+	talk = action
+	if talk.is_valid():
+		add_to_group("interactable")
+	elif is_in_group("interactable"):
+		remove_from_group("interactable")
+
+func get_interaction_text() -> String:
+	return "Talk to %s" % soldier_name
+
+func interaction_priority() -> int:
+	return 2
+
+func interact(_actor: Node) -> void:
+	if talk.is_valid() and not down:
+		talk.call()
+
 func set_order(next_order: String) -> void:
 	order = next_order
 	hold_point = global_position
@@ -192,26 +241,34 @@ func return_to(point: Vector2) -> void:
 	remove_from_group("party_target")
 
 func take_damage(amount: int, _source_position: Vector2 = Vector2.ZERO) -> void:
-	if down or returning or amount <= 0:
+	if down or returning or amount <= 0 or OptoFighter.shielded(self):
 		return
 	health = maxi(0, health - GameData.armored_damage(amount, armor))
 	_refresh_health_bar()
 	if health == 0:
-		_end_leap(false)
-		down = true
-		_get_up_left = get_up_seconds
-		velocity = Vector2.ZERO
-		collision_layer = 0
-		remove_from_group("party_target")
-		_sprite.modulate = Color(0.55, 0.55, 0.62)
-		_sprite.rotation = -PI * 0.5
-		_sprite.position = Vector2(-_sprite.texture.get_height() * 0.5, 2) if _sprite.texture != null else Vector2.ZERO
-		downed.emit(soldier_id)
+		_fall()
 		return
 	_sprite.modulate = Color(1.0, 0.45, 0.45)
 	create_tween().tween_property(_sprite, "modulate", Color.WHITE, 0.3)
 
+## Lies down at 0 health: out of the fight until he gets up or is revived.
+func _fall() -> void:
+	_end_leap(false)
+	charmed_left = 0.0
+	down = true
+	_get_up_left = get_up_seconds
+	velocity = Vector2.ZERO
+	collision_layer = 0
+	remove_from_group("party_target")
+	_sprite.modulate = Color(0.55, 0.55, 0.62)
+	_sprite.rotation = -PI * 0.5
+	_sprite.position = Vector2(-_sprite.texture.get_height() * 0.5, 2) if _sprite.texture != null else Vector2.ZERO
+	downed.emit(soldier_id)
+
 func _physics_process(delta: float) -> void:
+	if controlled:
+		_step_controlled(delta)
+		return
 	z_index = 100 + int(global_position.y)
 	if down and _get_up_left > 0.0:
 		_get_up_left -= delta
@@ -229,6 +286,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_repath -= delta
+	if charmed_left > 0.0:
+		_step_charmed(delta)
+		return
 	if returning:
 		if global_position.distance_to(hold_point) < 10.0:
 			queue_free()
@@ -270,18 +330,81 @@ func _physics_process(delta: float) -> void:
 			else:
 				velocity = Vector2.ZERO
 		_:
-			var leader := _world.player.global_position
+			var leader := _world.party_leader().global_position
 			var goal: Vector2 = leader + FOLLOW_SLOTS[slot % FOLLOW_SLOTS.size()]
 			if global_position.distance_to(goal) > 10.0:
 				_walk_to(goal, speed * (1.25 if global_position.distance_to(leader) > 70.0 else 1.0))
 			else:
 				velocity = Vector2.ZERO
 
+## Turns this companion against the party for `seconds` (Sandro's mind control).
+## Taking control of the body, or being knocked down, ends it.
+func charm(seconds: float) -> void:
+	if controlled or down:
+		return
+	charmed_left = seconds
+	_sprite.modulate = Color(0.55, 1.0, 0.92)
+
+func end_charm() -> void:
+	charmed_left = 0.0
+	if not down:
+		_sprite.modulate = Color.WHITE
+
+## Charmed: walks at the nearest of the party and hits them.
+func _step_charmed(delta: float) -> void:
+	charmed_left -= delta
+	if charmed_left <= 0.0 or controlled:
+		end_charm()
+		return
+	var target: Node2D = null
+	var best := INF
+	for candidate in get_tree().get_nodes_in_group("party_target"):
+		if candidate == self or not candidate is Node2D or not (candidate as Node2D).visible or not candidate.has_method("take_damage"):
+			continue
+		var distance := global_position.distance_to((candidate as Node2D).global_position)
+		if distance < best:
+			target = candidate
+			best = distance
+	if target == null:
+		velocity = Vector2.ZERO
+		return
+	var offset := target.global_position - global_position
+	if offset.length() <= 26.0:
+		facing = offset.normalized()
+		velocity = Vector2.ZERO
+		if _cooldown <= 0.0:
+			_cooldown = strike_cooldown if strike_cooldown > 0.0 else 0.9
+			target.take_damage(maxi(1, int(round((strike_damage if strike_damage > 0 else 10) * CHARM_DAMAGE_SHARE))), global_position)
+		return
+	_walk_to(target.global_position, speed)
+
+## The player moves this body with the movement keys.
+func _step_controlled(delta: float) -> void:
+	z_index = 100 + int(global_position.y)
+	_cooldown = maxf(0.0, _cooldown - delta)
+	velocity = Vector2.ZERO
+	if down:
+		if _get_up_left > 0.0:
+			_get_up_left -= delta
+			if _get_up_left <= 0.0:
+				get_up()
+		return
+	if leaping():
+		_step_leap(delta)
+		return
+	if _world == null or _world.player == null or _world.player.ui_is_open() or get_tree().paused:
+		return
+	var movement := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if movement.length_squared() > 0.01:
+		facing = movement.normalized()
+	velocity = movement * speed * _world.movement_factor(global_position, self)
+	move_and_slide()
+
 func _check_leash() -> void:
 	if order != "follow":
 		rejoining = false
 		return
-	var leader := _world.player.global_position
+	var leader := _world.party_leader().global_position
 	if global_position.distance_to(leader) > FOLLOW_LEASH:
 		rejoining = true
 	elif rejoining and global_position.distance_to(leader + FOLLOW_SLOTS[slot % FOLLOW_SLOTS.size()]) <= FOLLOW_REJOINED:
@@ -305,6 +428,8 @@ func _choose_target(reach: float) -> Node2D:
 		return _world.call("nearest_intact_cannon", global_position, ATTACK_SIGHT * 0.6)
 	return null
 
+## A strike at `target`, or with no target (the player's attack key in this
+## body with nobody in reach) a swing or an arrow along `facing`.
 func _strike(target: Node2D) -> void:
 	if _cooldown > 0.0:
 		return
@@ -312,7 +437,7 @@ func _strike(target: Node2D) -> void:
 		_loose_arrow(target, 7)
 	else:
 		_cooldown = strike_cooldown if strike_cooldown > 0.0 else (1.1 if weapon == "spear" else 0.9)
-		if target.has_method("take_damage"):
+		if target != null and target.has_method("take_damage"):
 			target.take_damage(strike_damage if strike_damage > 0 else (9 if weapon == "spear" else 10), global_position)
 		var line := Line2D.new()
 		line.width = 2.0
@@ -330,18 +455,46 @@ func _loose_arrow(target: Node2D, damage: int) -> void:
 	get_parent().add_child(projectile)
 	var origin := global_position + Vector2(0, -8)
 	var reach := bow_range if bow_range > 0.0 else _reach()
-	projectile.configure(origin, (target.global_position + Vector2(0, -4) - origin).normalized(), damage, 200.0, reach + 20.0, true)
+	var direction := facing if target == null else (target.global_position + Vector2(0, -4) - origin).normalized()
+	projectile.configure(origin, direction, damage, 200.0, reach + 20.0, true)
 
 ## Stands up with the given health instead of full health.
+func _scale_health_for_control(on: bool) -> void:
+	if not halve_when_controlled:
+		return
+	if on:
+		_full_max_health = max_health
+		max_health = maxi(1, ceili(max_health / 2.0))
+		health = mini(ceili(health / 2.0), max_health)
+	elif _full_max_health > 0:
+		max_health = _full_max_health
+		health = mini(health * 2, max_health)
+		_full_max_health = 0
+	if _health_bar != null:
+		_refresh_health_bar()
+
+## The health this companion has when acting on its own: what is saved, so a save
+## made while the player is in its body loads at the right health.
+func autonomous_health() -> int:
+	return mini(health * 2, _full_max_health) if controlled and halve_when_controlled and _full_max_health > 0 else health
+
+func _exit_tree() -> void:
+	# A world freed (by travel or a load) while the player is in this body.
+	GameState.set_body_controlled(self, false)
+
 func revive(new_health: int) -> void:
 	get_up()
 	health = clampi(new_health, 1, max_health)
 	_refresh_health_bar()
 
 ## Puts the soldier down without a hit, as when a save stored them downed.
+## Nothing stops it, not even Opto's shield.
 func knock_down() -> void:
-	health = 1
-	take_damage(1 + armor)
+	if down:
+		return
+	health = 0
+	_refresh_health_bar()
+	_fall()
 
 ## Stands up again with full health after being downed.
 func get_up() -> void:
@@ -405,6 +558,39 @@ func _walk_to(goal: Vector2, walk_speed: float) -> void:
 	move_and_slide()
 
 # ---- leaping ----
+
+## How far a leap on the player's key goes over open ground.
+const CONTROLLED_HOP := 48.0
+
+## The player's jump key (Shift) in a body that can leap, such as Davor's: over
+## the nearest fence, stream or wall ahead along `facing` that a leap can cross,
+## or a hop of up to CONTROLLED_HOP over open ground. False when there is no room.
+func controlled_leap() -> bool:
+	if not can_leap or not controlled or down or leaping() or _world == null:
+		return false
+	var navigation := _world.tiled_loader
+	var tile := float(navigation.tile_size.x)
+	var direction := facing.normalized() if facing.length_squared() > 0.01 else Vector2.DOWN
+	# An obstacle starting within LEAP_TAKEOFF ahead is jumped; one farther off is
+	# walked up to first, as the AI does.
+	var ahead := 4.0
+	while ahead <= LEAP_TAKEOFF and navigation.is_walkable_position(global_position + direction * ahead):
+		ahead += 4.0
+	if ahead <= LEAP_TAKEOFF:
+		var distance := ahead + tile
+		while distance <= ahead + tile * (LEAP_MAX_CELLS + 2):
+			var landing := leap_landing(global_position + direction * distance)
+			if landing.is_finite():
+				_start_leap(landing)
+				return true
+			distance += tile * 0.5
+	var hop := 0.0
+	while hop + 4.0 <= CONTROLLED_HOP and navigation.is_walkable_position(global_position + direction * (hop + 4.0)):
+		hop += 4.0
+	if hop < 12.0:
+		return false
+	_start_leap(global_position + direction * hop)
+	return true
 
 func leaping() -> bool:
 	return _leap_time >= 0.0

@@ -15,6 +15,7 @@ const WORLD_SCRIPTS := {
 	"rock": "res://scripts/world/space_rock_world.gd",
 	"smokva": "res://scripts/world/smokva_world.gd",
 	"bavarin": "res://scripts/world/bavarin_world.gd",
+	"skamp": "res://scripts/world/skamp_world.gd",
 }
 const DEBUG_GOLD_AMOUNT := 100_000
 
@@ -147,9 +148,10 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		GameState.notify("The %s world is unavailable." % location.replace("_", " ").capitalize())
 		return false
 	var saved_position := GameState.player_position
-	# A load keeps the saved value; travel carries Davor's current wounds along.
+	# A load keeps the saved values; travel carries the companions' current wounds along.
 	if traveling or story or changing_area:
-		GameState.capture_davor_health()
+		for id: String in GameState.COMPANIONS:
+			GameState.capture_companion_health(id)
 	var next_world: Node = world_script.new()
 	# The main node handles Escape while paused; its world must stop processing.
 	next_world.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -168,6 +170,7 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"rock": "SpaceRockWorld",
 		"smokva": "SmokvaWorld",
 		"bavarin": "BavarinWorld",
+		"skamp": "SkampWorld",
 	}[location]
 	add_child(next_world)
 	var loader := next_world.get("tiled_loader") as TiledLoader
@@ -225,11 +228,18 @@ func _ensure_input_actions() -> void:
 		"party_player": [KEY_1],
 		"party_first": [KEY_2],
 		"party_second": [KEY_3],
+		"party_third": [KEY_4],
 		"order_follow": [KEY_Q],
 		"order_hold": [KEY_R],
 		"order_attack": [KEY_T],
 		"order_type": [KEY_ENTER, KEY_KP_ENTER],
 		"fire_banishing": [KEY_F],
+		"glitch_evade": [KEY_C],
+		"glitch_combo": [KEY_X],
+		# Shift is also station_sprint; the run drill reads that action with
+		# Input.is_action_pressed, so both can share the key.
+		"glitch_dash": [KEY_SHIFT],
+		"toggle_hud": [KEY_TAB],
 		"pause": [KEY_ESCAPE],
 		"quick_save": [KEY_F5],
 		"quick_load": [KEY_F9],

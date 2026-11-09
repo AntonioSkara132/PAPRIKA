@@ -3,7 +3,7 @@
   "version": "1.10",
   "name": "otpornik_objects",
   "tilewidth": 2560,
-  "tileheight": 2464,
+  "tileheight": 2496,
   "tilecount": 144,
   "columns": 0,
   "tiles": [
@@ -11,7 +11,7 @@
       "id": 0,
       "image": "../assets/art/otpornik/ground.png",
       "imagewidth": 1280,
-      "imageheight": 1232
+      "imageheight": 1248
     },
     {
       "id": 1,
@@ -857,7 +857,7 @@
       "id": 141,
       "image": "../assets/art/otpornik/ship_deck.png",
       "imagewidth": 288,
-      "imageheight": 112
+      "imageheight": 160
     },
     {
       "id": 142,

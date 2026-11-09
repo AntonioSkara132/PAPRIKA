@@ -168,6 +168,44 @@ def bavarin():
     return image
 
 
+def autumn_tree(draw, x, y, leaves=(187, 48, 0), light=(225, 111, 0)):
+    draw.line((x, y-2, x, y+2), fill=(98, 63, 46))
+    draw.ellipse((x-3, y-7, x+3, y-1), fill=INK)
+    draw.ellipse((x-2, y-6, x+2, y-2), fill=leaves)
+    draw.line((x-1, y-5, x+1, y-5), fill=light)
+
+
+def skamp():
+    """Skamp: an autumn island village in the Sea of Propuh. Russet ground with
+    fallen leaves, a harbour bay in the south-west, packed houses with rust
+    roofs, red and orange trees, one green cypress and a pumpkin."""
+    image = world((182, 104, 52), (118, 37, 0))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        d.polygon([(3, 19), (9, 18), (12, 22), (10, 27), (3, 27)], fill=(66, 132, 156))
+        d.line([(5, 20), (8, 20)], fill=(150, 205, 214))
+        d.line([(10, 22), (13, 23)], fill=(206, 170, 118), width=1)
+        for x, y in ((14, 12), (22, 13), (18, 24), (25, 21), (7, 14), (13, 17)):
+            d.point((x, y), fill=(233, 146, 23))
+        for x, y in ((16, 15), (24, 18), (9, 12), (20, 21)):
+            d.point((x, y), fill=(118, 37, 0))
+    terrain(image, ground)
+    autumn_tree(draw, 7, 16)
+    autumn_tree(draw, 26, 21, (225, 111, 0), (233, 146, 23))
+    # The cypress stays green.
+    draw.polygon([(12, 7), (10, 15), (14, 15)], fill=INK)
+    draw.line((12, 9, 12, 14), fill=(49, 93, 68), width=2)
+    draw.point((12, 9), fill=(24, 74, 46))
+    house(draw, 17, 15, (187, 48, 0), (226, 196, 150))
+    house(draw, 24, 14, (118, 37, 0), (211, 172, 118))
+    # A pumpkin in front of the houses.
+    draw.rectangle((19, 20, 21, 22), fill=INK)
+    draw.point((20, 21), fill=(233, 146, 23))
+    draw.point((20, 20), fill=(49, 93, 68))
+    return image
+
+
 def planet(key):
     if key == "rock":
         return rock()
@@ -175,7 +213,9 @@ def planet(key):
         return smokva()
     if key == "bavarin":
         return bavarin()
-    if key in ("unknown", "elektrika", "cichvarda", "skamp", "ambar"):
+    if key == "skamp":
+        return skamp()
+    if key in ("unknown", "elektrika", "cichvarda", "ambar"):
         return unknown()
     palettes = {
         "paprika": ((115, 160, 78), (106, 80, 50)),

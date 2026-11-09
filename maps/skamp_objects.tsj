@@ -1,0 +1,1151 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "skamp_objects",
+  "tilewidth": 1280,
+  "tileheight": 2896,
+  "tilecount": 190,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/skamp/ground.png",
+      "imagewidth": 1280,
+      "imageheight": 896
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/skamp/area_cellar.png",
+      "imagewidth": 70,
+      "imageheight": 52
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/skamp/area_kitchen.png",
+      "imagewidth": 70,
+      "imageheight": 52
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/skamp/area_bedrooms.png",
+      "imagewidth": 70,
+      "imageheight": 52
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/skamp/area_terrace.png",
+      "imagewidth": 70,
+      "imageheight": 52
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/skamp/area_tavern_room.png",
+      "imagewidth": 84,
+      "imageheight": 54
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/skamp/area_tavern_upper.png",
+      "imagewidth": 84,
+      "imageheight": 54
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/skamp/area_loft_store.png",
+      "imagewidth": 70,
+      "imageheight": 52
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/skamp/area_loft_upper.png",
+      "imagewidth": 70,
+      "imageheight": 52
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/skamp/area_roofs.png",
+      "imagewidth": 356,
+      "imageheight": 96
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/skamp/sprite_000.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/skamp/sprite_001.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/skamp/sprite_002.png",
+      "imagewidth": 26,
+      "imageheight": 32
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/skamp/sprite_003.png",
+      "imagewidth": 12,
+      "imageheight": 40
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/skamp/sprite_004.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/skamp/sprite_005.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/skamp/sprite_006.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 17,
+      "image": "../assets/art/skamp/sprite_007.png",
+      "imagewidth": 30,
+      "imageheight": 36
+    },
+    {
+      "id": 18,
+      "image": "../assets/art/skamp/sprite_008.png",
+      "imagewidth": 30,
+      "imageheight": 36
+    },
+    {
+      "id": 19,
+      "image": "../assets/art/skamp/sprite_009.png",
+      "imagewidth": 30,
+      "imageheight": 36
+    },
+    {
+      "id": 20,
+      "image": "../assets/art/skamp/sprite_010.png",
+      "imagewidth": 26,
+      "imageheight": 32
+    },
+    {
+      "id": 21,
+      "image": "../assets/art/skamp/sprite_011.png",
+      "imagewidth": 30,
+      "imageheight": 36
+    },
+    {
+      "id": 22,
+      "image": "../assets/art/skamp/sprite_012.png",
+      "imagewidth": 26,
+      "imageheight": 32
+    },
+    {
+      "id": 23,
+      "image": "../assets/art/skamp/sprite_013.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/skamp/sprite_014.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/skamp/sprite_015.png",
+      "imagewidth": 12,
+      "imageheight": 40
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/skamp/sprite_016.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/skamp/sprite_017.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/skamp/sprite_018.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/skamp/sprite_019.png",
+      "imagewidth": 48,
+      "imageheight": 51
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/skamp/sprite_020.png",
+      "imagewidth": 20,
+      "imageheight": 10
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/skamp/sprite_021.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/skamp/sprite_022.png",
+      "imagewidth": 48,
+      "imageheight": 53
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/skamp/sprite_023.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/skamp/sprite_024.png",
+      "imagewidth": 52,
+      "imageheight": 53
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/skamp/sprite_025.png",
+      "imagewidth": 64,
+      "imageheight": 78
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/skamp/sprite_026.png",
+      "imagewidth": 34,
+      "imageheight": 40
+    },
+    {
+      "id": 37,
+      "image": "../assets/art/skamp/sprite_027.png",
+      "imagewidth": 56,
+      "imageheight": 93
+    },
+    {
+      "id": 38,
+      "image": "../assets/art/skamp/sprite_028.png",
+      "imagewidth": 82,
+      "imageheight": 73
+    },
+    {
+      "id": 39,
+      "image": "../assets/art/skamp/sprite_029.png",
+      "imagewidth": 12,
+      "imageheight": 40
+    },
+    {
+      "id": 40,
+      "image": "../assets/art/skamp/sprite_030.png",
+      "imagewidth": 12,
+      "imageheight": 40
+    },
+    {
+      "id": 41,
+      "image": "../assets/art/skamp/sprite_031.png",
+      "imagewidth": 12,
+      "imageheight": 40
+    },
+    {
+      "id": 42,
+      "image": "../assets/art/skamp/sprite_032.png",
+      "imagewidth": 8,
+      "imageheight": 6
+    },
+    {
+      "id": 43,
+      "image": "../assets/art/skamp/sprite_033.png",
+      "imagewidth": 48,
+      "imageheight": 53
+    },
+    {
+      "id": 44,
+      "image": "../assets/art/skamp/sprite_034.png",
+      "imagewidth": 52,
+      "imageheight": 97
+    },
+    {
+      "id": 45,
+      "image": "../assets/art/skamp/sprite_035.png",
+      "imagewidth": 68,
+      "imageheight": 93
+    },
+    {
+      "id": 46,
+      "image": "../assets/art/skamp/sprite_036.png",
+      "imagewidth": 20,
+      "imageheight": 14
+    },
+    {
+      "id": 47,
+      "image": "../assets/art/skamp/sprite_037.png",
+      "imagewidth": 20,
+      "imageheight": 10
+    },
+    {
+      "id": 48,
+      "image": "../assets/art/skamp/sprite_038.png",
+      "imagewidth": 10,
+      "imageheight": 12
+    },
+    {
+      "id": 49,
+      "image": "../assets/art/skamp/sprite_039.png",
+      "imagewidth": 48,
+      "imageheight": 51
+    },
+    {
+      "id": 50,
+      "image": "../assets/art/skamp/sprite_040.png",
+      "imagewidth": 34,
+      "imageheight": 36
+    },
+    {
+      "id": 51,
+      "image": "../assets/art/skamp/sprite_041.png",
+      "imagewidth": 22,
+      "imageheight": 8
+    },
+    {
+      "id": 52,
+      "image": "../assets/art/skamp/sprite_042.png",
+      "imagewidth": 30,
+      "imageheight": 14
+    },
+    {
+      "id": 53,
+      "image": "../assets/art/skamp/sprite_043.png",
+      "imagewidth": 8,
+      "imageheight": 6
+    },
+    {
+      "id": 54,
+      "image": "../assets/art/skamp/sprite_044.png",
+      "imagewidth": 60,
+      "imageheight": 76
+    },
+    {
+      "id": 55,
+      "image": "../assets/art/skamp/sprite_045.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 56,
+      "image": "../assets/art/skamp/sprite_046.png",
+      "imagewidth": 56,
+      "imageheight": 73
+    },
+    {
+      "id": 57,
+      "image": "../assets/art/skamp/sprite_047.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 58,
+      "image": "../assets/art/skamp/sprite_048.png",
+      "imagewidth": 16,
+      "imageheight": 8
+    },
+    {
+      "id": 59,
+      "image": "../assets/art/skamp/sprite_049.png",
+      "imagewidth": 70,
+      "imageheight": 93
+    },
+    {
+      "id": 60,
+      "image": "../assets/art/skamp/sprite_050.png",
+      "imagewidth": 66,
+      "imageheight": 117
+    },
+    {
+      "id": 61,
+      "image": "../assets/art/skamp/sprite_051.png",
+      "imagewidth": 72,
+      "imageheight": 93
+    },
+    {
+      "id": 62,
+      "image": "../assets/art/skamp/sprite_052.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 63,
+      "image": "../assets/art/skamp/sprite_053.png",
+      "imagewidth": 22,
+      "imageheight": 94
+    },
+    {
+      "id": 64,
+      "image": "../assets/art/skamp/sprite_054.png",
+      "imagewidth": 64,
+      "imageheight": 93
+    },
+    {
+      "id": 65,
+      "image": "../assets/art/skamp/sprite_055.png",
+      "imagewidth": 52,
+      "imageheight": 141
+    },
+    {
+      "id": 66,
+      "image": "../assets/art/skamp/sprite_056.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 67,
+      "image": "../assets/art/skamp/sprite_057.png",
+      "imagewidth": 70,
+      "imageheight": 117
+    },
+    {
+      "id": 68,
+      "image": "../assets/art/skamp/sprite_058.png",
+      "imagewidth": 22,
+      "imageheight": 97
+    },
+    {
+      "id": 69,
+      "image": "../assets/art/skamp/sprite_059.png",
+      "imagewidth": 52,
+      "imageheight": 75
+    },
+    {
+      "id": 70,
+      "image": "../assets/art/skamp/sprite_060.png",
+      "imagewidth": 68,
+      "imageheight": 93
+    },
+    {
+      "id": 71,
+      "image": "../assets/art/skamp/sprite_061.png",
+      "imagewidth": 22,
+      "imageheight": 98
+    },
+    {
+      "id": 72,
+      "image": "../assets/art/skamp/sprite_062.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 73,
+      "image": "../assets/art/skamp/sprite_063.png",
+      "imagewidth": 16,
+      "imageheight": 8
+    },
+    {
+      "id": 74,
+      "image": "../assets/art/skamp/sprite_064.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 75,
+      "image": "../assets/art/skamp/sprite_065.png",
+      "imagewidth": 52,
+      "imageheight": 115
+    },
+    {
+      "id": 76,
+      "image": "../assets/art/skamp/sprite_066.png",
+      "imagewidth": 52,
+      "imageheight": 75
+    },
+    {
+      "id": 77,
+      "image": "../assets/art/skamp/sprite_067.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 78,
+      "image": "../assets/art/skamp/sprite_068.png",
+      "imagewidth": 44,
+      "imageheight": 87
+    },
+    {
+      "id": 79,
+      "image": "../assets/art/skamp/sprite_069.png",
+      "imagewidth": 48,
+      "imageheight": 53
+    },
+    {
+      "id": 80,
+      "image": "../assets/art/skamp/sprite_070.png",
+      "imagewidth": 48,
+      "imageheight": 51
+    },
+    {
+      "id": 81,
+      "image": "../assets/art/skamp/sprite_071.png",
+      "imagewidth": 52,
+      "imageheight": 73
+    },
+    {
+      "id": 82,
+      "image": "../assets/art/skamp/sprite_072.png",
+      "imagewidth": 48,
+      "imageheight": 53
+    },
+    {
+      "id": 83,
+      "image": "../assets/art/skamp/sprite_073.png",
+      "imagewidth": 56,
+      "imageheight": 71
+    },
+    {
+      "id": 84,
+      "image": "../assets/art/skamp/sprite_074.png",
+      "imagewidth": 12,
+      "imageheight": 10
+    },
+    {
+      "id": 85,
+      "image": "../assets/art/skamp/sprite_075.png",
+      "imagewidth": 60,
+      "imageheight": 71
+    },
+    {
+      "id": 86,
+      "image": "../assets/art/skamp/sprite_076.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 87,
+      "image": "../assets/art/skamp/sprite_077.png",
+      "imagewidth": 40,
+      "imageheight": 34
+    },
+    {
+      "id": 88,
+      "image": "../assets/art/skamp/sprite_078.png",
+      "imagewidth": 16,
+      "imageheight": 8
+    },
+    {
+      "id": 89,
+      "image": "../assets/art/skamp/sprite_079.png",
+      "imagewidth": 16,
+      "imageheight": 8
+    },
+    {
+      "id": 90,
+      "image": "../assets/art/skamp/sprite_080.png",
+      "imagewidth": 52,
+      "imageheight": 95
+    },
+    {
+      "id": 91,
+      "image": "../assets/art/skamp/sprite_081.png",
+      "imagewidth": 24,
+      "imageheight": 24
+    },
+    {
+      "id": 92,
+      "image": "../assets/art/skamp/sprite_082.png",
+      "imagewidth": 48,
+      "imageheight": 92
+    },
+    {
+      "id": 93,
+      "image": "../assets/art/skamp/sprite_083.png",
+      "imagewidth": 8,
+      "imageheight": 6
+    },
+    {
+      "id": 94,
+      "image": "../assets/art/skamp/sprite_084.png",
+      "imagewidth": 52,
+      "imageheight": 117
+    },
+    {
+      "id": 95,
+      "image": "../assets/art/skamp/sprite_085.png",
+      "imagewidth": 44,
+      "imageheight": 153
+    },
+    {
+      "id": 96,
+      "image": "../assets/art/skamp/sprite_086.png",
+      "imagewidth": 52,
+      "imageheight": 139
+    },
+    {
+      "id": 97,
+      "image": "../assets/art/skamp/sprite_087.png",
+      "imagewidth": 52,
+      "imageheight": 139
+    },
+    {
+      "id": 98,
+      "image": "../assets/art/skamp/sprite_088.png",
+      "imagewidth": 52,
+      "imageheight": 117
+    },
+    {
+      "id": 99,
+      "image": "../assets/art/skamp/sprite_089.png",
+      "imagewidth": 52,
+      "imageheight": 117
+    },
+    {
+      "id": 100,
+      "image": "../assets/art/skamp/sprite_090.png",
+      "imagewidth": 44,
+      "imageheight": 175
+    },
+    {
+      "id": 101,
+      "image": "../assets/art/skamp/sprite_091.png",
+      "imagewidth": 44,
+      "imageheight": 153
+    },
+    {
+      "id": 102,
+      "image": "../assets/art/skamp/sprite_092.png",
+      "imagewidth": 56,
+      "imageheight": 139
+    },
+    {
+      "id": 103,
+      "image": "../assets/art/skamp/sprite_093.png",
+      "imagewidth": 44,
+      "imageheight": 153
+    },
+    {
+      "id": 104,
+      "image": "../assets/art/skamp/sprite_094.png",
+      "imagewidth": 56,
+      "imageheight": 40
+    },
+    {
+      "id": 105,
+      "image": "../assets/art/skamp/sprite_095.png",
+      "imagewidth": 80,
+      "imageheight": 76
+    },
+    {
+      "id": 106,
+      "image": "../assets/art/skamp/sprite_096.png",
+      "imagewidth": 20,
+      "imageheight": 10
+    },
+    {
+      "id": 107,
+      "image": "../assets/art/skamp/sprite_097.png",
+      "imagewidth": 44,
+      "imageheight": 175
+    },
+    {
+      "id": 108,
+      "image": "../assets/art/skamp/sprite_098.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 109,
+      "image": "../assets/art/skamp/sprite_099.png",
+      "imagewidth": 52,
+      "imageheight": 93
+    },
+    {
+      "id": 110,
+      "image": "../assets/art/skamp/sprite_100.png",
+      "imagewidth": 52,
+      "imageheight": 141
+    },
+    {
+      "id": 111,
+      "image": "../assets/art/skamp/sprite_101.png",
+      "imagewidth": 20,
+      "imageheight": 14
+    },
+    {
+      "id": 112,
+      "image": "../assets/art/skamp/sprite_102.png",
+      "imagewidth": 40,
+      "imageheight": 34
+    },
+    {
+      "id": 113,
+      "image": "../assets/art/skamp/sprite_103.png",
+      "imagewidth": 40,
+      "imageheight": 34
+    },
+    {
+      "id": 114,
+      "image": "../assets/art/skamp/sprite_104.png",
+      "imagewidth": 16,
+      "imageheight": 8
+    },
+    {
+      "id": 115,
+      "image": "../assets/art/skamp/sprite_105.png",
+      "imagewidth": 52,
+      "imageheight": 73
+    },
+    {
+      "id": 116,
+      "image": "../assets/art/skamp/sprite_106.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 117,
+      "image": "../assets/art/skamp/sprite_107.png",
+      "imagewidth": 40,
+      "imageheight": 34
+    },
+    {
+      "id": 118,
+      "image": "../assets/art/skamp/sprite_108.png",
+      "imagewidth": 52,
+      "imageheight": 73
+    },
+    {
+      "id": 119,
+      "image": "../assets/art/skamp/sprite_109.png",
+      "imagewidth": 52,
+      "imageheight": 75
+    },
+    {
+      "id": 120,
+      "image": "../assets/art/skamp/sprite_110.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 121,
+      "image": "../assets/art/skamp/sprite_111.png",
+      "imagewidth": 16,
+      "imageheight": 8
+    },
+    {
+      "id": 122,
+      "image": "../assets/art/skamp/sprite_112.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 123,
+      "image": "../assets/art/skamp/sprite_113.png",
+      "imagewidth": 52,
+      "imageheight": 75
+    },
+    {
+      "id": 124,
+      "image": "../assets/art/skamp/sprite_114.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 125,
+      "image": "../assets/art/skamp/sprite_115.png",
+      "imagewidth": 44,
+      "imageheight": 87
+    },
+    {
+      "id": 126,
+      "image": "../assets/art/skamp/sprite_116.png",
+      "imagewidth": 10,
+      "imageheight": 12
+    },
+    {
+      "id": 127,
+      "image": "../assets/art/skamp/sprite_117.png",
+      "imagewidth": 52,
+      "imageheight": 93
+    },
+    {
+      "id": 128,
+      "image": "../assets/art/skamp/sprite_118.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 129,
+      "image": "../assets/art/skamp/sprite_119.png",
+      "imagewidth": 76,
+      "imageheight": 73
+    },
+    {
+      "id": 130,
+      "image": "../assets/art/skamp/sprite_120.png",
+      "imagewidth": 44,
+      "imageheight": 75
+    },
+    {
+      "id": 131,
+      "image": "../assets/art/skamp/sprite_121.png",
+      "imagewidth": 52,
+      "imageheight": 95
+    },
+    {
+      "id": 132,
+      "image": "../assets/art/skamp/sprite_122.png",
+      "imagewidth": 44,
+      "imageheight": 131
+    },
+    {
+      "id": 133,
+      "image": "../assets/art/skamp/sprite_123.png",
+      "imagewidth": 72,
+      "imageheight": 95
+    },
+    {
+      "id": 134,
+      "image": "../assets/art/skamp/sprite_124.png",
+      "imagewidth": 68,
+      "imageheight": 93
+    },
+    {
+      "id": 135,
+      "image": "../assets/art/skamp/sprite_125.png",
+      "imagewidth": 64,
+      "imageheight": 95
+    },
+    {
+      "id": 136,
+      "image": "../assets/art/skamp/sprite_126.png",
+      "imagewidth": 44,
+      "imageheight": 131
+    },
+    {
+      "id": 137,
+      "image": "../assets/art/skamp/sprite_127.png",
+      "imagewidth": 70,
+      "imageheight": 56
+    },
+    {
+      "id": 138,
+      "image": "../assets/art/skamp/sprite_128.png",
+      "imagewidth": 44,
+      "imageheight": 51
+    },
+    {
+      "id": 139,
+      "image": "../assets/art/skamp/sprite_129.png",
+      "imagewidth": 56,
+      "imageheight": 137
+    },
+    {
+      "id": 140,
+      "image": "../assets/art/skamp/sprite_130.png",
+      "imagewidth": 72,
+      "imageheight": 139
+    },
+    {
+      "id": 141,
+      "image": "../assets/art/skamp/sprite_131.png",
+      "imagewidth": 52,
+      "imageheight": 141
+    },
+    {
+      "id": 142,
+      "image": "../assets/art/skamp/sprite_132.png",
+      "imagewidth": 56,
+      "imageheight": 93
+    },
+    {
+      "id": 143,
+      "image": "../assets/art/skamp/sprite_133.png",
+      "imagewidth": 48,
+      "imageheight": 53
+    },
+    {
+      "id": 144,
+      "image": "../assets/art/skamp/sprite_134.png",
+      "imagewidth": 76,
+      "imageheight": 76
+    },
+    {
+      "id": 145,
+      "image": "../assets/art/skamp/sprite_135.png",
+      "imagewidth": 84,
+      "imageheight": 46
+    },
+    {
+      "id": 146,
+      "image": "../assets/art/skamp/sprite_136.png",
+      "imagewidth": 52,
+      "imageheight": 117
+    },
+    {
+      "id": 147,
+      "image": "../assets/art/skamp/sprite_137.png",
+      "imagewidth": 12,
+      "imageheight": 10
+    },
+    {
+      "id": 148,
+      "image": "../assets/art/skamp/sprite_138.png",
+      "imagewidth": 52,
+      "imageheight": 141
+    },
+    {
+      "id": 149,
+      "image": "../assets/art/skamp/sprite_139.png",
+      "imagewidth": 12,
+      "imageheight": 10
+    },
+    {
+      "id": 150,
+      "image": "../assets/art/skamp/sprite_140.png",
+      "imagewidth": 12,
+      "imageheight": 10
+    },
+    {
+      "id": 151,
+      "image": "../assets/art/skamp/sprite_141.png",
+      "imagewidth": 8,
+      "imageheight": 6
+    },
+    {
+      "id": 152,
+      "image": "../assets/art/skamp/sprite_142.png",
+      "imagewidth": 40,
+      "imageheight": 30
+    },
+    {
+      "id": 153,
+      "image": "../assets/art/skamp/sprite_143.png",
+      "imagewidth": 40,
+      "imageheight": 30
+    },
+    {
+      "id": 154,
+      "image": "../assets/art/skamp/sprite_144.png",
+      "imagewidth": 40,
+      "imageheight": 30
+    },
+    {
+      "id": 155,
+      "image": "../assets/art/skamp/sprite_145.png",
+      "imagewidth": 40,
+      "imageheight": 30
+    },
+    {
+      "id": 156,
+      "image": "../assets/art/skamp/sprite_146.png",
+      "imagewidth": 52,
+      "imageheight": 75
+    },
+    {
+      "id": 157,
+      "image": "../assets/art/skamp/sprite_147.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 158,
+      "image": "../assets/art/skamp/sprite_148.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 159,
+      "image": "../assets/art/skamp/sprite_149.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 160,
+      "image": "../assets/art/skamp/sprite_150.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 161,
+      "image": "../assets/art/skamp/sprite_151.png",
+      "imagewidth": 52,
+      "imageheight": 73
+    },
+    {
+      "id": 162,
+      "image": "../assets/art/skamp/sprite_152.png",
+      "imagewidth": 72,
+      "imageheight": 75
+    },
+    {
+      "id": 163,
+      "image": "../assets/art/skamp/sprite_153.png",
+      "imagewidth": 44,
+      "imageheight": 53
+    },
+    {
+      "id": 164,
+      "image": "../assets/art/skamp/sprite_154.png",
+      "imagewidth": 60,
+      "imageheight": 73
+    },
+    {
+      "id": 165,
+      "image": "../assets/art/skamp/sprite_155.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 166,
+      "image": "../assets/art/skamp/sprite_156.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 167,
+      "image": "../assets/art/skamp/sprite_157.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 168,
+      "image": "../assets/art/skamp/sprite_158.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 169,
+      "image": "../assets/art/skamp/sprite_159.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 170,
+      "image": "../assets/art/skamp/sprite_160.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 171,
+      "image": "../assets/art/skamp/sprite_161.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 172,
+      "image": "../assets/art/skamp/sprite_162.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 173,
+      "image": "../assets/art/skamp/sprite_163.png",
+      "imagewidth": 8,
+      "imageheight": 8
+    },
+    {
+      "id": 174,
+      "image": "../assets/art/skamp/sprite_164.png",
+      "imagewidth": 104,
+      "imageheight": 74
+    },
+    {
+      "id": 175,
+      "image": "../assets/art/skamp/sprite_165.png",
+      "imagewidth": 8,
+      "imageheight": 6
+    },
+    {
+      "id": 176,
+      "image": "../assets/art/skamp/sprite_166.png",
+      "imagewidth": 20,
+      "imageheight": 14
+    },
+    {
+      "id": 177,
+      "image": "../assets/art/skamp/sprite_167.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 178,
+      "image": "../assets/art/skamp/sprite_168.png",
+      "imagewidth": 40,
+      "imageheight": 30
+    },
+    {
+      "id": 179,
+      "image": "../assets/art/skamp/sprite_169.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 180,
+      "image": "../assets/art/skamp/sprite_170.png",
+      "imagewidth": 24,
+      "imageheight": 16
+    },
+    {
+      "id": 181,
+      "image": "../assets/art/skamp/sprite_171.png",
+      "imagewidth": 38,
+      "imageheight": 16
+    },
+    {
+      "id": 182,
+      "image": "../assets/art/skamp/sprite_172.png",
+      "imagewidth": 48,
+      "imageheight": 16
+    },
+    {
+      "id": 183,
+      "image": "../assets/art/skamp/sprite_173.png",
+      "imagewidth": 48,
+      "imageheight": 16
+    },
+    {
+      "id": 184,
+      "image": "../assets/art/skamp/sprite_174.png",
+      "imagewidth": 48,
+      "imageheight": 16
+    },
+    {
+      "id": 185,
+      "image": "../assets/art/skamp/sprite_175.png",
+      "imagewidth": 44,
+      "imageheight": 50
+    },
+    {
+      "id": 186,
+      "image": "../assets/art/skamp/sprite_176.png",
+      "imagewidth": 48,
+      "imageheight": 30
+    },
+    {
+      "id": 187,
+      "image": "../assets/art/skamp/sprite_177.png",
+      "imagewidth": 48,
+      "imageheight": 30
+    },
+    {
+      "id": 188,
+      "image": "../assets/art/skamp/sprite_178.png",
+      "imagewidth": 48,
+      "imageheight": 30
+    },
+    {
+      "id": 189,
+      "image": "../assets/art/skamp/sprite_179.png",
+      "imagewidth": 20,
+      "imageheight": 46
+    }
+  ]
+}

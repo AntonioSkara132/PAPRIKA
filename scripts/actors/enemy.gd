@@ -314,6 +314,16 @@ func _clear_phase_warning() -> void:
 		_phase_warning.queue_free()
 	_phase_warning = null
 
+## Seconds until this enemy's hit on `target` lands, or INF if none is coming.
+## Allies who can read an attack (DonatFighter's evade) ask this. Only a close
+## attack under way counts; arrows are read from the Projectile itself.
+func seconds_until_hit(target: Node2D) -> float:
+	if state != State.TELEGRAPH or _attack_target != target or _is_ranged():
+		return INF
+	if global_position.distance_to(target.global_position) > _attack_reach() + 5.0:
+		return INF
+	return _state_time
+
 func _is_ranged() -> bool:
 	return bool(definition.get("ranged", false))
 
@@ -437,9 +447,18 @@ func _river_navigation() -> TiledLoader:
 	var world := get_parent().get_parent() as GameWorld
 	return world.tiled_loader if world != null else null
 
-func take_damage(amount: int, _source_position: Vector2 = Vector2.ZERO) -> void:
+func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	if health <= 0:
 		return
+	# A wearer of Tvrdium armor sends a quarter of a melee hit back to whoever
+	# struck it. Melee attackers pass their own position as the source, so the
+	# attacker is the party member standing there; arrows pass their own
+	# position, which matches nobody, and a returned hit passes Vector2.ZERO,
+	# so it is never returned again.
+	if bool(definition.get("tvrdium", false)):
+		var attacker := GameState.tvrdium_attacker(get_tree(), source_position, ["party_target"])
+		if attacker != null and attacker != self:
+			attacker.take_damage(GameState.tvrdium_return(amount), Vector2.ZERO)
 	var applied := GameData.armored_damage(amount, int(definition.get("armor", 0)))
 	health = maxi(0, health - applied)
 	_label.visible = true
