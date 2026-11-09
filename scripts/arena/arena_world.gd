@@ -1,0 +1,165 @@
+class_name ArenaWorld
+extends GameWorld
+
+## The floor of the hacker arena: the Lasta's top deck from the Smokva map, with
+## its walls, walk grid and art (loaded the way SmokvaWorld loads it). The deck is
+## closed on every side, so nobody walks, dashes or is pushed off it.
+## It answers the questions the actors ask their world, with the two teams of
+## ArenaTeams in mind:
+##   - nearest_hostile: the nearest Enemy in "damageable" (the other team's
+##     hackers while a party fighter moves), skipping Sandro in disguise and a
+##     Turtle in a snow cloud seen from too far, as SmokvaWorld does.
+##   - movement_factor: Sandro's paint (0.6), Scoot's hype ring for his own team's
+##     Kiwis, Flaps' yolk (0.45) and Roko's tar (0.5) for the other team only.
+##   - drive_player_body: the MC is moved by ArenaMcAi; the hidden stand-in
+##     player is not moved at all.
+## Pumpoo's ice makes anyone on it slide, as on the Lasta (_slide_on_ice).
+## Opto's shield bubbles are run here too (ArenaTeams.step_shields), before the
+## fighters move.
+## The companions need a world.player to fight at all, so when the MC is not in
+## the fight a hidden, frozen stand-in Player plays that part. It is nobody's
+## target (ArenaTeams keeps it out of "party_target").
+
+const MAP := "res://maps/smokva.tmj"
+## The open part of the deck: the walkable cells of the Walls layer.
+const DECK := Rect2(240, 2240, 384, 160)
+const CENTRE := Vector2(432, 2320)
+## Off the deck, inside the wall, where the stand-in waits and a beaten MC goes.
+const OFF_DECK := Vector2(200, 2200)
+const ICE_GRIP := 1.4
+const ICE_SLIDE := 0.9
+## Flaps' yolk, as SkampWorld.YOLK_SLOW (copied, so the arena does not load that world).
+const YOLK_SLOW := 0.45
+
+var markers: Dictionary = {}
+var teams: ArenaTeams
+var mc_ai := ArenaMcAi.new()
+var stand_in: Player
+var _ice_drift: Dictionary = {}
+
+func _ready() -> void:
+	add_to_group("game_world")
+	actors_root = Node2D.new()
+	actors_root.name = "Actors"
+	add_child(actors_root)
+	tiled_loader = TiledLoader.new()
+	tiled_loader.name = "TiledWorld"
+	add_child(tiled_loader)
+	if not tiled_loader.load_map(MAP):
+		push_error("The Smokva map could not be loaded for the arena.")
+		return
+	move_child(tiled_loader, 0)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	for layer: Dictionary in data["layers"]:
+		if layer["name"] == "Markers":
+			for point: Dictionary in layer["objects"]:
+				markers[point["name"]] = Vector2(point["x"], point["y"])
+	teams = ArenaTeams.new(self)
+	add_child(teams)
+	process_physics_priority = ArenaTeams.SLOT_START - 50
+	_make_stand_in()
+
+func add_camera() -> void:
+	_camera = Camera2D.new()
+	_camera.name = "Camera"
+	_camera.position = CENTRE + Vector2(0, -12)
+	add_child(_camera)
+	_camera.make_current()
+
+func _make_stand_in() -> void:
+	stand_in = Player.new()
+	stand_in.name = "StandIn"
+	stand_in.configure("res://art/concepts/source/player.png", OFF_DECK, Rect2(OFF_DECK, Vector2(8, 8)))
+	stand_in.process_mode = Node.PROCESS_MODE_DISABLED
+	stand_in.visible = false
+	stand_in.collision_layer = 0
+	stand_in.collision_mask = 0
+	add_child(stand_in)
+	stand_in.set_process_unhandled_input(false)
+	stand_in.remove_from_group("party_target")
+	player = stand_in
+
+## Makes `mc` the world's player for one fight, or hands the part back to the
+## stand-in when `mc` is null.
+func use_mc(mc: Player) -> void:
+	if mc != null:
+		stand_in.remove_from_group("player")
+		player = mc
+	else:
+		if not stand_in.is_in_group("player"):
+			stand_in.add_to_group("player")
+		player = stand_in
+
+## The arena keys are handled by the arena itself, not by squad orders.
+func _unhandled_input(_event: InputEvent) -> void:
+	pass
+
+func walkable(at: Vector2) -> Vector2:
+	var spot := tiled_loader.nearest_walkable_position(at)
+	return spot if spot.is_finite() else at
+
+func drive_player_body(body: Player, delta: float) -> bool:
+	if body == stand_in:
+		body.velocity = Vector2.ZERO
+		return true
+	mc_ai.step(body, self, delta)
+	return true
+
+func party_leader() -> Node2D:
+	return player
+
+func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
+	var nearest: Enemy
+	var best := radius
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if not node is Enemy or not node.visible or node.is_queued_for_deletion() or node.is_in_group("turtle_disguised"):
+			continue
+		if SnowTurtle.SnowCloud.hides(get_tree(), (node as Node2D).global_position, origin):
+			continue
+		var distance := origin.distance_to((node as Node2D).global_position)
+		if distance < best:
+			nearest = node
+			best = distance
+	return nearest
+
+func movement_factor(at: Vector2, mover: Node = null) -> float:
+	var factor := 1.0
+	if SnowTurtle.Paint.on(mover):
+		factor *= SnowTurtle.Paint.SLOW
+	var team := teams.team_of(mover)
+	if mover is SkampKiwi:
+		# "kiwi_hype" holds only the moving team's Scoots during its slot.
+		if SkampKiwi.in_hype(get_tree(), at):
+			factor *= SkampKiwi.HYPE_SPEED
+	for yolk in get_tree().get_nodes_in_group("skamp_yolk"):
+		if yolk is SkampKiwi.Yolk and teams.team_of(yolk) != team and (yolk as SkampKiwi.Yolk).covers(at):
+			factor *= YOLK_SLOW
+			break
+	for trail in get_tree().get_nodes_in_group("tar_trail"):
+		if trail is IskraTarTrail and teams.team_of(trail.get_parent()) != team and (trail as IskraTarTrail).covers(at):
+			factor *= IskraTarTrail.SLOW_FACTOR
+			break
+	return factor
+
+func _physics_process(delta: float) -> void:
+	teams.step_shields(delta)
+	if get_tree().get_nodes_in_group("turtle_ice").is_empty():
+		_ice_drift.clear()
+		return
+	_slide_on_ice(delta)
+
+## On Pumpoo's ice everyone keeps sliding the way they were going, as on the
+## Lasta (SmokvaWorld._slide_on_ice), whichever team they are on.
+func _slide_on_ice(delta: float) -> void:
+	for entry in teams.fighters:
+		if not is_instance_valid(entry["node"]) or not entry["node"] is CharacterBody2D or teams.is_beaten(entry["node"]):
+			continue
+		var mover := entry["node"] as CharacterBody2D
+		var id := mover.get_instance_id()
+		if not SnowTurtle.IcePatch.under(get_tree(), mover.global_position):
+			_ice_drift.erase(id)
+			continue
+		var drift: Vector2 = _ice_drift.get(id, mover.velocity)
+		drift = drift.lerp(mover.velocity, clampf(ICE_GRIP * delta, 0.0, 1.0))
+		_ice_drift[id] = drift
+		mover.move_and_collide(drift * ICE_SLIDE * delta)

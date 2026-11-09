@@ -1,0 +1,372 @@
+extends Node
+
+## The hacker arena (scenes/hacker_arena.tscn): every fighter spawns on the
+## deck; fighters on opposite teams damage each other, hacker against companion,
+## hacker against hacker and companion against companion; teammates never
+## damage each other, with all 22 fighters (one MC) on one team using their
+## powers on one opponent, and in two-fighter sides made of story enemies; a
+## one-on-one fight ends with a winner or a draw at the time limit; a mixed two
+## on two and the group fights end; a short tournament runs to a champion,
+## with a bye and a replayed draw; a small pairs tournament runs to a champion
+## pair, and no story pair hurts itself; and the batch mode writes its report.
+## Run with an isolated save folder:
+##   d=$(mktemp -d -p /dev/shm); XDG_DATA_HOME=$d timeout 900 godot --headless --path . tests/hacker_arena_smoke.tscn; rm -rf "$d"
+
+const SPEED := 20.0
+
+var arena: Node2D
+var world: ArenaWorld
+var failures := 0
+var checks := 0
+
+func _ready() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var data_home := OS.get_environment("XDG_DATA_HOME")
+	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
+		_check(false, "the arena tests require an isolated save directory")
+		_finish()
+		return
+	arena = (load("res://scenes/hacker_arena.tscn") as PackedScene).instantiate()
+	arena.interactive = false
+	add_child(arena)
+	world = arena.world
+	Engine.time_scale = SPEED
+	Engine.physics_ticks_per_second = int(60.0 * SPEED)
+	Engine.max_physics_steps_per_frame = int(60.0 * SPEED)
+	await get_tree().physics_frame
+	await _check_everyone_on_one_team()
+	await _check_opponents_hurt_each_other()
+	await _check_mixed_teammates()
+	await _check_duel_ends()
+	await _check_pair_ends()
+	await _check_party_against_party()
+	await _check_group_fights_end()
+	await _check_tournament(data_home)
+	await _check_story_pairs()
+	await _check_pairs_tournament(data_home)
+	_check_batch_report(data_home)
+	_finish()
+
+## All 22 fighters (the MC once, with the spear) on team 0 against one frozen hacker with a huge health pool:
+## everyone spawns on the deck, they hurt the hacker, and after 30 seconds of
+## powers, rings, eggs, jets and snowballs around him none of them has lost
+## any health. Mr. CarrotNose's snowmen normally cost him health; that cost is
+## set to 0 here so any loss would come from a teammate. The hacker is frozen
+## by turning off his processing, not with PROCESS_MODE_DISABLED, which would
+## take his body out of the physics space while the Turtles still push it.
+func _check_everyone_on_one_team() -> void:
+	var everyone := []
+	for id: String in ArenaRoster.FIGHTERS:
+		if not ArenaRoster.is_mc(id):
+			everyone.append(id)
+	everyone.append("mc:iron_spear")
+	arena.start_fight(everyone, ["hacker"], 0, 1000.0)
+	var dummy: Enemy
+	var health := {}
+	for entry in world.teams.fighters:
+		var node: Node2D = entry["node"]
+		if int(entry["team"]) == 1:
+			dummy = node as Enemy
+			continue
+		if node is SnowTurtle:
+			(node as SnowTurtle).definition["snowman_cost"] = 0
+		health[entry["id"]] = _health(node)
+		_check(node.is_inside_tree() and not world.teams.is_beaten(node), "%s spawns standing" % entry["name"])
+		_check(world.tiled_loader.is_walkable_position(node.global_position), "%s starts on the deck" % entry["name"])
+	_check(health.size() == everyone.size(), "all %d fighters spawn (%d did)" % [everyone.size(), health.size()])
+	_check(dummy != null, "the opponent spawns")
+	if dummy == null:
+		return
+	dummy.set_process(false)
+	dummy.set_physics_process(false)
+	dummy.max_health = 1000000
+	dummy.health = dummy.max_health
+	dummy.definition["armor"] = 0
+	dummy.global_position = world.walkable(ArenaWorld.CENTRE)
+	await _wait_game_seconds(30.0)
+	_check(dummy.health < dummy.max_health, "the fighters hurt the opponent (%d damage)" % (dummy.max_health - dummy.health))
+	for entry in world.teams.fighters:
+		if int(entry["team"]) != 0 or not health.has(entry["id"]) or not bool(entry["counts"]):
+			continue
+		var node: Node2D = entry["node"]
+		var now := _health(node) if is_instance_valid(node) else -1
+		_check(now == int(health[entry["id"]]), "%s takes no damage from teammates (%d -> %d)" % [entry["name"], health[entry["id"]], now])
+	arena.clear_fight()
+	await get_tree().physics_frame
+
+## Each fighter against a companion (Davor, or Opto for Davor himself); each
+## hacker also against another hacker, and each party fighter also against a
+## hacker. The MC fights once with each weapon. Both sides must lose
+## health within 25 seconds. Every Enemy and companion gets 20 times its health
+## so that a fast side (the MC beats a Pyjama Hacker in about 2 seconds) cannot
+## win before the other side lands a hit.
+func _check_opponents_hurt_each_other() -> void:
+	for id: String in ArenaRoster.FIGHTERS:
+		var opponents: Array[String] = ["davor" if id != "davor" else "opto"]
+		if ArenaRoster.base_id(id) in ArenaRoster.PARTY:
+			opponents.append("pyjama")
+		else:
+			opponents.append("jumpsuit" if id != "jumpsuit" else "pyjama")
+		for opponent in opponents:
+			await _check_pair_hurts(id, opponent)
+
+func _check_pair_hurts(id: String, opponent: String) -> void:
+	arena.start_fight([id], [opponent], 0, 1000.0)
+	var nodes := {}
+	var start := {}
+	for entry in world.teams.fighters:
+		var body: Node = entry["node"]
+		if body is Enemy:
+			(body as Enemy).max_health *= 20
+			(body as Enemy).health = (body as Enemy).max_health
+		elif body is RaidSoldier:
+			(body as RaidSoldier).max_health *= 20
+			(body as RaidSoldier).health = (body as RaidSoldier).max_health
+		nodes[entry["id"]] = entry["node"]
+		start[entry["id"]] = _health(entry["node"])
+	var lowest := start.duplicate()
+	var left := 25.0
+	while left > 0.0 and arena.running:
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+		for key in nodes:
+			if is_instance_valid(nodes[key]):
+				lowest[key] = mini(int(lowest[key]), _health(nodes[key]))
+			else:
+				lowest[key] = 0
+		if int(lowest[id]) < int(start[id]) and int(lowest[opponent]) < int(start[opponent]):
+			break
+	_check(int(lowest[opponent]) < int(start[opponent]), "%s hurts %s" % [ArenaRoster.display_name(id), ArenaRoster.display_name(opponent)])
+	_check(int(lowest[id]) < int(start[id]), "%s hurts %s" % [ArenaRoster.display_name(opponent), ArenaRoster.display_name(id)])
+	arena.clear_fight()
+	await get_tree().physics_frame
+
+## Two-fighter sides whose members are enemies in the story (the MC with a
+## Snow Turtle, Davor with a Kiwi, Opto with Sandro, who mind-controls
+## companions) fight an opponent side that is frozen with a huge health pool.
+## The opponents are hurt, and no fighter of the active side loses any health,
+## so nothing of a teammate's hurts him.
+func _check_mixed_teammates() -> void:
+	await _check_teammates_spare([
+		[["mc:iron_spear", "pumpoo"], ["davor", "flaps"]],
+		[["davor", "flaps"], ["opto", "pumpoo"]],
+		[["opto", "sandro"], ["donat", "luster"]],
+	])
+
+## Each pair of the pairs tournament (ArenaTournament.STORY_PAIRS) against a
+## frozen opponent: the pair's members never hurt each other.
+func _check_story_pairs() -> void:
+	var setups := []
+	for pair: String in ArenaTournament.STORY_PAIRS:
+		var members := ArenaRoster.members(pair.replace("mc", "mc:iron_sword"))
+		setups.append([members, ["jumpsuit"] if not "jumpsuit" in members else ["luster"]])
+	await _check_teammates_spare(setups)
+
+## Each setup is [active side, frozen side]. See _check_mixed_teammates.
+func _check_teammates_spare(setups: Array) -> void:
+	for setup in setups:
+		var active: Array = setup[0]
+		arena.start_fight(active, setup[1], 0, 1000.0)
+		var health := {}
+		var frozen: Array[Node2D] = []
+		for entry in world.teams.fighters:
+			var node: Node2D = entry["node"]
+			if int(entry["team"]) == 1:
+				node.set_process(false)
+				node.set_physics_process(false)
+				if node is Enemy:
+					(node as Enemy).max_health = 1000000
+					(node as Enemy).health = 1000000
+				elif node is RaidSoldier:
+					(node as RaidSoldier).max_health = 1000000
+					(node as RaidSoldier).health = 1000000
+				frozen.append(node)
+			elif bool(entry["counts"]):
+				if node is SnowTurtle:
+					# Mr. CarrotNose's snowmen cost him health; any loss must come from a teammate.
+					(node as SnowTurtle).definition["snowman_cost"] = 0
+				health[entry["name"]] = [node, _health(node)]
+		var opponents_start := 0
+		for node in frozen:
+			opponents_start += _health(node)
+		await _wait_game_seconds(20.0)
+		var opponents_now := 0
+		for node in frozen:
+			opponents_now += _health(node) if is_instance_valid(node) else 0
+		var label := " + ".join(active.map(func(id: String) -> String: return ArenaRoster.display_name(id)))
+		_check(opponents_now < opponents_start, "%s hurt their opponents" % label)
+		for name: String in health:
+			var node: Node2D = health[name][0]
+			var now := _health(node) if is_instance_valid(node) else -1
+			_check(now == int(health[name][1]), "%s takes no damage from a teammate in %s (%d -> %d)" % [name, label, health[name][1], now])
+		arena.clear_fight()
+		await get_tree().physics_frame
+
+## A one-on-one ends with a winner, or with a draw at the time limit.
+func _check_duel_ends() -> void:
+	var result: Dictionary = await arena.run_fight(["luster"], ["davor"], 1, arena.DUEL_LIMIT)
+	_check(String(result["winner"]) in ["a", "b", "draw"], "Luster against Davor has a result (%s)" % result["winner"])
+	_check(String(result["winner"]) == "draw" or float(result["seconds"]) < arena.DUEL_LIMIT, "a won duel ends before the time limit (%.1f s)" % result["seconds"])
+	var short: Dictionary = await arena.run_fight(["pumpoo"], ["burrow"], 0, 3.0)
+	_check(short["winner"] == "draw" and absf(float(short["seconds"]) - 3.0) < 0.1, "a duel still going at the limit is a draw at the limit (%s after %.2f s)" % [short["winner"], short["seconds"]])
+	_check(float(short["a_health"]) > 0.0 and float(short["b_health"]) > 0.0, "a draw keeps both sides' health")
+
+## A two on two from mixed groups ends with a winner or a draw.
+func _check_pair_ends() -> void:
+	var result: Dictionary = await arena.run_fight(["mc:iron_sword", "opto"], ["flaps", "pumpoo"], 0, arena.PAIR_LIMIT)
+	_check(result["kind"] == "pair" and String(result["winner"]) in ["a", "b", "draw"], "MC and Opto against Flaps and Pumpoo has a result (%s after %.1f s)" % [result["winner"], result["seconds"]])
+	_check(float(result["seconds"]) <= arena.PAIR_LIMIT + 0.1, "the two on two ends by the time limit")
+	_check(world.teams.fighters.is_empty(), "the deck is cleared after the two on two")
+
+## Party fighters against party fighters (the pairs final, Donat against Davor,
+## the MC against Opto), fought to the end and watched every frame:
+## - every hit a party fighter takes comes through his ArenaProxy, from the
+##   other team's slot, and the health it costs is never more than the hit;
+## - the health he lost over the fight is the sum of what those hits cost, so
+##   nothing else (his own side, a second copy of a hit) takes health;
+## - his health never goes back up (no revive or carry-back in the arena);
+## - he counts as beaten only at health 0, down only at health 0, and never as
+##   returning.
+func _check_party_against_party() -> void:
+	for sides: Array in [[["donat", "davor"], ["mc:iron_sword", "opto"]], [["donat"], ["davor"]], [["mc:iron_sword"], ["opto"]]]:
+		var label := "%s against %s" % ["+".join(sides[0]), "+".join(sides[1])]
+		await get_tree().physics_frame
+		arena.start_fight(sides[0], sides[1], 103840, arena.limit_for(sides[0], sides[1]))
+		var teams: ArenaTeams = world.teams
+		var start := {}
+		var last := {}
+		var rose := []
+		var bad_beaten := []
+		for proxy in teams.proxies:
+			start[proxy] = proxy.fighter_health()
+			last[proxy] = start[proxy]
+		while arena.running:
+			await get_tree().physics_frame
+			for proxy in teams.proxies:
+				if not is_instance_valid(proxy):
+					continue
+				var now := proxy.fighter_health()
+				if now > int(last[proxy]):
+					rose.append("%s %d -> %d" % [proxy.fighter.name, last[proxy], now])
+				last[proxy] = now
+				var fighter := proxy.fighter
+				var down := fighter is RaidSoldier and ((fighter as RaidSoldier).down or (fighter as RaidSoldier).returning)
+				if (teams.is_beaten(fighter) or down) and now != 0:
+					bad_beaten.append("%s at %d" % [fighter.name, now])
+		_check(rose.is_empty(), "%s: no fighter's health goes back up %s" % [label, rose])
+		_check(bad_beaten.is_empty(), "%s: a fighter is beaten or down only at health 0 %s" % [label, bad_beaten])
+		var beaten := 0
+		for proxy in teams.proxies:
+			var lost := 0
+			var stray := []
+			for hit: Dictionary in proxy.hits:
+				lost += int(hit["lost"])
+				if int(hit["by_team"]) == proxy.team or int(hit["lost"]) > int(hit["amount"]) or int(hit["lost"]) < 0:
+					stray.append(hit)
+			var name := String(proxy.fighter.name)
+			_check(stray.is_empty(), "%s: every hit on %s comes from the other team and costs at most its amount %s" % [label, name, stray])
+			_check(lost == int(start[proxy]) - proxy.fighter_health(), "%s: %s lost %d health, and his %d hits cost %d" % [label, name, int(start[proxy]) - proxy.fighter_health(), proxy.hits.size(), lost])
+			if teams.is_beaten(proxy.fighter):
+				beaten += 1
+		_check(beaten > 0 or float(arena.fight["elapsed"]) >= float(arena.fight["limit"]), "%s ends with someone beaten (%.1f s)" % [label, float(arena.fight["elapsed"])])
+		arena.clear_fight()
+
+## Every group pairing ends, and with a winner unless time ran out.
+func _check_group_fights_end() -> void:
+	for pairing in arena.all_pairings("group"):
+		var result: Dictionary = await arena.run_fight(pairing[1], pairing[2], 0, arena.GROUP_LIMIT)
+		_check(String(result["winner"]) in ["a", "b", "draw"], "%s against %s ends (%s after %.1f s)" % [ArenaRoster.display_name(result["a"]), ArenaRoster.display_name(result["b"]), result["winner"], result["seconds"]])
+		_check(float(result["seconds"]) <= arena.GROUP_LIMIT + 0.1, "%s against %s ends by the time limit" % [result["a"], result["b"]])
+		_check(world.teams.fighters.is_empty() and world.player == world.stand_in, "the deck is cleared after %s against %s" % [result["a"], result["b"]])
+
+## A three-entrant tournament (a four-place bracket), best of 1 with a 3 s game
+## limit: seed 1 goes through his bye without a game, games still going at 3 s
+## are drawn and played again, a match with more than three draws goes to the
+## higher seed, the tournament ends with a champion, and the report is written.
+func _check_tournament(data_home: String) -> void:
+	var t := ArenaTournament.new(["pumpoo", "burrow", "pyjama"], "early", 7, 3.0)
+	t.best_of = 1
+	t.final_best_of = 1
+	_check(t.bracket_size() == 4 and t.rounds.size() == 2, "three entrants make a four-place bracket of two rounds")
+	var bye: Dictionary = t.rounds[0][0]
+	_check(bool(bye["bye"]) and bye["winner"] == "pumpoo" and (bye["games"] as Array).is_empty(), "seed 1 goes through a bye without a game")
+	_check(t.rounds[1][0]["a"] == "pumpoo", "the bye's winner waits in the final")
+	_check(t.next_match() == t.rounds[0][1], "the first match to fight is seed 2 against seed 3")
+	await arena.run_tournament(t)
+	_check(t.champion() != "", "the tournament ends with a champion (%s)" % t.champion())
+	var replayed := false
+	for list: Array in t.rounds:
+		for m: Dictionary in list:
+			if int(m["draws"]) > 0 and (m["games"] as Array).size() > 1:
+				replayed = true
+			if int(m["draws"]) > t.max_draws:
+				var higher := String(m["a"] if int(m["seed_a"]) < int(m["seed_b"]) else m["b"])
+				_check(m["winner"] == higher, "after more than %d draws the higher seed goes through (%s)" % [t.max_draws, t.match_line(m)])
+			_check(m["winner"] != "" or (m["a"] == "" and m["b"] == ""), "every match is decided (%s)" % t.match_line(m))
+	_check(replayed, "a drawn game is played again")
+	var directory := data_home.path_join("tournament_report")
+	var report: String = arena.write_tournament(t, directory)
+	_check(FileAccess.get_file_as_string(report).contains("**Champion: "), "the tournament report is written")
+	_check(FileAccess.file_exists(directory.path_join("tournament_early.png")), "the bracket picture is drawn")
+
+## Three pairs of STORY_PAIRS, best of 1 with a 20 s game limit, run to a
+## champion pair, and the pairs report is written.
+func _check_pairs_tournament(data_home: String) -> void:
+	var t := ArenaTournament.new(["pumpoo+sandro", "luster+puffa", "pyjama+jumpsuit"], "now", 5, 20.0)
+	t.best_of = 1
+	t.final_best_of = 1
+	_check(t.is_pairs() and ArenaTournament.label("mc:iron_sword+opto") == "MC & Opto", "pair entrants are named with both members (%s)" % ArenaTournament.label("mc:iron_sword+opto"))
+	await arena.run_tournament(t)
+	_check(t.champion() in t.entrants, "the pairs tournament ends with a champion pair (%s)" % t.champion())
+	for list: Array in t.rounds:
+		for m: Dictionary in list:
+			_check(m["winner"] != "", "every pairs match is decided (%s)" % t.match_line(m))
+	var seeded := ArenaTournament.seeded_pairs("now", ProjectSettings.globalize_path("res://reports/arena/arena_rankings.csv"))
+	_check((seeded[0] as Array).size() == ArenaTournament.STORY_PAIRS.size() and "mc:iron_sword+opto" in seeded[0], "every story pair is seeded, the MC with the Iron Sword")
+	var directory := data_home.path_join("tournament_report")
+	var report: String = arena.write_tournament(t, directory)
+	_check(report.ends_with("tournament_pairs_now.md") and FileAccess.get_file_as_string(report).contains("**Champion: "), "the pairs report is written")
+	_check(FileAccess.file_exists(directory.path_join("tournament_pairs_now.png")), "the pairs bracket picture is drawn")
+
+## The batch mode, run as its own process with two workers on the group
+## pairings, writes the markdown report with the rankings and the CSV files.
+func _check_batch_report(data_home: String) -> void:
+	var directory := data_home.path_join("arena_report")
+	var output := []
+	var code := OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "res://scenes/hacker_arena.tscn", "--",
+		"--batch", "--rounds=1", "--only=group", "--jobs=2", "--report-dir=" + directory], output, true)
+	_check(code == 0, "the batch run exits cleanly (code %d)" % code)
+	var report := FileAccess.get_file_as_string(directory.path_join("arena_report.md"))
+	_check(report.contains("## Group ranking") and report.contains("Purple Parrots") and report.contains("The squad"), "the batch writes the markdown report with the group ranking")
+	for file in ["arena_pairings.csv", "arena_rankings.csv", "arena_fights.csv"]:
+		var text := FileAccess.get_file_as_string(directory.path_join(file))
+		_check(text.count("\n") >= 2, "the batch writes %s" % file)
+	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 7, "the batch fights all six group pairings")
+
+func _health(node: Node) -> int:
+	if node is Player:
+		return 0 if world.teams.mc_beaten else GameState.health
+	if node is RaidSoldier:
+		return (node as RaidSoldier).health
+	if node is Enemy:
+		return (node as Enemy).health
+	return 0
+
+func _wait_game_seconds(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0:
+		await get_tree().physics_frame
+		left -= get_physics_process_delta_time()
+
+func _check(condition: bool, label: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		print("FAIL: " + label)
+
+func _finish() -> void:
+	Engine.time_scale = 1.0
+	print("hacker arena smoke: %d checks, %d failures" % [checks, failures])
+	get_tree().quit(1 if failures > 0 else 0)
