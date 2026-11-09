@@ -56,7 +56,10 @@ func request(snapshot: String) -> void:
 func _run(snapshot: String) -> void:
 	var started := Time.get_ticks_msec()
 	var output: Array = []
-	var args := ["-p", snapshot, "--model", model, "--effort", effort, "--tools", "", "--system-prompt", system_prompt, "--no-session-persistence", "--bare"]
+	var args := ["-p", snapshot, "--model", model, "--effort", effort, "--tools", "", "--system-prompt", system_prompt, "--no-session-persistence",
+		# --bare would skip the login and only accept ANTHROPIC_API_KEY; these keep
+		# the user's settings, CLAUDE.md, MCP servers and skills out of the call instead
+		"--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands"]
 	var code := OS.execute("claude", args, output, false)
 	var text: String = output[0] if not output.is_empty() else ""
 	last_seconds = (Time.get_ticks_msec() - started) / 1000.0
@@ -65,7 +68,7 @@ func _run(snapshot: String) -> void:
 func _finish(code: int, text: String) -> void:
 	busy = false
 	if code != 0 or text.strip_edges().is_empty():
-		plan_failed.emit("claude exited with %d" % code)
+		plan_failed.emit("claude exited with %d: %s" % [code, text.strip_edges().replace("\n", " ").left(200)])
 	else:
 		plan_ready.emit(text)
 

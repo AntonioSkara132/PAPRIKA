@@ -155,7 +155,7 @@ func restart() -> void:
 	_fight_number += 1
 	shield_left = 0.0
 	_shield_ready_in = 0.0
-	_stats = {"hits": 0, "blocked": 0, "dropped": 0, "shields": 0, "shields_refused": 0, "cancels": 0, "pit": 0, "lava": 0, "near": 0.0, "wall_uses": 0, "pit_uses": 0, "lava_uses": 0,
+	_stats = {"hits": 0, "blocked": 0, "dropped": 0, "claude_failures": 0, "shields": 0, "shields_refused": 0, "cancels": 0, "pit": 0, "lava": 0, "near": 0.0, "wall_uses": 0, "pit_uses": 0, "lava_uses": 0,
 		"aimed_uses": 0, "fixed_uses": 0, "aimed_damage": 0, "fixed_damage": 0, "jumps": 0, "hits_after_jump": 0}
 	_cell_aimed.clear()
 	_jump_left = 0.0
@@ -288,7 +288,8 @@ func _on_plan_ready(text: String) -> void:
 func _on_plan_failed(reason: String) -> void:
 	brain_status = "failed: " + reason
 	_log(brain_status)
-	use_brain = false  # stay on scripted plans for the rest of this run
+	# a scripted plan covers this one; the next plan asks Claude again
+	_stats["claude_failures"] += 1
 
 func snapshot() -> String:
 	var lines := ["Arena (%d columns, %d rows):" % [COLS, ROWS], CoderBossCommands.grid_text(grid, _player_cell(), boss_cell)]
@@ -415,6 +416,7 @@ func _record_fight(result: String) -> void:
 	fight["player_hp"] = player_hp
 	fight["boss_hp"] = boss_hp
 	fight["plans"] = _plans.size()
+	fight["claude_plans"] = _plans.filter(func(p): return p["source"] == "your").size()
 	_past_fights.append(fight)
 	var file := FileAccess.open(HISTORY_PATH, FileAccess.READ_WRITE if FileAccess.file_exists(HISTORY_PATH) else FileAccess.WRITE)
 	if file != null:
@@ -426,11 +428,15 @@ func history_summary() -> String:
 	if _past_fights.is_empty():
 		return "No finished fights against this player yet."
 	var total := {}
-	for fight in _past_fights:
+	# fights where Claude never answered show only the scripted plans, so they are left out
+	var fights := _past_fights.filter(func(f): return f.get("claude_plans", 1) > 0)
+	if fights.is_empty():
+		return "No finished fights against this player yet."
+	for fight in fights:
 		for key in fight:
 			if fight[key] is float or fight[key] is int or fight[key] is bool:
 				total[key] = total.get(key, 0.0) + float(fight[key])
-	var n := _past_fights.size()
+	var n := fights.size()
 	var per := func(damage: String, uses: String) -> String:
 		return "%d damage in %d uses (%.2f per use)" % [total.get(damage, 0.0), total.get(uses, 0.0), total.get(damage, 0.0) / maxf(1.0, total.get(uses, 0.0))]
 	var lines := ["History of all %d finished fights: you won %d, the player won %d. Average length %.0f s; average player health at the end %.1f/10." % [
@@ -445,7 +451,7 @@ func history_summary() -> String:
 	lines.append("Your shield blocked %d hits in %d shields; %d shield commands came too early. %d commands were dropped for being over the limit of 8." % [
 		total.get("blocked", 0.0), total.get("shields", 0.0), total.get("shields_refused", 0.0), total.get("dropped", 0.0)])
 	lines.append("Last fights, oldest first:")
-	for fight in _past_fights.slice(maxi(0, n - 5)):
+	for fight in fights.slice(maxi(0, n - 5)):
 		lines.append("- %s in %.0f s, player %d/10, you %d/20, %d hits taken, %d jumps" % [
 			"you won" if fight.get("won", false) else "player won", fight.get("seconds", 0.0), fight.get("player_hp", 0), fight.get("boss_hp", 0), fight.get("hits", 0), fight.get("jumps", 0)])
 	return "\n".join(lines)
