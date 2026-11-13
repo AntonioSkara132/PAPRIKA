@@ -38,6 +38,7 @@ func _run() -> void:
 	await _check_evade()
 	await _check_sword_combo()
 	await _check_bow_combo()
+	await _check_fire_bolt()
 	await _check_routing()
 	await _check_hud()
 	_check_drills()
@@ -142,6 +143,36 @@ func _check_bow_combo() -> void:
 	await _physics_frames(40)
 	_check(int(GameState.inventory.get("bronze_arrow", 0)) == 5 - int(GameData.GLITCH.combo_hits), "each arrow of the Combo uses up a paid arrow")
 	GameState.equipment["weapon"] = "tvrdium_sword"
+
+## A Fire Bolt hits the body in its way for its damage and bursts there: a
+## second body close beside it takes the blast damage, one far off nothing.
+func _check_fire_bolt() -> void:
+	GameState.equipment["weapon"] = "wood_bow"
+	GameState.inventory["fire_arrow"] = 2
+	GameState.select_arrows("fire_arrow")
+	player.facing = Vector2.DOWN
+	var hit := _dummy(player.global_position + Vector2(0, 40))
+	var near := _dummy(player.global_position + Vector2(18, 44))
+	var far := _dummy(player.global_position + Vector2(90, 40))
+	# Switched-off bodies leave the physics world; these stay in it to be hit.
+	for e: Enemy in [hit, near, far]:
+		e.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
+		e.process_mode = Node.PROCESS_MODE_INHERIT
+		e.process_mode = Node.PROCESS_MODE_DISABLED
+	await get_tree().physics_frame
+	player._fire_arrow(160.0)
+	await _physics_frames(30)
+	var bolt := GameData.item("fire_arrow")
+	_check(1000 - hit.health == GameState.brine_damage(int(bolt["damage"])), "a Fire Bolt hits for its damage (%d)" % (1000 - hit.health))
+	_check(1000 - near.health == GameState.brine_damage(int(bolt["blast_damage"])), "its burst hurts a body beside the one it hit (%d)" % (1000 - near.health))
+	_check(far.health == 1000, "the burst does not reach far off")
+	_check(int(GameState.inventory.get("fire_arrow", 0)) == 1, "a Fire Bolt is used up")
+	for e in [hit, near, far]:
+		e.queue_free()
+	GameState.inventory.erase("fire_arrow")
+	GameState.select_arrows(GameState.BASIC_ARROW)
+	GameState.equipment["weapon"] = "tvrdium_sword"
+	await get_tree().physics_frame
 
 ## Counts the player's arrows in flight.
 func _player_arrows() -> int:

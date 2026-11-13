@@ -26,6 +26,14 @@ extends RefCounted
 ##   - otherwise he follows DonatFighter's companion rules: Evade when a seen hit
 ##     lands within EVADE_LEAD seconds, Combo half the time when the meter keeps
 ##     one Evade after paying for it.
+##   - Glitching II, once learned, and again only when the meter keeps one Evade
+##     after paying: Phase Strike (Player.glitch_phase_strike) just before a
+##     melee blow at an armored target (armor in its definition, or Dvornik
+##     outside his openings), in place of a Combo, whose strikes armor would
+##     cut; Repeat (Player.glitch_repeat) right after a blow. If a hit is then
+##     coming (one he has seen lands within RETREAT_THREAT seconds), with a
+##     sword he steps back for RETREAT_SECONDS while the copy lands the blow
+##     again; otherwise he keeps striking.
 ## Targets come from the world's nearest_hostile, as for the companions.
 
 const REACTION_SECONDS := 0.2
@@ -38,6 +46,8 @@ const REPATH_SECONDS := 0.45
 const LINE_UP := 5.0
 ## The distance a bow user keeps along the row, from 48 px up to this share of the reach.
 const BOW_KEEP_SHARE := 0.7
+const RETREAT_SECONDS := 0.5
+const RETREAT_THREAT := 0.8
 
 var rng := RandomNumberGenerator.new()
 var _path := PackedVector2Array()
@@ -46,6 +56,10 @@ var _repath := 0.0
 var _clock := 0.0
 ## Instance id of each warning or shot he has seen -> the time he first saw it.
 var _seen: Dictionary = {}
+## Seconds left of stepping away from the target after a Repeat.
+var _retreat_left := 0.0
+## Seconds to the soonest hit he has seen coming, from this frame's step.
+var _next_hit := INF
 
 func step(mc: Player, world: GameWorld, delta: float) -> void:
 	_repath -= delta
@@ -55,11 +69,17 @@ func step(mc: Player, world: GameWorld, delta: float) -> void:
 		return
 	# Read every frame, so a warning counts as seen from when it started.
 	var next_hit := _seconds_to_next_hit(mc, world)
+	_next_hit = next_hit
 	if not mc.is_phasing() and GameState.knows_glitch_move("evade") and mc.glitch_meter >= float(GameData.GLITCH.evade_cost) and next_hit <= EVADE_LEAD:
 		mc.glitch_evade()
 	var target := world.nearest_hostile(mc.global_position, INF)
 	if target == null:
 		mc.velocity = Vector2.ZERO
+		return
+	if _retreat_left > 0.0:
+		_retreat_left -= delta
+		var away := mc.global_position - target.global_position
+		_walk(mc, world, mc.global_position + (away.normalized() if away.length() > 1.0 else Vector2.LEFT) * 24.0)
 		return
 	var weapon := GameState.weapon_definition()
 	var reach := float(weapon.get("reach", 24.0))
@@ -86,11 +106,28 @@ func step(mc: Player, world: GameWorld, delta: float) -> void:
 	_walk(mc, world, target.global_position)
 
 func _strike(mc: Player, target: Node2D) -> void:
-	var keep := float(GameData.GLITCH.evade_cost) + float(GameData.GLITCH.combo_cost)
-	if GameState.knows_glitch_move("combo") and mc.glitch_meter >= keep and rng.randf() < COMBO_CHANCE:
+	var evade := float(GameData.GLITCH.evade_cost)
+	var ranged := bool(GameState.weapon_definition().get("ranged", false))
+	var armored := not ranged and _armored(target)
+	if armored and GameState.knows_glitch_move("phase_strike") and not mc.phase_strike_ready() and mc.glitch_meter >= evade + float(GameData.GLITCH.phase_strike_cost):
+		mc.glitch_phase_strike()
+	var keep := evade + float(GameData.GLITCH.combo_cost)
+	if not mc.phase_strike_ready() and not (armored and GameState.knows_glitch_move("phase_strike")) and GameState.knows_glitch_move("combo") and mc.glitch_meter >= keep and rng.randf() < COMBO_CHANCE:
 		mc.glitch_combo()
-	else:
-		mc._attack(target)
+		return
+	mc._attack(target)
+	if GameState.knows_glitch_move("repeat") and mc.can_repeat() and mc.glitch_meter >= evade + float(GameData.GLITCH.repeat_cost) and mc.glitch_repeat():
+		if not ranged and _next_hit <= RETREAT_THREAT:
+			_retreat_left = RETREAT_SECONDS
+
+## True if a blow at `target` would be cut down by armor: armor in its
+## definition, or Dvornik's plate outside his openings.
+func _armored(target: Node2D) -> bool:
+	if target is Dvornik:
+		return not (target as Dvornik).is_open()
+	if target is Enemy:
+		return int((target as Enemy).definition.get("armor", 0)) > 0
+	return false
 
 ## Where to stand to shoot: on the target's row at a fair distance on his own
 ## side, or on its column when the row has no room.

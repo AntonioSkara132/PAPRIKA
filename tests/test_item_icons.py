@@ -12,6 +12,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import create_item_icons as art
 
+# Item icons drawn by another tool together with the rest of their art.
+# Each still needs a mapping in item_icons.gd.
+OTHER_TOOLS = {"elite_armor": "tools/create_dvornik_art.py"}
+
 
 class ItemIconTests(unittest.TestCase):
     @classmethod
@@ -24,8 +28,8 @@ class ItemIconTests(unittest.TestCase):
 
     def test_explicit_mapping_covers_every_item_and_basic_arrow(self):
         expected = self.registered | {"basic_arrow", "bronze_arrow", "iron_arrow"}
-        self.assertEqual(len(expected), 73)
-        self.assertEqual(set(art.ITEM_IDS), expected)
+        self.assertEqual(len(expected), 75)
+        self.assertEqual(set(art.ITEM_IDS), expected - set(OTHER_TOOLS))
         self.assertEqual(set(self.paths), expected)
         self.assertIn('static func icon_path(item_id: String) -> String:',
                       (ROOT / "scripts/data/item_icons.gd").read_text())

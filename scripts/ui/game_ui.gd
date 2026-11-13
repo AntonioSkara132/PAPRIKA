@@ -230,6 +230,7 @@ func open_service(service_id: String, display_name: String) -> void:
 		"pomidor_forge", "pomidor_clothing", "bavarin_forge", "bavarin_clothing": _build_gear_shop(service_id)
 		"bavarin_food": _build_bavarin_food_shop()
 		"skamp_food": _build_skamp_food_shop()
+		"smokva_arms": _build_smokva_arms()
 		"skamp_clothing": _build_gear_shop(service_id)
 		"station_depot": _build_station_depot()
 		"station_barracks": _build_station_barracks()
@@ -717,7 +718,7 @@ func _refresh_status() -> void:
 	equipment_label.text = "YOUR GEAR: %s | %s" % [weapon, armor]
 	if bool(GameData.item(weapon_id).get("ranged", false)):
 		var arrows := GameState.selected_arrows
-		equipment_label.text += " | %s" % ("Basic ∞" if arrows == GameState.BASIC_ARROW else "%s ×%d" % ["Bronze" if arrows == "bronze_arrow" else "Iron", int(GameState.inventory.get(arrows, 0))])
+		equipment_label.text += " | %s" % ("Basic ∞" if arrows == GameState.BASIC_ARROW else "%s ×%d" % [{"bronze_arrow": "Bronze", "iron_arrow": "Iron", "fire_arrow": "Fire"}.get(arrows, "?"), int(GameState.inventory.get(arrows, 0))])
 
 func _refresh_job() -> void:
 	_refresh_squad()
@@ -1101,6 +1102,19 @@ func _build_gear_shop(service_id: String) -> void:
 		var owned := int(GameState.inventory.get(cloth_id, 0))
 		var sell_button := _add_action_button("Sell %s x%d — %d gold" % [cloth["name"], owned, cloth["sell"]], func() -> void: GameState.sell_item(cloth_id); _reopen_service())
 		sell_button.disabled = owned <= 0
+
+## Fivecap's arms trade at Smokva: bronze and iron arrows in bundles of ten,
+## and Fire Bolts, which nobody else sells.
+func _build_smokva_arms() -> void:
+	_add_body("Fivecap opens his coat. Arrows in the lining, sorted by cap colour. \"Project number five. Don't ask where they come from; they come from a forge.\"")
+	_add_heading("Arrows")
+	for arrow_id: String in ["bronze_arrow", "iron_arrow", "fire_arrow"]:
+		if arrow_id == "fire_arrow":
+			_add_body("He taps a bundle wrapped in red cloth. \"Fire Bolts. They burst where they hit. That shit is firin'.\"")
+		var arrows := GameData.item(arrow_id)
+		var owned := int(GameState.inventory.get(arrow_id, 0))
+		var button := _add_action_button("Buy %d %s — %d gold (you have %d)" % [int(arrows["bundle_count"]), arrows["name"], int(arrows["bundle_price"]), owned], func() -> void: GameState.buy_arrow_bundle(arrow_id); _reopen_service())
+		button.disabled = GameState.gold < int(arrows["bundle_price"])
 
 func _build_job_board(service_id: String) -> void:
 	_add_body("Accept several jobs at once. Return here to claim jobs issued here.")

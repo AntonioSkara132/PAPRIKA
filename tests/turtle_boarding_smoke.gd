@@ -40,7 +40,7 @@ func _run() -> void:
 		GameState.defeated_persistent_enemies.append(flag)
 	for step: String in ["invited", "kitchen_met", "kiwis_spotted", "space_battle_won", "raid_started", "square_won", "opto_revealed", "kiwis_fled", "julius_met", "opto_joined", "farewell", "flight_started"]:
 		GameState.defeated_persistent_enemies.append(SkampWorld.FLAG_PREFIX + step)
-	for flag: String in ["seen", "moving_shield_done", "two_rings_done", "golden_armor_done"]:
+	for flag: String in ["seen", "moving_shield_done", "two_rings_done", "golden_armor_done", "repeat_done"]:
 		GameState.defeated_persistent_enemies.append(SmokvaWorld.SKAMP_FLIGHT_PREFIX + flag)
 	GameState.defeated_persistent_enemies.append(OptoFighter.TRAINED_FLAG)
 	GameState.max_health = GameState.GRADUATED_MAX_HEALTH
@@ -440,8 +440,39 @@ func _check_win() -> void:
 		await _frames(2)
 	_check(all.contains("It was a test") and all.contains("Chvarak") and all.contains("Dvornik"), "the test, Chvarak and the warning about Dvornik")
 	_check(smokva.skamp_flight_flag("turtles_done") and not smokva.turtle_fight_active and smokva.area() == "deck" and smokva.in_flight(), "the Turtles leave; the party is on the deck, still in flight")
+	_check(all.contains("Try not to hook a moon") and smokva.skamp_flight_flag("hook"), "the Turtles fit their hook to the Lasta")
+	# After the Turtles, Veki takes the Lasta into the battle with Dvornik's Kizaru ship.
 	smokva._talk_to_veki()
-	_check(ui._scene_choices.is_empty() and smokva.in_flight(), "Veki does not land next to Dvornik's ship")
+	_check(_scene_texts().contains("navy and gold ship lifts off") and _scene_texts().contains("still standing on the pad"), "Dvornik's ship lifts off the pad without him")
+	_skip()
+	await _frames(2)
+	_check(smokva.ship_battle_open() and smokva.ship_battle.enemy_id == "kizaru_ship" and smokva.ship_battle.player_hook, "the Kizaru battle opens, with the hook on the Lasta")
+	_check(smokva.ship_battle.live_escorts().size() == 1 and smokva.ship_battle.escort_waves == [2] and smokva.ship_battle.main_waiting(),
+		"one escort fights first, two more follow, and the Kizaru ship waits")
+	_check(smokva.ship_battle.target().id == "kizaru_escort", "the escort is the ship to fight")
+	smokva.ship_battle._end("lost")
+	smokva.ship_battle._finish()
+	await _frames(2)
+	_check(not smokva.skamp_flight_flag("kizaru_ship_beaten") and _scene_texts().contains("another go"), "losing it, Veki pulls out and offers another try")
+	_skip()
+	smokva._talk_to_veki()
+	_skip()
+	await _frames(2)
+	_check(smokva.ship_battle_open() and smokva.ship_battle.enemy_id == "kizaru_ship", "the battle can be tried again")
+	smokva.ship_battle._end("boarded")
+	smokva.ship_battle._finish()
+	await _frames(2)
+	_check(smokva.skamp_flight_flag("kizaru_ship_beaten") and _scene_texts().contains("Across the chain") and smokva.in_flight(), "hooked, the party boards the Kizaru ship, where Krešo is held")
+	_skip()
+	await _frames(2)
+	_check(smokva.area() == "kz_main" and _scene_texts().contains("coat room") and smokva.in_flight(), "the party crosses the chain into the Kizaru ship's coat room")
+	_skip()
+	ui.cancel_scene()
+	smokva._on_spot("kz_main_hole")
+	ui.cancel_scene()
+	_check(smokva.area() == "deck" and smokva.in_flight(), "the hole leads back up the chain to the Lasta's top deck")
+	smokva._talk_to_veki()
+	_check(ui._scene_choices.size() == 2 and smokva.in_flight() and not smokva.ship_battle_open(), "Veki holds the Kizaru ship on the chain and offers the crossing")
 	ui.cancel_scene()
 
 func _skip() -> void:

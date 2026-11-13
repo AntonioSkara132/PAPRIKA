@@ -532,7 +532,8 @@ func _walk_to(goal: Vector2, walk_speed: float) -> void:
 		_path_index = 1 if _path.size() > 1 else 0
 		_path_goal = goal
 		_repath = REPATH_SECONDS
-		_leap_to = _plan_leap(goal) if can_leap else Vector2.INF
+		# Mladen's seal (KizaruSeal) keeps him on his feet.
+		_leap_to = _plan_leap(goal) if can_leap and not KizaruSeal.on(self) else Vector2.INF
 	if _leap_to.is_finite():
 		# Run straight at the obstacle and jump once close enough.
 		var takeoff := _leap_takeoff_point(_leap_to)
@@ -566,7 +567,7 @@ const CONTROLLED_HOP := 48.0
 ## the nearest fence, stream or wall ahead along `facing` that a leap can cross,
 ## or a hop of up to CONTROLLED_HOP over open ground. False when there is no room.
 func controlled_leap() -> bool:
-	if not can_leap or not controlled or down or leaping() or _world == null:
+	if not can_leap or not controlled or down or leaping() or _world == null or KizaruSeal.stops(self):
 		return false
 	var navigation := _world.tiled_loader
 	var tile := float(navigation.tile_size.x)
@@ -687,6 +688,7 @@ func _route_length(route: PackedVector2Array, from: Vector2) -> float:
 	return total
 
 func _start_leap(landing: Vector2) -> void:
+	KizaruSeal.power_used(self, "leap")
 	_leap_from = global_position
 	_leap_to = landing
 	_leap_time = 0.0

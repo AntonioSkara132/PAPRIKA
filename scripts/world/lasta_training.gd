@@ -20,6 +20,13 @@ extends Node
 ## - "timing": the dummy glows gold for OPEN_SECONDS now and then. A hit while
 ##   it glows counts; a hit before costs one. TIMING_NEEDED finish it.
 ##
+## On the flight from Skamp, once Davor's drills with Opto are done, Donat
+## teaches the MC Repeat (Glitching II, Player.glitch_repeat):
+## - "repeat": strike the dummy, press Z, and step away; the copy's blow on
+##   the dummy counts if the MC is at least REPEAT_STEP_AWAY from the copy
+##   when it lands. REPEATS_NEEDED finish it. Z works during the drill before
+##   the move is learned (Player.glitch_practice).
+##
 ## On the flight from Skamp Davor trains Opto (OPTO_DRILLS), with the player
 ## in Opto's body; these drills only run while the player is in it:
 ## - "moving_shield": Opto walks Veki from one ring to the other across the
@@ -83,6 +90,8 @@ const ARMOR_DAMAGE := 4
 const ARMOR_REACH := 34.0
 const ARMOR_STAND := 22.0
 const FATHER_FLAG := "skamp_flight_father_said"
+const REPEATS_NEEDED := 3
+const REPEAT_STEP_AWAY := 16.0
 
 var world: SmokvaWorld
 var dummy: TrainingDummy
@@ -168,6 +177,11 @@ func start(id: String) -> void:
 			world.party_opto.global_position = world.tiled_loader.nearest_walkable_position(WALK_FROM.lerp(WALK_TO, 0.5))
 			_wave = ""
 			_wave_wait = 0.4
+		"repeat":
+			_send_to_watch_spots()
+			world.player.glitch_practice = "repeat"
+			if not world.player.repeat_struck.is_connected(_on_repeat_struck):
+				world.player.repeat_struck.connect(_on_repeat_struck)
 		"golden_armor":
 			_phase = "approach"
 			if world.party_donat != null:
@@ -197,6 +211,8 @@ func stop() -> void:
 	_clear_wave()
 	if was == "moving_shield":
 		world._sync_veki()
+	if was == "repeat" and world.player != null:
+		world.player.glitch_practice = ""
 	if was in OPTO_DRILLS and is_instance_valid(world.party_opto):
 		world.party_opto.end_shield()
 		world.party_opto.end_golden_armor()
@@ -220,6 +236,7 @@ func status_text() -> String:
 		"moving_shield": return "Davor's drill: raise the shield (Shift) and walk Veki to the far ring. Donat's bolts must not touch her."
 		"two_rings": return "Davor's drill: one dummy takes the Small Ring (Space), three the Large Ring (X) (%d/%d)." % [count, RINGS_NEEDED]
 		"golden_armor": return "Davor's drill: press C for Golden Armor as his red arc shows (%d/%d)." % [count, ARMOR_NEEDED]
+		"repeat": return "Donat's drill: hit the dummy, press Z, step away, and let the copy's blow land (%d/%d)." % [count, REPEATS_NEEDED]
 	return ""
 
 func _physics_process(delta: float) -> void:
@@ -373,6 +390,24 @@ func _step_timing(delta: float) -> void:
 		_phase = "guard"
 		dummy.set_open(false)
 		_time = randf_range(GUARD_SECONDS.x, GUARD_SECONDS.y)
+
+# ---------- Donat: Repeat ----------
+
+func _on_repeat_struck(target: Node2D, from: Vector2) -> void:
+	if drill != "repeat" or world.player == null:
+		return
+	var donat := world.party_donat
+	if target != dummy:
+		world._bark(donat, "The copy hit air. Hit the dummy first, then Z.")
+		return
+	if world.player.global_position.distance_to(from) < REPEAT_STEP_AWAY:
+		world._bark(donat, "You're still standing there. Walk off and let the copy work.")
+		return
+	count += 1
+	world._bark(donat, ["See? You're not even there.", "Again. Further this time.", "Two of you. Lord help us."][mini(count - 1, 2)])
+	world._refresh_status()
+	if count >= REPEATS_NEEDED:
+		_finish()
 
 func _on_dummy_hit(_amount: int) -> void:
 	match drill:

@@ -239,7 +239,7 @@ func _check_golden_armor() -> void:
 	_check(not _scene_texts().contains("Kristof"), "and Davor says nothing more about him")
 	_skip()
 	_check(smokva.controlled_actor() == smokva.player, "the player is back in their own body")
-	_check(smokva.story_status_text().contains("talk to Veki"), "the status sends the player to Veki")
+	_check(smokva.story_status_text().contains("Donat (Repeat)"), "the status sends the player to Donat for the Repeat drill")
 
 # ---------- his powers after the training ----------
 
@@ -336,6 +336,11 @@ func _dummy(at: Vector2) -> TrainingDummy:
 ## After them she holds off: the Dvornik chapter comes there. The landing
 ## scene itself is checked here by calling it.
 func _check_landing() -> void:
+	# Donat's Repeat drill comes after Davor's (tests/glitching_two_smoke.gd plays it).
+	smokva._talk_to_veki()
+	_check(_scene_texts().contains("Use it"), "Veki waits for Donat's Repeat drill")
+	ui.cancel_scene()
+	GameState.defeated_persistent_enemies.append(smokva.drill_flag("repeat"))
 	smokva._talk_to_veki()
 	_check(_speakers().has("Veki") and _scene_texts().contains("round and white"), "once the training is done Veki spots the Snow Turtles instead of landing")
 	_skip()

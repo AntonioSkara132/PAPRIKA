@@ -11,9 +11,17 @@ const STARTING_MAX_HEALTH := 20
 ## Combo: several strikes in a row, quicker than ordinary attacks, each sword
 ## strike harder than the one before (combo_growth more per strike); with a bow,
 ## several arrows in a row. Dash is Donat's own: a fast burst in the direction
-## he moves, unhurt while it lasts. GLITCH_LEVELS lists what each level of the
-## skill gives; level 1 is what Donat teaches on the Lasta. Later levels (phasing
-## through walls, seeing through objects) are added as new entries.
+## he moves, unhurt while it lasts.
+## Glitching II adds two moves. Repeat: just after an attack (within
+## repeat_window seconds) a see-through cyan copy of the MC stays where the
+## attack was made and makes the same attack again repeat_delay seconds later,
+## while the MC is free to walk away; a bow copy fires the same arrow without
+## taking one from the pack. Phase Strike: for phase_seconds the weapon
+## flickers cyan, and the next blow passes through armor and shields and lands
+## in full. GLITCH_LEVELS lists what each level of the skill gives; level 1 is
+## what Donat teaches on the Lasta. Level 2 is reached once both of its moves
+## are learned (Donat teaches Repeat on the flight from Skamp, the MC finds
+## Phase Strike in the duel with Dvornik; see GameState.learn_glitch_move).
 const GLITCH := {
 	"meter_max": 100.0,
 	"refill_per_second": 16.0,
@@ -27,11 +35,23 @@ const GLITCH := {
 	"dash_cost": 25.0,
 	"dash_distance": 72.0,
 	"dash_speed": 330.0,
+	"repeat_cost": 35.0,
+	"repeat_window": 0.6,
+	"repeat_delay": 0.5,
+	"phase_strike_cost": 40.0,
+	"phase_seconds": 1.5,
 }
+## True only while a Phase Strike blow is being dealt (Player.land_blow, and a
+## phased Projectile when it hits). armored_damage lets such a blow through in
+## full, and so does Dvornik's plate.
+static var phased_blow := false
 const GLITCH_LEVELS := [
 	{},
 	{"name": "Glitching I", "moves": ["evade", "combo"]},
+	{"name": "Glitching II", "moves": ["repeat", "phase_strike"]},
 ]
+## +20 max health once, when Opto joins the party on Skamp (Dalibor's thanks).
+const SKAMP_THANKS_HEALTH := 20
 ## Davor's drills on the Lasta: more health, faster feet, quicker attacks.
 const DAVOR_DRILL_HEALTH := 20
 const DAVOR_DRILL_SPEED_SCALE := 1.2
@@ -95,10 +115,15 @@ const ITEMS := {
 	"iron_bow": {"name": "Iron Bow", "kind": "weapon", "buy": 340, "power": 3, "reach": 190.0, "cooldown": 0.58, "ranged": true},
 	"bronze_arrow": {"name": "Bronze Arrows", "kind": "ammo", "buy": 0, "damage": 10, "bundle_count": 10, "bundle_price": 45},
 	"iron_arrow": {"name": "Iron Arrows", "kind": "ammo", "buy": 0, "damage": 15, "bundle_count": 10, "bundle_price": 90},
+	# Fire Bolts, sold only by Fivecap on Smokva: they burst where they hit (a wall or a body)
+	# and hurt everyone else within blast_radius for blast_damage.
+	"fire_arrow": {"name": "Fire Bolts", "kind": "ammo", "buy": 0, "damage": 15, "blast_damage": 12, "blast_radius": 30.0, "bundle_count": 10, "bundle_price": 200},
 	"wood_armor": {"name": "Wooden Armor", "kind": "armor", "buy": 30, "protection": 1},
 	"bronze_armor": {"name": "Bronze Armor", "kind": "armor", "buy": 120, "protection": 2},
 	"iron_armor": {"name": "Iron Armor", "kind": "armor", "buy": 360, "protection": 3},
 	"tvrdium_armor": {"name": "Tvrdium Armor", "kind": "armor", "buy": 0, "sell": 300, "protection": 5},
+	# Dvornik's gold parade armor, taken from him on Smokva.
+	"elite_armor": {"name": "Elite Armor", "kind": "armor", "buy": 0, "sell": 400, "protection": 6},
 	"red_tunic": {"name": "Red Villager Tunic", "kind": "clothing", "buy": 18, "color": "red"},
 	"blue_tunic": {"name": "Blue Villager Tunic", "kind": "clothing", "buy": 18, "color": "blue"},
 	"green_tunic": {"name": "Green Villager Tunic", "kind": "clothing", "buy": 18, "color": "green"},
@@ -307,6 +332,16 @@ const ENEMIES := {
 	# every melee hit back to the attacker (Enemy.take_damage).
 	"republic_tvrdium_guard": {"name": "Tvrdium Guard", "level": 7, "max_health": 70, "damage": 14, "speed": 46.0, "reach": 34.0, "armor": 5, "tvrdium": true, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 30},
 	"martin_admin": {"name": "Martin", "level": 11, "max_health": 700, "damage": 24, "sword_damage": 22, "arrow_damage": 18, "jump_damage": 24, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	# Dvornik's two Admins on the bridge of his Kizaru ship (scripts/actors/kizaru_admin.gd),
+	# each at Martin's level. club_damage is one of Zvonko's thrown clubs.
+	"admin_zvonko": {"name": "Zvonko", "level": 11, "max_health": 700, "damage": 24, "club_damage": 20, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"admin_mladen": {"name": "Mladen", "level": 11, "max_health": 700, "damage": 24, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	# Dvornik, Kizaru of the Republic, in his duel with the MC in the yard on Smokva
+	# (scripts/actors/dvornik.gd). The strongest enemy so far. damage is his backhand;
+	# throw_damage a thrown barrel or table, dash_damage the gold dash, explode_damage the
+	# exploding bolt, bolt_damage each of the five Banishing bolts (ordinary damage on a
+	# Brine), curve_damage the turning bolt.
+	"dvornik": {"name": "Dvornik", "level": 15, "max_health": 900, "damage": 30, "throw_damage": 30, "dash_damage": 26, "explode_damage": 32, "bolt_damage": 15, "curve_damage": 22, "speed": 56.0, "reach": 28.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"yard_scavenger_sword": {"name": "Yard Scavenger", "level": 5, "max_health": 60, "damage": 9, "speed": 50.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.0, "event": "bandit_defeated", "reward": 15},
 	"yard_scavenger_spear": {"name": "Scavenger Spearman", "level": 5, "max_health": 55, "damage": 8, "speed": 46.0, "reach": 40.0, "armor": 2, "attack_cooldown": 1.2, "event": "bandit_defeated", "reward": 15},
 	"yard_scavenger_bow": {"name": "Scavenger Archer", "level": 5, "max_health": 45, "damage": 7, "speed": 44.0, "reach": 140.0, "ranged": true, "armor": 1, "attack_cooldown": 1.6, "event": "bandit_defeated", "reward": 15},
@@ -335,6 +370,13 @@ const ENEMIES := {
 ##   "boarded" and the banner is "beaten_text".
 ## - "close_in_after": seconds after which a "standoff" ship comes straight in.
 ## - "bolt_colour": the colour of its bolts, when not the Parrots' yellow.
+## - "escort_ship" and "escort_waves": escorts of that kind come in waves of
+##   those sizes before the ship itself fights. An escort fires a chain shot
+##   ("chain_damage", "chain_cooldown").
+## - "hook_warn": seconds a red strip shows before its hook flies;
+##   "harpoon_result": how a hook hit ends the battle ("harpooned" unless set);
+##   "fasten_on_touch": false when touching does not fasten the ships.
+## - "board_on_hook": a catch with the Lasta's hook boards it, at any hull.
 const SHIPS := {
 	"lasta": {"name": "Lasta", "art": "res://assets/art/ship_battle/lasta.png", "hull": 100, "max_speed": 70.0, "accel": 40.0, "turn_rate": 1.5, "radius": 17.0,
 		"launchers": 3, "tnt_damage": 9, "reload": 3.6, "lost_text": "THE LASTA CAN'T TAKE MORE"},
@@ -346,10 +388,11 @@ const SHIPS := {
 	"scrap_ship": {"name": "Scrap Thieves", "art": "res://assets/art/ship_battle/scrap_ship.png", "hull": 70, "max_speed": 50.0, "accel": 30.0, "turn_rate": 1.0, "radius": 18.0,
 		"tactic": "close_in", "scrap_damage": 2, "scrap_pieces": 6, "scrap_cooldown": 2.2, "scrap_range": 140.0, "claw_damage": 8,
 		"colour": "c4784a", "beaten_text": "THEIR ENGINE IS DEAD"},
-	# The Bordeu Kiwis over Skamp: they stand off and fire green bolts, and up close Scoot's hype
-	# ring goes out as a spiral of bolts. At 0 hull their engine dies and they go down onto Skamp.
+	# The Bordeu Kiwis over Skamp: they stand off, fire green bolts and lob Flaps' eggs, which land
+	# in a red circle and break into small eggs. At 0 hull their engine dies and they go down onto Skamp.
 	"kiwi_ship": {"name": "Bordeu Kiwis", "art": "res://assets/art/ship_battle/kiwi_ship.png", "hull": 140, "max_speed": 72.0, "accel": 46.0, "turn_rate": 1.9, "radius": 16.0,
-		"tactic": "standoff", "keep_distance": 140.0, "bolt_damage": 5, "bolt_cooldown": 2.4, "bolt_colour": "aaf05a", "ring_damage": 4, "ring_cooldown": 8.0,
+		"tactic": "standoff", "keep_distance": 140.0, "bolt_damage": 5, "bolt_cooldown": 2.4, "bolt_colour": "aaf05a",
+		"egg_damage": 8, "egg_cooldown": 5.0, "egg_range": 230.0, "egg_pieces": 6, "egg_piece_damage": 3,
 		"colour": "8cbf3c", "beaten_text": "THEIR ENGINE IS DEAD"},
 	# The Snow Turtles on the flight from Skamp: they fly beside the Lasta, throw snowballs, and hook
 	# her from their left side after a red warning strip. They can't lose and won't let her be
@@ -359,6 +402,20 @@ const SHIPS := {
 		"harpoon_first": 14.0, "harpoon_cooldown": 6.0, "harpoon_range": 140.0, "harpoon_speed": 150.0, "hook_side": true, "hook_warn": 1.0,
 		"board_share": 0.25, "board_result": "harpooned", "hook_player_share": 0.3,
 		"colour": "68b4d8", "beaten_text": "HOOKED", "harpoon_text": "HOOKED"},
+	# Dvornik's Kizaru ship over Smokva, crewed by his two Admins: faster and tougher than anything
+	# before it. It sends one escort, then two more, and waits off the Lasta until all three are
+	# down. Then it stands off and fires a fan of five bolts, an exploding bolt to a red circle, and a
+	# bolt that turns once. It has no hook of its own. It can't be sunk: the battle is won by catching it
+	# with the Lasta's hook, and then the Squad boards it.
+	"kizaru_ship": {"name": "Kizaru Dvornik", "art": "res://assets/art/ship_battle/kizaru_ship.png", "hull": 220, "max_speed": 86.0, "accel": 56.0, "turn_rate": 2.0, "radius": 26.0,
+		"tactic": "standoff", "keep_distance": 165.0, "bolt_colour": "f5c34c",
+		"volley_damage": 4, "volley_cooldown": 3.4, "boom_damage": 12, "boom_cooldown": 6.5, "boom_range": 260.0, "turn_damage": 7, "turn_cooldown": 5.5,
+		"escort_ship": "kizaru_escort", "escort_waves": [1, 2],
+		"board_on_hook": true, "colour": "e8c35a", "beaten_text": "BOARDING"},
+	# The Kizaru ship's escorts: small Republic ships that keep off the Lasta's nose or tail and
+	# fire a chain shot down a red lane. Sprite: the cutter, tools/create_kizaru_escort_concept.py.
+	"kizaru_escort": {"name": "Republic Escort", "art": "res://assets/art/ship_battle/kizaru_escort.png", "hull": 40, "max_speed": 80.0, "accel": 50.0, "turn_rate": 2.3, "radius": 12.0,
+		"keep_distance": 120.0, "chain_damage": 5, "chain_cooldown": 3.5, "colour": "8fa8e0"},
 	"hacker_ship": {"name": "Hackers", "art": "res://assets/art/ship_battle/hacker_ship.png", "hull": 160, "max_speed": 84.0, "accel": 52.0, "turn_rate": 1.9, "radius": 17.0,
 		"tactic": "standoff", "keep_distance": 170.0, "close_in_after": 75.0, "bolt_damage": 4, "bolt_cooldown": 3.0, "bolt_colour": "5fd6d3",
 		"harpoon_first": 22.0, "harpoon_cooldown": 8.0, "harpoon_range": 160.0, "harpoon_speed": 130.0, "board_share": 0.35,
@@ -386,7 +443,7 @@ const ARMOR_REACH_MAX := 20
 static func armored_damage(damage: int, armor: int) -> int:
 	if damage <= 0:
 		return 0
-	if armor <= 0:
+	if armor <= 0 or phased_blow:
 		return damage
 	var covered := mini(damage, mini(ARMOR_REACH * armor, ARMOR_REACH_MAX))
 	var through := float(covered * covered) / (covered + ARMOR_WEIGHT * armor)

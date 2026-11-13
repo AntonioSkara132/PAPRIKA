@@ -30,7 +30,9 @@ extends RaidSoldier
 ##   a close attack in its red wind-up, Puffa's dash on its line) and works out
 ##   when hostile arrows and bolts on a course at him will arrive. When a hit is
 ##   AI_EVADE_LEAD seconds away he evades, breaking off a combo if he is in one.
-##   He does not evade at random, and a hit he did not see coming lands.
+##   He reads only AI_READ_CHANCE of the attacks: each attack gets one roll
+##   when it comes within AI_EVADE_LEAD, kept until it is over, so a missed
+##   read lands. A hit he cannot see at all (see seconds_to_next_hit) lands too.
 ## - Combo and dash cost meter only when enough stays for an evade
 ##   (AI_EVADE_RESERVE) while enemies are near, and never more often than once
 ##   per AI_POWER_PAUSE: a combo instead of a plain slash half the time, and a
@@ -45,6 +47,13 @@ const AI_COMBO_CHANCE := 0.5
 ## enough that the attacker is committed, early enough to be phasing when it
 ## lands (evade_seconds is 0.45).
 const AI_EVADE_LEAD := 0.12
+## The share of the attacks he sees coming that the AI reads and evades.
+const AI_READ_CHANCE := 0.5
+## The read chance this Donat uses; tests set it to 1.0 or 0.0 to check evading without the dice.
+var read_chance := AI_READ_CHANCE
+## After the roll for an attack, how long the result is kept before the next
+## attack gets its own roll: longer than AI_EVADE_LEAD, so one attack gets one roll.
+const AI_READ_HOLD := 0.3
 ## Enemies farther than this are not watched for hits.
 const AI_THREAT_SIGHT := 140.0
 ## A hostile arrow or bolt counts as on course when it will pass this close.
@@ -77,6 +86,9 @@ var _dash_direction := Vector2.ZERO
 var _dash_left := 0.0
 var _afterimage_wait := 0.0
 var _ai_pause := 0.0
+## Seconds the result of the last read is kept (AI_READ_HOLD), and whether it was read.
+var _read_hold := 0.0
+var _read_seen := false
 var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
@@ -102,7 +114,7 @@ func glitching() -> bool:
 	return evading() or comboing() or dashing()
 
 func _can_glitch(cost: float) -> bool:
-	return not down and not returning and not leaping() and not glitching() and glitch_meter >= cost
+	return not down and not returning and not leaping() and not glitching() and glitch_meter >= cost and not KizaruSeal.stops(self)
 
 ## Starts an evade. False when he is down, busy with a power or short of meter.
 func glitch_evade() -> bool:
@@ -116,6 +128,7 @@ func glitch_evade() -> bool:
 	# Nobody collides with him while he phases; walls and water still stop him.
 	collision_layer = 0
 	GlitchFx.phase(self, _sprite, _evade_left)
+	KizaruSeal.power_used(self, "evade")
 	return true
 
 ## Starts a combo in the direction he faces. False when he is down, busy with
@@ -129,6 +142,7 @@ func glitch_combo() -> bool:
 	_combo_done = 0
 	_combo_wait = 0.0
 	_combo_slash()
+	KizaruSeal.power_used(self, "combo")
 	return true
 
 ## Starts a dash along the movement keys while the player is in this body,
@@ -156,6 +170,7 @@ func _dash_toward(direction: Vector2, length: float) -> bool:
 	_dash_left = room
 	_afterimage_wait = 0.0
 	velocity = Vector2.ZERO
+	KizaruSeal.power_used(self, "dash")
 	return true
 
 ## How far along `direction`, up to `length`, the ground can be stood on. When
@@ -211,6 +226,7 @@ func _physics_process(delta: float) -> void:
 	var meter_max := glitch_meter_max()
 	glitch_meter = minf(meter_max, glitch_meter + float(GameData.GLITCH["refill_per_second"]) * delta)
 	_ai_pause = maxf(0.0, _ai_pause - delta)
+	_read_hold = maxf(0.0, _read_hold - delta)
 	if evading():
 		_evade_left -= delta
 		if _evade_left <= 0.0:
@@ -274,6 +290,11 @@ func _ai_read_threats() -> void:
 		return
 	var cost := float(GameData.GLITCH["evade_cost"])
 	if glitch_meter < cost or seconds_to_next_hit() > AI_EVADE_LEAD:
+		return
+	if _read_hold <= 0.0:
+		_read_seen = _rng.randf() < read_chance
+		_read_hold = AI_READ_HOLD
+	if not _read_seen:
 		return
 	if comboing():
 		_combo_total = 0

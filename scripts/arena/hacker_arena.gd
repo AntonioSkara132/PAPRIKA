@@ -10,7 +10,11 @@ extends Node2D
 ##   The picker opens: up to two fighters a side, from the whole roster.
 ##   Start straight into a fight with: -- --a=mc:iron_spear+opto --b=flaps+pumpoo
 ##   (fighter ids from ArenaRoster joined with "+", or a group id: parrots,
-##   kiwis, turtles, squad).
+##   kiwis, turtles, squad, admins).
+##   Dvornik's Admins, zvonko and mladen (KizaruAdmin), are paired by
+##   start_fight when both are on one team, so they cover each other and
+##   combo; with no Krešo on the deck his pauses never happen. Alone, each
+##   fights his solo way. An Admin is beaten when he sits down.
 ## Batch mode, with no window:
 ##   godot --headless --path . res://scenes/hacker_arena.tscn -- --batch --rounds=20
 ##   Fights `rounds` times, sides swapped every other round:
@@ -19,7 +23,7 @@ extends Node2D
 ##       loadout);
 ##     - a fixed set of two-on-two pairings: every pairing of the BATCH_PAIRS
 ##       that have nobody in common;
-##     - every pairing of the four whole groups.
+##     - every pairing of the five whole groups.
 ##   The fights are shared among --jobs=N worker processes (half the processor
 ##   cores by default), each run with --fixed-fps 60 so the game runs as fast
 ##   as the processor allows with the usual 1/60 s physics step. The table is
@@ -29,6 +33,7 @@ extends Node2D
 ##   runs one kind of pairing.
 ## Tournament, with no window:
 ##   godot --headless --path . res://scenes/hacker_arena.tscn -- --tournament --mc=now --seed=1
+##   Add --draw to draw seeds 3-4, 5-8 and 9 and up into the bracket at random.
 ##   A one-on-one knockout tournament (ArenaTournament) of every character once,
 ##   seeded from the latest batch's one-on-one ranking, with the MC in the
 ##   "now" (default) or "early" loadout. Prints the bracket round by round and
@@ -94,6 +99,8 @@ const NOTES := [
 	"Donat in the duel never drops below 1 health in his own code; the arena counts him beaten at 1 health and stops him.",
 	"In the story the Parrots take turns at the MC (SmokvaWorld._pass_parrot_turns); here they all press at once, on the nearest opponent.",
 	"Ruff's decoy and Mr. CarrotNose's snowmen fight for their team and can be hit, but the fight ends when all the fighters who started it are beaten.",
+	"Dvornik's Admins pair up (cover and combo) only when both are on one team. There is no Krešo on the deck, so Zvonko never bonks him and neither stops to write up or argue. Mladen's rule book reacts only to the other team's powers.",
+	"Mladen's seal stops the powers of the MC, Donat, Davor and Opto only, as in the story; the hackers, Parrots, Kiwis, Turtles and the other Admin have no seal check and keep theirs.",
 ]
 
 var world: ArenaWorld
@@ -169,11 +176,18 @@ func start_fight(side_a: Array, side_b: Array, round: int, limit: float) -> void
 	for team in 2:
 		var ids: Array = teams_ids[team]
 		var turtles: Array[SnowTurtle] = []
+		var admins := {}
 		for i in ids.size():
 			var at := _start_spot(team, i, ids.size())
 			var node := ArenaRoster.spawn(world, String(ids[i]), team, at, tag)
 			if node is SnowTurtle:
 				turtles.append(node)
+			if node is KizaruAdmin:
+				admins[(node as KizaruAdmin).kind()] = node
+		if admins.size() == 2:
+			# Both Admins on one team cover each other and combo, as on the
+			# Kizaru. There is no Krešo on the deck, so his place is left out.
+			KizaruAdmin.pair(admins["zvonko"], admins["mladen"], Vector2.INF, null)
 		if not turtles.is_empty():
 			var director := ArenaTurtleDirector.new(world.teams, team)
 			director.turtles = turtles
@@ -478,10 +492,26 @@ static func write_tournament(t: ArenaTournament, directory: String) -> String:
 		push_warning("The bracket picture was not drawn: " + "".join(output))
 	return stem + ".md"
 
-static func new_tournament(level: String, run_seed: int, rankings_csv: String, pairs: bool = false) -> ArenaTournament:
+## With `draw`, seeds 3-4, seeds 5-8 and seeds 9 and up are each shuffled
+## among themselves from `run_seed`, as in a tennis draw: the 3rd and 4th best
+## can each meet the top seed in the semi-final, and the unseeded entrants
+## land in any open slot of the bracket.
+static func new_tournament(level: String, run_seed: int, rankings_csv: String, pairs: bool = false, draw: bool = false) -> ArenaTournament:
 	var seeded := ArenaTournament.seeded_pairs(level, rankings_csv) if pairs else ArenaTournament.seeded_entrants(level, rankings_csv)
-	var t := ArenaTournament.new(seeded[0], level, run_seed, PAIR_LIMIT if pairs else DUEL_LIMIT)
-	t.seeding_source = seeded[1]
+	var ids: Array = seeded[0]
+	if draw:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("draw %d" % run_seed)
+		for group in [[2, 4], [4, 8], [8, ids.size()]]:
+			var lo: int = group[0]
+			var hi: int = mini(group[1], ids.size())
+			for i in range(hi - 1, lo, -1):
+				var j := rng.randi_range(lo, i)
+				var keep = ids[i]
+				ids[i] = ids[j]
+				ids[j] = keep
+	var t := ArenaTournament.new(ids, level, run_seed, PAIR_LIMIT if pairs else DUEL_LIMIT)
+	t.seeding_source = seeded[1] + (", with seeds 3-4, 5-8 and 9 and up drawn at random within their groups" if draw else "")
 	return t
 
 func _run_tournament(args: Dictionary) -> void:
@@ -492,7 +522,7 @@ func _run_tournament(args: Dictionary) -> void:
 		return
 	var report_dir := String(args.get("report-dir", ProjectSettings.globalize_path("res://reports/arena")))
 	var rankings := String(args.get("rankings", ProjectSettings.globalize_path("res://reports/arena/arena_rankings.csv")))
-	var t := new_tournament(level, int(args.get("seed", 1)), rankings, args.has("pairs"))
+	var t := new_tournament(level, int(args.get("seed", 1)), rankings, args.has("pairs"), args.has("draw"))
 	print("Hacker arena %stournament: %d entrants, MC %s loadout, seed %d, seeded from %s." % ["pairs " if t.is_pairs() else "", t.entrants.size(), level, t.run_seed, t.seeding_source])
 	var started := Time.get_ticks_msec()
 	_fast_physics(true)
@@ -756,7 +786,7 @@ class Picker extends Control:
 	const SIDE_COLOURS := [Color("5fd6d3"), Color("d94b4b")]
 	const SLOT_BOXES := [Rect2(16, 54, 236, 50), Rect2(16, 110, 236, 50), Rect2(388, 54, 236, 50), Rect2(388, 110, 236, 50)]
 	const ROSTER_BOX := Rect2(16, 170, 608, 152)
-	const CELL_SIZE := Vector2(100, 25)
+	const CELL_SIZE := Vector2(100, 20)
 
 	var arena: Node
 	## Four slots: side A's two, then side B's two. "" is empty; the MC's id carries his weapon.
@@ -987,8 +1017,8 @@ class Picker extends Control:
 				for member in ArenaRoster.members(groups[g]):
 					chosen[ArenaRoster.base_id(member)] = g
 		for row in ArenaRoster.PICKER_ROWS.size():
-			var y := 190.0 + 26.0 * row
-			draw_string(font, Vector2(26, y + 16), String(ArenaRoster.PICKER_ROWS[row][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, GOLD)
+			var y := 188.0 + 22.0 * row
+			draw_string(font, Vector2(26, y + 14), String(ArenaRoster.PICKER_ROWS[row][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, GOLD)
 			var ids: Array = ArenaRoster.PICKER_ROWS[row][1]
 			for col in ids.size():
 				var id := String(ids[col])
@@ -997,9 +1027,9 @@ class Picker extends Control:
 				draw_rect(cell, Color("4e3c28") if under else CELL)
 				draw_rect(cell, GOLD if under else CELL_EDGE, false, 1.0)
 				var texture := _texture(id)
-				var scale := 22.0 / float(texture.get_height())
-				var art := Rect2(cell.position + Vector2(3, 2), Vector2(texture.get_width() * scale, 22.0))
+				var scale := 18.0 / float(texture.get_height())
+				var art := Rect2(cell.position + Vector2(3, 1), Vector2(texture.get_width() * scale, 18.0))
 				draw_texture_rect(texture, art, false)
-				draw_string(font, Vector2(art.end.x + 4.0, cell.position.y + 16), ArenaRoster.short_name(id), HORIZONTAL_ALIGNMENT_LEFT, cell.end.x - art.end.x - 14.0, 8, GOLD if chosen.has(id) else CREAM)
+				draw_string(font, Vector2(art.end.x + 4.0, cell.position.y + 14), ArenaRoster.short_name(id), HORIZONTAL_ALIGNMENT_LEFT, cell.end.x - art.end.x - 14.0, 8, GOLD if chosen.has(id) else CREAM)
 				if chosen.has(id):
 					draw_rect(Rect2(cell.position + Vector2(92, 3), Vector2(5, 5)), SIDE_COLOURS[int(chosen[id])])

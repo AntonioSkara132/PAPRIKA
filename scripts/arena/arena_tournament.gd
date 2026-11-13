@@ -6,11 +6,11 @@ extends RefCounted
 ## the score and decides who goes through.
 ##
 ## The bracket has the next power of two at or above the number of entrants
-## (32 for 21) and standard seeding: seed s meets seed (size + 1 - s) in the
+## (32 for 23) and standard seeding: seed s meets seed (size + 1 - s) in the
 ## first round, and seeds 1 and 2 can only meet in the final. A first-round
 ## place with no entrant is a bye: the other entrant goes through without a
-## fight. With 21 entrants, seeds 1-11 have byes to the round of 16 and seeds
-## 12-21 play five play-in matches.
+## fight. With 23 entrants, seeds 1-9 have byes to the round of 16 and seeds
+## 10-23 play seven play-in matches.
 ##
 ## An entrant is one fighter id, or a pair of ids joined with "+" in the pairs
 ## tournament (STORY_PAIRS); a pair is beaten when both members are down.
@@ -24,9 +24,9 @@ const BEST_OF := 5
 const FINAL_BEST_OF := 7
 const MAX_DRAWS := 3
 ## The pairs tournament's entrants: pairs that fight together in the story, and
-## Roko with Mr. CarrotNose from what is left. Ruff sits out (the weakest in the
-## one-on-one ranking). "mc" is the MC with the first weapon of the chosen
-## loadout (the Iron Sword for "now").
+## Roko with Mr. CarrotNose from what is left, and Dvornik's two Admins. Ruff
+## sits out (the weakest in the one-on-one ranking). "mc" is the MC with the
+## first weapon of the chosen loadout (the Iron Sword for "now").
 const STORY_PAIRS := [
 	"mc+opto", "donat+davor",
 	"luster+puffa",
@@ -34,6 +34,7 @@ const STORY_PAIRS := [
 	"pumpoo+sandro", "fidger+shelly",
 	"pyjama+jumpsuit", "hacker+phase_hacker",
 	"roko+carrotnose",
+	"zvonko+mladen",
 ]
 
 ## Entrant ids, seed 1 first.

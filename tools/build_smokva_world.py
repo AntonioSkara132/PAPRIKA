@@ -26,6 +26,7 @@ import create_smokva_concept as concept
 import create_hacker_designs as hackers  # the sprites; SmokvaWorld.ROUTINES places them
 import create_parrot_concept as parrots
 import create_turtle_boarding_concept as boarding  # the Snow Turtles' boarding fight
+import kizaru_interior_map as kizaru  # the inside of Dvornik's Kizaru ship
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/art/smokva"
@@ -38,26 +39,45 @@ IN_W, IN_H = concept.IW, concept.IH
 # player is inside (SmokvaWorld.ROOM_RECT must match).
 ROOM_AT = (280, OUT_H * SCALE + 192)
 ROOM_RECT = (ROOM_AT[0], ROOM_AT[1], ROOM_AT[0] + IN_W * SCALE, ROOM_AT[1] + IN_H * SCALE)
-MAP_W = OUT_W * SCALE
+# The rooms below the rock are centred on the rock's width; the Kizaru ship's decks stand to the
+# right of all of them (see KZ_AT), so the old areas keep their places and saved positions.
+CENTRE_W = OUT_W * SCALE
+# The Kizaru ship's three decks (kizaru_interior_map), each as wide as the ship's plan.
+KZ_W, KZ_H = kizaru.MW * SCALE, kizaru.MH * SCALE
+MAP_W = CENTRE_W + 192 + KZ_W
 # The Lasta's control room in flight, below the bar with the same gap, centred across the
 # map. upper_floor() gives its art and floor plan at half size (SmokvaWorld must match).
 FLIGHT_W, FLIGHT_H = 288 * SCALE, 144 * SCALE
-FLIGHT_AT = ((MAP_W - FLIGHT_W) // 2, ROOM_RECT[3] + 192)
+FLIGHT_AT = ((CENTRE_W - FLIGHT_W) // 2, ROOM_RECT[3] + 192)
 FLIGHT_RECT = (FLIGHT_AT[0], FLIGHT_AT[1], FLIGHT_AT[0] + FLIGHT_W, FLIGHT_AT[1] + FLIGHT_H)
 # The Lasta's lower floor (bunks and store), below the control room with the same gap.
 LOWER_W, LOWER_H = 192 * SCALE, 112 * SCALE
-LOWER_AT = ((MAP_W - LOWER_W) // 2, FLIGHT_RECT[3] + 192)
+LOWER_AT = ((CENTRE_W - LOWER_W) // 2, FLIGHT_RECT[3] + 192)
 LOWER_RECT = (LOWER_AT[0], LOWER_AT[1], LOWER_AT[0] + LOWER_W, LOWER_AT[1] + LOWER_H)
 # The Lasta's top deck, below the lower floor with the same gap, centred across the map.
 DECK_W, DECK_H = 288 * SCALE, (112 + ship_art.DECK_DEPTH) * SCALE
-DECK_AT = ((MAP_W - DECK_W) // 2, LOWER_RECT[3] + 192)
+DECK_AT = ((CENTRE_W - DECK_W) // 2, LOWER_RECT[3] + 192)
 DECK_RECT = (DECK_AT[0], DECK_AT[1], DECK_AT[0] + DECK_W, DECK_AT[1] + DECK_H)
 # The boarding arena (the Lasta's top deck with the Snow Turtles' ship hooked alongside), below
 # the top deck with the same gap. boarding.arena() gives its art and floor plan at half size.
 BOARD_W, BOARD_H = boarding.ARENA_W * SCALE, boarding.ARENA_H * SCALE
-BOARD_AT = ((MAP_W - BOARD_W) // 2, DECK_RECT[3] + 192)
+BOARD_AT = ((CENTRE_W - BOARD_W) // 2, DECK_RECT[3] + 192)
 BOARD_RECT = (BOARD_AT[0], BOARD_AT[1], BOARD_AT[0] + BOARD_W, BOARD_AT[1] + BOARD_H)
+# The Kizaru ship's decks, main, upper and lower, stacked to the right of the rock and the
+# Lasta's floors rather than below them: actors are drawn in front of each other by a z index of
+# 100 + their y, and Godot's z index stops at 4096. Each deck starts on the 16-pixel grid, so one
+# walking cell is 8x8 pixels of the plan.
+KZ_AT = {}
+_kz_top = 0
+for _deck in kizaru.DECKS:
+    KZ_AT[_deck] = (CENTRE_W + 192, _kz_top)
+    _kz_top = (_kz_top + KZ_H + 192 + CELL - 1) // CELL * CELL
+KZ_RECT = {deck: (x, y, x + KZ_W, y + KZ_H) for deck, (x, y) in KZ_AT.items()}
+# A cell on the ship is open when this share of its plan pixels is floor: the doorways are about
+# one cell wide, too narrow for the five-point test the other areas use.
+KZ_OPEN_SHARE = 0.6
 MAP_H = BOARD_RECT[3] + 192
+assert _kz_top - 192 <= MAP_H
 W, H = MAP_W // CELL, MAP_H // CELL
 
 # Points outside, at half size.
@@ -191,11 +211,17 @@ def main():
     full = Image.new("RGBA", (MAP_W // SCALE, MAP_H // SCALE), ship_art.SPACE + (255,))
     fd = ImageDraw.Draw(full)
     # Stars over the rock and bar area keep the pattern they had before the control room
-    # was added below; the control room's band gets its own.
-    for top, height, count in ((0, (ROOM_RECT[3] + 192) // SCALE, 700), ((ROOM_RECT[3] + 192) // SCALE, (MAP_H - ROOM_RECT[3] - 192) // SCALE, 300)):
+    # was added below; the control room's band gets its own, and so do the Kizaru decks, so
+    # the stars above them stay where they were when the map grew wider.
+    old_w = CENTRE_W // SCALE
+    old_h = MAP_H // SCALE
+    for top, height, count in ((0, (ROOM_RECT[3] + 192) // SCALE, 700), ((ROOM_RECT[3] + 192) // SCALE, old_h - (ROOM_RECT[3] + 192) // SCALE, 300)):
         for i in range(count):
-            x, y = (i * 7919) % full.width, top + (i * 104729) % height
+            x, y = (i * 7919) % old_w, top + (i * 104729) % height
             fd.point((x, y), fill=(ship_art.STAR, ship_art.GLOW, (120, 110, 170))[i % 3])
+    for i in range(1200):  # beside the Kizaru ship's decks
+        x, y = old_w + (i * 7919) % (full.width - old_w), (i * 104729) % full.height
+        fd.point((x, y), fill=(ship_art.STAR, ship_art.GLOW, (120, 110, 170))[i % 3])
     full.alpha_composite(Image.open(ASSETS / "outside.png"), (0, 0))
     full.alpha_composite(Image.open(ASSETS / "room.png"), (ROOM_AT[0] // SCALE, ROOM_AT[1] // SCALE))
     flight_img, flight = ship_art.upper_floor(with_machine=False)
@@ -209,6 +235,13 @@ def main():
     board_img, board = boarding.arena()
     full.alpha_composite(board_img, (BOARD_AT[0] // SCALE, BOARD_AT[1] // SCALE))
     board_points = {f"board_{k}": v for k, v in board["points"].items()}
+    kz = {}
+    for deck_name in kizaru.DECKS:
+        art, kz_walk, kz_points = kizaru.deck(deck_name)
+        full.alpha_composite(art, (KZ_AT[deck_name][0] // SCALE, KZ_AT[deck_name][1] // SCALE))
+        # Which room each plan pixel is in, for the fog over rooms not yet seen (SmokvaWorld.KizaruFog).
+        kizaru.fog_ids(deck_name).save(ASSETS / f"kizaru_fog_{deck_name}.png")
+        kz[deck_name] = (kz_walk, kz_points)
     full.save(ASSETS / "ground.png")
 
     walk = [[False] * W for _ in range(H)]
@@ -220,7 +253,13 @@ def main():
     for row in range(H):
         for col in range(W):
             x, y = col * CELL + 8, row * CELL + 8
-            if y < OUT_H * SCALE:
+            if x >= KZ_RECT["main"][0]:
+                for deck_name, rect in KZ_RECT.items():
+                    if rect[0] <= x < rect[2] and rect[1] <= y < rect[3]:
+                        sx, sy = (x - 8 - rect[0]) // SCALE, (y - 8 - rect[1]) // SCALE
+                        box = kz[deck_name][0].crop((sx, sy, sx + CELL // SCALE, sy + CELL // SCALE))
+                        walk[row][col] = sum(box.getdata()) / 255 >= KZ_OPEN_SHARE * box.width * box.height
+            elif y < OUT_H * SCALE:
                 walk[row][col] = open_at(walk_out, x // SCALE, y // SCALE)
             elif ROOM_RECT[0] <= x < ROOM_RECT[2] and ROOM_RECT[1] <= y < ROOM_RECT[3]:
                 walk[row][col] = open_at(walk_in, (x - ROOM_AT[0]) // SCALE, (y - ROOM_AT[1]) // SCALE)
@@ -266,7 +305,7 @@ def main():
         start = ((origin[0] + start_point[0] * SCALE) // CELL, (origin[1] + start_point[1] * SCALE) // CELL)
         assert walk[start[1]][start[0]], f"{start_point} is blocked"
         reached = flood(start)
-        everything = {(c, r) for r in range(H) for c in range(W) if walk[r][c] and cells_filter(r)}
+        everything = {(c, r) for r in range(H) for c in range(CENTRE_W // CELL) if walk[r][c] and cells_filter(r)}
         # Pockets the walls and furniture cut off are closed, so no one walks into them.
         for col, row in everything - reached:
             walk[row][col] = False
@@ -284,6 +323,27 @@ def main():
     place(deck_points, DECK_AT, deck_cells)
     board_cells = region(lambda r: r * CELL >= BOARD_RECT[1], board["points"]["party_mc"], BOARD_AT)
     place(board_points, BOARD_AT, board_cells)
+    kz_cells = {}
+    for deck_name, (x0, y0, x1, y1) in KZ_RECT.items():
+        # The rooms of a deck join through stairs on other decks, so the flood starts from every point.
+        origin = KZ_AT[deck_name]
+        points = kz[deck_name][1]
+        reached = set()
+        for px, py in points.values():
+            start = ((origin[0] + px * SCALE) // CELL, (origin[1] + py * SCALE) // CELL)
+            near = min(((c, r) for r in range(y0 // CELL, y1 // CELL) for c in range(x0 // CELL, x1 // CELL) if walk[r][c]),
+                       key=lambda cell: (cell[0] - start[0]) ** 2 + (cell[1] - start[1]) ** 2)
+            if near not in reached:
+                reached |= flood(near)
+        for r in range(y0 // CELL, y1 // CELL):
+            for c in range(x0 // CELL, x1 // CELL):
+                if walk[r][c] and (c, r) not in reached:
+                    walk[r][c] = False
+        place({f"kz_{deck_name}_{k}": v for k, v in points.items()}, origin, reached)
+        kz_cells[deck_name] = reached
+    # Krešo's place at the wheel, not a place to stand.
+    wheel_x, wheel_y = kizaru.POINTS["main"]["bridge_wheel"]
+    marker("kz_kreso", KZ_AT["main"][0] + wheel_x * SCALE, KZ_AT["main"][1] + (wheel_y - 15) * SCALE)
     # Top-left corner of the animated drive sprite, not a place to stand.
     marker("flight_machine", FLIGHT_AT[0] + flight["machine"][0] * SCALE, FLIGHT_AT[1] + flight["machine"][1] * SCALE)
     door = next(m for m in markers if m["name"] == "bar_door")
@@ -296,6 +356,27 @@ def main():
                          ("deck_rect_origin", DECK_AT), ("deck_rect_end", DECK_RECT[2:]),
                          ("board_rect_origin", BOARD_AT), ("board_rect_end", BOARD_RECT[2:])):
         marker(name, x, y)
+    for deck_name, rect in KZ_RECT.items():
+        marker(f"kz_{deck_name}_rect_origin", rect[0], rect[1])
+        marker(f"kz_{deck_name}_rect_end", rect[2], rect[3])
+    bx0, by0, bx1, by1 = kizaru.BRIDGE
+    marker("kz_bridge_rect_origin", KZ_AT["main"][0] + bx0 * SCALE, KZ_AT["main"][1] + by0 * SCALE)
+    marker("kz_bridge_rect_end", KZ_AT["main"][0] + bx1 * SCALE, KZ_AT["main"][1] + by1 * SCALE)
+
+    # The two doors the world opens and shuts: their cells stay open in "Walls" and are blocked
+    # by a "Door ..." layer of collision tiles instead.
+    door_layers = []
+    for door_id, door in (("kz_shortcut", kizaru.SHORTCUT_DOOR), ("kz_bridge", kizaru.BRIDGE_DOOR)):
+        mask = kizaru.door_mask(door)
+        cells = [0] * (W * H)
+        origin = KZ_AT["main"]
+        for c, r in kz_cells["main"]:
+            sx, sy = (c * CELL - origin[0]) // SCALE, (r * CELL - origin[1]) // SCALE
+            if mask.crop((sx, sy, sx + CELL // SCALE, sy + CELL // SCALE)).getbbox() is not None:
+                cells[r * W + c] = 1
+        assert any(cells), f"{door_id} covers no open cell"
+        door_layers.append(dict(name="Door " + door_id, type="tilelayer", width=W, height=H, x=0, y=0, opacity=1,
+                                visible=True, data=cells))
 
     blockers = [0 if walk[y][x] else 1 for y in range(H) for x in range(W)]
     Image.new("RGBA", (16, 16)).save(ASSETS / "collision.png")
@@ -304,6 +385,8 @@ def main():
     layers = [dict(id=1, name="Background", type="objectgroup", objects=[backdrop], visible=True, opacity=1),
               dict(id=2, name="Walls", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=blockers),
               dict(id=3, name="Markers", type="objectgroup", objects=markers, visible=True, opacity=1)]
+    for i, layer in enumerate(door_layers):
+        layers.insert(2 + i, dict(id=4 + i, **layer))
     everything = [backdrop] + markers
     for i, item in enumerate(everything, 1):
         item["id"] = i
@@ -312,7 +395,7 @@ def main():
     objectset = dict(type="tileset", version="1.10", name="smokva_objects", tilewidth=MAP_W, tileheight=MAP_H,
                      tilecount=1, columns=0, tiles=tiles)
     world = dict(type="map", version="1.10", tiledversion="1.11.0", orientation="orthogonal", renderorder="right-down",
-                 infinite=False, width=W, height=H, tilewidth=16, tileheight=16, nextlayerid=4, nextobjectid=len(everything) + 1,
+                 infinite=False, width=W, height=H, tilewidth=16, tileheight=16, nextlayerid=4 + len(door_layers), nextobjectid=len(everything) + 1,
                  layers=layers, tilesets=[dict(firstgid=1, source="smokva_terrain.tsj"), dict(firstgid=100, source="smokva_objects.tsj")])
     for name, data in (("smokva.tmj", world), ("smokva_terrain.tsj", terrain), ("smokva_objects.tsj", objectset)):
         (MAPS / name).write_text(json.dumps(data, indent=2) + "\n")
@@ -323,6 +406,8 @@ def main():
     print("Lower floor rect:", LOWER_RECT)
     print("Top deck rect:", DECK_RECT)
     print("Boarding rect:", BOARD_RECT)
+    for deck_name, rect in KZ_RECT.items():
+        print(f"Kizaru {deck_name} rect:", rect, len(kz_cells[deck_name]), "cells")
     for m in markers:
         if m["name"] in ("arrival", "room_entry", "bar_door", "kreso") or m["name"].startswith(("flight_", "lower_", "deck_", "board_", "lasta")):
             print(m["name"], m["x"], m["y"])

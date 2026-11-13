@@ -53,7 +53,7 @@ const EARLY_ARMOR := "bronze_armor"
 const FIGHTERS := ["luster", "puffa", "ruff",
 	"scoot", "snoot", "burrow", "flaps",
 	"pumpoo", "sandro", "fidger", "carrotnose", "shelly",
-	"roko", "pyjama", "jumpsuit", "hacker", "phase_hacker",
+	"roko", "pyjama", "jumpsuit", "hacker", "phase_hacker", "zvonko", "mladen",
 	"donat_duel", "donat", "davor", "opto", "mc:iron_sword", "mc:iron_spear", "mc:service_bow",
 	"mc:bronze_sword:early", "mc:bronze_spear:early", "mc:bronze_bow:early"]
 const NAMES := {
@@ -61,6 +61,7 @@ const NAMES := {
 	"scoot": "Scoot", "snoot": "Snoot", "burrow": "Burrow", "flaps": "Flaps",
 	"pumpoo": "Pumpoo", "sandro": "Sandro", "fidger": "Fidger", "carrotnose": "Mr. CarrotNose", "shelly": "Shelly",
 	"roko": "Roko", "pyjama": "Pyjama Hacker", "jumpsuit": "Jumpsuit Hacker", "hacker": "Hacker", "phase_hacker": "Phase Hacker",
+	"zvonko": "Zvonko", "mladen": "Mladen",
 	"donat_duel": "Donat (duel)", "donat": "Donat", "davor": "Davor", "opto": "Opto", "mc": "MC",
 }
 ## Short names for the picker's cells.
@@ -70,6 +71,7 @@ const POWERS := {
 	"scoot": "hype ring", "snoot": "peck flurry", "burrow": "digs under", "flaps": "glide, eggs, glitch",
 	"pumpoo": "ice jet", "sandro": "mind control, disguise", "fidger": "spin", "carrotnose": "snowmen, snowballs", "shelly": "circle run",
 	"roko": "tar, phase jump", "pyjama": "strike", "jumpsuit": "strike", "hacker": "quick strike", "phase_hacker": "phase jump",
+	"zvonko": "club throws, bow", "mladen": "seal, rule book",
 	"donat_duel": "slash, glitch dash, evade", "donat": "slash, glitch", "davor": "sword, leap", "opto": "rings, shield, gold armor",
 }
 const GROUPS := {
@@ -77,9 +79,10 @@ const GROUPS := {
 	"kiwis": ["scoot", "snoot", "burrow", "flaps"],
 	"turtles": ["pumpoo", "sandro", "fidger", "carrotnose", "shelly"],
 	"squad": ["davor", "donat", "opto", "mc"],
+	"admins": ["zvonko", "mladen"],
 }
-const GROUP_ORDER := ["parrots", "kiwis", "turtles", "squad"]
-const GROUP_NAMES := {"parrots": "Purple Parrots", "kiwis": "Bordeu Kiwis", "turtles": "Snow Turtles", "squad": "The squad"}
+const GROUP_ORDER := ["parrots", "kiwis", "turtles", "squad", "admins"]
+const GROUP_NAMES := {"parrots": "Purple Parrots", "kiwis": "Bordeu Kiwis", "turtles": "Snow Turtles", "squad": "The squad", "admins": "Dvornik's Admins"}
 ## The picker's rows. Donat in his duel is in the squad's row, after the companions.
 const PICKER_ROWS := [
 	["SQUAD", ["mc", "donat", "davor", "opto", "donat_duel"]],
@@ -87,6 +90,7 @@ const PICKER_ROWS := [
 	["KIWIS", ["scoot", "snoot", "burrow", "flaps"]],
 	["TURTLES", ["pumpoo", "sandro", "fidger", "carrotnose", "shelly"]],
 	["OTHERS", ["roko", "pyjama", "jumpsuit", "hacker", "phase_hacker"]],
+	["ADMINS", ["zvonko", "mladen"]],
 ]
 ## Fighters of the party's side (Player and the companions).
 const PARTY := ["donat", "davor", "opto", "mc"]
@@ -180,6 +184,8 @@ static func picker_art(id: String) -> String:
 			return DAVOR_ART
 		"opto":
 			return OPTO_ART
+		"zvonko", "mladen":
+			return KizaruAdmin.ART % base_id(id)
 	return MC_PICKER_ART
 
 ## A short line for a picker slot: level, health and main powers.
@@ -217,6 +223,8 @@ static func _enemy_id(key: String) -> String:
 			return "void_hacker"
 		"jumpsuit":
 			return "hacker_trooper"
+		"zvonko", "mladen":
+			return "admin_" + key
 	return key
 
 ## Works out the MC's two loadouts and sets up the "now" one in GameState, in
@@ -342,6 +350,13 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			hacker.configure(key, HACKER_ART, at, sid)
 			hacker.relentless = true
 			node = hacker
+		"zvonko", "mladen":
+			# SmokvaWorld on the Kizaru's bridge: KizaruAdmin.create. Two Admins
+			# on one team are paired by pair_admins after the team is made.
+			var admin := KizaruAdmin.create(key, at, sid)
+			var teams := world.teams
+			admin.opposes = func(body: Node) -> bool: return teams.team_of(body) >= 0 and teams.team_of(body) != teams.team_of(admin)
+			node = admin
 		"donat_duel":
 			# SmokvaWorld.start_duel
 			var duel := SmokvaBrawler.new()

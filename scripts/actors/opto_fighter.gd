@@ -121,13 +121,13 @@ func new_powers() -> bool:
 	return practising or trained()
 
 func ring_ready() -> bool:
-	return ring_cooldown <= 0.0 and casting == "" and not down
+	return ring_cooldown <= 0.0 and casting == "" and not down and not KizaruSeal.stops(self)
 
 func small_ring_ready() -> bool:
-	return new_powers() and small_ring_cooldown <= 0.0 and casting == "" and not down
+	return new_powers() and small_ring_cooldown <= 0.0 and casting == "" and not down and not KizaruSeal.stops(self)
 
 func armor_ready() -> bool:
-	return new_powers() and armor_cooldown <= 0.0 and casting == "" and not down
+	return new_powers() and armor_cooldown <= 0.0 and casting == "" and not down and not KizaruSeal.stops(self)
 
 func shield_up() -> bool:
 	return is_instance_valid(moving_shield) and not moving_shield.is_queued_for_deletion()
@@ -136,7 +136,7 @@ func golden() -> bool:
 	return golden_left > 0.0
 
 func shield_ready() -> bool:
-	return shield_cooldown <= 0.0 and casting == "" and not down
+	return shield_cooldown <= 0.0 and casting == "" and not down and not KizaruSeal.stops(self)
 
 ## True when `body` stands inside one of Opto's shields.
 static func shielded(body: Node2D) -> bool:
@@ -153,6 +153,7 @@ func ring_attack() -> bool:
 		return false
 	ring_cooldown = RING_COOLDOWN
 	_cast_ring("ring", RING_RADIUS, RING_WARN_SECONDS)
+	KizaruSeal.power_used(self, "ring")
 	return true
 
 ## The Small Ring, after the training.
@@ -161,6 +162,7 @@ func small_ring_attack() -> bool:
 		return false
 	small_ring_cooldown = SMALL_RING_COOLDOWN
 	_cast_ring("small_ring", SMALL_RING_RADIUS, SMALL_RING_WARN_SECONDS)
+	KizaruSeal.power_used(self, "small_ring")
 	return true
 
 ## X in his body after the training: the Large Ring.
@@ -205,6 +207,7 @@ func raise_shield() -> bool:
 	_cast_fx.position = global_position
 	get_parent().add_child(_cast_fx)
 	bubble.create_tween().tween_property(bubble, "scale", Vector2.ONE, SHIELD_WARN_SECONDS)
+	KizaruSeal.power_used(self, "shield")
 	return true
 
 ## His armor turns gold for GOLDEN_ARMOR_SECONDS. Ends a shield that is up.
@@ -229,6 +232,7 @@ func golden_armor() -> bool:
 	_glow.add_child(halo)
 	add_child(_glow)
 	halo.create_tween().set_loops().tween_property(halo, "modulate:a", 0.45, 0.35).from(1.0)
+	KizaruSeal.power_used(self, "golden_armor")
 	return true
 
 func end_golden_armor() -> void:

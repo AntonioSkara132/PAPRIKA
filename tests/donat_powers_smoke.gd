@@ -178,6 +178,8 @@ func _fighter_checks() -> void:
 
 	# His AI reads attacks: it evades a hit it sees coming, just before it lands.
 	donat._ai_pause = 1000.0
+	# Evading itself is checked with every attack read; the 50% roll is checked after.
+	donat.read_chance = 1.0
 	var threat_spot := _open_line(80.0)
 	donat.global_position = threat_spot[0]
 	donat.glitch_meter = meter_max
@@ -231,6 +233,23 @@ func _fighter_checks() -> void:
 		evaded_arrow = evaded_arrow or donat.evading()
 	_check(evaded_arrow and donat.health == donat.max_health, "he evades an arrow on course at him")
 	donat.cancel_glitch()
+	# With a read chance of 0 he sees no attack coming: the same arrow is not evaded.
+	donat.read_chance = 0.0
+	donat._read_hold = 0.0
+	donat.glitch_meter = meter_max
+	donat.health = donat.max_health
+	var unseen := Projectile.new()
+	world.actors_root.add_child(unseen)
+	unseen.configure(donat.global_position + threat_spot[1] * 60.0 + Vector2(0, -4), -threat_spot[1], 10, 165.0, 100.0, false)
+	var evaded_unseen := false
+	for i in 40:
+		await get_tree().physics_frame
+		evaded_unseen = evaded_unseen or donat.evading()
+	_check(not evaded_unseen, "an attack he does not read is not evaded")
+	if is_instance_valid(unseen):
+		unseen.queue_free()
+	donat.read_chance = donat.AI_READ_CHANCE
+	donat.health = donat.max_health
 	# He keeps enough meter for an evade before he spends it on a combo near enemies.
 	var near := _make_dummy(threat_spot[0] + threat_spot[1] * 20.0)
 	donat._ai_pause = 0.0

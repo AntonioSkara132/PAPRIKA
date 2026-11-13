@@ -1,0 +1,318 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Opto on Skamp</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@500&display=swap">
+<style>
+/* Layout: one narrow book column; an autumn title band with the game's own sprites; sections numbered because the chapter runs in order. */
+:root {
+  --bg: #f1ece4; --page: #f8f4ee; --fg: #2a1d17; --muted: #75645a;
+  --rust: #a52a00; --amber: #c96200; --leaf: #315d44; --rule: #dccfc0;
+  --display: "Alegreya SC", "Iowan Old Style", Georgia, serif;
+  --body: "Alegreya", "Iowan Old Style", Georgia, serif;
+  --label: "Alegreya Sans", "Gill Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15121f; --page: #1c1730; --fg: #ece3d6; --muted: #a99db0;
+  --rust: #ef7a3c; --amber: #e99217; --leaf: #7fb08f; --rule: #3a3150; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15121f; --page: #1c1730; --fg: #ece3d6; --muted: #a99db0;
+  --rust: #ef7a3c; --amber: #e99217; --leaf: #7fb08f; --rule: #3a3150; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 1.2rem; line-height: 1.62;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 0 4rem; }
+.book { max-width: 38rem; margin: 0 auto; }
+header { padding-block: 3.5rem 2rem; text-align: center; display: grid; gap: .6rem; justify-items: center; }
+.eyebrow { font-family: var(--label); font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: var(--amber); }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(3rem, 12vw, 5rem); line-height: 1; margin: 0; color: var(--rust); letter-spacing: .02em; text-wrap: balance; }
+.sub { font-style: italic; color: var(--muted); margin: 0; }
+.cast { display: flex; gap: 1.5rem; align-items: flex-end; justify-content: center; margin-top: 1rem; }
+.cast figure { margin: 0; display: grid; gap: .3rem; justify-items: center; }
+.cast img { image-rendering: pixelated; width: 72px; height: auto; }
+.cast figcaption { font-family: var(--label); font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+nav { border-block: 1px solid var(--rule); padding-block: 1rem; margin-bottom: 2.5rem; }
+nav ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; justify-content: center; counter-reset: p; }
+nav li { counter-increment: p; font-family: var(--label); font-size: .85rem; }
+nav li::before { content: counter(p) " "; color: var(--amber); }
+nav a { color: var(--fg); text-decoration: none; }
+nav a:hover, nav a:focus-visible { color: var(--rust); text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+article { background: var(--page); padding: clamp(1.5rem, 5vw, 3.5rem); border-radius: 2px; }
+h2 { font-family: var(--display); font-weight: 500; font-size: 1.6rem; color: var(--rust); margin: 3rem 0 1.4rem; text-align: center; text-wrap: balance; display: grid; gap: .1rem; scroll-margin-top: 1rem; }
+h2:first-child { margin-top: 0; }
+.num { font-family: var(--label); font-size: .8rem; letter-spacing: .2em; color: var(--amber); }
+p { margin: 0; text-indent: 1.4em; hyphens: auto; }
+h2 + p, .break + p { text-indent: 0; }
+h2 + p::first-letter { font-family: var(--display); font-size: 3.4em; float: left; line-height: .85; padding: .08em .1em 0 0; color: var(--leaf); }
+.break { display: flex; justify-content: center; gap: .9rem; margin: 1.8rem 0; }
+.break span { width: 7px; height: 7px; background: var(--amber); transform: rotate(45deg); border-radius: 0 50% 0 50%; }
+.break span:nth-child(2) { background: var(--rust); }
+.break span:nth-child(3) { background: var(--leaf); }
+footer { text-align: center; margin-top: 2.5rem; font-family: var(--label); font-size: .8rem; color: var(--muted); letter-spacing: .06em; }
+@media (max-width: 480px) { body { font-size: 1.08rem; } }
+</style>
+</head><body><div class="book">
+<header>
+  <div class="eyebrow">Paprika · Chapter on Skamp</div>
+  <h1>Skamp</h1>
+  <p class="sub">Told by Opto, the boy at the langoustine stall</p>
+  <div class="cast">
+    <figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACQCAYAAAD3Cm4hAAADEElEQVR4nO3dP2iTQRiA8ShOIlI6mCJFSgYHKZJZEKRUBycHyWoQF0UFUZxEgjg5iYouHSp0dOjkoCIFwcmhhEwOJUOH1kGcHBzUxUnulJP3fPLn+Y2fn5fThyPHNV/aaEiSJE2jPfQEfnf2eOtH6vrL/lZyrrn7D88eSI6/stEfqX/zXnoC084AMAPADAAzAAzbEeR2L5TcLqs2VwDMADADwAwAMwCs+jv/qO12StXeHbkCYAaAGQBmAJgBYJ4F/eJZ0JQyAMwAMAPADADbR71wf/dg8vr7x+eqvu6Ja+tVxy/lCoAZAGYAmAFgBoBhu6Aod4ezyev3Fj7/55n8G1cAzAAwA8AMADMAbOx3QeOy28lxBcAMADMAzAAwA8AMADMAzAAwA8AMADMArPongueb7eSnoO9fXkjef+fZsOJsym3vbvqM2CQzAMwAMAPADAALe4fvPngU8szX1dZW8vqTrVbE8GFWb18P+b9zBcAMADMAzAAwA8BG7nNBud3Oqa9vk9c39i/VnE51rgCYAWAGgBkAZgBY2C5o8WjZWc3gY/rMJye324k6OyqdfxRXAMwAMAPADAAzACxsF9T59qHo/kEj/YR7qaizo9L53yq6O88VADMAzAAwA8AMAAvbBc0tvin7C8NO1EsnlZ4dNb7P1JvMH7gCYAaAGQBmAJgBYGG7oJ3BctRQVZWeHS0da1ecjSsAZwCYAWAGgBkAFrYLOtLpJZ+Zyj0pv3zzYtRLh8g9ob92I/2bPqK4AmAGgBkAZgCYAWDY9wWdP30oZPwXrz8lr0eN/3Dtld8XNMkMADMAzAAwA8CqPymf/9bBMyHfL1R7/NpcATADwAwAMwDMALDqZ0FPe5fGYjeSc6W34lnQJDMAzAAwA8AMAMN+IjZGuqmL27ubzyMGdwXADAAzAMwAMAPAwnZB8832hcwfraYuzp2cKRp/592XovsDx++WjFO6O3IFwAwAMwDMADADwMI+F5R7959vtlejXmOUeBY0IQwAMwDMADADwPyJ2F/4O+UnnAFgBoAZAGYA2E9+eoNeX+JEnQAAAABJRU5ErkJggg==" alt="Opto's game sprite"><figcaption>Opto</figcaption></figure>
+    <figure><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAACQCAYAAAD3Cm4hAAAC5klEQVR4nO3dMWgTURyA8VScOoiD0FJCEcFMEjK2i3QoIpkcSnEQHMwsCA5CO1ZxEBRx7CI4lNBZRETc6hjEyUlKEAoO0kEcBLuX94an/+eXS77feB73rn48/JO7xlZLkiRpFs3RN3Bae6H3p+b1x0ejifqZz9A3MOsMADMAzAAwA8DOUgvnpp3XD69XXbe/1UquS01H7gCYAWAGgBkAZgAY9rnI/vBVchrpHH+uuu6Xc1eSxzc2bzkFzSIDwAwAMwDMADADwAwAMwDMADADwAwAMwDMADADwAwAMwDMADDsiVjuvaD9gzfJ8zdW0+8L5c6ff/8seby/lT7f94JmlAFgBoAZAGYAGPZ2dM7vcfq9oOxb05lp57iznlkhPQVd6y4np7K3nw6rTkfuAJgBYAaAGQBmANjETUE5+ammzNXLvzJ/Mh9y/VLuAJgBYAaAGQBmAFj1p0C1v/+nttpPytwBMAPADAAzAMwAsLB/4e9uP2n0tFPq+c79kL87dwDMADADwAwAMwDMADADwAwAMwDMADADwMLeC/o2Piw6f6m9HLV0o7kDYAaAGQBmAJgBYI15O3rSfNx7kHwCuHLzcdGTMncAzAAwA8AMADMALGwK8rOdv+MOgBkAZgCYAWAGgIVNQYOL34vO3/16IWrpEKX3/zNoXXcAzAAwA8AMADMALGwK6g7ST4Jyvym/93QtaukQ/Xsfksdf3Okkjy92L4Ws6w6AGQBmAJgBYAaAYe8F7Q5HIdd5d/AjeXx99Xzy+GCzV3T+jUdDvy9omhkAZgCYAWAGgFWfgvLfOrgW8v1CpdePmr6iuANgBoAZAGYAmAFgjf8dsfZC7zZ9D//CHQAzAMwAMAPADACrPgU1fUrJ3f/4aPQy4vruAJgBYAaAGQBmAFjYFNT0aadU1HTkDoAZAGYAmAFgBoD9j/9NdSqnIz8LmhIGgBkAZgCYAWDVp6CcpkxHUdNOjjsAZgCYAWAGgBkAdgIdcG2bF9Ou9AAAAABJRU5ErkJggg==" alt="Dalibor's game sprite"><figcaption>Dalibor</figcaption></figure>
+  </div>
+</header>
+<nav aria-label="Parts of the chapter"><ol><li><a href="#part-1">The Boy at the Langoustine Stall</a></li><li><a href="#part-2">The Plate</a></li><li><a href="#part-3">Inside</a></li><li><a href="#part-4">The Kiwis</a></li><li><a href="#part-5">The Roof</a></li><li><a href="#part-6">The Man in the Cream Suit</a></li><li><a href="#part-7">Dinner</a></li></ol></nav>
+<article>
+<h2 id="part-1"><span class="num">1</span>The Boy at the Langoustine Stall</h2>
+<p>The langoustines had gone deep this year, and so Opto had gone deep after them, and so he had been awake since an hour that did not deserve a name.</p>
+<p>He sat on an upturned crate behind his stall under the nettle tree and counted what was left. Two had gone to the sweeper's grandson, who had stood in front of the crate and looked at them until it became embarrassing for both of them. One had been dropped, rinsed and sold anyway, which he was not proud of. The sun was already over the chapel gable.</p>
+<p>The nettle tree's leaves had gone red, and every few minutes one came down onto the ice. He picked them off. Across the square the stall keeper was arranging figs in rows of six, and at the far end of the fish market Mare had her grill going. The smell of langoustines over vine cuttings came down the lane and sat on the square all day, which Opto considered unfair competition, since Mare's were cooked and his were not.</p>
+<p>"Figs," the stall keeper said to nobody. "Dried or fresh. Fresh ones are gone by tomorrow."</p>
+<p>"So are the dried ones, if you keep asking," Opto said.</p>
+<p>"That's my line."</p>
+<p>"You say it every day. I'm helping."</p>
+<p>He split a langoustine for a customer who wanted only the tails, and the knife slipped. It was a stupid slip, the kind his father would have made a face at, and the blade came down across the side of his thumb.</p>
+<p>It skidded. It went off his thumb the way a knife goes off a shell, with a small dry click, and he sat there holding it and looking at his hand. There was no cut. There was not even a white line.</p>
+<p>Lucky, he thought. Or the knife was blunter than he'd believed, which was worse news, because he had sharpened it last night. He tried the edge on a tail. It went through clean.</p>
+<p>He decided not to think about it.</p>
+<p>He wrapped the tails for the customer in a sheet of old paper from the pile under the counter. This sheet had a navy and gold seal at the top and a drawing of a young man with red hair underneath, scowling, as if he had been drawn while hungry. WANTED, it said. The hacker who helped him. Reward: 8,000 gold.</p>
+<p>The customer took it without looking. Opto watched the red-haired face walk off across the square, folded round three tails, and felt a little sorry for it.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>The ship had come down on the meadow in the morning. The bell ringer had told him so on his way past, with some satisfaction.</p>
+<p>"Your ship came down on the meadow," he'd said, as if Opto had ordered it. "The goats will be upset for a week."</p>
+<p>So when three strangers came up the lane from the west in the middle of the day, Opto knew roughly who they were. There was a fourth, he learned later: the pilot, a woman who stayed with the ship and did not trust goats.</p>
+<p>The first was an old man with a grey beard down to his chest, a sword at his hip and a bow on his back. The second was a young man with a sword, about Opto's age or a little older, and he said nothing at all. He looked at the square, the tree, the chapel, the lanes going up between the houses, and the old man looked at him, and Opto noticed that. When the young man stopped, the other two stopped.</p>
+<p>The third had red hair.</p>
+<p>Opto looked at the red hair, and then at the pile of paper under his counter, and then back at the red hair. The poster had got the scowl exactly right.</p>
+<p>There were no flags in Skamp. The Republic bought fish, the Confederation bought fish, and nobody on the square asked which. Opto had grown up on that. And the red-haired man was looking at the langoustines the way the sweeper's grandson had, with his whole body, and Opto had never in his life been afraid of anyone who looked that hungry.</p>
+<p>"Langoustines!" he called. "This morning's, from deep water. Wait, you came off that ship on the meadow, didn't you?"</p>
+<p>The old man admitted it with a nod.</p>
+<p>"You look like you haven't eaten since the last planet. Here, take one. No, take two. The old one's starving."</p>
+<p>"The old one thanks you," the old man said, and took two, and ate the first one shell and all in a way Opto had only seen done by seagulls.</p>
+<p>The red-haired one ate his in three bites and looked at the crate again.</p>
+<p>Opto looked at the crate too. There were not many left, and he had promised the rest to Mare for her grill, and Mare was not a woman you un-promised things to.</p>
+<p>"These are sold," he said, "so I can't feed you properly here. Come home with me! My father cooks better than I sell."</p>
+<p>He said it before he had thought about it, which was how he said most things.</p>
+<p>"Top of the stair lane, up the outside stairs to the kitchen. I'll run ahead and tell him."</p>
+<p>"Free food," said the red-haired one. "I'm starting to like this planet."</p>
+<p>The young man with the sword looked at Opto for a moment, and nodded, and that was apparently the decision.</p>
+<p>Opto gave Mare her langoustines, took her complaints about the count, and ran.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>The stair lane went up from the square between houses so tall and narrow they looked as if they had been squeezed out of the hill. There were a hundred and twelve steps, or a hundred and fourteen, depending on how tired you were. Leaves lay on every one of them; the sweeper swept them in the mornings and the wind swept them back in the afternoons.</p>
+<p>His house was the last at the top: a cellar door on the lane, the outside stairs going up the wall to the kitchen, two bedrooms above that, and the roof terrace with the vine. Firewood was stacked under the stairs, and by the cellar door lay the pumpkins nobody wanted to carry, because Opto had carried them.</p>
+<p>His father was at the stove.</p>
+<p>Dalibor was bald on top and grey at the sides, with a short grey beard and small round glasses that slid down his nose when he cooked. He wore the blue-grey smock he always wore, with the patch on the left elbow that Opto had sewn on badly when he was twelve. A netting needle stuck out of the smock's pocket. His pipe sat on the windowsill, unlit.</p>
+<p>"Guests," Opto said, out of breath.</p>
+<p>"How many?"</p>
+<p>"Some."</p>
+<p>His father looked at him over the glasses.</p>
+<p>"Three," Opto said. "And one stays with the ship. Four, then, but the fourth isn't coming. And one of them is very hungry. And one is old. And one doesn't talk."</p>
+<p>"Opto."</p>
+<p>"They came off the ship on the meadow. They looked like they hadn't eaten since the last planet."</p>
+<p>"You said that to them, didn't you."</p>
+<p>"It was true."</p>
+<p>His father sighed the long sigh, the one that meant yes, and took down more plates.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="part-2"><span class="num">2</span>The Plate</h2>
+<p>By the time the strangers came up the outside stairs the kitchen smelled of garlic and grilled langoustines, and Dalibor had a plate in each hand.</p>
+<p>"Opto, you said guests, not a whole crew," he said, turning from the stove. "Sit, sit. There's enough."</p>
+<p>The red-haired one sat at once. The young man with the sword sat in the corner, where he could see the door. The old man did not sit. He stopped in the doorway and stared at Opto's father.</p>
+<p>Opto noticed it the way you notice the sea going quiet. Nothing had happened yet. Everything was about to.</p>
+<p>"...Dalibor?" the old man said. "From the government hall on Blockovia?"</p>
+<p>His father froze. Opto saw it happen. He saw his father's hands stop, and he saw the left hand open, slowly, as if it belonged to someone else, and the plate went out of it and down onto the tiles and broke into four pieces, one of which spun under the table and touched Opto's boot.</p>
+<p>"Dad?"</p>
+<p>"Nobody has called me that in a long time," his father said.</p>
+<p>He did not pick up the plate. He set the other plate down on the table very carefully, the way you set something down when you don't trust your hands any more, and he took his glasses off and put them back on.</p>
+<p>"Yes. I was an official of the Old Republic. Papers, stamps, long meetings. When it fell, I came here, and I have been hiding here ever since. Fish don't ask questions."</p>
+<p>The old man came in at last and sat down. "I saw you there, twice, maybe three times, always behind a pile of papers. You won't remember me."</p>
+<p>"I remember the beard," his father said. "It was shorter."</p>
+<p>Opto had a picture of his father's life before Skamp, never a detailed one; his father had never let it be. A town called Bordeu. A shop with nets hanging from the ceiling. A boat that had gone down, a partner who had cheated him, the long trip here with a small boy asleep on a coil of rope.</p>
+<p>"A Republic official?" he said. "You told me you sold nets in Bordeu!"</p>
+<p>"I did sell nets in Bordeu," his father said. "For a week. The rest is a long story, Opto, and not one for tonight."</p>
+<p>"Can the long story wait until after the langoustines?" said the red-haired one.</p>
+<p>Nobody answered him, but nobody stopped him either, and he took one.</p>
+<p>Opto looked at his father, and his father looked at the broken plate, and small things began to come back to Opto, one at a time.</p>
+<p>His father never went down to the square on days when ships came in.</p>
+<p>His father had once crossed the whole lane to avoid a trader in a navy coat with gold buttons, and when Opto asked why, said the man owed him money. Opto had believed it. He had been nine.</p>
+<p>Papers, stamps, long meetings. Opto tried to imagine his father in a hall behind a pile of papers, and found that he could. That was the worst part. His father wrote the shopping list in a hand so neat that Mare had once asked if he'd had it printed.</p>
+<p>He turned the yellow cord on his wrist round once, without meaning to. He'd had it as long as he could remember. When it frayed, his father tied a new one exactly like it, with the same knot, and never said why it had to be yellow. Opto had never asked. He wondered now what else he had never asked.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>The old man's belt crackled.</p>
+<p>It was a radio, a small one, and a woman's voice came out of it, sharp and quick.</p>
+<p>"Davor? Get everyone back to the Lasta. A ship is coming in towards the planet, fast."</p>
+<p>So the old man was Davor, and the ship on the meadow was the Lasta.</p>
+<p>"Round, brown, a long beak on the front, and a kiwi-fruit badge on the hull."</p>
+<p>"The Bordeu Kiwis," Davor said. "Krešo was right."</p>
+<p>Bordeu, Opto thought. Of all the words.</p>
+<p>"Here?" said his father. "There's nothing here worth stealing but fish."</p>
+<p>"Kiwis steal the fish," said the red-haired one, whose name Opto would learn was Donat. He said it with his mouth full. "Then the nets. Then the boat the nets were in."</p>
+<p>"We'll meet them up there before they can land," Davor said. "But the village has to know."</p>
+<p>The village found out a moment later. The chapel bell began to ring, not the slow ring for a boat coming in but fast, over and over, and all down the lanes doors slammed and shutters banged.</p>
+<p>He was on his feet before he knew it.</p>
+<p>"I can help! I know every lane and every roof in Skamp!"</p>
+<p>It was true. He had been on every roof in Skamp, mostly without permission. He had laid half the planks between the roofs on the upper street himself, the summer old Nedo's ladder broke.</p>
+<p>"No," said his father. "You stay inside."</p>
+<p>"Your father's right, son," Davor said, already standing. "Hackers aren't fishermen with sticks. Stay in and bar the door."</p>
+<p>"But I..."</p>
+<p>"Opto."</p>
+<p>His father had said his name that way perhaps three times in twenty-one years, twice of them on the lighthouse.</p>
+<p>"...Fine," he said. "I'll stay in."</p>
+<p>He sat down hard and stared at the broken plate. One of its pieces still lay against his boot. The pattern on it was a blue fish, swimming nowhere.</p>
+<p>"To the Lasta," said Davor. "Run!"</p>
+<p>They ran. The young man with the sword went first, and the others followed him down the outside stairs, and their boots went away down the stair lane faster than anyone had ever gone down it.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="part-3"><span class="num">3</span>Inside</h2>
+<p>His father barred the kitchen door. Then he stood with his hand on the bar for a while, as if checking it would stay.</p>
+<p>"Go upstairs," he said. "Away from the windows. I'm going down to see to the cellar door."</p>
+<p>"Dad."</p>
+<p>"Not now."</p>
+<p>"You sold nets in Bordeu for a <em>week</em>?"</p>
+<p>His father looked at him, and for a moment Opto thought he would laugh. His mouth moved as if it might. Then it didn't.</p>
+<p>"Upstairs, Opto. Please."</p>
+<p>He had never said please about it before. Opto went upstairs.</p>
+<p>He sat on his bed and looked at the wall for as long as he could stand it, which was not long.</p>
+<p>The hatch in his ceiling opened onto the roof terrace, and the roof terrace, he reasoned, was the top of the house. If he put his head and shoulders through the hatch and rested his elbows on the tiles, the important parts of him would still be inside, and he would have kept his word in every way his father could reasonably object to.</p>
+<p>He put his head through the hatch.</p>
+<p>Below him the village went down the hill in red and rust, every tree turned, the cypresses and the olives standing dark green among them like people who had not been told about autumn. The square was empty. Mare's grill smoked on alone.</p>
+<p>On the meadow in the west, the Lasta lifted off.</p>
+<p>She went up fast, much faster than Opto had thought a ship could, and the goats scattered, and then she was a dot, and then she was gone above the clouds.</p>
+<p>He waited. The bell had stopped. He could hear his own breath and the waves on the breakwater.</p>
+<p>Then there was light above the clouds. Small flashes, green, then white, then green again. Something burst up there, yellow, like an egg dropped on a hot stone, and Opto didn't know what it was and couldn't stop looking at it. The flashes went across the sky and back. Once something round and brown, with a long beak, turned in a gap in the cloud, and a smaller, sharper shape cut across beneath it with the green flashes chasing it.</p>
+<p>He found he was gripping the edge of the hatch so hard his fingers hurt.</p>
+<p>Then something came down out of the clouds trailing smoke.</p>
+<p>It was the round one. It spun as it fell, the beak going round and round, smoke pouring from its back, and for a terrible moment Opto thought it would come down on the village. It went over the upper street so low he heard it, a choking grinding cough, and it came down hard on the headland in the east, beak first. The ground shook. The tiles under his elbows shook.</p>
+<p>A moment later the Lasta came down out of the clouds too, and set herself down on the meadow a good deal more gently.</p>
+<p>The round ship sat on the headland with its beak bent and its hull dented and smoke still going up from the back. Every shutter in Skamp was closed.</p>
+<p>And then the ramp of the round ship came down, and people came out of it.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="part-4"><span class="num">4</span>The Kiwis</h2>
+<p>From the terrace he could see most of the upper street, under its row of tall houses, and the square below it.</p>
+<p>They were not birds, which he had half expected from the name. They were people, dressed in a way that suggested they had all lost a bet. One wore a long coat made entirely of brown feathers and a wide maroon hat with a feather on it as long as Opto's arm, and he carried a cane with a gold knob. One wore a bathrobe and slippers and a nightcap with a green pom-pom, and dragged a club behind him. One wore a lime-green jacket so big that it came down to his knees, and sunglasses the size of saucers, and he had a whistle on a chain. The last had long blond hair and a sparkly jacket and carried a spear, and he was singing.</p>
+<p>Opto could hear him from the terrace. He was singing a song about himself. At the end of the upper street they stopped to argue. The one in the bathrobe put his hands over his ears. The one in the lime jacket blew his whistle, apparently in support of everyone.</p>
+<p>Then they split up, and Davor and the others came up from the square to meet them.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>The singer came along the upper street towards Donat.</p>
+<p>Opto watched with his chin on the tiles. The singer, Snoot, as Opto learned that evening, kept singing as he came, and on every beat of the song he stabbed with the spear: eight quick strikes, one on each note, <em>peck peck peck peck</em>, a whole cone of them in front of him. Donat wasn't there for any of them. Donat was beside him, or behind him, or somewhere else entirely, and wherever he had just been there were pale cyan copies of him fading in the air, three or four at a time, as if the street couldn't keep up with him.</p>
+<p>Donat's blade went across the singer's sparkly jacket, and across it again, and four times in quick order, each cut harder than the last, and the singer stopped in the middle of a line and looked down at his jacket. Then he threw a small bag of something at Donat's feet and ran back along the street towards the headland, holding his spear over his head.</p>
+<p>Donat weighed the bag in his hand and put it in his pocket.</p>
+<p>Opto laughed out loud, alone on the terrace, and then put his hand over his mouth in case his father heard.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>On the square, Davor stood under the nettle tree and waited, and there was no one there to wait for.</p>
+<p>Opto looked for the one in the bathrobe and couldn't find him. Then he saw the paving stones of the square bulge.</p>
+<p>A mound of dirt was moving across the square, under the stones, lifting them and putting them down again in a line, the way a mole goes under a garden. It went under Opto's empty stall. It came towards Davor, and the ground under the old man's boots cracked in a red ring, and Davor wasn't standing on it any more.</p>
+<p>Davor went up as if the ground had thrown him, higher than the stall roofs, higher than the bottom branches of the tree, and the man in the bathrobe burst up out of the paving club first, in a shower of dirt and stones, onto the place where Davor had been, and hit nothing.</p>
+<p>Davor came down behind him.</p>
+<p>The man in the bathrobe went under twice more, and twice more Davor was somewhere else when he came up. The third time Davor's sword came down flat across his back as he climbed out of the hole, and he lay in the dirt for a moment, then got up, brushed off his nightcap, said something that Opto was fairly sure was "It's <em>morning</em>," though it wasn't, and stamped off towards the headland. The square looked as if a giant had planted potatoes in it.</p>
+<p>Opto was grinning. He had not meant to be.</p>
+<p>Then he looked up at the roofs of the upper street.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>The young man with the sword was on the rooftops, alone, against two of them.</p>
+<p>The one in the feather coat opened it like a pair of wings. Opto heard him across all that distance, because he was the sort of man whose voice was built to carry across distance: "Watch this, sugar."</p>
+<p>And he went up.</p>
+<p>Kiwis can't fly. Everybody knows that. His grandmother had shown him one in a book when he was small: a round brown bird with a long beak and no wings to speak of. And here was a man in a coat of kiwi feathers gliding over the roofs of Skamp, slowly, smugly, with only his shadow left on the tiles, and lobbing eggs.</p>
+<p>The eggs were painted gold. They went up in high arcs, and wherever they were going to land a red circle showed on the tiles first, and where they landed they burst into yolk, thick and yellow, and anyone standing in it moved as if he were wading.</p>
+<p>The young man was standing in it. He swung at the shadow, and the sword went through air. The one in the lime jacket stood on the next roof and blew his whistle, and a green ring showed round him, round the feather coat too when it came down, and inside that ring the feather coat moved faster than any man should. The cane came round. The young man took it on the arm and went down on one knee in the yolk.</p>
+<p>Down on the upper street Donat was running, but the ladder at the east end of the row was on the far side of the street from him, and Davor was still on the square, pulling his boot out of a hole.</p>
+<p>The cane came round again.</p>
+<p>Opto did not decide anything. Afterwards he could never find the place where he decided. He was at the hatch, and then he was down the ladder into his bedroom, and then he was down the stairs into the kitchen, and the kitchen was empty, and he could hear his father below in the cellar, dragging something heavy against the lane door. The boat hook hung on its pegs beside the outside door, where it always hung. He lifted the bar off the door. He took the boat hook.</p>
+<p>"Opto?" his father called from below. Then, much louder: "<em>Opto!</em>"</p>
+<p>He was already on the outside stairs.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="part-5"><span class="num">5</span>The Roof</h2>
+<p>He knew the way, which was the only thing he knew at all: through the gap between the Juričić house and the wall where nobody was supposed to fit, down two flights, along the upper street with the leaves sliding under his boots, up the stairs at the west end of the row, onto the planks.</p>
+<p>Every board on that row had his nails in it.</p>
+<p>He came running across the planks with the boat hook in both hands, and he had no plan, and he shouted the first thing in his head.</p>
+<p>"Get off my roof!"</p>
+<p>The feather coat turned. He had gold rings on every finger and a kiwi-fruit badge on his coat, a slice of green with black seeds in it. He looked at Opto, and at the boat hook, and he smiled with real affection, the way you smile at a puppy that has decided to fight a cart.</p>
+<p>"Your roof? Sugar, tonight every roof is my roof."</p>
+<p>He lifted the cane.</p>
+<p>The young man was still on one knee in the yolk. The cane was going to come down on his head, and Opto was too far away to stop it with the boat hook, he was two steps too far, and he threw himself the last of the way with his hands out, and something came out of him.</p>
+<p>It was light. It was yellow. It came out of his hands and his chest and from somewhere behind his eyes, and it was warm, and it closed over the two of them in a bubble, Opto and the young man on his knee, a thin round wall of light like the inside of a lamp. The cane came down on it and bounced off. The feather coat looked at his cane. He looked at Opto.</p>
+<p>Opto looked at his own hands.</p>
+<p>The light did not stop. It was in him and it wanted out, the way a held breath wants out, and he could no more have kept it in than he could have kept that breath, and it burst out of him in a ring.</p>
+<p>The ring went across the roofs. It caught the feather coat in the chest and threw him backwards off his feet, coat flapping, hat spinning away, and it caught the one in the lime jacket on the next roof and threw him too, so that he went rolling across the tiles and fetched up against a chimney with his sunglasses crooked.</p>
+<p>Tiles slid somewhere and fell into a yard.</p>
+<p>The one in the lime jacket pushed his sunglasses back up his nose.</p>
+<p>"...Whoa," he said. "Not cool. Kind of cool."</p>
+<p>"I don't know what that was!" Opto said. His voice came out high and wrong. "I don't know!"</p>
+<p>From down in the street, Davor's voice came up, very loud, the voice of a man who had shouted orders across fields.</p>
+<p>"Opto! Whatever that is, keep doing it. Stay close to the kid, son."</p>
+<p>Stay close to the kid. Opto looked down. The young man had got off his knee. He looked at Opto, said nothing, and nodded once. Then he turned to face the feather coat, who was getting up, and he lifted his sword.</p>
+<p>Opto stayed close.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>He could not afterwards remember the rest of it in order. He remembered the boat hook catching the lime jacket's sleeve, and the jacket coming half off, because it was so much too big, and its owner shouting "Hey! That's <em>vintage</em>!" He remembered the young man's sword striking the whistle's chain and the sunglasses flying off with it, and the green ring going out like a lamp. He remembered the light coming again once, not as big, when the cane caught the young man across the back. He had not called it. It came.</p>
+<p>Then the feather coat was down on the planks, his hat gone, his cane rolling away down the slope of a roof and over the edge, and he raised one ringed hand.</p>
+<p>"Sugar, we're leaving!"</p>
+<p>He got up and found his hat. The smile was still there, but thinner.</p>
+<p>"Julius will hear about this," he said. "Julius hears about everything."</p>
+<p>He spread his coat and glided off the roofs towards the headland, slowly, with dignity, and only a little lopsided. Down there the others were already scrambling up the ramp of the round ship, the lime jacket in only one sleeve. The ship coughed twice. It lifted off the headland on what sounded like its last breath of engine, wobbling, smoke pouring from its back, and went away over the sea until Opto couldn't see it.</p>
+<p>The sun was going down. He had not noticed it going.</p>
+<p>"Julius," said Davor in the street below. "Huh."</p>
+<p>"They'll be back," said Donat.</p>
+<p>Opto sat down on the planks, because his legs had stopped working, and looked at his hands. The knuckles were scraped from the boat hook. There was nothing on them, no light, no mark, nothing at all.</p>
+<p>He thought of the knife that morning, skidding off his thumb like off a shell, and wished he hadn't.</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="part-6"><span class="num">6</span>The Man in the Cream Suit</h2>
+<p>They walked back to the square together in the dusk. The shutters were beginning to open. Faces looked out of every window, and Opto knew every face, and every face was looking at him.</p>
+<p>The square was full of holes, and his stall had fallen into one of them.</p>
+<p>Beside the nettle tree the air flickered.</p>
+<p>Bands of colour stacked up in the air, one on another, cyan and magenta, flat and bright like cloth cut into strips, and a man stepped out of them as if out of a doorway.</p>
+<p>He wore a double-breasted cream suit, a bottle-green shirt, a wine-red tie, a magenta handkerchief in his top pocket and a wide cream hat with a green band. He was about forty, with dark hair combed back under the hat and a neat moustache, and a few glitch dots went on fizzing round his shoes for a while after he had stepped out,</p>
+<p>"Good evening," he said. "Don't get up. Well, you're already up."</p>
+<p>Nobody spoke. Opto held the boat hook. He didn't know what else to do with it.</p>
+<p>"The Kiwis," the man said. "Don't apologise. They were cheap, and you get what you pay for. I paid for Flaps, mostly for the coat."</p>
+<p>"Cream suit, the hat, and he walks out of thin air," said Donat, low. "That's Julius. The Hacker Lord."</p>
+<p>"Just Julius, among friends. The titles are for posters." He smiled. "Speaking of posters."</p>
+<p>He took a leather purse out of his jacket and tossed it underhand to Donat, who caught it before he had thought about it. Donat's face said his hand had betrayed him.</p>
+<p>"Eight thousand for you, on the Republic's paper. Insulting. Here's a little something so you don't feel cheap."</p>
+<p>Opto thought of the poster wrapped round three tails, walking off across the square that morning. He had thought eight thousand was more money than Skamp had.</p>
+<p>Donat opened the purse and looked in. "...There's two hundred in here."</p>
+<p>"I said a little something. Keep it. I bribe people for fun; it's cheaper than a hobby." Julius turned his attention to Davor, and the smile didn't change, but something behind it did. "Now the real offer. Work for me, and those posters quietly go away. All three. The Republic owes me favours, and it hates that."</p>
+<p>All three, Opto thought. The young man was standing very still, with his hand near his sword.</p>
+<p>"No," said Davor. "Not for posters, and not for purses. We don't work for you, Julius."</p>
+<p>"Of course not. Not tonight. The offer stays open. I'm a patient man, and a rich one."</p>
+<p>Then his eyes went past Davor, and found Opto.</p>
+<p>It was not a long look. Opto had watched buyers look at langoustines that way all his life, deciding if they were fresh and what they would fetch.</p>
+<p>"And the boy with the light," Julius said. "Interesting."</p>
+<p>Davor stepped in front of Opto. He did it without hurrying.</p>
+<p>Julius only smiled and tipped his hat.</p>
+<p>"Enjoy your dinner."</p>
+<p>The bands stacked up round him again, cyan and magenta, and he was gone. A few dots fizzed on the paving for a moment, where he had stood, and then there was nothing there but a red leaf.</p>
+<p>"Back to the kitchen," said Davor. "Dalibor owes us dinner, and an explanation."</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<h2 id="part-7"><span class="num">7</span>Dinner</h2>
+<p>His father was standing at the top of the outside stairs when they came up the lane.</p>
+<p>Opto had been more afraid of this than of the Kiwis. All the way up the steps he had looked for something to say, and found only <em>I'm sorry</em> and <em>I don't know what it was</em>, both true and neither any use.</p>
+<p>His father didn't say anything. He came down three steps and put his arms round Opto and held him, hard, with the boat hook squashed between them, and Opto could feel that he was shaking.</p>
+<p>"Inside," his father said into his hair. "All of you. Sit down. I owe you dinner, and the truth."</p>
+<div class="break" aria-hidden="true"><span></span><span></span><span></span></div>
+<p>There were fresh plates on the table, and the broken one had been swept into a corner, all four pieces together, as if his father had not been able to throw them out yet. Dalibor cooked and would not let anyone help. He grilled what fish was left in the house, and fried bread in oil with garlic, and put out a bowl of figs the stall keeper must have left on the stairs, and opened a bottle of wine Opto had not known they owned.</p>
+<p>He waited until everyone had eaten. Donat ate a great deal. Opto ate nothing and moved it round his plate, and his father let him.</p>
+<p>Then his father took his glasses off and put them on the table, and Opto knew it was going to be bad, because his father never took his glasses off except to sleep.</p>
+<p>"Opto," he said. "That light. It isn't something you learned. It runs in a family, and it isn't mine."</p>
+<p>Opto stared at him. "What do you mean, it isn't yours?"</p>
+<p>Without the glasses his father's eyes looked smaller, and very tired.</p>
+<p>"You are Kristof's son," he said. "Kristof, one of the leaders of the Old Republic. When it fell he put you in my arms and told me to hide you where nobody would ever look."</p>
+<p>Davor put his fork down. He didn't pick it up again. He said nothing for a long time.</p>
+<p>"Kristof's boy," he said at last. "I should have seen it."</p>
+<p>Opto heard the name and it meant nothing to him. It should have meant something, and it was like being handed a key to a house he had never seen. He tried to picture a man putting a baby in his father's arms, and the only arms he could see were his father's. His father's, with the patched elbow.</p>
+<p>"All these years I kept you away from all of it," his father said. "And tonight the whole village saw you light up the square."</p>
+<p>It was the roofs, Opto thought, not the square. He did not say it. Half the village had probably watched from the square anyway.</p>
+<p>"Fishermen talk," his father went on. "Traders listen. The Kiwis will tell Julius, and Julius sells to anyone. People will come for you, Opto. Worse people than Kiwis."</p>
+<p>He was holding the edge of the table. Opto saw the knuckles. He thought of the navy coat with gold buttons, and the week of selling nets in Bordeu. Twenty-one years of not going down to the square when ships came in. And every year, a new yellow cord, with the same knot.</p>
+<p>His father turned to Davor.</p>
+<p>"Take him with you," he said. "You're the only ones who can keep him alive now."</p>
+<p>The kitchen was very quiet. Somewhere down the hill somebody was already trying to put the paving back.</p>
+<p>Opto heard himself speak before he knew he was going to.</p>
+<p>"Dad... you're still my dad."</p>
+<p>His father looked at him, and put out his hand, and touched the yellow cord on Opto's wrist, the way he did when he was checking if it needed retying.</p>
+<p>"I know," he said. "That's why I'm asking."</p>
+<p>Davor looked at the young man with the sword, and the young man nodded, and that was apparently the decision. Davor turned back to the table.</p>
+<p>"We'll take him. He's one of us now."</p>
+<p>"Five of us," said Donat. "The Lasta's going to need a bigger table."</p>
+<p>Opto looked down at his hands. They had nets in them every morning and langoustines every noon. Tonight they had had light in them, and he didn't know where it had come from, only now whose it was, and the name still didn't feel like anything.</p>
+<p>Kristof's son. He said it in his head. It didn't sound like him yet.</p>
+<p>He looked at the four pieces of plate in the corner, the blue fish swimming nowhere, and then at his father, who was putting his glasses back on with hands that would not quite keep still.</p>
+<p>"I'll pack my things," Opto said. "Dad, will you walk us to the Lasta?"</p>
+</article>
+<footer>6,053 words · draft, written from the game's Skamp scenes</footer>
+</div>
+</body></html>

@@ -100,6 +100,11 @@ const BRINE_MAX_HEALTH_BONUS := 52
 const BRINE_DAMAGE_SCALE := 1.5
 ## One flag per learned level of Glitching: "glitch_level_1", "glitch_level_2", ...
 const GLITCH_FLAG_PREFIX := "glitch_level_"
+## One flag per glitch move learned on its own: "glitch_move_repeat", ...
+const GLITCH_MOVE_PREFIX := "glitch_move_"
+const SKAMP_THANKS_FLAG := "skamp_thanks_health"
+## Donat's Repeat drill on the flight from Skamp (SmokvaWorld.drill_flag("repeat")).
+const REPEAT_DRILL_FLAG := "skamp_flight_repeat_done"
 ## Set when the MC finishes Davor's drills on the Lasta.
 const DAVOR_DRILLS_FLAG := "davor_drills_done"
 ## Tvrdium armor sends this share of every melee hit back to the attacker.
@@ -132,7 +137,7 @@ const BRUDET_TEAM_IDS := {
 const SQUAD_ORDERS := ["follow", "hold", "attack"]
 const RECOVERY_SECONDS := 30.0
 const BASIC_ARROW := "basic_arrow"
-const ARROWS := [BASIC_ARROW, "bronze_arrow", "iron_arrow"]
+const ARROWS := [BASIC_ARROW, "bronze_arrow", "iron_arrow", "fire_arrow"]
 
 var max_health: int = GameData.STARTING_MAX_HEALTH
 var health: int = GameData.STARTING_MAX_HEALTH
@@ -465,12 +470,18 @@ func select_arrows(item_id: String) -> bool:
 	equipment_changed.emit()
 	return true
 
+## The kind of arrow the last fire_arrow_damage() call used up (BASIC_ARROW
+## when none was paid for), so the shot can burst if it was a Fire Bolt.
+var last_fired_arrow := BASIC_ARROW
+
 func fire_arrow_damage() -> int:
 	if selected_arrows != BASIC_ARROW and int(inventory.get(selected_arrows, 0)) > 0:
 		var item_id := selected_arrows
 		if remove_item(item_id):
+			last_fired_arrow = item_id
 			return int(GameData.item(item_id).get("damage", 4))
 	selected_arrows = BASIC_ARROW
+	last_fired_arrow = BASIC_ARROW
 	return 4
 
 func free_item_count(item_id: String) -> int:
@@ -1089,12 +1100,70 @@ func learn_glitch(level: int) -> bool:
 	military_changed.emit()
 	return true
 
-## True if a learned level of Glitching gives `move` ("evade", "combo", ...).
+## True if a learned level of Glitching gives `move` ("evade", "combo", ...),
+## or the move was learned on its own (learn_glitch_move).
 func knows_glitch_move(move: String) -> bool:
+	if defeated_persistent_enemies.has(GLITCH_MOVE_PREFIX + move):
+		return true
 	for n in range(1, glitch_level() + 1):
 		if (GameData.GLITCH_LEVELS[n].get("moves", []) as Array).has(move):
 			return true
 	return false
+
+## Learns one move of a Glitching level on its own: Glitching II comes in two
+## parts (Repeat from Donat, Phase Strike in the Dvornik duel). Once every move
+## of a level is known, that level is learned too. Returns false if the move
+## was already known.
+func learn_glitch_move(move: String) -> bool:
+	if knows_glitch_move(move):
+		return false
+	defeated_persistent_enemies.append(GLITCH_MOVE_PREFIX + move)
+	for n in range(1, GameData.GLITCH_LEVELS.size()):
+		var moves: Array = GameData.GLITCH_LEVELS[n].get("moves", [])
+		if moves.is_empty() or glitch_level() >= n or glitch_level() < n - 1:
+			continue
+		if moves.all(func(m: String) -> bool: return defeated_persistent_enemies.has(GLITCH_MOVE_PREFIX + m)):
+			learn_glitch(n)
+	military_changed.emit()
+	return true
+
+## The glitch moves the MC knows with their keys, for the inventory, such as
+## "C Evade  X Combo  Z Repeat  G Phase Strike"; "" if none.
+func glitch_moves_text() -> String:
+	var parts := []
+	for pair: Array in [["evade", "C Evade"], ["combo", "X Combo"], ["repeat", "Z Repeat"], ["phase_strike", "G Phase Strike"]]:
+		if knows_glitch_move(String(pair[0])):
+			parts.append(pair[1])
+	return "  ".join(parts)
+
+## Dalibor's thanks when Opto joins the party on Skamp: more max health and full
+## health, once (SKAMP_THANKS_FLAG).
+func give_skamp_thanks() -> bool:
+	if defeated_persistent_enemies.has(SKAMP_THANKS_FLAG):
+		return false
+	defeated_persistent_enemies.append(SKAMP_THANKS_FLAG)
+	# While the player is in a companion's body the MC's own health is shown
+	# doubled (player_body_doubled), so the gain is doubled with it.
+	max_health += GameData.SKAMP_THANKS_HEALTH * (2 if player_body_doubled() else 1)
+	restore_health()
+	military_changed.emit()
+	return true
+
+## Saves from before Glitching II. Donat's Repeat drill comes after Davor's
+## drills on the flight from Skamp and before the Snow Turtles. A save still
+## before the Turtles simply gets the drill from Donat. A save past them
+## (they hooked the Lasta) has the drill counted as done and Repeat taught on
+## load, since the flight never comes back to that point. Past Opto joining
+## without Dalibor's thanks, the +20 max health is given once.
+func _catch_up_old_save() -> void:
+	if defeated_persistent_enemies.has("skamp_opto_joined") and not defeated_persistent_enemies.has(SKAMP_THANKS_FLAG):
+		defeated_persistent_enemies.append(SKAMP_THANKS_FLAG)
+		max_health += GameData.SKAMP_THANKS_HEALTH
+		health = mini(max_health, health + GameData.SKAMP_THANKS_HEALTH)
+	var past_turtles := defeated_persistent_enemies.has("skamp_flight_turtles_hooked") or defeated_persistent_enemies.has("skamp_flight_turtles_done")
+	if past_turtles and not defeated_persistent_enemies.has(REPEAT_DRILL_FLAG):
+		defeated_persistent_enemies.append(REPEAT_DRILL_FLAG)
+		learn_glitch_move("repeat")
 
 func davor_drills_done() -> bool:
 	return defeated_persistent_enemies.has(DAVOR_DRILLS_FLAG)
@@ -1728,6 +1797,7 @@ func load_game() -> bool:
 	# flight, with the training done, and meets them there.
 	if defeated_persistent_enemies.has("skamp_flight_done") and not defeated_persistent_enemies.has("skamp_flight_turtles_done"):
 		defeated_persistent_enemies.erase("skamp_flight_done")
+	_catch_up_old_save()
 	camp_unlocked = bool(data["camp_unlocked"]) if int(data["schema"]) >= CAMP_UNLOCK_SAVE_SCHEMA else (hacker_defeated() or active_jobs.has(CAMP_JOB) or completed_unique_jobs.has(CAMP_JOB))
 	play_seconds = maxf(0.0, float(data.get("play_seconds", 0.0)))
 	fishing_ready_at = float(data.get("fishing_ready_at", 0.0))

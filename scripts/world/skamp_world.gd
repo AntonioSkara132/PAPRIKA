@@ -233,7 +233,7 @@ const EVENING_LIGHT := Color(0.64, 0.62, 0.82)
 const KIWI_BATTLE_LINES := {
 	"start": [["Flaps", "(On the radio.) Sugar! You flew all the way up here to say hello? That's so sweet."],
 		["Davor", "Turn a side to them, kid. The nose has no guns."],
-		["Veki", "Q left, E right. And keep out of that green ring when it lights up."]],
+		["Veki", "Q left, E right. And When a red circle shows up, get out of it. That's where their egg comes down."]],
 	"side_open": [["Veki", "They're off our {side}. Fire!"]],
 	"hit": [["Donat", "They're shooting kiwi-coloured bolts at us. I hate everything about this."]],
 	"low": [["Veki", "She can't take much more of this!"]],
@@ -1483,10 +1483,14 @@ func evening_scene() -> void:
 		_line("Davor", "We'll take him. He's one of us now."),
 		_line("Donat", "Five of us. The Lasta's going to need a bigger table."),
 		_line("Opto", "I'll pack my things. Dad, will you walk us to the Lasta?"),
+		_line("Dalibor", "(To you.) You stood in front of my son on that square. In the Republic I signed a great many thank-you letters. None of them meant it. This one does."),
+		_line("", "He fills your plate a third time and does not let you refuse. You feel sturdier for it."),
 	], func() -> void:
 		if party != null and party_opto != null:
 			party.set_playable(party_opto, true)
 		GameState.notify("Opto has joined the party. 4 puts you in his body: Space for his ring, Shift for his shield.")
+		if GameState.give_skamp_thanks():
+			GameState.notify("Dalibor's thanks: +%d max health." % GameData.SKAMP_THANKS_HEALTH)
 		_sync_story())
 
 ## Opto says goodbye to Dalibor by the Lasta, and Veki flies the party to Smokva.

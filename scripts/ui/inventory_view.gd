@@ -153,6 +153,9 @@ func _build_loadout() -> void:
 		_preview.remove_child(child)
 		child.queue_free()
 	_summary.text = "HP %d/%d   GOLD %d" % [GameState.health, GameState.max_health, GameState.gold]
+	var glitch := GameState.glitch_moves_text()
+	if not glitch.is_empty():
+		_summary.text += "   " + glitch
 	var backing := ColorRect.new()
 	backing.size = _preview.size
 	backing.color = Color("292538")
@@ -221,7 +224,10 @@ func _build_detail() -> void:
 		"weapon": info = "Damage %d · Reach %d · Recovery %.2fs" % [4 if bool(definition.get("ranged", false)) else GameData.weapon_damage(definition), int(definition.get("reach", 24)), float(definition.get("cooldown", 0.5))]
 		"armor": info = "Armor %d" % int(definition.get("protection", 0))
 		"food": info = "Restores %d health" % int(definition.get("heal", 0))
-		"ammo": info = "%d damage with any bow · %d left" % [int(definition.get("damage", 0)), owned]
+		"ammo":
+			info = "%d damage with any bow · %d left" % [int(definition.get("damage", 0)), owned]
+			if definition.has("blast_damage"):
+				info = "%d damage, bursts for %d around · %d left" % [int(definition.get("damage", 0)), int(definition["blast_damage"]), owned]
 		"potion": info = "+%d extra health; food does not refill it" % GameData.LIFE_POTION_HEALTH
 		"key": info = "Story item · cannot be discarded"
 	if bool(definition.get("ranged", false)):

@@ -20,6 +20,10 @@ extends Node
 ## RaidSoldier AI, the player's body with _drive_body. Everyone in "follow"
 ## walks after the body the player is in.
 
+## Every companion is down while the player cannot go back to their own body
+## (player_playable off).
+signal everyone_down
+
 const ORDERS := ["follow", "hold", "attack"]
 const SELECT_ACTIONS := ["party_player", "party_first", "party_second", "party_third"]
 ## How far the player's body looks for someone to fight on "attack".
@@ -38,6 +42,10 @@ var controlled := 0
 var leave_holding := false
 ## When on, the player stays in a companion's body when he goes down.
 var keep_control_when_down := false
+## When off, the player cannot go back to their own body (key 1), as while the
+## MC is in the brig during the fight on the Kizaru ship's bridge; a companion
+## the player is in who goes down passes the player to the next one standing.
+var player_playable := true
 ## The order for the player's body while the player is in a companion's.
 var player_order := "follow"
 var player_hold := Vector2.ZERO
@@ -80,6 +88,8 @@ func playable(companion: RaidSoldier) -> bool:
 ## or who is not playable, cannot be taken over.
 func select(index: int) -> bool:
 	if index < 0 or index > companions.size():
+		return false
+	if index == 0 and not player_playable:
 		return false
 	var companion := _companion(index)
 	if index > 0 and companion != null and not playable(companion):
@@ -247,6 +257,14 @@ func move_all(to: Vector2) -> void:
 ## A companion the player is in goes down: the player goes back to their own
 ## body (see keep_control_when_down).
 func _on_downed(companion: RaidSoldier) -> void:
+	if not player_playable:
+		if _companion(controlled) == companion:
+			for i in companions.size():
+				if is_instance_valid(companions[i]) and not companions[i].down and playable(companions[i]) and select(i + 1):
+					break
+		if companions.all(func(c: RaidSoldier) -> bool: return not is_instance_valid(c) or c.down):
+			everyone_down.emit()
+		return
 	if _companion(controlled) == companion and not keep_control_when_down:
 		select(0)
 

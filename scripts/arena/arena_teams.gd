@@ -35,8 +35,8 @@ extends Node
 ## walls plus the other team's layer, so shots never hit teammates.
 ##
 ## Helpers made during a fight are put on their maker's team as they enter the
-## tree (SceneTree.node_added): Ruff's decoy through `original`, Flaps' eggs and
-## the Turtles' snowballs through `thrower`, and everything else (snowmen, yolk,
+## tree (SceneTree.node_added): Ruff's decoy through `original`, Flaps' eggs,
+## the Turtles' snowballs and Zvonko's clubs through `thrower`, and everything else (snowmen, yolk,
 ## projectiles, Opto's shields) through the slot that was running when it was added.
 ##
 ## Party against party: the companions only ever pick an Enemy as a target, so
@@ -158,6 +158,9 @@ func is_beaten(node: Node) -> bool:
 		return kiwi.health <= 0 or kiwi.fleeing or kiwi.gone
 	if node is SnowTurtle:
 		return (node as SnowTurtle).sitting or (node as SnowTurtle).health <= 0
+	if node is KizaruAdmin:
+		# An Admin at 0 health sits down instead of dying.
+		return (node as KizaruAdmin).sitting or (node as KizaruAdmin).health <= 0
 	if node is Enemy:
 		var enemy := node as Enemy
 		# Donat in the duel never drops below 1 health (SmokvaBrawler._die).
@@ -335,6 +338,8 @@ func _on_node_added(node: Node) -> void:
 		maker = (node as SkampKiwi.EggDrop).thrower
 	elif node is SnowTurtle.Snowball:
 		maker = (node as SnowTurtle.Snowball).thrower
+	elif node is KizaruAdmin.Club:
+		maker = (node as KizaruAdmin.Club).thrower
 	elif node is OptoFighter.OptoShield and is_instance_valid((node as OptoFighter.OptoShield).follow):
 		maker = (node as OptoFighter.OptoShield).follow
 	if maker != null:
@@ -352,9 +357,9 @@ func _on_node_added(node: Node) -> void:
 		# step_shields runs the bubble from now on.
 		node.process_mode = Node.PROCESS_MODE_DISABLED
 		shields.append(node as Node2D)
-	# Eggs and snowballs read "party_target" in their own physics step, so they
-	# move in their team's hacker slot.
-	if node is SkampKiwi.EggDrop or node is SnowTurtle.Snowball:
+	# Eggs, snowballs and Zvonko's clubs read "party_target" in their own
+	# physics step, so they move in their team's hacker slot.
+	if node is SkampKiwi.EggDrop or node is SnowTurtle.Snowball or node is KizaruAdmin.Club:
 		node.process_physics_priority = slot_base(team, HOSTILE) + 5
 
 # ---------- Opto's shields ----------

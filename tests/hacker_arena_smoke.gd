@@ -3,12 +3,14 @@ extends Node
 ## The hacker arena (scenes/hacker_arena.tscn): every fighter spawns on the
 ## deck; fighters on opposite teams damage each other, hacker against companion,
 ## hacker against hacker and companion against companion; teammates never
-## damage each other, with all 22 fighters (one MC) on one team using their
+## damage each other, with all 24 fighters (one MC) on one team using their
 ## powers on one opponent, and in two-fighter sides made of story enemies; a
 ## one-on-one fight ends with a winner or a draw at the time limit; a mixed two
 ## on two and the group fights end; a short tournament runs to a champion,
 ## with a bye and a replayed draw; a small pairs tournament runs to a champion
-## pair, and no story pair hurts itself; and the batch mode writes its report.
+## pair, and no story pair hurts itself; Dvornik's Admins pair up only on one
+## team, fight the other team on either side, count as beaten once they sit
+## down, and their fights end; and the batch mode writes its report.
 ## Run with an isolated save folder:
 ##   d=$(mktemp -d -p /dev/shm); XDG_DATA_HOME=$d timeout 900 godot --headless --path . tests/hacker_arena_smoke.tscn; rm -rf "$d"
 
@@ -43,13 +45,14 @@ func _run() -> void:
 	await _check_pair_ends()
 	await _check_party_against_party()
 	await _check_group_fights_end()
+	await _check_admins()
 	await _check_tournament(data_home)
 	await _check_story_pairs()
 	await _check_pairs_tournament(data_home)
 	_check_batch_report(data_home)
 	_finish()
 
-## All 22 fighters (the MC once, with the spear) on team 0 against one frozen hacker with a huge health pool:
+## All 24 fighters (the MC once, with the spear) on team 0 against one frozen hacker with a huge health pool:
 ## everyone spawns on the deck, they hurt the hacker, and after 30 seconds of
 ## powers, rings, eggs, jets and snowballs around him none of them has lost
 ## any health. Mr. CarrotNose's snowmen normally cost him health; that cost is
@@ -281,6 +284,95 @@ func _check_group_fights_end() -> void:
 		_check(float(result["seconds"]) <= arena.GROUP_LIMIT + 0.1, "%s against %s ends by the time limit" % [result["a"], result["b"]])
 		_check(world.teams.fighters.is_empty() and world.player == world.stand_in, "the deck is cleared after %s against %s" % [result["a"], result["b"]])
 
+## Dvornik's Admins (KizaruAdmin) in the arena:
+## - both on one team are partners with no Krešo; on opposite teams, or with
+##   another teammate, each is alone;
+## - Mladen's rule book (which he uses only with Zvonko standing) reacts to an
+##   opponent's power, not to a teammate's;
+## - an Admin made to sit down counts as beaten and the fight ends at once;
+## - the Admins together against Donat and Davor, and Mladen next to Donat
+##   (the party's side) against two Parrots, fight to a result, Mladen's seals
+##   land on the other team, and a side that lost has its Admins sitting.
+func _check_admins() -> void:
+	arena.start_fight(["zvonko", "mladen"], ["luster"], 1, 1000.0)
+	var admins := _admins()
+	var zvonko: KizaruAdmin = admins.get("zvonko")
+	var mladen: KizaruAdmin = admins.get("mladen")
+	_check(zvonko != null and mladen != null, "both Admins spawn")
+	if zvonko != null and mladen != null:
+		_check(zvonko.partner == mladen and mladen.partner == zvonko and not zvonko.alone(), "two Admins on one team are partners")
+		_check(not zvonko.kreso_point.is_finite() and zvonko.kreso == null, "with no Krešo on the deck")
+		_check(world.teams.team_of(zvonko) == 1 and world.teams.team_of(mladen) == 1, "and fight for the team they were put on")
+	var thrown := 0
+	for i in 480:
+		await get_tree().physics_frame
+		if is_instance_valid(zvonko) and zvonko.clubs_in_hand < 2:
+			thrown += 1
+	_check(is_instance_valid(zvonko) and zvonko.kreso_hits == 0 and thrown > 0, "Zvonko throws with no Krešo on the deck and never bonks him (score %d, Krešo hits %d)" % [zvonko.score if is_instance_valid(zvonko) else -1, zvonko.kreso_hits if is_instance_valid(zvonko) else -1])
+	arena.clear_fight()
+	await get_tree().physics_frame
+	arena.start_fight(["zvonko"], ["mladen"], 0, 1000.0)
+	admins = _admins()
+	_check(admins.size() == 2 and (admins["zvonko"] as KizaruAdmin).alone() and (admins["mladen"] as KizaruAdmin).alone(), "Admins on opposite teams each fight alone")
+	arena.clear_fight()
+	await get_tree().physics_frame
+	arena.start_fight(["zvonko", "mladen", "donat"], ["opto"], 0, 1000.0)
+	mladen = _admins().get("mladen")
+	var donat: Node2D
+	var opto: Node2D
+	for entry in world.teams.fighters:
+		if entry["id"] == "donat":
+			donat = entry["node"]
+		elif entry["id"] == "opto":
+			opto = entry["node"]
+	await get_tree().physics_frame
+	donat.global_position = mladen.global_position + Vector2(20, 0)
+	KizaruSeal.power_used(donat, "evade")
+	_check(mladen.reads == 0 and not mladen.is_open(), "Mladen does not look up his teammate's power")
+	opto.global_position = mladen.global_position + Vector2(40, 0)
+	KizaruSeal.power_used(opto, "ring")
+	_check(mladen.reads == 1 and mladen.power() == "read", "Mladen looks up an opponent's power")
+	arena.clear_fight()
+	await get_tree().physics_frame
+	arena.start_fight(["zvonko"], ["davor"], 0, 1000.0)
+	zvonko = _admins().get("zvonko")
+	await get_tree().physics_frame
+	zvonko.health = 1
+	zvonko.take_damage(500, zvonko.global_position + Vector2(10, 0))
+	var sat: Dictionary = await arena.fight_finished
+	_check(zvonko.sitting and world.teams.is_beaten(zvonko), "a sitting Admin counts as beaten")
+	_check(sat["winner"] == "b" and float(sat["seconds"]) < 1.0, "and the fight ends at once (%s after %.2f s)" % [sat["winner"], sat["seconds"]])
+	arena.clear_fight()
+	await get_tree().physics_frame
+	for setup in [[["zvonko", "mladen"], ["donat", "davor"]], [["mladen", "donat"], ["luster", "puffa"]]]:
+		arena.start_fight(setup[0], setup[1], 0, arena.PAIR_LIMIT)
+		admins = _admins()
+		var seals := {}
+		var watch := func() -> void:
+			for body in get_tree().get_nodes_in_group("kizaru_seal"):
+				seals[body.get_parent().get_instance_id()] = world.teams.team_of(body.get_parent())
+		get_tree().physics_frame.connect(watch)
+		var result: Dictionary = await arena.fight_finished
+		get_tree().physics_frame.disconnect(watch)
+		var label := "%s against %s" % [ArenaRoster.display_name(result["a"]), ArenaRoster.display_name(result["b"])]
+		_check(String(result["winner"]) in ["a", "b", "draw"] and float(result["seconds"]) <= arena.PAIR_LIMIT + 0.1, "%s ends (%s after %.1f s)" % [label, result["winner"], result["seconds"]])
+		var mladen_now: KizaruAdmin = admins.get("mladen")
+		var sealed_teams: Array = seals.values()
+		_check(not sealed_teams.is_empty() and not sealed_teams.has(0), "%s: Mladen seals only the other team (%d bodies sealed, %d seals)" % [label, sealed_teams.size(), mladen_now.seals_landed if is_instance_valid(mladen_now) else -1])
+		if result["winner"] == "b":
+			for admin: KizaruAdmin in admins.values():
+				_check(admin.sitting, "%s: the losing side's %s sits" % [label, admin.kind()])
+		print("ADMINS: %s -> %s after %.1f s, health a %.2f b %.2f" % [label, result["winner"], result["seconds"], result["a_health"], result["b_health"]])
+		arena.clear_fight()
+		await get_tree().physics_frame
+
+func _admins() -> Dictionary:
+	var out := {}
+	for entry in world.teams.fighters:
+		if entry["node"] is KizaruAdmin:
+			out[(entry["node"] as KizaruAdmin).kind()] = entry["node"]
+	return out
+
 ## A three-entrant tournament (a four-place bracket), best of 1 with a 3 s game
 ## limit: seed 1 goes through his bye without a game, games still going at 3 s
 ## are drawn and played again, a match with more than three draws goes to the
@@ -343,7 +435,7 @@ func _check_batch_report(data_home: String) -> void:
 	for file in ["arena_pairings.csv", "arena_rankings.csv", "arena_fights.csv"]:
 		var text := FileAccess.get_file_as_string(directory.path_join(file))
 		_check(text.count("\n") >= 2, "the batch writes %s" % file)
-	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 7, "the batch fights all six group pairings")
+	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 11, "the batch fights all ten group pairings")
 
 func _health(node: Node) -> int:
 	if node is Player:

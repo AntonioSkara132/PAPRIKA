@@ -2,7 +2,7 @@
   "type": "tileset",
   "version": "1.10",
   "name": "smokva_objects",
-  "tilewidth": 960,
+  "tilewidth": 2752,
   "tileheight": 3516,
   "tilecount": 1,
   "columns": 0,
@@ -10,7 +10,7 @@
     {
       "id": 0,
       "image": "../assets/art/smokva/ground.png",
-      "imagewidth": 480,
+      "imagewidth": 1376,
       "imageheight": 1758
     }
   ]

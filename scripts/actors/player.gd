@@ -4,9 +4,13 @@ extends CharacterBody2D
 signal prompt_changed(text: String)
 signal position_changed(position: Vector2)
 signal respawned
-## Emitted with "evade" or "combo" when that glitch move starts (not when it is
-## refused). The Lasta training drills listen to it.
+## Emitted with "evade", "combo", "repeat" or "phase_strike" when that glitch
+## move starts (not when it is refused). The Lasta training drills listen to it.
 signal glitch_move_used(move: String)
+## Emitted when the copy left by Repeat strikes: `target` is what its blow (or
+## its arrow) hit, or null for a swing at nothing; `from` is where the copy
+## stands.
+signal repeat_struck(target: Node2D, from: Vector2)
 
 const SPEED := 90.0
 const INTERACTION_DISTANCE := 31.0
@@ -46,6 +50,18 @@ var _combo_strikes_left := 0
 var _combo_index := 0
 var _combo_wait := 0.0
 var _glitch_short_notice := 0.0
+## Glitching II. The last attack, which Repeat can copy while
+## _repeat_window_left runs: where it was made, the way the MC faced, and what
+## it was (GlitchEcho.strike reads it).
+var _last_blow := {}
+var _repeat_window_left := 0.0
+## Seconds left in which the next blow is a Phase Strike, and the cyan blade
+## shown meanwhile.
+var _phase_left := 0.0
+var _phase_blade: Line2D
+## A Lasta drill sets this to "repeat" while it teaches Repeat, so Z works
+## before the move is learned.
+var glitch_practice := ""
 
 func configure(texture_path: String, spawn_position: Vector2, bounds: Rect2) -> void:
 	global_position = spawn_position
@@ -126,6 +142,14 @@ func _physics_process(delta: float) -> void:
 		_evade_left -= delta
 		if _evade_left <= 0.0:
 			_end_evade()
+	_repeat_window_left = maxf(0.0, _repeat_window_left - delta)
+	if _phase_left > 0.0:
+		_phase_left -= delta
+		if _phase_left <= 0.0:
+			_end_phase_strike()
+		elif _phase_blade != null:
+			_phase_blade.visible = int(_phase_left * 20.0) % 3 != 0
+			_phase_blade.points = PackedVector2Array([facing * 4.0 + Vector2(0, -7), facing * 13.0 + Vector2(0, -7)])
 	if _combo_strikes_left > 0:
 		_combo_wait -= delta
 		if _combo_wait <= 0.0:
@@ -194,6 +218,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			if GameState.military_trap_equipped:
 				GameState.military_equip_practice_mine(false)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("glitch_repeat") or event.is_action_pressed("glitch_phase"):
+		# Glitching II is the MC's own; in a companion's body Z and G do nothing.
+		if active == self:
+			if event.is_action_pressed("glitch_repeat"):
+				glitch_repeat()
+			else:
+				glitch_phase_strike()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("glitch_evade") or event.is_action_pressed("glitch_combo") or event.is_action_pressed("glitch_dash"):
 		var move := "glitch_evade" if event.is_action_pressed("glitch_evade") else ("glitch_combo" if event.is_action_pressed("glitch_combo") else "glitch_dash")
 		if active == self:
@@ -229,23 +261,115 @@ func _attack(preferred_target: Node2D = null) -> void:
 	var attack_damage := GameState.brine_damage(GameData.weapon_damage(weapon))
 	var reach := float(weapon.get("reach", 24.0))
 	_attack_cooldown = _weapon_cooldown(weapon)
+	var phased := _take_phase_strike()
 	if bool(weapon.get("ranged", false)):
-		_fire_arrow(reach)
+		_remember_arrow(_fire_arrow(reach, phased))
 	else:
 		var target := preferred_target if preferred_target != null else _nearest_damageable(reach)
 		if target != null and global_position.distance_to(target.global_position) <= reach:
-			target.take_damage(attack_damage, global_position)
-		_show_melee_swing(reach)
+			land_blow(target, attack_damage, global_position, phased)
+		_show_melee_swing(reach, phased)
+		_remember_blow({"ranged": false, "damage": attack_damage, "reach": reach, "phased": phased})
 
 ## The weapon's cooldown, shortened after Davor's drills.
 func _weapon_cooldown(weapon: Dictionary) -> float:
 	return float(weapon.get("cooldown", 0.5)) / GameState.attack_speed_scale()
 
 ## Looses one arrow the way the MC faces. A paid arrow is used up.
-func _fire_arrow(reach: float) -> void:
+func _fire_arrow(reach: float, phased: bool = false) -> Projectile:
 	var projectile := Projectile.new()
 	get_parent().add_child(projectile)
 	projectile.configure(global_position + facing * 10.0 + Vector2(0, -7), facing, GameState.brine_damage(GameState.fire_arrow_damage()), 190.0, reach, true)
+	if GameState.last_fired_arrow == "fire_arrow":
+		var bolt := GameData.item("fire_arrow")
+		projectile.set_blast(GameState.brine_damage(int(bolt["blast_damage"])), float(bolt["blast_radius"]))
+	projectile.phased = phased
+	return projectile
+
+## Deals `amount` to `target` as a blow from `from`. A phased blow (Phase
+## Strike) goes through armor and Dvornik's plate in full: GameData.phased_blow
+## is true for the length of the call.
+static func land_blow(target: Node, amount: int, from: Vector2, phased: bool) -> void:
+	GameData.phased_blow = phased
+	target.take_damage(amount, from)
+	GameData.phased_blow = false
+
+## Keeps an arrow just fired for Repeat: the copy fires one with the same
+## damage and burst, and takes nothing from the pack.
+func _remember_arrow(projectile: Projectile) -> void:
+	_remember_blow({"ranged": true, "damage": projectile.damage, "reach": projectile.max_distance, "blast_damage": projectile.blast_damage, "blast_radius": projectile.blast_radius, "phased": projectile.phased})
+
+func _remember_blow(blow: Dictionary) -> void:
+	blow["at"] = global_position
+	blow["facing"] = facing
+	_last_blow = blow
+	_repeat_window_left = float(GameData.GLITCH.repeat_window)
+
+## True while Repeat can still copy the last attack.
+func can_repeat() -> bool:
+	return _repeat_window_left > 0.0 and not _last_blow.is_empty()
+
+## Repeat (Glitching II). Right after an attack, a see-through cyan copy of the
+## MC stays where the attack was made and makes it again
+## GLITCH.repeat_delay seconds later (GlitchEcho); the MC is free to move.
+## Returns false if the move is unknown, there is no attack to copy, or the
+## meter is short.
+func glitch_repeat() -> bool:
+	if not (GameState.knows_glitch_move("repeat") or glitch_practice == "repeat") or KizaruSeal.stops(self):
+		return false
+	if not can_repeat():
+		if _glitch_short_notice <= 0.0:
+			_glitch_short_notice = 1.0
+			GameState.notify("Repeat copies an attack: press Z just after one.")
+		return false
+	if not _spend_glitch(float(GameData.GLITCH.repeat_cost)):
+		return false
+	var blow := _last_blow
+	_last_blow = {}
+	_repeat_window_left = 0.0
+	GlitchEcho.leave(self, _sprite, blow)
+	glitch_move_used.emit("repeat")
+	KizaruSeal.power_used(self, "repeat")
+	return true
+
+## Phase Strike (Glitching II). For GLITCH.phase_seconds the weapon flickers
+## cyan; the next blow in that time (a strike, a combo's first strike or an
+## arrow) goes through armor and shields in full.
+func glitch_phase_strike() -> bool:
+	if not GameState.knows_glitch_move("phase_strike") or phase_strike_ready() or KizaruSeal.stops(self):
+		return false
+	if not _spend_glitch(float(GameData.GLITCH.phase_strike_cost)):
+		return false
+	_phase_left = float(GameData.GLITCH.phase_seconds)
+	if _phase_blade == null:
+		_phase_blade = Line2D.new()
+		_phase_blade.name = "PhaseBlade"
+		_phase_blade.width = 2.0
+		_phase_blade.default_color = GlitchFx.CYAN
+		_phase_blade.z_index = 951
+		add_child(_phase_blade)
+	_phase_blade.points = PackedVector2Array([facing * 4.0 + Vector2(0, -7), facing * 13.0 + Vector2(0, -7)])
+	_phase_blade.visible = true
+	glitch_move_used.emit("phase_strike")
+	KizaruSeal.power_used(self, "phase_strike")
+	return true
+
+## True while a Phase Strike waits for its blow.
+func phase_strike_ready() -> bool:
+	return _phase_left > 0.0
+
+## Uses up a waiting Phase Strike: true if this blow is phased.
+func _take_phase_strike() -> bool:
+	if not phase_strike_ready():
+		return false
+	_end_phase_strike()
+	return true
+
+func _end_phase_strike() -> void:
+	_phase_left = 0.0
+	if _phase_blade != null:
+		_phase_blade.queue_free()
+		_phase_blade = null
 
 func glitch_meter_max() -> float:
 	return float(GameData.GLITCH.meter_max)
@@ -260,13 +384,14 @@ func is_comboing() -> bool:
 ## Evade (Glitching I). Returns false and does nothing if the MC has not learned
 ## it, has too little glitch, or is already phasing.
 func glitch_evade() -> bool:
-	if not GameState.knows_glitch_move("evade") or is_phasing() or not _spend_glitch(float(GameData.GLITCH.evade_cost)):
+	if not GameState.knows_glitch_move("evade") or is_phasing() or KizaruSeal.stops(self) or not _spend_glitch(float(GameData.GLITCH.evade_cost)):
 		return false
 	_evade_left = float(GameData.GLITCH.evade_seconds)
 	_layer_before_evade = collision_layer
 	collision_layer = 0
 	GlitchFx.phase(self, _sprite, _evade_left)
 	glitch_move_used.emit("evade")
+	KizaruSeal.power_used(self, "evade")
 	return true
 
 func _end_evade() -> void:
@@ -278,7 +403,7 @@ func _end_evade() -> void:
 ## a row. The ordinary attack cooldown starts after the last one. The glitch
 ## look plays during it, but it gives no protection; only Evade does that.
 func glitch_combo() -> bool:
-	if not GameState.knows_glitch_move("combo") or is_comboing():
+	if not GameState.knows_glitch_move("combo") or is_comboing() or KizaruSeal.stops(self):
 		return false
 	if GameState.weapon_definition().is_empty():
 		GameState.notify("Equip a weapon before attacking.")
@@ -291,6 +416,7 @@ func glitch_combo() -> bool:
 	GlitchFx.phase(self, _sprite, _combo_strikes_left * float(GameData.GLITCH.combo_step_seconds) + 0.1)
 	_combo_strike()
 	glitch_move_used.emit("combo")
+	KizaruSeal.power_used(self, "combo")
 	return true
 
 func _combo_strike() -> void:
@@ -299,15 +425,17 @@ func _combo_strike() -> void:
 		_combo_strikes_left = 0
 		return
 	var reach := float(weapon.get("reach", 24.0))
+	var phased := _take_phase_strike()
 	if bool(weapon.get("ranged", false)):
-		_fire_arrow(reach)
+		_remember_arrow(_fire_arrow(reach, phased))
 	else:
 		var growth := 1.0 + float(GameData.GLITCH.combo_growth) * _combo_index
 		var strike_damage := GameState.brine_damage(roundi(GameData.weapon_damage(weapon) * growth))
 		var target := _nearest_damageable(reach)
 		if target != null:
-			target.take_damage(strike_damage, global_position)
-		_show_melee_swing(reach)
+			land_blow(target, strike_damage, global_position, phased)
+		_show_melee_swing(reach, phased)
+		_remember_blow({"ranged": false, "damage": strike_damage, "reach": reach, "phased": phased})
 	_combo_index += 1
 	_combo_strikes_left -= 1
 	_combo_wait = float(GameData.GLITCH.combo_step_seconds)
@@ -326,25 +454,30 @@ func _spend_glitch(cost: float) -> bool:
 	return true
 
 func _nearest_damageable(reach: float) -> Node2D:
+	return nearest_damageable(get_tree(), global_position, facing, reach)
+
+## The nearest visible damageable body within `reach` of `origin`, roughly in
+## front (`facing`). Also used by the copy Repeat leaves.
+static func nearest_damageable(tree: SceneTree, origin: Vector2, toward: Vector2, reach: float) -> Node2D:
 	var best: Node2D
 	var best_distance := reach + 0.01
-	for candidate in get_tree().get_nodes_in_group("damageable"):
+	for candidate in tree.get_nodes_in_group("damageable"):
 		if not candidate is Node2D or not is_instance_valid(candidate):
 			continue
 		var node := candidate as Node2D
 		if not node.is_visible_in_tree():
 			continue
-		var offset := node.global_position - global_position
+		var offset := node.global_position - origin
 		var distance := offset.length()
-		if distance <= best_distance and distance > 0.01 and facing.dot(offset.normalized()) >= 0.15:
+		if distance <= best_distance and distance > 0.01 and toward.dot(offset.normalized()) >= 0.15:
 			best = node
 			best_distance = distance
 	return best
 
-func _show_melee_swing(reach: float) -> void:
+func _show_melee_swing(reach: float, phased: bool = false) -> void:
 	var line := Line2D.new()
 	line.width = 3.0
-	line.default_color = Color("9ed6b5") if GameState.equipment.get("weapon", "") == "tvrdium_sword" else Color(1.0, 0.80, 0.30, 0.9)
+	line.default_color = GlitchFx.CYAN if phased else (Color("9ed6b5") if GameState.equipment.get("weapon", "") == "tvrdium_sword" else Color(1.0, 0.80, 0.30, 0.9))
 	line.points = PackedVector2Array([facing * 7.0 + Vector2(0, -7), facing * reach + Vector2(0, -7)])
 	line.z_index = 950
 	add_child(line)
@@ -391,6 +524,9 @@ func _respawn() -> void:
 	if is_phasing():
 		_end_evade()
 	_combo_strikes_left = 0
+	_end_phase_strike()
+	_last_blow = {}
+	_repeat_window_left = 0.0
 	glitch_meter = glitch_meter_max()
 	GameState.lose_potion_health()
 	global_position = respawn_position

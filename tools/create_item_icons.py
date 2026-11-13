@@ -94,8 +94,8 @@ def draw_icon(item_id):
         d.rectangle((4, 9, 11, 12), fill="#d85864")
         d.line((5, 7, 5, 8), fill=LIGHT)
         d.point((10, 10), fill="#f9b2a1")
-    elif item_id in ("banishing_arrow", "basic_arrow", "bronze_arrow", "iron_arrow"):
-        color = {"banishing_arrow": "#b8a4ed", "basic_arrow": "#d3c8ae", "bronze_arrow": "#cb9760", "iron_arrow": "#b5c4cf"}[item_id]
+    elif item_id in ("banishing_arrow", "basic_arrow", "bronze_arrow", "iron_arrow", "fire_arrow"):
+        color = {"banishing_arrow": "#b8a4ed", "basic_arrow": "#d3c8ae", "bronze_arrow": "#cb9760", "iron_arrow": "#b5c4cf", "fire_arrow": "#ff7a2e"}[item_id]
         d.line((2, 13, 12, 3), fill=INK, width=3)
         d.line((2, 13, 12, 3), fill="#a9794c")
         d.polygon([(9, 3), (14, 1), (12, 6)], fill=color, outline=INK)
@@ -103,6 +103,9 @@ def draw_icon(item_id):
         d.line((2, 8, 7, 13), fill=color)
         if item_id == "banishing_arrow":
             d.point([(12, 0), (15, 5), (8, 2)], fill="#eddaff")
+        elif item_id == "fire_arrow":
+            d.point([(12, 0), (15, 3), (14, 6), (10, 1)], fill="#ffd34a")
+            d.rectangle((7, 7, 9, 9), fill="#c8382a", outline=INK)
     elif item_id in ("martin_letter", "board_credentials", "embassy_letters", "skoljka_forged_work_order", "skoljka_repair_orders"):
         d.polygon([(3, 2), (10, 2), (13, 5), (13, 14), (3, 14)], fill="#e7d4ae", outline=INK)
         d.polygon([(10, 2), (10, 5), (13, 5)], fill="#a9997f", outline=INK)
@@ -214,7 +217,7 @@ ITEM_IDS = (
     "militia_club", "training_club", "training_bow", "wood_sword",
     "bronze_sword", "iron_sword", "tvrdium_sword", "wood_spear",
     "bronze_spear", "iron_spear", "wood_bow", "bronze_bow", "iron_bow",
-    "bronze_arrow", "iron_arrow", "wood_armor", "bronze_armor", "iron_armor",
+    "bronze_arrow", "iron_arrow", "fire_arrow", "wood_armor", "bronze_armor", "iron_armor",
     "tvrdium_armor", "red_tunic", "blue_tunic", "green_tunic",
     "purple_tunic", "orange_tunic", "sea_glass_tunic", "coral_tunic",
     "beige_tunic", "russet_tunic", "pine_tunic", "military_uniform", "practice_mine", "service_bow", "field_mine",

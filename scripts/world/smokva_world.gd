@@ -73,8 +73,47 @@ extends GameWorld
 ## Julius, and warn that Dvornik's ship is on Smokva. A knocked-out player is
 ## helped up by Pumpoo and the fight starts again. The flags have the
 ## "skamp_flight_" prefix: "turtles_hooked" once the hook is in, so a load
-## goes straight back to the roof fight, and "turtles_done" after it. Veki
-## does not land after the warning; the Dvornik chapter comes there.
+## goes straight back to the roof fight, and "turtles_done" after it. Before
+## they leave, Pumpoo's crew fits their grappling hook to the Lasta ("hook",
+## which ShipBattle reads as HOOK_FLAG: R fires it in every ship battle).
+##
+## After the Turtles, talking to Veki starts the ship battle with Dvornik's
+## Kizaru ship over Smokva (KIZARU_BATTLE_LINES, GameData.SHIPS "kizaru_ship").
+## Dvornik stays on the ground and sends it up with his two Admins, Zvonko and
+## Mladen. One of its escorts fights the Lasta first, then two more, and only
+## then does the Kizaru ship come in and try to hook her. Losing (her hull, or
+## its hook catching her), Veki pulls the Lasta out and the battle can be tried
+## again. When the Lasta's hook catches the Kizaru ship, at any hull, the party
+## crosses the chain into it ("kizaru_ship_beaten"; Veki offers the crossing again later,
+## and the hole in the coat room leads back).
+##
+## Inside, the ship has three decks to the right of everything else on the
+## map ("kz_main", "kz_upper", "kz_lower"; KZ_LINKS are the stairs, ladders
+## and the down-only laundry chute between them, KZ_SPOTS the things to look
+## at). The way to the bridge goes up the spiral stair and down the far
+## stairs; the Trophy Room's door to the gallery is bolted on the Trophy Room
+## side and, once unbolted ("kz_shortcut_open"), is a short way back to the
+## chain. Walking onto the bridge starts the fight with Zvonko and Mladen
+## (KizaruAdmin), with Krešo chained to the wheel between them and the door
+## sealed behind the party. Mladen's trapdoor drops the MC, the wanted Brine,
+## into the brig on the lower deck (kizaru_mc_below), and Donat, Davor and Opto
+## fight the Admins, the player switching between them; the MC climbs back up
+## when the fight ends. All three down, or a load, starts it again, and beating
+## both frees Krešo ("kizaru_admins_beaten").
+##
+## Then Veki lowers the damaged Kizaru ship onto the pad on the chain
+## (land_kizaru_ship). The flight from Skamp ends there ("done"), and
+## "kizaru_landed" is set: the wreck stands where the Lasta usually does, the
+## Lasta hovers above it with Donat, Davor, Opto and Krešo watching from her
+## top deck, and the MC jumps down alone. Walking into the yard past the gate
+## starts the duel with Dvornik (Dvornik, scripts/actors/dvornik.gd), with
+## Republic soldiers standing round the fence and only watching
+## (start_dvornik_duel; "dvornik_met" after the first time). A knockout or a
+## load starts the duel again. Beating him ("dvornik_beaten") gives the MC his
+## Elite Armor (GameData "elite_armor"); Dvornik, in navy underclothes and
+## white gloves, leaves in a Republic launch, Veki drags the wreck off the pad
+## and lands the Lasta in her usual place (_dvornik_won, _dvornik_leaves,
+## _lasta_lands).
 ##
 ## The same two decks are the parked Lasta's inside when she stands on the pad:
 ## the ramp (lasta_ramp) leads up to the airlock in the control room, and the
@@ -125,6 +164,7 @@ const HACKERS := {
 		"Number 4. Four what? Just 4.",
 		"Table soccer with Krešo? He spins the rods. Everybody knows. Nobody says.",
 	]},
+	# Fivecap also sells arrows (ARMS_DEALER): after his line he offers to open his coat.
 	"cable_durag": {"name": "Plug", "lines": [
 		"This is Ekran. Say hello, Ekran. (The monitor grins at you.)",
 		"Plug the cables in and I run all night. That's not a figure of speech.",
@@ -239,14 +279,14 @@ const DONAT_DRILLS := ["evade", "combo"]
 const DAVOR_DRILLS := ["footwork", "timing"]
 ## The drills on the flight from Skamp, by teacher. Each is done once its flag
 ## (drill_flag) is set.
-const SKAMP_FLIGHT_DRILLS := {"davor": ["moving_shield", "two_rings", "golden_armor"]}
+const SKAMP_FLIGHT_DRILLS := {"davor": ["moving_shield", "two_rings", "golden_armor"], "donat": ["repeat"]}
 const SKAMP_FLIGHT_PREFIX := "skamp_flight_"
 ## The names the teachers offer the Skamp flight drills under.
 ## On ice a body's slide turns towards where it is walking at this rate (per
 ## second), and carries it this share of its walking speed on top.
 const ICE_GRIP := 1.4
 const ICE_SLIDE := 0.9
-const DRILL_NAMES := {"moving_shield": "Moving shield", "two_rings": "Two rings", "golden_armor": "Golden Armor"}
+const DRILL_NAMES := {"moving_shield": "Moving shield", "two_rings": "Two rings", "golden_armor": "Golden Armor", "repeat": "Repeat"}
 ## Radio lines in the ship battle with the Snow Turtles, who hook the Lasta.
 const TURTLE_BATTLE_LINES := {
 	"start": [["Pumpoo", "Lasta! Lovely ship. We'd like a closer look. A much closer look."],
@@ -259,6 +299,29 @@ const TURTLE_BATTLE_LINES := {
 	"harpoon_miss": [["Pumpoo", "Missed! Reel it in, Fidger. Again!"]],
 	"point_blank": [["Pumpoo", "Enough dancing. Hook her!"],
 		["Veki", "They're right on top of us. I can't shake them!"]],
+}
+## Radio lines in the ship battle with Dvornik's Kizaru ship over Smokva.
+const KIZARU_BATTLE_LINES := {
+	"start": [["Dvornik", "(On the radio, from the ground.) Lasta. Is that a ship or a soup pot? I don't go up there; space is dusty. Zvonko, Mladen: clean them out of my sky."],
+		["Zvonko", "Ladies and gentlemen, round one! An escort warms up the soup pot. The gold waits for the main event!"],
+		["Veki", "Escorts first. Keep out of the red lanes; those are chain shots."]],
+	"side_open": [["Veki", "They're off our {side}. Fire!"]],
+	"escort_down": [["Donat", "One less. Who's next?"]],
+	"escort_wave_2": [["Zvonko", "Round two! Two escorts, one from each side. Pick a favourite!"]],
+	"main_ship": [["Mladen", "Article 4: when the escorts fall, the commander's ship engages. Zvonko, engage."],
+		["Veki", "Here comes the gold one. Hook it with R and we go across. Keep out of its red strip; if its hook gets us first, we're done."]],
+	"hit": [["Zvonko", "A hit, a point! Who's counting? I am!"]],
+	"low": [["Veki", "She can't take much more of this!"]],
+	"enemy_hit": [["Zvonko", "Ten points to the soup pot! Don't get used to it."]],
+	"enemy_low": [["Mladen", "Zvonko, Article 9: the commander's ship is not to be scratched. It is being scratched!"]],
+	"harpoon": [["Veki", "Red strip off their nose! That's a hook. Get out of it!"]],
+	"harpoon_miss": [["Zvonko", "Missed! Reel it in, again!"]],
+	"harpoon_hit": [["Zvonko", "Hooked! The soup pot is on the line!"]],
+	"hook_caught": [["Veki", "Got one! Hit it while it's on the chain!"]],
+	"hook_missed": [["Opto", "Missed! Get closer and wait for the reload."]],
+	"hook_free": [["Veki", "It's off the chain!"]],
+	"boarded": [["Davor", "The hook's in. Across the chain, all of you! Krešo's on that ship."]],
+	"lost": [["Veki", "I'm cutting us loose and pulling out. We'll come back at them."]],
 }
 ## Radio lines in the ship battle with the Purple Parrots (scripts/ship_battle/ship_battle.gd).
 const PARROT_BATTLE_LINES := {
@@ -320,6 +383,19 @@ var deck_rect := Rect2()
 var training: LastaTraining
 ## The Snow Turtles' boarding fight (see the header).
 var board_rect := Rect2()
+var kizaru_fight_active := false
+var kizaru_admins: Array[KizaruAdmin] = []
+## Krešo chained to the wheel on the Kizaru ship's bridge, until the Admins are beaten.
+var kizaru_hostage: KizaruAdmin.Hostage
+var _kizaru_ending := false
+## The companions Mladen's trapdoor dropped into the brig for this fight.
+var kizaru_mc_below := false
+## The Republic soldiers in the rooms on the way to the bridge.
+var kizaru_soldiers: KizaruSoldiers
+var kizaru_obstacles: KizaruObstacles
+## The Kizaru ship's decks ("kz_main", "kz_upper", "kz_lower") and its bridge.
+var kz_rects: Dictionary = {}
+var kz_bridge_rect := Rect2()
 var turtle_fight_active := false
 ## The Turtles whose turn it is to close in (see _direct_turtles), and how long
 ## until the turn passes.
@@ -354,6 +430,9 @@ func _ready() -> void:
 	lower_rect = Rect2(marker("lower_rect_origin"), marker("lower_rect_end") - marker("lower_rect_origin"))
 	deck_rect = Rect2(marker("deck_rect_origin"), marker("deck_rect_end") - marker("deck_rect_origin"))
 	board_rect = Rect2(marker("board_rect_origin"), marker("board_rect_end") - marker("board_rect_origin"))
+	for deck: String in KZ_DECKS:
+		kz_rects["kz_" + deck] = Rect2(marker("kz_%s_rect_origin" % deck), marker("kz_%s_rect_end" % deck) - marker("kz_%s_rect_origin" % deck))
+	kz_bridge_rect = Rect2(marker("kz_bridge_rect_origin"), marker("kz_bridge_rect_end") - marker("kz_bridge_rect_origin"))
 	_spawn_player(GameState.SMOKVA_ARRIVAL, "res://art/concepts/source/player.png")
 	player.respawn_position = marker("respawn")
 	player.respawn_location_name = "Smokva"
@@ -376,6 +455,10 @@ func _ready() -> void:
 	training.drill_finished.connect(_on_drill_finished)
 	_spawn_hackers()
 	_spawn_donat()
+	kizaru_soldiers = KizaruSoldiers.new(self)
+	add_child(kizaru_soldiers)
+	kizaru_obstacles = KizaruObstacles.new(self)
+	add_child(kizaru_obstacles)
 	GameState.health_changed.connect(_on_health_changed)
 	_game_layer = CanvasLayer.new()
 	_game_layer.name = "BarGames"
@@ -388,9 +471,13 @@ func marker(id: String) -> Vector2:
 
 ## Where `at` is (the controlled body by default): "yard", "bar", "flight"
 ## (the Lasta's control room), "lower" (her lower deck), "deck" (her top deck)
-## or "board" (her top deck with the Snow Turtles' ship hooked alongside).
+## "board" (her top deck with the Snow Turtles' ship hooked alongside), or
+## "kz_main", "kz_upper", "kz_lower" (the decks of Dvornik's Kizaru ship).
 func area(at: Vector2 = Vector2.INF) -> String:
 	var spot := controlled_actor().global_position if at == Vector2.INF and player != null else at
+	for id: String in kz_rects:
+		if (kz_rects[id] as Rect2).grow(32.0).has_point(spot):
+			return id
 	if flight_rect.grow(32.0).has_point(spot):
 		return "flight"
 	if lower_rect.grow(32.0).has_point(spot):
@@ -407,8 +494,16 @@ func area(at: Vector2 = Vector2.INF) -> String:
 func in_room(at: Vector2 = Vector2.INF) -> bool:
 	return area(at) == "bar"
 
+## True on the Lasta or on the Kizaru ship hooked to her.
 func in_ship(at: Vector2 = Vector2.INF) -> bool:
-	return area(at) in ["flight", "lower", "deck", "board"]
+	return area(at) in ["flight", "lower", "deck", "board"] or in_kizaru(at)
+
+func in_kizaru(at: Vector2 = Vector2.INF) -> bool:
+	return area(at).begins_with("kz_")
+
+func on_kizaru_bridge(at: Vector2 = Vector2.INF) -> bool:
+	var spot := controlled_actor().global_position if at == Vector2.INF and player != null else at
+	return kz_bridge_rect.has_point(spot)
 
 func _area_rect() -> Rect2:
 	match area():
@@ -417,6 +512,8 @@ func _area_rect() -> Rect2:
 		"lower": return lower_rect
 		"deck": return deck_rect
 		"board": return board_rect
+	if in_kizaru():
+		return kz_rects[area()]
 	return OUTSIDE_RECT
 
 func refresh_camera() -> void:
@@ -438,9 +535,23 @@ func location_title() -> String:
 		"lower": return "LASTA · LOWER DECK, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, LOWER DECK"
 		"deck": return "LASTA · TOP DECK, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, TOP DECK"
 		"board": return "LASTA · TOP DECK, HOOKED TO THE SNOW TURTLES"
+		"kz_main": return "KIZARU SHIP · THE BRIDGE" if on_kizaru_bridge() else "KIZARU SHIP · MAIN DECK"
+		"kz_upper": return "KIZARU SHIP · UPPER DECK"
+		"kz_lower": return "KIZARU SHIP · LOWER DECK"
 	return "SMOKVA · THE YARD"
 
 func story_status_text() -> String:
+	if has_flag("dvornik_beaten") and not in_flight():
+		if dvornik_duel_active:
+			return "Dvornik is beaten."
+		return "Smokva is free, and Dvornik's Elite Armor is yours. What comes after Dvornik is not in the game yet."
+	if dvornik_duel_active and is_instance_valid(dvornik):
+		return "Duel with Dvornik (%d/%d). Red rings, a gold line and dotted lines show what comes; beer and mud make him stop to wipe his armor." % [dvornik.health, dvornik.max_health]
+	if dvornik_waiting():
+		return "Dvornik waits in Krešo's yard. Cross the bridge; you fight him alone. The others watch from the Lasta."
+	if kizaru_fight_active:
+		var up := kizaru_admins.filter(func(admin: KizaruAdmin) -> bool: return is_instance_valid(admin) and not admin.sitting).map(func(admin: KizaruAdmin) -> String: return admin.kind().capitalize())
+		return "Fight %s on the bridge.%s Mind Krešo at the wheel. You are in %s." % [" and ".join(up), " You fell into the brig; Donat, Davor and Opto fight on (2, 3 and 4 switch between them)." if kizaru_mc_below else "", party.controlled_name() if party != null else "your own body"]
 	if turtle_fight_active:
 		var standing := turtles.filter(func(turtle: SnowTurtle) -> bool: return is_instance_valid(turtle) and not turtle.sitting).size()
 		return "Fight the Snow Turtles on the two roofs (%d still standing). You are in %s." % [standing, party.controlled_name() if party != null else "your own body"]
@@ -540,14 +651,22 @@ func _safe_loaded_position(saved: Vector2) -> Vector2:
 	return marker("arrival")
 
 func capture_player_position() -> void:
-	GameState.remember_player_position(player.global_position)
+	# Saved with the MC in the brig during the bridge fight, a load puts him back on the bridge.
+	GameState.remember_player_position(marker("kz_main_bridge_mc") if kizaru_mc_below else player.global_position)
 
 func apply_loaded_state() -> void:
 	close_bar_game()
 	close_ship_battle()
 	_end_fights()
 	_end_turtle_fight()
+	_end_kizaru_fight()
+	_end_dvornik_duel()
 	_sync_story()
+	_sync_kizaru_doors()
+	_sync_kizaru_fog()
+	_sync_kizaru_hostage()
+	kizaru_soldiers.reset()
+	kizaru_obstacles.reset()
 	if training != null:
 		training.stop()
 	player.global_position = _safe_loaded_position(GameState.player_position)
@@ -558,12 +677,16 @@ func apply_loaded_state() -> void:
 	# A load (or the arrival after a flight) brings the companions' saved wounds.
 	_apply_party_health()
 	_sync_veki()
+	_sync_landing()
 	refresh_camera()
 	if (flight() == "bavarin" and not has_flag("flight_seen")) or (flight() == "skamp" and not skamp_flight_flag("seen")):
 		call_deferred("_flight_intro")
 	elif turtles_boarding():
 		# A load during the boarding starts the roof fight again.
 		call_deferred("start_turtle_fight")
+	elif dvornik_waiting() and has_flag("dvornik_met"):
+		# A load during the duel starts it again.
+		call_deferred("start_dvornik_duel")
 
 func _on_player_respawned() -> void:
 	super._on_player_respawned()
@@ -631,11 +754,16 @@ const SPOTS := {
 }
 
 func _spawn_spots() -> void:
-	for id: String in SPOTS:
+	var all := SPOTS.duplicate()
+	all.merge(KZ_SPOTS)
+	for link: String in KZ_LINKS:
+		for deck: String in [KZ_LINKS[link][1], KZ_LINKS[link][2]]:
+			all["kz_%s_%s" % [deck, link]] = _kz_link_text(link, deck)
+	for id: String in all:
 		var spot := BarSpot.new()
 		spot.name = "Spot_" + id
 		spot.spot_id = id
-		spot.text = SPOTS[id]
+		spot.text = all[id]
 		spot.global_position = marker(id)
 		actors_root.add_child(spot)
 		spot.used.connect(_on_spot)
@@ -655,8 +783,16 @@ func move_player(to: Vector2) -> void:
 
 func _on_spot(id: String) -> void:
 	match id:
-		"lasta": _tell("", "The Lasta stands on the pad with her ramp down. Veki is beside her.")
-		"lasta_ramp": board_lasta()
+		"lasta":
+			if dvornik_waiting():
+				_tell("", "Dvornik's Kizaru ship sits on the pad, smoking. The Lasta hangs in the air above it; Donat waves you on towards the yard.")
+			else:
+				_tell("", "The Lasta stands on the pad with her ramp down. Veki is beside her.")
+		"lasta_ramp":
+			if dvornik_waiting():
+				_tell("", "The Lasta's ramp hangs far out of reach. Veki won't land until Dvornik is dealt with.")
+			else:
+				board_lasta()
 		"flight_airlock":
 			if in_flight():
 				# The Sea of Propuh has air to breathe, and nobody falls off a ship in flight.
@@ -692,7 +828,11 @@ func _on_spot(id: String) -> void:
 		"lounge": _tell("", "Barrel tables on artificial grass under a dark awning. Purple and cyan lamps shine up into the trees.")
 		"bar_door": move_player(marker("room_entry"))
 		"room_door": move_player(marker("bar_door"))
-		"bar": _talk_to_kreso()
+		"bar":
+			if dvornik_waiting():
+				_tell("", "Nobody is behind the counter. Krešo is up on the Lasta, watching the yard.")
+			else:
+				_talk_to_kreso()
 		"couch":
 			GameState.restore_health()
 			_tell("", "You sink into the couch under the TV. A match from some other planet is on, with the sound off. You feel rested.")
@@ -701,6 +841,9 @@ func _on_spot(id: String) -> void:
 		"table_soccer": open_table_soccer()
 		"wc_door": _tell("", "WC. Someone has written \"The Republic sits here too\" on the door in chalk.")
 		"photo": look_at_photo()
+		_:
+			if id.begins_with("kz_"):
+				_on_kizaru_spot(id)
 
 # ---------- people ----------
 
@@ -921,9 +1064,18 @@ func place(id: String) -> Vector2:
 	var origin := ROOM_RECT.position if entry[0] == "room" else Vector2.ZERO
 	return origin + Vector2(entry[1]) * 2.0
 
+## The regular who sells arrows from his coat (game_ui "smokva_arms").
+const ARMS_DEALER := "cap_stack"
+
 func talk_to_hacker(id: String) -> void:
 	var hacker: Dictionary = HACKERS[id]
-	_tell(String(hacker["name"]), next_line(id, hacker["lines"]))
+	var choices := []
+	if id == ARMS_DEALER:
+		choices = [_choice("Show me the arrows", func() -> void:
+			var ui := _ui()
+			if ui != null:
+				ui.open_service("smokva_arms", "Fivecap's Coat")), _choice("Never mind", func() -> void: pass)]
+	_tell(String(hacker["name"]), next_line(id, hacker["lines"]), choices)
 
 ## Before Donat joins, the Lasta goes nowhere from Smokva; Otpornik is behind
 ## the party now. With Donat aboard, Veki takes off, and the Purple Parrots'
@@ -932,6 +1084,9 @@ func talk_to_hacker(id: String) -> void:
 func _talk_to_veki() -> void:
 	if in_flight():
 		_talk_to_veki_in_flight()
+	elif has_flag("dvornik_beaten"):
+		_tell("Veki", "My pad, my ship, no Kizaru. Where we go next, I don't know yet.")
+		GameState.notify("What comes after Dvornik is not in the game yet.")
 	elif back_from_bavarin():
 		var offer := [
 			_choice("Fly to Skamp", func() -> void: story_travel_requested.emit("skamp")),
@@ -1015,6 +1170,557 @@ func turtles_spotted() -> void:
 		_line("Donat", "That's a shell. A big shell with a launcher on its back."),
 		_line("Davor", "Everyone to the guns. Whatever it is, it's not here to sell us figs."),
 	], open_turtle_battle)
+
+## Dvornik's ship lifts off the pad to meet the Lasta.
+func kizaru_spotted() -> void:
+	if ship_battle_open():
+		return
+	training.stop()
+	if not skamp_flight_flag("hook"):
+		# A save from before the hook existed: the Turtles fitted it anyway.
+		set_skamp_flight_flag("hook")
+	_scene([
+		_line("Veki", "Smokva's on the scope. And that ship on the pad isn't staying on the pad."),
+		_line("", "Below, by Krešo's bar, a long navy and gold ship lifts off and turns its nose up towards you. It is twice the Lasta's length, and its gold catches the sun."),
+		_line("Donat", "That's not a ship. That's a crossbow somebody gave an engine."),
+		_line("Opto", "There's nobody in gold on the bridge. He's still standing on the pad."),
+		_line("Davor", "He's sending his ship to do it for him. Everyone to the guns."),
+	], open_kizaru_battle)
+
+func open_kizaru_battle() -> ShipBattle:
+	return open_ship_battle("kizaru_ship", KIZARU_BATTLE_LINES, ["You", "Veki", "Donat", "Davor", "Opto"], _kizaru_battle_finished)
+
+## Boarded, the party goes across the chain onto the Kizaru ship; lost, Veki
+## pulls out and the battle can be tried again by talking to her.
+func _kizaru_battle_finished(result: String) -> void:
+	if result != "boarded":
+		_scene([
+			_line("Veki", "(Breathing hard.) We're out of his range. She'll hold. Tell me when you want another go at him."),
+		])
+		return
+	set_skamp_flight_flag("kizaru_ship_beaten")
+	_refresh_status()
+	_scene([
+		_line("", "The chain pulls tight. The Kizaru ship hangs off the Lasta's side, its engines straining against the hook."),
+		_line("Zvonko", "(On the radio.) A hook! Oh, that's dirty. Two points off for style."),
+		_line("Mladen", "There is nothing in the regulations about hooks. Nothing. I've checked twice."),
+		_line("Krešo", "(Somewhere behind them, faintly.) Is that the Lasta? Tell her I'm not paying for the scratches!"),
+		_line("Davor", "Krešo's alive. Across the chain, and mind the gold. It's slippery."),
+	], cross_to_kizaru)
+
+# ---------- inside the Kizaru ship ----------
+
+## The ship's decks on the map (tools/kizaru_interior_map.py), top to bottom.
+const KZ_DECKS := ["main", "upper", "lower"]
+const KZ_DECK_ORDER := {"upper": 0, "main": 1, "lower": 2}
+## The ways between decks: id -> [kind, deck, deck]. Each end has a marker
+## "kz_<deck>_<id>" at the same place on its deck. The laundry chute only goes down.
+const KZ_LINKS := {
+	"C1": ["spiral stair", "main", "upper"],
+	"C2": ["stairs", "main", "upper"],
+	"C3": ["stairs", "main", "lower"],
+	"C4": ["laundry chute", "main", "lower"],
+	"C5": ["ladder", "main", "upper"],
+	"C6": ["ladder", "main", "lower"],
+}
+## Things to look at and use on the Kizaru ship, by marker.
+const KZ_SPOTS := {
+	"kz_main_hole": "Climb back up the chain to the Lasta",
+	"kz_main_boot_sign": "Read the sign",
+	"kz_main_cupboard": "Open the cupboard",
+	"kz_main_gallery": "Look at the portraits",
+	"kz_main_mirrors": "Look in the mirrors",
+	"kz_main_bath": "Look at the bath",
+	"kz_main_laundry": "Look at the laundry",
+	"kz_main_armoury": "Look at the glass case",
+	"kz_main_trophies": "Look at the trophies",
+	"kz_main_shortcut": "Unbolt the door to the gallery",
+	"kz_main_shortcut_gallery": "Try the door",
+	"kz_main_desk": "Look at the desk",
+	"kz_main_servants": "Look at the servants' table",
+	"kz_upper_tea": "Look at the piano",
+	"kz_upper_bedroom": "Look at the bed",
+	"kz_upper_microphone": "Look at the microphone",
+	"kz_upper_scoreboard": "Look at the scoreboard",
+	"kz_upper_hats": "Look at the hat boxes",
+	"kz_upper_cards": "Look at the card table",
+	"kz_lower_galley": "Look at the stove",
+	"kz_lower_bunks": "Lie down on a bunk",
+	"kz_lower_engine": "Look at the engine",
+	"kz_lower_dirty_water": "Look at the buckets",
+	"kz_lower_brig": "Look into the brig",
+	"kz_lower_anchor": "Look at the anchor",
+	"kz_lower_springs": "Look at the springs",
+}
+const KZ_LOOKS := {
+	"kz_main_boot_sign": [["", "A brass sign over a rack of white slippers: WIPE YOUR FEET. THEN WIPE THEM AGAIN. - D."], ["Donat", "I wiped them. On his carpet."]],
+	"kz_main_cupboard": [["", "Mops, buckets, tins of polish, and a soldier in navy and gold squeezed in among the mops."], ["Soldier", "I'm not here. I'm a mop."], ["Davor", "Then stay a mop."]],
+	"kz_main_gallery": [["", "Dvornik twelve times in gold frames: Dvornik with a mop, Dvornik with a medal, Dvornik frowning at a speck. The carpet is white, and now it has your footprints on it."]],
+	"kz_main_mirrors": [["", "Mirrors all round the room and a spiral stair up the middle. A hundred of you look back, all of them muddy."]],
+	"kz_main_bath": [["", "A bath with gold taps, full to the brim, and a gold duck floating in it."], ["Opto", "Can I keep the duck?"], ["Davor", "No."]],
+	"kz_main_laundry": [["", "White shirts on a line, all the same shirt. A hatch in the wall says LAUNDRY. DOWN ONLY."]],
+	"kz_main_armoury": [["", "Racks of crossbow bolts, and in a locked glass case three bolts with white heads, labelled BANISHING. The key isn't here."], ["Davor", "Leave them. Whatever they banish, I don't want them pointed at us."]],
+	"kz_main_trophies": [["", "Polished boots on plinths, gold cups for CLEANEST SHIP three years running, and a gold bust of Dvornik. Its nose has been polished flat."]],
+	"kz_main_desk": [["", "Mladen's desk, empty. A stamp, an ink pad and a form half filled in: REQUEST TO ARREST A BARMAN, IN THREE COPIES."], ["Opto", "He's gone to the bridge. He took the other two copies."]],
+	"kz_main_servants": [["", "A long table set for twelve, with nobody at it. Every fork points the same way."]],
+	"kz_upper_tea": [["", "A white piano. One key is missing, and a complaint about it is pinned to the lid."]],
+	"kz_upper_bedroom": [["", "A four-poster bed with gold posts and a mirror over it. The sheets are so tight a coin would bounce off them."]],
+	"kz_upper_microphone": [["", "Zvonko's microphone on a gold stand, still warm. A card beside it, in his handwriting: LASTA 2, KIZARU 9. The 9 is crossed out."]],
+	"kz_upper_scoreboard": [["", "A board of every fight Zvonko has commentated, with marks out of ten for style. Nobody has more than six."]],
+	"kz_upper_hats": [["", "Hat boxes stacked to the ceiling. Every hat in them is navy."]],
+	"kz_upper_cards": [["", "A card game left half played. Someone was cheating: there are five aces on the table."], ["Donat", "Not me. I wasn't even here."]],
+	"kz_lower_galley": [["", "A pot of soup still warm on the stove. It smells of polish."]],
+	"kz_lower_engine": [["", "The engine core turns in polished brass, scorched now where the Lasta's shots came through."]],
+	"kz_lower_dirty_water": [["", "Every bucket of mop water on the ship ends up here. Dvornik has never been down. It shows."]],
+	"kz_lower_brig": [["", "An empty cell, a chair and an empty tin of mints. On the lid, scratched with a fork: I.O.U. MINTS. K."], ["Davor", "He was here. They've taken him up."]],
+	"kz_lower_anchor": [["", "A gold anchor on a gold chain, polished, never used."]],
+	"kz_lower_springs": [["", "The springs of the nose crossbows, wound tight. A sign says DO NOT TOUCH."], ["Donat", "I wasn't going to."]],
+}
+
+## The text of the spot at the `deck` end of link `link`.
+func _kz_link_text(link: String, deck: String) -> String:
+	var kind: String = KZ_LINKS[link][0]
+	var other: String = KZ_LINKS[link][2] if KZ_LINKS[link][1] == deck else KZ_LINKS[link][1]
+	var up: bool = KZ_DECK_ORDER[other] < KZ_DECK_ORDER[deck]
+	match kind:
+		"laundry chute": return "Look up the laundry chute" if up else "Slide down the laundry chute"
+		"ladder": return "Climb up the ladder" if up else "Climb down the ladder"
+	return ("Go up the " if up else "Go down the ") + kind
+
+## Across the chain from the Lasta into the hole the hook tore in the coat room.
+func cross_to_kizaru() -> void:
+	if flight() != "skamp" or not skamp_flight_flag("kizaru_ship_beaten") or ship_battle_open():
+		return
+	training.stop()
+	move_player(marker("kz_main_entry"))
+	_refresh_status()
+	if skamp_flight_flag("kizaru_entered"):
+		return
+	set_skamp_flight_flag("kizaru_entered")
+	_scene([
+		_line("", "Hand over hand along the chain, with the sky under your boots, and in through the hole the hook tore in the Kizaru ship's side."),
+		_line("", "A coat room. Navy coats on gold hooks, every one brushed. The floor is so clean it squeaks."),
+		_line("Donat", "We're tracking mud on it. Good."),
+		_line("Davor", "Zvonko and Mladen will have Krešo on the bridge, at the front. Stay together."),
+	])
+
+## The dark over the Kizaru ship's rooms the party has not been in yet, one
+## per deck. Its texture (assets/art/smokva/kizaru_fog_<deck>.png, from
+## tools/kizaru_interior_map.py fog_ids) holds the room id of each plan pixel
+## (10 and up a room, 0 space). A shader draws the dark wherever the room's
+## entry in `seen` is 0; the map is drawn at 2x, like the decks.
+class KizaruFog extends Sprite2D:
+	const ROOMS := 64
+	const SHADER := """
+shader_type canvas_item;
+uniform sampler2D seen : filter_nearest;
+uniform vec4 dark : source_color;
+void fragment() {
+	float id = floor(texture(TEXTURE, UV).r * 255.0 + 0.5);
+	float shown = texture(seen, vec2((id + 0.5) / 64.0, 0.5)).r;
+	COLOR = (id < 10.0 || shown > 0.5) ? vec4(0.0) : dark;
+}
+"""
+	var ids: Image
+	var _seen := Image.create(ROOMS, 1, false, Image.FORMAT_R8)
+	var _seen_texture: ImageTexture
+
+	func setup(deck: String, at: Vector2) -> void:
+		texture = load("res://assets/art/smokva/kizaru_fog_%s.png" % deck)
+		ids = texture.get_image()
+		centered = false
+		position = at
+		scale = Vector2(2, 2)
+		texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		# Above every actor (z 100 + y); Godot caps z_index at 4096.
+		z_index = 4090
+		z_as_relative = false
+		_seen_texture = ImageTexture.create_from_image(_seen)
+		var shader := Shader.new()
+		shader.code = SHADER
+		var look := ShaderMaterial.new()
+		look.shader = shader
+		look.set_shader_parameter("seen", _seen_texture)
+		look.set_shader_parameter("dark", Color("100e1c"))
+		material = look
+
+	## The room id under `at` (world position), or 0 off the rooms.
+	func room_at(at: Vector2) -> int:
+		if ids == null:
+			return 0
+		var p := Vector2i(((at - position) / 2.0).floor())
+		if p.x < 0 or p.y < 0 or p.x >= ids.get_width() or p.y >= ids.get_height():
+			return 0
+		return int(round(ids.get_pixel(p.x, p.y).r * 255.0))
+
+	func is_seen(room: int) -> bool:
+		return _seen.get_pixel(room, 0).r > 0.5
+
+	func show_room(room: int) -> void:
+		if room < 10 or room >= ROOMS or is_seen(room):
+			return
+		_seen.set_pixel(room, 0, Color(1, 0, 0))
+		_seen_texture.update(_seen)
+
+	func clear() -> void:
+		_seen.fill(Color(0, 0, 0))
+		_seen_texture.update(_seen)
+
+## A shut door on the Kizaru ship, drawn over the cells of its door group:
+## "bolted" is a white door with a gold bolt, "sealed" a navy bar with
+## Mladen's gold seal in the middle.
+class KizaruDoor extends Node2D:
+	var cells: Array[Vector2i] = []
+	var style := "bolted"
+
+	func setup(door_cells: Array[Vector2i], door_style: String) -> void:
+		cells = door_cells
+		style = door_style
+		var bottom := 0
+		for cell in cells:
+			bottom = maxi(bottom, cell.y * 16 + 16)
+		z_index = 100 + bottom
+		queue_redraw()
+
+	func _draw() -> void:
+		var ink := Color("1c1730")
+		var gold := Color("f6c840")
+		var body := Color("f6f4ec") if style == "bolted" else Color("2c345c")
+		for cell in cells:
+			draw_rect(Rect2(cell * 16, Vector2(16, 16)), body)
+		for cell in cells:
+			for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				if not cells.has(cell + side):
+					var a := Vector2(cell * 16) + (Vector2(side) * 8.0 + Vector2(8, 8)) - Vector2(side.y, side.x).abs() * 8.0
+					var b := a + Vector2(side.y, side.x).abs() * 16.0
+					draw_line(a, b, gold if style == "sealed" else ink, 2.0)
+		var middle := Vector2.ZERO
+		for cell in cells:
+			middle += Vector2(cell * 16) + Vector2(8, 8)
+		middle /= maxf(1.0, cells.size())
+		if style == "sealed":
+			draw_circle(middle, 7.0, gold)
+			draw_circle(middle, 4.0, Color("b28022"))
+			draw_circle(middle, 2.0, gold)
+		else:
+			draw_rect(Rect2(middle - Vector2(6, 2), Vector2(12, 4)), gold)
+			draw_rect(Rect2(middle - Vector2(6, 2), Vector2(12, 4)), ink, false, 1.0)
+
+var _kizaru_doors: Dictionary = {}
+## KizaruFog per deck ("main", "upper", "lower").
+var kizaru_fog: Dictionary = {}
+
+## The rooms seen on the Kizaru ship are saved as flight flags "kz_seen_<deck>_<room>".
+func _sync_kizaru_fog() -> void:
+	for deck: String in KZ_DECKS:
+		if not kizaru_fog.has(deck):
+			var fog := KizaruFog.new()
+			fog.name = "KizaruFog_" + deck
+			add_child(fog)
+			fog.setup(deck, (kz_rects["kz_" + deck] as Rect2).position)
+			kizaru_fog[deck] = fog
+		var fog: KizaruFog = kizaru_fog[deck]
+		fog.clear()
+		for room in KizaruFog.ROOMS:
+			if skamp_flight_flag("kz_seen_%s_%d" % [deck, room]):
+				fog.show_room(room)
+
+## Lifts the dark off the room whoever the player controls is standing in.
+func _watch_kizaru_fog() -> void:
+	if player == null or not in_kizaru():
+		return
+	var deck := area().trim_prefix("kz_")
+	var fog: KizaruFog = kizaru_fog.get(deck)
+	if fog == null:
+		return
+	var room := fog.room_at(controlled_actor().global_position)
+	if room >= 10 and not fog.is_seen(room):
+		fog.show_room(room)
+		set_skamp_flight_flag("kz_seen_%s_%d" % [deck, room])
+
+## Opens the Trophy Room's door to the gallery once it has been unbolted, and
+## seals the bridge door while the Admins fight there.
+func _sync_kizaru_doors() -> void:
+	if tiled_loader == null:
+		return
+	var shortcut := skamp_flight_flag("kz_shortcut_open")
+	tiled_loader.set_group_blocked("kz_shortcut", not shortcut)
+	# Before the fight the door is bolted until the two bolts of KizaruObstacles are drawn.
+	tiled_loader.set_group_blocked("kz_bridge", kizaru_fight_active or (kizaru_obstacles != null and kizaru_obstacles.bridge_bolted()))
+	for pair: Array in [["kz_shortcut", "bolted"], ["kz_bridge", "sealed"]]:
+		if not _kizaru_doors.has(pair[0]) and tiled_loader.has_group(pair[0]):
+			var door := KizaruDoor.new()
+			door.name = "Door_" + pair[0]
+			add_child(door)
+			door.setup(tiled_loader.group_cells(pair[0]), pair[1])
+			_kizaru_doors[pair[0]] = door
+		if _kizaru_doors.has(pair[0]):
+			(_kizaru_doors[pair[0]] as Node2D).visible = tiled_loader.group_blocked(pair[0])
+	if _spots.has("kz_main_shortcut"):
+		_spots["kz_main_shortcut"].text = "Look at the door" if shortcut else KZ_SPOTS["kz_main_shortcut"]
+		_spots["kz_main_shortcut_gallery"].text = "Look at the door" if shortcut else KZ_SPOTS["kz_main_shortcut_gallery"]
+
+func _on_kizaru_spot(id: String) -> void:
+	var link := id.get_slice("_", 2)
+	if KZ_LINKS.has(link):
+		var deck := id.get_slice("_", 1)
+		var other: String = KZ_LINKS[link][2] if KZ_LINKS[link][1] == deck else KZ_LINKS[link][1]
+		if KZ_LINKS[link][0] == "laundry chute" and KZ_DECK_ORDER[other] < KZ_DECK_ORDER[deck]:
+			_tell("", "The chute goes up into the dark, steep and polished. Nobody is climbing that.")
+			return
+		if KZ_LINKS[link][0] == "laundry chute":
+			_tell("", "You slide down the chute in a rush of warm air and land in a pile of towels.")
+		move_player(marker("kz_%s_%s" % [other, link]))
+		return
+	match id:
+		"kz_main_hole":
+			_tell("", "You climb back out through the hole and up the chain onto the Lasta's top deck.")
+			move_player(marker("deck_entry"))
+			return
+		"kz_main_shortcut":
+			if not skamp_flight_flag("kz_shortcut_open"):
+				set_skamp_flight_flag("kz_shortcut_open")
+				_sync_kizaru_doors()
+				_tell("", "The door to the gallery is bolted on this side. You slide the bolt back: a quicker way to the coat room and the chain.")
+			else:
+				_tell("", "The door to the gallery, unbolted.")
+			return
+		"kz_main_shortcut_gallery":
+			if skamp_flight_flag("kz_shortcut_open"):
+				_tell("", "The door to the Trophy Room, unbolted.")
+			else:
+				_tell("", "Bolted from the other side. Through the keyhole: gold cups and boots on plinths.")
+			return
+		"kz_lower_bunks":
+			GameState.restore_health()
+			_tell("", "You lie down on a soldier's bunk. The sheets are ironed into points, but it's a bed. You feel rested.")
+			return
+	if KZ_LOOKS.has(id):
+		var lines := []
+		for line: Array in KZ_LOOKS[id]:
+			if line[0] == "Opto" and not is_instance_valid(party_opto):
+				continue
+			lines.append(_line(line[0], line[1]))
+		_scene(lines)
+
+# ---------- the fight on the Kizaru ship's bridge ----------
+
+## True while the Admins still hold the bridge and Krešo.
+func kizaru_admins_waiting() -> bool:
+	return flight() == "skamp" and skamp_flight_flag("kizaru_ship_beaten") and not skamp_flight_flag("kizaru_admins_beaten")
+
+## Krešo at the wheel, from the boarding until the Admins are beaten.
+func _sync_kizaru_hostage() -> void:
+	var wanted := kizaru_admins_waiting()
+	if wanted and not is_instance_valid(kizaru_hostage):
+		kizaru_hostage = KizaruAdmin.create_kreso(marker("kz_kreso"))
+		actors_root.add_child(kizaru_hostage)
+	elif not wanted and is_instance_valid(kizaru_hostage):
+		kizaru_hostage.queue_free()
+		kizaru_hostage = null
+
+## The fight starts when whoever the player controls walks onto the bridge.
+func _watch_kizaru_bridge() -> void:
+	if kizaru_fight_active or not kizaru_admins_waiting() or player == null or get_tree().paused:
+		return
+	var ui := _ui()
+	if (ui != null and ui.scene_playing()) or not on_kizaru_bridge():
+		return
+	start_kizaru_fight(not skamp_flight_flag("kizaru_bridge_seen"))
+
+## The party by the bridge door, Zvonko and Mladen by the chart table, Krešo
+## chained to the wheel between them. Mladen seals the door behind the party.
+func start_kizaru_fight(first: bool = false) -> void:
+	if not kizaru_admins_waiting() or party == null:
+		return
+	_end_kizaru_fight()
+	training.stop()
+	_sync_kizaru_hostage()
+	kizaru_fight_active = true
+	_kizaru_ending = false
+	set_skamp_flight_flag("kizaru_bridge_seen")
+	GameState.restore_health()
+	party.select(0)
+	move_player(marker("kz_main_bridge_mc"))
+	var spots := {party_donat: "kz_main_bridge_donat", party_davor: "kz_main_bridge_davor", party_opto: "kz_main_bridge_opto"}
+	for companion: RaidSoldier in _companions():
+		companion.revive(companion.max_health)
+		companion.end_charm()
+		companion.global_position = marker(String(spots[companion]))
+		companion.set_order("attack")
+	for kind: String in KizaruAdmin.KINDS:
+		var admin := KizaruAdmin.create(kind, marker("kz_main_bridge_" + kind))
+		actors_root.add_child(admin)
+		admin.beaten.connect(_on_admin_beaten)
+		kizaru_admins.append(admin)
+	KizaruAdmin.pair(kizaru_admins[0], kizaru_admins[1], kizaru_hostage.position, kizaru_hostage)
+	_sync_kizaru_doors()
+	refresh_camera()
+	_refresh_status()
+	var lines := []
+	if first:
+		lines.append_array([
+			_line("", "The bridge: gold consoles, a chart table, a captain's chair nobody has sat in. In the middle, chained to the ship's wheel, Krešo."),
+			_line("Krešo", "Finally! Do you know what they give you to drink up here? Nothing. Not even water. I've been licking the polish."),
+			_line("Zvonko", "And here they come, folks! Muddy boots, no style, four against two. The crowd is on its feet!"),
+			_line("Mladen", "Regulation four, paragraph nine: visitors to the bridge must be announced. You were not announced."),
+			_line("", "Mladen presses a gold seal to the bridge door. It shuts behind you with a clang."),
+			_line("Mladen", "Paragraph ten: a wanted person found aboard is to be held below until collected. The Brine is wanted. Dvornik signed the poster himself."),
+			_line("", "His hand rests on a gold lever by the chart table. Under your boots, the floor has a square seam in it."),
+		])
+	else:
+		lines.append_array([
+			_line("Zvonko", "Back for the rematch! Folks, I love a comeback. Mirko, Slavko, say hello."),
+			_line("", "Mladen seals the bridge door again and puts his hand on the lever."),
+			_line("Mladen", "Paragraph ten still applies. The Brine goes below."),
+		])
+	_hold_kizaru_fight(true)
+	if _companions().is_empty():
+		# Nobody to fight on: the MC stays up and fights as he is.
+		_scene(lines, func() -> void: _hold_kizaru_fight(false))
+		return
+	if not party.everyone_down.is_connected(_on_kizaru_party_down):
+		party.everyone_down.connect(_on_kizaru_party_down)
+	_scene(lines, _kizaru_trapdoor.bind(first))
+
+## Mladen pulls the lever: the MC falls through the trapdoor into the brig on
+## the lower deck, out of the fight until it ends. Donat, Davor and Opto fight
+## on, and the player is put in Donat's body; 2, 3 and 4 switch between them,
+## and the MC's own body cannot be chosen (TravelParty.player_playable).
+func _kizaru_trapdoor(first: bool) -> void:
+	if not kizaru_fight_active or kizaru_mc_below:
+		return
+	kizaru_mc_below = true
+	party.player_playable = false
+	for i in party.companions.size():
+		if party.select(i + 1):
+			break
+	KizaruSeal.lift(player)
+	player.velocity = Vector2.ZERO
+	player.global_position = _walkable(marker("kz_lower_brig"))
+	player.visible = false
+	# Off: his body stays in the brig. Input stays on: the keys in the companions' bodies go through Player._unhandled_input.
+	player.set_physics_process(false)
+	refresh_camera()
+	_refresh_status()
+	var lines := [
+		_line("", "Mladen pulls the lever. The floor drops open under you, and you fall through into the dark. The trapdoor snaps shut."),
+		_line("Zvonko", "And the Brine is OUT of the ring! Three against two, folks, and the three are the ones nobody bet on!"),
+		_line("Donat", "Nobody bets on me? Write that down, Mladen. In three copies."),
+		_line("Davor", "Opto, stay behind me. Donat, don't do anything I wouldn't do. Which leaves you very little."),
+		_line("Opto", "My shield stops their powers? Or do their powers stop my shield? I'll find out, I suppose."),
+	]
+	if first:
+		lines.append(_line("You", "(From below, faintly.) The brig. Somebody ate all the mints."))
+	_scene(lines, func() -> void:
+		_hold_kizaru_fight(false)
+		if first:
+			GameState.notify("You are in Donat's body; 2, 3 and 4 switch between Donat, Davor and Opto. Zvonko's clubs show their way in red first, and he bows after a hit. Mladen's ring seals powers, and he stops to read his rule book. A club that hits Krešo stops them both."))
+
+## Donat, Davor and Opto are all down: the Admins win this round.
+func _on_kizaru_party_down() -> void:
+	if not kizaru_fight_active or not kizaru_mc_below or _kizaru_ending:
+		return
+	_kizaru_ending = true
+	_kizaru_fight_lost.call_deferred()
+
+## The MC climbs back up out of the brig after the fight, to whoever the
+## player was in.
+func _kizaru_return_mc() -> void:
+	if not kizaru_mc_below:
+		return
+	kizaru_mc_below = false
+	var at := controlled_actor().global_position if party != null else marker("kz_main_bridge_mc")
+	player.set_physics_process(true)
+	player.visible = true
+	if party != null:
+		party.player_playable = true
+		party.select(0)
+	player.global_position = _walkable(at + Vector2(0, 16))
+	player.velocity = Vector2.ZERO
+
+## Stops or starts the fight while a scene plays.
+func _hold_kizaru_fight(on: bool) -> void:
+	KizaruAdmin.hold(actors_root, on)
+	for node in actors_root.get_children():
+		if node is Projectile or node is OptoFighter.OptoShield:
+			node.set_physics_process(not on)
+	for companion in _companions():
+		companion.set_physics_process(not on)
+		companion.velocity = Vector2.ZERO
+
+## Takes the Admins and everything their powers left off the map and unseals the door.
+func _end_kizaru_fight() -> void:
+	for admin in kizaru_admins:
+		if is_instance_valid(admin):
+			admin.queue_free()
+	kizaru_admins.clear()
+	if actors_root != null:
+		KizaruAdmin.clear_effects(actors_root)
+		for node in actors_root.get_children():
+			if node is SlashArc or (node is Projectile and not (node as Projectile).from_player):
+				node.queue_free()
+	if is_instance_valid(party_opto):
+		party_opto.cancel_cast()
+	for companion in _companions():
+		companion.end_charm()
+		companion.set_physics_process(true)
+		if companion.order == "attack":
+			companion.set_order("follow")
+	_kizaru_return_mc()
+	kizaru_fight_active = false
+	_kizaru_ending = false
+	_sync_kizaru_doors()
+
+func _on_admin_beaten(_admin: KizaruAdmin) -> void:
+	_refresh_status()
+	if not kizaru_fight_active or _kizaru_ending:
+		return
+	for admin in kizaru_admins:
+		if is_instance_valid(admin) and not admin.sitting:
+			return
+	_kizaru_ending = true
+	_kizaru_won.call_deferred()
+
+## A knockout: the Admins put the player back on his feet and start again.
+func _kizaru_fight_lost() -> void:
+	if not kizaru_fight_active:
+		return
+	_hold_kizaru_fight(true)
+	_scene([
+		_line("", "Up on the bridge, three thumps, one after another. Then Zvonko, counting to ten."),
+		_line("Zvonko", "And DOWN they go! Ten points each! Mladen, get them up, the show isn't over."),
+		_line("Mladen", "Regulation twelve: an unfinished fight is started again from the beginning."),
+	], func() -> void: start_kizaru_fight())
+
+## Both Admins sit on the bridge floor. Krešo comes off the wheel.
+func _kizaru_won() -> void:
+	_hold_kizaru_fight(true)
+	set_skamp_flight_flag("kizaru_admins_beaten")
+	var sitting := kizaru_admins.duplicate()
+	var below := kizaru_mc_below
+	kizaru_admins.clear()
+	_end_kizaru_fight()
+	kizaru_admins.assign(sitting)
+	_sync_kizaru_hostage()
+	_refresh_status()
+	var lines := [
+		_line("Zvonko", "(Flat on his back.) And that's... that's the match, folks. I'd like to thank Mirko. And Slavko."),
+		_line("Mladen", "This is highly irregular. I will be writing all of you up. In three copies."),
+		_line("", "The trapdoor bangs open from below, and you climb up out of the brig, cross and dusty."),
+		_line("", "Davor knocks the chain off the wheel with the hilt of his sword. Krešo rubs his wrists."),
+		_line("Krešo", "About time. Who's paying for the days the bar was shut? Not me. I was kidnapped."),
+		_line("Opto", "We brought figs."),
+		_line("Krešo", "Figs. I'm rescued by a fig delivery."),
+		_line("Davor", "Dvornik's still on the pad. He sent these two up so he wouldn't get dust on his coat."),
+		_line("Veki", "(Down the chain, shouting.) Their engine's dying! I'll lower her onto the pad on the chain, nice and slow. Hold on to something gold."),
+	]
+	if not is_instance_valid(party_opto):
+		lines.remove_at(5)
+		lines.remove_at(5)
+	if not below:
+		lines.remove_at(2)
+	_scene(lines, land_kizaru_ship)
 
 func open_turtle_battle() -> ShipBattle:
 	return open_ship_battle("turtle_ship", TURTLE_BATTLE_LINES, ["You", "Veki", "Donat", "Davor", "Opto"], _turtle_battle_finished)
@@ -1172,18 +1878,23 @@ func _turtles_warn() -> void:
 		_line("Davor", "Dvornik."),
 		_line("Pumpoo", "Probably. The bar was dark. Your Krešo is either hiding or he isn't free to come out."),
 		_line("Veki", "(From the hatch.) Then I'm not putting her down on that pad until we know which."),
+		_line("Pumpoo", "A Kizaru ship won't sit still for your barrels. Fidger! Take the spare hook off the shell and bolt it to her side."),
+		_line("", "Fidger and Mr. CarrotNose carry a grappling hook and a coil of chain across the planks and bolt it under the Lasta's rail."),
+		_line("Pumpoo", "R throws it. It flies straight, so aim it yourself. When it catches, he's on the chain for a few seconds and can't run. Try not to hook a moon."),
+		_line("Veki", "If that thing scratches my paint..."),
 		_line("Pumpoo", "We'll keep out of Smokva; Dvornik knows our shell. Send word when you're ready for Julius. Turtles, home!"),
 		_line("", "The Turtles pick up their planks. The hook lets go with a clank, and the round white ship drops away into the current."),
 	], _turtles_gone)
 
 func _turtles_gone() -> void:
+	set_skamp_flight_flag("hook")
 	set_skamp_flight_flag("turtles_done")
 	_end_turtle_fight()
 	_sync_party_holds()
 	move_player(marker("deck_entry"))
 	refresh_camera()
 	_refresh_status()
-	GameState.notify("The Snow Turtles are allies now. Dvornik's ship is on Smokva.")
+	GameState.notify("The Snow Turtles are allies now, and the Lasta has their hook: R in ship battles. Dvornik's ship is on Smokva.")
 
 ## Knocked out: Pumpoo helps everyone up and the fight starts again.
 func _turtle_fight_lost() -> void:
@@ -1487,8 +2198,13 @@ func _flight_status() -> String:
 	var left := []
 	if flight() == "skamp":
 		for teacher: String in SKAMP_FLIGHT_DRILLS:
-			if not drills_done(SKAMP_FLIGHT_DRILLS[teacher]):
-				left.append("Davor (Opto's powers)" if teacher == "davor" else "Donat")
+			# Donat's drill is offered once Davor's are done.
+			if not drills_done(SKAMP_FLIGHT_DRILLS[teacher]) and (teacher == "davor" or drills_done(SKAMP_FLIGHT_DRILLS["davor"])):
+				left.append("Davor (Opto's powers)" if teacher == "davor" else "Donat (Repeat)")
+		if left.is_empty() and skamp_flight_flag("kizaru_ship_beaten") and in_kizaru():
+			return "Aboard Dvornik's Kizaru ship. Find the bridge: Zvonko and Mladen have Krešo there. The hole in the coat room leads back up the chain to the Lasta."
+		if left.is_empty() and skamp_flight_flag("kizaru_ship_beaten"):
+			return "On the Lasta, over Smokva, with Dvornik's ship on the hook's chain. Krešo is aboard it. Talk to Veki to cross the chain."
 		if left.is_empty() and skamp_flight_flag("turtles_done"):
 			return "On the Lasta, flying to Smokva. The Snow Turtles say Dvornik's ship is on Smokva. Talk to Veki at the helm."
 		if left.is_empty():
@@ -1526,10 +2242,20 @@ func _talk_to_veki_in_flight() -> void:
 	if flight() == "skamp" and not skamp_flight_flag("turtles_done"):
 		turtles_spotted()
 		return
+	if flight() == "skamp" and not skamp_flight_flag("kizaru_ship_beaten"):
+		kizaru_spotted()
+		return
+	if flight() == "skamp" and not skamp_flight_flag("kizaru_admins_beaten"):
+		_tell("Veki", "I've got them on the chain. Go across when you're ready; I'm not letting go.", [
+			_choice("Cross the chain", cross_to_kizaru),
+			_choice("Not yet", Callable()),
+		])
+		return
 	if flight() == "skamp":
-		# The Dvornik chapter on Smokva comes here; until it is built Veki holds off.
-		_tell("Veki", "Land next to a Kizaru's ship? Not until we know what we're walking into. Give me a plan first.")
-		GameState.notify("The fight for Smokva against Dvornik is not in the game yet.")
+		_tell("Veki", "Their bridge is yours. Dvornik's still down there, waiting. Shall I lower his ship onto the pad?", [
+			_choice("Lower it onto the pad", land_kizaru_ship),
+			_choice("Not yet", Callable()),
+		])
 		return
 	_tell("Veki", "Smokva's on the scope. Shall I set her down?", [
 		_choice("Land on Smokva", land_on_smokva),
@@ -1561,7 +2287,16 @@ func land_on_smokva() -> void:
 ## then he runs the Evade and Combo drills, as often as the player likes.
 func _talk_to_donat_in_flight() -> void:
 	if flight() == "skamp":
-		if SKAMP_FLIGHT_DRILLS.has("donat"):
+		if drills_done(SKAMP_FLIGHT_DRILLS["davor"]) and not training.running() and not has_flag("repeat_offered"):
+			set_flag("repeat_offered")
+			_scene([
+				_line("Donat", "The old man's finished with the kid? Good. My turn, and this one's for you."),
+				_line("Donat", "Glitching isn't only slipping through things. You can copy things. A swing, for instance."),
+				_line("Donat", "Hit something, press Z straight after, and walk off. A copy of you stays and does it again half a second later. Same arrow, too, and it doesn't come out of your pack."),
+				_line("Davor", "Two of him. The Republic has my sympathy."),
+				_line("Donat", "Straw man's on the top deck. Three clean ones and it's yours."),
+			], func() -> void: _talk_to_skamp_teacher("donat"))
+		elif drills_done(SKAMP_FLIGHT_DRILLS["davor"]):
 			_talk_to_skamp_teacher("donat")
 		else:
 			_tell("Donat", next_line("donat_skamp_flight", [
@@ -1628,7 +2363,7 @@ func _talk_to_skamp_teacher(teacher: String) -> void:
 	for id: String in SKAMP_FLIGHT_DRILLS[teacher]:
 		choices.append(_choice(String(DRILL_NAMES.get(id, id)) + (" (done)" if drill_done(id) else ""), func() -> void: _start_drill(id)))
 	choices.append(_choice("Not now", Callable()))
-	var line := "Opto. Your powers, done properly. You'll be in his body for these. Which first?" if teacher == "davor" else "Which one?"
+	var line := "Opto. Your powers, done properly. You'll be in his body for these. Which first?" if teacher == "davor" else "Three clean ones, copy doing the work. Ready?"
 	_tell(speaker, line, choices)
 
 ## Once, when the flight from Skamp starts.
@@ -1660,6 +2395,7 @@ func _start_drill(id: String) -> void:
 		"moving_shield": "Shift for the shield. It walks with you now. Take Veki to the far ring; Donat will be shooting at her.",
 		"two_rings": "One straw man close: the Small Ring, Space. Three further out: the Large Ring, X.",
 		"golden_armor": "I'll swing at you. When the red arc shows, C, and your armor turns gold. Not before.",
+		"repeat": "Hit the dummy, Z, then walk off. Let the copy land it.",
 	}
 	var teacher: Node2D = party_donat if teacher_of(id) == "donat" else party_davor
 	_bark(teacher, lines[id])
@@ -1701,8 +2437,15 @@ func _on_drill_finished(id: String) -> void:
 		_tell("Donat" if id in DONAT_DRILLS else "Davor", "Done. Another, or rest?")
 
 ## After a drill on the flight from Skamp. The last of Davor's gives Opto his
-## trained powers.
+## trained powers; Donat's teaches the MC Repeat.
 func _skamp_drill_finished(id: String) -> void:
+	if id == "repeat":
+		GameState.learn_glitch_move("repeat")
+		_scene([
+			_line("Donat", "That's Repeat. Hit, Z, walk away. It's rude and it works."),
+			_line("Davor", "Don't let him teach you anything else today. One of him is plenty."),
+		], func() -> void: GameState.notify("You learned Repeat (Z): right after an attack, a copy of you makes it again %.1f s later. Costs %d glitch." % [float(GameData.GLITCH.repeat_delay), int(GameData.GLITCH.repeat_cost)]))
+		return
 	if drills_done(SKAMP_FLIGHT_DRILLS["davor"]) and not OptoFighter.trained():
 		GameState.defeated_persistent_enemies.append(OptoFighter.TRAINED_FLAG)
 		GameState.military_changed.emit()
@@ -2126,6 +2869,9 @@ func _refresh_status() -> void:
 		ui.refresh_location()
 
 func _physics_process(delta: float) -> void:
+	_watch_kizaru_fog()
+	_watch_kizaru_bridge()
+	_watch_dvornik_yard()
 	if turtle_fight_active and not get_tree().paused:
 		var ui := _ui()
 		if ui == null or not ui.scene_playing():
@@ -2182,6 +2928,18 @@ func _pass_parrot_turns(delta: float) -> void:
 ## A hit that would knock the player out ends the round instead: in the fight
 ## with the Parrots Krešo wakes them and they go again; in the duel Donat wins.
 func _on_health_changed(health: int, max_health: int) -> void:
+	if dvornik_duel_active and not _dvornik_ending and health <= 0:
+		GameState.health = 1
+		GameState.health_changed.emit.call_deferred(1, max_health)
+		_dvornik_ending = true
+		_dvornik_duel_lost.call_deferred()
+		return
+	if kizaru_fight_active and not _kizaru_ending and health <= 0:
+		GameState.health = 1
+		GameState.health_changed.emit.call_deferred(1, max_health)
+		_kizaru_ending = true
+		_kizaru_fight_lost.call_deferred()
+		return
 	if turtle_fight_active and not _turtles_ending and health <= 0:
 		GameState.health = 1
 		GameState.health_changed.emit.call_deferred(1, max_health)
@@ -2313,3 +3071,396 @@ func _end_fights() -> void:
 	parrot_fight_active = false
 	duel_active = false
 	_refresh_status()
+
+# ---------- the landing and the duel with Dvornik ----------
+
+## Where the damaged Kizaru ship stands on the pad (the Lasta's usual place),
+## and how far above her place the Lasta hovers while it is there.
+const KIZARU_PAD_AT := Vector2(34, 266)
+const LASTA_HOVER := Vector2(0, -92)
+## Where the companions and Krešo stand on the hovering Lasta's top deck, in
+## the Lasta sprite's pixels, by the bottom middle of each figure.
+const LASTA_WATCHERS := {"donat": Vector2(56, 17), "davor": Vector2(78, 17), "opto": Vector2(100, 17), "kreso": Vector2(120, 17)}
+## The duel in the yard: Dvornik, the MC, the mud and the soldiers who watch.
+const DVORNIK_AT := Vector2(650, 420)
+const DVORNIK_MC_AT := Vector2(500, 400)
+const DVORNIK_MUD := [Vector2(560, 470), Vector2(730, 440), Vector2(610, 340)]
+const DVORNIK_MUD_RADIUS := 16.0
+## In the duel, before the MC knows Phase Strike, the blow after this many
+## turned by Dvornik's plate glitches through it (Dvornik.phase_through_after).
+const PHASE_FOUND_AFTER := 3
+const DVORNIK_SOLDIERS := [Vector2(440, 300), Vector2(436, 470), Vector2(560, 530), Vector2(700, 520), Vector2(850, 430), Vector2(770, 270)]
+## Where his launch comes down at the end: the rock south of the bridge.
+const DVORNIK_LAUNCH_AT := Vector2(250, 470)
+
+var dvornik: Dvornik
+var dvornik_duel_active := false
+var _dvornik_ending := false
+var kizaru_pad_sprite: Sprite2D
+var _dvornik_idle: Sprite2D
+var _yard_soldiers: Array[Sprite2D] = []
+var _lasta_watchers: Node2D
+var _hover_tween: Tween
+## True while the companions are up on the hovering Lasta, out of play.
+var _companions_aboard := false
+## The tweens and figures of the end (Dvornik leaving, the Lasta landing),
+## which a load takes away.
+var _dvornik_end_tweens: Array[Tween] = []
+var _dvornik_end_nodes: Array[Node] = []
+
+## True from the landing until Dvornik is beaten: the Kizaru ship stands on
+## the pad, the Lasta hovers over it, and Dvornik waits in the yard.
+func dvornik_waiting() -> bool:
+	return has_flag("kizaru_landed") and not has_flag("dvornik_beaten")
+
+## Veki lowers the Kizaru ship onto the pad on the hook's chain. The Lasta
+## stays in the air, and the MC jumps down alone; the others watch from her.
+## The flight from Skamp ends here.
+func land_kizaru_ship() -> void:
+	if has_flag("kizaru_landed") or not skamp_flight_flag("kizaru_admins_beaten"):
+		return
+	training.stop()
+	_end_kizaru_fight()
+	for admin in kizaru_admins:
+		if is_instance_valid(admin):
+			admin.queue_free()
+	kizaru_admins.clear()
+	set_skamp_flight_flag("done")
+	set_flag("kizaru_landed")
+	if party != null:
+		party.select(0)
+	move_player(_walkable(marker("arrival")))
+	_sync_veki()
+	_sync_landing()
+	_sync_kizaru_hostage()
+	refresh_camera()
+	_refresh_status()
+	var lines := [
+		_line("", "Veki lets the chain out a link at a time. The Kizaru ship sinks onto Smokva's pad with a long groan, smoke rolling from its stern and gold plates hanging loose."),
+		_line("", "The chain drops free. The Lasta stays in the air over the pad, her drive humming, her ramp hanging down."),
+		_line("Veki", "I'm not landing next to that. If it goes up, I want to be up here."),
+		_line("Davor", "Dvornik is in the yard. He'll want you alone; that's how the Kizaru fight. Go on. We'll be watching."),
+		_line("Donat", "If you lose, I'm telling everyone."),
+		_line("Opto", "I'll keep a ring ready. Up here. Where it's no use at all."),
+		_line("Krešo", "Mind my tables! Each one is worth more than your ship!"),
+		_line("", "You jump from the ramp and land on the rock beside the wrecked ship. Across the bridge, in the middle of Krešo's yard, a man in gold armor is wiping a crossbow bolt with a white cloth."),
+		_line("Dvornik", "(Without looking up.) Just you? How economical."),
+	]
+	if not is_instance_valid(party_opto):
+		lines.remove_at(5)
+	_scene(lines, func() -> void:
+		GameState.notify("Cross the bridge into the yard. Dvornik is waiting there, and you fight him alone."))
+
+## The pad, the Lasta, Veki, Krešo, the companions and the yard for the step
+## of the story: the wreck on the pad and the Lasta hovering over it from the
+## landing until Dvornik leaves.
+func _sync_landing() -> void:
+	var waiting := dvornik_waiting()
+	if waiting and not is_instance_valid(kizaru_pad_sprite):
+		kizaru_pad_sprite = _sprite_at(ART + "kizaru_ship_side_damaged.png", KIZARU_PAD_AT, 1.0, KIZARU_PAD_AT.y + 108.0)
+		kizaru_pad_sprite.name = "KizaruShipOnPad"
+	elif not waiting and is_instance_valid(kizaru_pad_sprite):
+		kizaru_pad_sprite.queue_free()
+		kizaru_pad_sprite = null
+	if _hover_tween != null:
+		_hover_tween.kill()
+		_hover_tween = null
+	lasta_sprite.position = LASTA_AT + (LASTA_HOVER if waiting else Vector2.ZERO)
+	# Over the wreck, she is drawn in front of it.
+	lasta_sprite.z_index = 100 + int(LASTA_AT.y + 112.0) + (2 if waiting else 0)
+	if waiting:
+		_hover_tween = lasta_sprite.create_tween().set_loops()
+		_hover_tween.tween_property(lasta_sprite, "position:y", LASTA_AT.y + LASTA_HOVER.y - 2.0, 0.9).set_trans(Tween.TRANS_SINE)
+		_hover_tween.tween_property(lasta_sprite, "position:y", LASTA_AT.y + LASTA_HOVER.y + 2.0, 0.9).set_trans(Tween.TRANS_SINE)
+	_sync_lasta_watchers(waiting)
+	if veki != null:
+		veki.visible = not waiting
+		if waiting and veki.is_in_group("interactable"):
+			veki.remove_from_group("interactable")
+		elif not waiting and not veki.is_in_group("interactable"):
+			veki.add_to_group("interactable")
+	if kreso_sprite != null:
+		kreso_sprite.visible = not waiting
+	_sync_companions_aboard(waiting)
+	var idle := waiting and not dvornik_duel_active
+	if idle and not is_instance_valid(_dvornik_idle):
+		var at := _walkable(DVORNIK_AT)
+		_dvornik_idle = _sprite_at(Dvornik.ART + "dvornik.png", at - Vector2(12, 34), 1.0, at.y)
+		_dvornik_idle.name = "DvornikWaiting"
+	elif not idle and is_instance_valid(_dvornik_idle):
+		_dvornik_idle.queue_free()
+		_dvornik_idle = null
+	if waiting and _yard_soldiers.is_empty():
+		for i in DVORNIK_SOLDIERS.size():
+			var at: Vector2 = DVORNIK_SOLDIERS[i]
+			var texture := "res://assets/art/artichoke/objects/republic_soldier%s.png" % ("" if i % 4 == 0 else "_%d" % (i % 4 + 1))
+			var soldier := _sprite_at(texture, at - Vector2(8, 22), 1.0, at.y)
+			soldier.name = "YardSoldier%d" % i
+			# They face the middle of the yard.
+			soldier.flip_h = at.x > DVORNIK_AT.x
+			_yard_soldiers.append(soldier)
+	elif not waiting:
+		for soldier in _yard_soldiers:
+			if is_instance_valid(soldier):
+				soldier.queue_free()
+		_yard_soldiers.clear()
+
+## Donat, Davor, Opto and Krešo on the hovering Lasta's top deck.
+func _sync_lasta_watchers(on: bool) -> void:
+	if not on:
+		if is_instance_valid(_lasta_watchers):
+			_lasta_watchers.queue_free()
+		_lasta_watchers = null
+		return
+	if is_instance_valid(_lasta_watchers):
+		return
+	_lasta_watchers = Node2D.new()
+	_lasta_watchers.name = "LastaWatchers"
+	lasta_sprite.add_child(_lasta_watchers)
+	var art := {"donat": ART + "donat.png", "davor": "res://assets/art/engineeria/davor.png", "opto": "res://assets/art/skamp/opto.png", "kreso": ART + "kreso.png"}
+	for id: String in LASTA_WATCHERS:
+		if id == "opto" and not is_instance_valid(party_opto):
+			continue
+		var figure := Sprite2D.new()
+		figure.texture = load(String(art[id])) as Texture2D
+		figure.centered = false
+		figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		var foot: Vector2 = LASTA_WATCHERS[id]
+		figure.position = foot - Vector2(figure.texture.get_width() / 2.0, figure.texture.get_height())
+		figure.name = id.capitalize()
+		_lasta_watchers.add_child(figure)
+
+## While the Lasta hovers, the companions are aboard her: out of the world
+## and out of play. Afterwards they come back down beside the player.
+func _sync_companions_aboard(aboard: bool) -> void:
+	if aboard == _companions_aboard or party == null:
+		return
+	_companions_aboard = aboard
+	for companion in _companions():
+		party.set_playable(companion, not aboard)
+		companion.end_charm()
+		companion.velocity = Vector2.ZERO
+		companion.visible = not aboard
+		companion.process_mode = Node.PROCESS_MODE_DISABLED if aboard else Node.PROCESS_MODE_INHERIT
+		if not aboard:
+			companion.revive(companion.max_health)
+			companion.global_position = _walkable(player.global_position + Vector2(-18 if companion == party_donat else (18 if companion == party_davor else 0), 14 if companion != party_opto else 22))
+			companion.set_order("follow")
+	if aboard:
+		party.select(0)
+
+## The duel starts when the player walks into the yard past the gate.
+func _watch_dvornik_yard() -> void:
+	if dvornik_duel_active or not dvornik_waiting() or player == null or get_tree().paused:
+		return
+	var ui := _ui()
+	if (ui != null and ui.scene_playing()) or area() != "yard" or controlled_actor().global_position.x < marker("gate").x:
+		return
+	start_dvornik_duel(not has_flag("dvornik_met"))
+
+## The MC alone against Dvornik in the yard, with the soldiers watching from
+## the fence and mud on the ground. A knockout or a load starts it again.
+func start_dvornik_duel(first: bool = false) -> void:
+	if not dvornik_waiting() or player == null:
+		return
+	_end_dvornik_duel()
+	training.stop()
+	dvornik_duel_active = true
+	_dvornik_ending = false
+	set_flag("dvornik_met")
+	GameState.restore_health()
+	if party != null:
+		party.select(0)
+	move_player(_walkable(DVORNIK_MC_AT))
+	player.glitch_meter = player.glitch_meter_max()
+	dvornik = Dvornik.create(_walkable(DVORNIK_AT))
+	actors_root.add_child(dvornik)
+	dvornik.beaten.connect(_on_dvornik_beaten)
+	if not GameState.knows_glitch_move("phase_strike"):
+		dvornik.phase_through_after = PHASE_FOUND_AFTER
+		dvornik.phased_through.connect(_on_phase_strike_found)
+	for at: Vector2 in DVORNIK_MUD:
+		Dvornik.Puddle.make(actors_root, _walkable(at), "mud", DVORNIK_MUD_RADIUS, INF)
+	_sync_landing()
+	refresh_camera()
+	_refresh_status()
+	var lines := []
+	if first:
+		lines = [
+			_line("", "Republic soldiers stand round the yard by the fence, spears grounded. None of them moves to help him, and none of them moves to stop you."),
+			_line("Dvornik", "Dvornik, Kizaru of the Republic. You've met my Admins. I apologise for them. For Zvonko especially."),
+			_line("Dvornik", "And look at you. Brine eyes and a tunic somebody's grandmother was buried in."),
+			_line("Dvornik", "Krešo calls this yard a terrace. I'd call it a reason to wash."),
+			_line("", "He loads the bolt, holds it up to the light, and wipes it once more."),
+			_line("Dvornik", "My husband Ivo expects me home on Blockovia by the end of the week. Let's not keep him waiting."),
+		]
+	else:
+		lines = [
+			_line("Dvornik", "Up again? Good. I hate an unfinished job."),
+			_line("", "He rests the crossbow on his shoulder and flicks a speck of dust off his gauntlet."),
+		]
+	_hold_dvornik_duel(true)
+	_scene(lines, func() -> void:
+		_hold_dvornik_duel(false)
+		if first:
+			GameState.notify("Each of Dvornik's powers shows a warning: a red ring where a barrel, a table or an exploding bolt lands, a gold line before his dash, five faint lines before a volley, a dotted line for the bolt that turns. Beer and mud make him stop to wipe his armor."))
+
+## Stops or starts the duel while a scene plays.
+func _hold_dvornik_duel(on: bool) -> void:
+	Dvornik.hold(actors_root, on)
+	for node in actors_root.get_children():
+		if node is Projectile:
+			node.set_physics_process(not on)
+
+## Takes Dvornik, his rings, bolts and puddles off the map without deciding anything.
+func _end_dvornik_duel() -> void:
+	if is_instance_valid(dvornik):
+		dvornik.queue_free()
+	dvornik = null
+	if actors_root != null:
+		Dvornik.clear_effects(actors_root)
+		for node in actors_root.get_children():
+			if node is Projectile and not (node as Projectile).from_player:
+				node.queue_free()
+	for tween in _dvornik_end_tweens:
+		if tween.is_valid():
+			tween.kill()
+	_dvornik_end_tweens.clear()
+	for node in _dvornik_end_nodes:
+		if is_instance_valid(node):
+			node.queue_free()
+	_dvornik_end_nodes.clear()
+	dvornik_duel_active = false
+	_dvornik_ending = false
+
+## The MC's blow went through Dvornik's plate: Phase Strike is learned at once
+## (a knockout or a load keeps it), then Donat shouts from the Lasta's rail.
+func _on_phase_strike_found() -> void:
+	if not GameState.learn_glitch_move("phase_strike"):
+		return
+	_phase_strike_scene.call_deferred()
+
+func _phase_strike_scene() -> void:
+	if not dvornik_duel_active or _dvornik_ending:
+		GameState.notify("You learned Phase Strike (G).")
+		return
+	_hold_dvornik_duel(true)
+	_scene([
+		_line("", "The blade blurs cyan for a moment and goes through the gold plate as if it weren't there."),
+		_line("Donat", "(from the Lasta's rail) You went through it! Do that again!"),
+		_line("Dvornik", "That... was polished this morning."),
+		_line("Donat", "G! Glitch the blade before the blow. It eats meter, so pick your moment!"),
+	], func() -> void:
+		_hold_dvornik_duel(false)
+		GameState.notify(("You learned Phase Strike (G): the next blow in %.1f s goes through armor and shields. " % float(GameData.GLITCH.phase_seconds)) + ("Glitching II complete." if GameState.glitch_level() >= 2 else "")))
+
+func _on_dvornik_beaten(_who: Dvornik) -> void:
+	if not dvornik_duel_active or _dvornik_ending:
+		return
+	_dvornik_ending = true
+	_dvornik_won.call_deferred()
+
+## A knockout: the soldiers put the MC back on his feet and the duel starts again.
+func _dvornik_duel_lost() -> void:
+	if not dvornik_duel_active:
+		return
+	_hold_dvornik_duel(true)
+	_scene([
+		_line("", "The yard tips over and the gravel comes up to meet you."),
+		_line("Dvornik", "Down. Naturally. (He steps back so nothing gets on his boots.) Somebody pick it up. I'm not touching it."),
+		_line("", "Two soldiers haul you to your feet and walk you back into the yard."),
+	], func() -> void: start_dvornik_duel())
+
+## Dvornik sits down in the gravel. The MC takes his Elite Armor, and he leaves
+## in a Republic launch in his navy underclothes and white gloves. Then Veki
+## drags the wreck off the pad and lands the Lasta in her usual place.
+func _dvornik_won() -> void:
+	_hold_dvornik_duel(true)
+	set_flag("dvornik_beaten")
+	GameState.add_item("elite_armor")
+	var at := dvornik.global_position if is_instance_valid(dvornik) else _walkable(DVORNIK_AT)
+	_end_dvornik_duel()
+	dvornik_duel_active = true
+	# His figure for the end: sitting first, then standing in his underclothes.
+	var figure := _sprite_at(Dvornik.ART + "dvornik_cracked_3.png", at - Vector2(12, 30), 1.0, at.y)
+	figure.name = "DvornikBeaten"
+	_dvornik_end_nodes.append(figure)
+	figure.scale = Vector2(1.0, 0.85)
+	_refresh_status()
+	_scene([
+		_line("", "Dvornik sits down hard in the gravel. A last gold plate slides off his shoulder and rings on the stones."),
+		_line("Dvornik", "Not the face. ...You've scratched every plate I own."),
+		_line("", "The soldiers by the fence look at each other, then at the sky. None of them moves."),
+		_line("You", "The armor. Take it off."),
+		_line("Dvornik", "It was made for me. Fitted. It will hang off you like a tent."),
+		_line("", "He unbuckles it plate by plate, without hurrying, and lays each piece on a clean cloth. Underneath he wears navy underclothes. He keeps his white gloves on."),
+		_line("Dvornik", "Polish it. Weekly. If Ivo hears I lost it to someone who doesn't polish, I'll never hear the end of it."),
+	], func() -> void:
+		figure.texture = load(Dvornik.ART + "dvornik_under.png") as Texture2D
+		figure.scale = Vector2.ONE
+		figure.position = at - Vector2(12, 34)
+		GameState.notify("You took Dvornik's Elite Armor. Equip it from your pack.")
+		_dvornik_leaves(figure, at))
+
+func _dvornik_leaves(figure: Sprite2D, at: Vector2) -> void:
+	var launch := _sprite_at(Dvornik.ART + "launch.png", DVORNIK_LAUNCH_AT - Vector2(28, 30) + Vector2(0, -120), 1.0, DVORNIK_LAUNCH_AT.y)
+	launch.name = "DvornikLaunch"
+	launch.modulate.a = 0.0
+	_dvornik_end_nodes.append(launch)
+	var tween := create_tween()
+	_dvornik_end_tweens.append(tween)
+	tween.tween_property(launch, "position:y", launch.position.y + 120.0, 1.2).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(launch, "modulate:a", 1.0, 0.6)
+	# Through the gate, over the bridge, down to the launch.
+	var route: Array[Vector2] = [marker("gate"), marker("bridge"), DVORNIK_LAUNCH_AT + Vector2(10, 0)]
+	var from := at
+	for point in route:
+		tween.tween_property(figure, "position", point - Vector2(12, 34), from.distance_to(point) / 70.0)
+		from = point
+	for soldier in _yard_soldiers:
+		if is_instance_valid(soldier):
+			tween.parallel().tween_property(soldier, "modulate:a", 0.0, 1.0)
+	tween.tween_callback(figure.queue_free)
+	tween.tween_property(launch, "position", launch.position + Vector2(-60, -160), 1.4).set_ease(Tween.EASE_IN)
+	tween.parallel().tween_property(launch, "modulate:a", 0.0, 1.4)
+	tween.tween_callback(launch.queue_free)
+	_scene([
+		_line("Dvornik", "(He straightens his collar and walks out of the yard.) Soldiers. We're leaving."),
+		_line("", "A small Republic launch drops out of the dust and settles on the rock past the bridge. The soldiers file out after him."),
+		_line("Dvornik", "(From the hatch.) This isn't over, Brine. Next time I'll bring a bigger cloth."),
+	], func() -> void:
+		if tween.is_valid() and tween.is_running():
+			await tween.finished
+		_lasta_lands())
+
+func _lasta_lands() -> void:
+	var tween := create_tween()
+	_dvornik_end_tweens.append(tween)
+	if is_instance_valid(kizaru_pad_sprite):
+		tween.tween_property(kizaru_pad_sprite, "position", KIZARU_PAD_AT + Vector2(-260, 30), 2.0).set_ease(Tween.EASE_IN)
+		tween.parallel().tween_property(kizaru_pad_sprite, "modulate:a", 0.0, 2.0)
+	if _hover_tween != null:
+		_hover_tween.kill()
+		_hover_tween = null
+	tween.tween_property(lasta_sprite, "position", LASTA_AT, 1.5).set_ease(Tween.EASE_OUT)
+	_scene([
+		_line("Veki", "(Over the yard, from the Lasta.) Is he gone? Good. Hold on, I'm clearing my pad."),
+		_line("", "Veki hooks the wrecked Kizaru ship again and drags it off the edge of the pad. It slides away into the dust current, trailing smoke."),
+		_line("", "The Lasta settles onto the pad in her usual place, and her ramp comes down."),
+	], func() -> void:
+		if tween.is_valid() and tween.is_running():
+			await tween.finished
+		_end_dvornik_duel()
+		_sync_veki()
+		_sync_landing()
+		_refresh_status()
+		var lines := [
+			_line("Krešo", "My yard! Look at my yard! Who's paying for the tables? He threw my tables!"),
+			_line("Davor", "Alone against a Kizaru. Well fought. He had a lot to say about my age. He's not wrong, but he's not getting the last word."),
+			_line("Donat", "Lucky. ...Fine. Not lucky."),
+			_line("Opto", "Can I polish the armor? I'd like to see my face in it."),
+		]
+		if not is_instance_valid(party_opto):
+			lines.remove_at(3)
+		_scene(lines, func() -> void:
+			GameState.notify("Smokva is free. What comes after Dvornik is not in the game yet.")))

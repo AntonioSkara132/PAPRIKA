@@ -196,6 +196,25 @@ func _run() -> void:
 	var luster: SmokvaHacker = world.hackers["chandelier"]
 	luster.wait_left = 0.0
 	luster.stop_index = 2
+	# Fivecap sells arrows from his coat: bundles of ten, paid in gold.
+	ui.cancel_scene()
+	world.talk_to_hacker("cap_stack")
+	var coat_choice := {}
+	for c: Dictionary in ui._scene_choices:
+		if String(c["label"]) == "Show me the arrows":
+			coat_choice = c
+	_check(not coat_choice.is_empty(), "Fivecap offers to show his arrows")
+	if not coat_choice.is_empty():
+		ui._end_scene(coat_choice["action"])
+	_check(ui._active_service_id == "smokva_arms", "his choice opens his arms shop")
+	var gold_before := GameState.gold
+	var bronze_before := int(GameState.inventory.get("bronze_arrow", 0))
+	GameState.gold = gold_before + 200
+	GameState.buy_arrow_bundle("bronze_arrow")
+	GameState.buy_arrow_bundle("iron_arrow")
+	_check(int(GameState.inventory.get("bronze_arrow", 0)) == bronze_before + 10 and int(GameState.inventory.get("iron_arrow", 0)) >= 10 and GameState.gold == gold_before + 200 - 45 - 90, "bronze and iron arrows can be bought from him")
+	GameState.gold = gold_before
+	ui.close_modal()
 	world.talk_to_hacker("chandelier")
 	var held := luster.global_position
 	for i in 10:

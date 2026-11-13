@@ -1,0 +1,902 @@
+{
+	"art": {
+		"burrow": [
+			"/home/antonio/ws/PAPRIKA/assets/art/skamp/kiwi_burrow.png"
+		],
+		"carrotnose": [
+			"/home/antonio/ws/PAPRIKA/assets/art/turtles/carrotnose.png"
+		],
+		"davor": [
+			"/home/antonio/ws/PAPRIKA/assets/art/engineeria/davor.png"
+		],
+		"donat": [
+			"/home/antonio/ws/PAPRIKA/assets/art/smokva/donat.png"
+		],
+		"fidger": [
+			"/home/antonio/ws/PAPRIKA/assets/art/turtles/fidger.png"
+		],
+		"flaps": [
+			"/home/antonio/ws/PAPRIKA/assets/art/skamp/kiwi_flaps.png"
+		],
+		"hacker": [
+			"/home/antonio/ws/PAPRIKA/assets/art/hacker.png"
+		],
+		"jumpsuit": [
+			"/home/antonio/ws/PAPRIKA/assets/art/rock/hacker_trooper.png"
+		],
+		"luster": [
+			"/home/antonio/ws/PAPRIKA/assets/art/smokva/hackers/parrot_luster.png"
+		],
+		"mc:iron_sword": [
+			"/home/antonio/ws/PAPRIKA/assets/art/player_plain.png"
+		],
+		"mladen": [
+			"/home/antonio/ws/PAPRIKA/assets/art/kizaru/mladen.png"
+		],
+		"opto": [
+			"/home/antonio/ws/PAPRIKA/assets/art/skamp/opto.png"
+		],
+		"phase_hacker": [
+			"/home/antonio/ws/PAPRIKA/assets/art/hacker.png"
+		],
+		"puffa": [
+			"/home/antonio/ws/PAPRIKA/assets/art/smokva/hackers/parrot_puffa.png"
+		],
+		"pumpoo": [
+			"/home/antonio/ws/PAPRIKA/assets/art/turtles/pumpoo.png"
+		],
+		"pyjama": [
+			"/home/antonio/ws/PAPRIKA/assets/art/rock/hacker.png"
+		],
+		"roko": [
+			"/home/antonio/ws/PAPRIKA/assets/art/iskra/investigation/npcs/pelican_hacker.png"
+		],
+		"ruff": [
+			"/home/antonio/ws/PAPRIKA/assets/art/smokva/hackers/parrot_ruff.png"
+		],
+		"sandro": [
+			"/home/antonio/ws/PAPRIKA/assets/art/turtles/sandro.png"
+		],
+		"scoot": [
+			"/home/antonio/ws/PAPRIKA/assets/art/skamp/kiwi_scoot.png"
+		],
+		"shelly": [
+			"/home/antonio/ws/PAPRIKA/assets/art/turtles/shelly.png"
+		],
+		"snoot": [
+			"/home/antonio/ws/PAPRIKA/assets/art/skamp/kiwi_snoot.png"
+		],
+		"zvonko": [
+			"/home/antonio/ws/PAPRIKA/assets/art/kizaru/zvonko.png"
+		]
+	},
+	"champion": "pumpoo",
+	"entrants": [
+		"mc:iron_sword",
+		"donat",
+		"pumpoo",
+		"roko",
+		"davor",
+		"flaps",
+		"burrow",
+		"sandro",
+		"luster",
+		"snoot",
+		"carrotnose",
+		"opto",
+		"shelly",
+		"puffa",
+		"fidger",
+		"scoot",
+		"pyjama",
+		"jumpsuit",
+		"ruff",
+		"hacker",
+		"phase_hacker",
+		"zvonko",
+		"mladen"
+	],
+	"limit": 150.0,
+	"mc_level": "now",
+	"mc_weapon": "Iron Sword",
+	"names": {
+		"burrow": "Burrow",
+		"carrotnose": "CarrotNose",
+		"davor": "Davor",
+		"donat": "Donat",
+		"fidger": "Fidger",
+		"flaps": "Flaps",
+		"hacker": "Hacker",
+		"jumpsuit": "Jumpsuit",
+		"luster": "Luster",
+		"mc:iron_sword": "MC",
+		"mladen": "Mladen",
+		"opto": "Opto",
+		"phase_hacker": "Phase H.",
+		"puffa": "Puffa",
+		"pumpoo": "Pumpoo",
+		"pyjama": "Pyjama",
+		"roko": "Roko",
+		"ruff": "Ruff",
+		"sandro": "Sandro",
+		"scoot": "Scoot",
+		"shelly": "Shelly",
+		"snoot": "Snoot",
+		"zvonko": "Zvonko"
+	},
+	"pairs": false,
+	"rounds": [
+		{
+			"best_of": 5,
+			"matches": [
+				{
+					"a": "mc:iron_sword",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 0,
+					"round": 0,
+					"seed_a": 1,
+					"seed_b": 0,
+					"winner": "mc:iron_sword",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "scoot",
+					"b": "pyjama",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 21.97,
+							"winner": "a"
+						},
+						{
+							"seconds": 22.87,
+							"winner": "a"
+						},
+						{
+							"seconds": 21.0,
+							"winner": "a"
+						}
+					],
+					"index": 1,
+					"round": 0,
+					"seed_a": 16,
+					"seed_b": 17,
+					"winner": "scoot",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "sandro",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 2,
+					"round": 0,
+					"seed_a": 8,
+					"seed_b": 0,
+					"winner": "sandro",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "luster",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 3,
+					"round": 0,
+					"seed_a": 9,
+					"seed_b": 0,
+					"winner": "luster",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "roko",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 4,
+					"round": 0,
+					"seed_a": 4,
+					"seed_b": 0,
+					"winner": "roko",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "shelly",
+					"b": "hacker",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 9.08,
+							"winner": "a"
+						},
+						{
+							"seconds": 9.27,
+							"winner": "a"
+						},
+						{
+							"seconds": 8.65,
+							"winner": "a"
+						}
+					],
+					"index": 5,
+					"round": 0,
+					"seed_a": 13,
+					"seed_b": 20,
+					"winner": "shelly",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "davor",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 6,
+					"round": 0,
+					"seed_a": 5,
+					"seed_b": 0,
+					"winner": "davor",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "opto",
+					"b": "phase_hacker",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 5.72,
+							"winner": "a"
+						},
+						{
+							"seconds": 5.65,
+							"winner": "a"
+						},
+						{
+							"seconds": 5.52,
+							"winner": "a"
+						}
+					],
+					"index": 7,
+					"round": 0,
+					"seed_a": 12,
+					"seed_b": 21,
+					"winner": "opto",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "donat",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 8,
+					"round": 0,
+					"seed_a": 2,
+					"seed_b": 0,
+					"winner": "donat",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "fidger",
+					"b": "jumpsuit",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 26.9,
+							"winner": "a"
+						},
+						{
+							"seconds": 26.2,
+							"winner": "a"
+						},
+						{
+							"seconds": 27.33,
+							"winner": "a"
+						}
+					],
+					"index": 9,
+					"round": 0,
+					"seed_a": 15,
+					"seed_b": 18,
+					"winner": "fidger",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "burrow",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 10,
+					"round": 0,
+					"seed_a": 7,
+					"seed_b": 0,
+					"winner": "burrow",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "snoot",
+					"b": "mladen",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 38.58,
+							"winner": "b"
+						},
+						{
+							"seconds": 41.57,
+							"winner": "b"
+						},
+						{
+							"seconds": 39.4,
+							"winner": "b"
+						}
+					],
+					"index": 11,
+					"round": 0,
+					"seed_a": 10,
+					"seed_b": 23,
+					"winner": "mladen",
+					"wins_a": 0,
+					"wins_b": 3
+				},
+				{
+					"a": "pumpoo",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 12,
+					"round": 0,
+					"seed_a": 3,
+					"seed_b": 0,
+					"winner": "pumpoo",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "puffa",
+					"b": "ruff",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 29.08,
+							"winner": "a"
+						},
+						{
+							"seconds": 32.8,
+							"winner": "a"
+						},
+						{
+							"seconds": 27.92,
+							"winner": "a"
+						}
+					],
+					"index": 13,
+					"round": 0,
+					"seed_a": 14,
+					"seed_b": 19,
+					"winner": "puffa",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "flaps",
+					"b": "",
+					"bye": true,
+					"draws": 0,
+					"games": [],
+					"index": 14,
+					"round": 0,
+					"seed_a": 6,
+					"seed_b": 0,
+					"winner": "flaps",
+					"wins_a": 0,
+					"wins_b": 0
+				},
+				{
+					"a": "carrotnose",
+					"b": "zvonko",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 28.17,
+							"winner": "b"
+						},
+						{
+							"seconds": 26.85,
+							"winner": "b"
+						},
+						{
+							"seconds": 31.5,
+							"winner": "b"
+						}
+					],
+					"index": 15,
+					"round": 0,
+					"seed_a": 11,
+					"seed_b": 22,
+					"winner": "zvonko",
+					"wins_a": 0,
+					"wins_b": 3
+				}
+			],
+			"name": "Play-in"
+		},
+		{
+			"best_of": 5,
+			"matches": [
+				{
+					"a": "mc:iron_sword",
+					"b": "scoot",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 6.9,
+							"winner": "a"
+						},
+						{
+							"seconds": 6.85,
+							"winner": "a"
+						},
+						{
+							"seconds": 6.92,
+							"winner": "a"
+						}
+					],
+					"index": 0,
+					"round": 1,
+					"seed_a": 1,
+					"seed_b": 16,
+					"winner": "mc:iron_sword",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "sandro",
+					"b": "luster",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 26.83,
+							"winner": "a"
+						},
+						{
+							"seconds": 28.47,
+							"winner": "a"
+						},
+						{
+							"seconds": 27.42,
+							"winner": "a"
+						}
+					],
+					"index": 1,
+					"round": 1,
+					"seed_a": 8,
+					"seed_b": 9,
+					"winner": "sandro",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "roko",
+					"b": "shelly",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 19.95,
+							"winner": "a"
+						},
+						{
+							"seconds": 22.38,
+							"winner": "a"
+						},
+						{
+							"seconds": 19.43,
+							"winner": "a"
+						}
+					],
+					"index": 2,
+					"round": 1,
+					"seed_a": 4,
+					"seed_b": 13,
+					"winner": "roko",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "davor",
+					"b": "opto",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 9.32,
+							"winner": "a"
+						},
+						{
+							"seconds": 9.32,
+							"winner": "a"
+						},
+						{
+							"seconds": 9.25,
+							"winner": "a"
+						}
+					],
+					"index": 3,
+					"round": 1,
+					"seed_a": 5,
+					"seed_b": 12,
+					"winner": "davor",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "donat",
+					"b": "fidger",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 18.57,
+							"winner": "a"
+						},
+						{
+							"seconds": 18.72,
+							"winner": "a"
+						},
+						{
+							"seconds": 15.52,
+							"winner": "a"
+						}
+					],
+					"index": 4,
+					"round": 1,
+					"seed_a": 2,
+					"seed_b": 15,
+					"winner": "donat",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "burrow",
+					"b": "mladen",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 49.73,
+							"winner": "b"
+						},
+						{
+							"seconds": 47.72,
+							"winner": "a"
+						},
+						{
+							"seconds": 48.6,
+							"winner": "b"
+						},
+						{
+							"seconds": 48.97,
+							"winner": "a"
+						},
+						{
+							"seconds": 49.78,
+							"winner": "a"
+						}
+					],
+					"index": 5,
+					"round": 1,
+					"seed_a": 7,
+					"seed_b": 23,
+					"winner": "burrow",
+					"wins_a": 3,
+					"wins_b": 2
+				},
+				{
+					"a": "pumpoo",
+					"b": "puffa",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 25.87,
+							"winner": "a"
+						},
+						{
+							"seconds": 21.38,
+							"winner": "a"
+						},
+						{
+							"seconds": 22.18,
+							"winner": "a"
+						}
+					],
+					"index": 6,
+					"round": 1,
+					"seed_a": 3,
+					"seed_b": 14,
+					"winner": "pumpoo",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "flaps",
+					"b": "zvonko",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 91.65,
+							"winner": "b"
+						},
+						{
+							"seconds": 117.8,
+							"winner": "b"
+						},
+						{
+							"seconds": 98.1,
+							"winner": "b"
+						}
+					],
+					"index": 7,
+					"round": 1,
+					"seed_a": 6,
+					"seed_b": 22,
+					"winner": "zvonko",
+					"wins_a": 0,
+					"wins_b": 3
+				}
+			],
+			"name": "Round of 16"
+		},
+		{
+			"best_of": 5,
+			"matches": [
+				{
+					"a": "mc:iron_sword",
+					"b": "sandro",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 10.38,
+							"winner": "a"
+						},
+						{
+							"seconds": 10.28,
+							"winner": "a"
+						},
+						{
+							"seconds": 10.35,
+							"winner": "a"
+						}
+					],
+					"index": 0,
+					"round": 2,
+					"seed_a": 1,
+					"seed_b": 8,
+					"winner": "mc:iron_sword",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "roko",
+					"b": "davor",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 9.3,
+							"winner": "a"
+						},
+						{
+							"seconds": 9.3,
+							"winner": "a"
+						},
+						{
+							"seconds": 9.32,
+							"winner": "a"
+						}
+					],
+					"index": 1,
+					"round": 2,
+					"seed_a": 4,
+					"seed_b": 5,
+					"winner": "roko",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "donat",
+					"b": "burrow",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 22.9,
+							"winner": "a"
+						},
+						{
+							"seconds": 22.88,
+							"winner": "a"
+						},
+						{
+							"seconds": 22.9,
+							"winner": "a"
+						}
+					],
+					"index": 2,
+					"round": 2,
+					"seed_a": 2,
+					"seed_b": 7,
+					"winner": "donat",
+					"wins_a": 3,
+					"wins_b": 0
+				},
+				{
+					"a": "pumpoo",
+					"b": "zvonko",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 41.22,
+							"winner": "a"
+						},
+						{
+							"seconds": 42.25,
+							"winner": "a"
+						},
+						{
+							"seconds": 43.5,
+							"winner": "a"
+						}
+					],
+					"index": 3,
+					"round": 2,
+					"seed_a": 3,
+					"seed_b": 22,
+					"winner": "pumpoo",
+					"wins_a": 3,
+					"wins_b": 0
+				}
+			],
+			"name": "Quarter-finals"
+		},
+		{
+			"best_of": 5,
+			"matches": [
+				{
+					"a": "mc:iron_sword",
+					"b": "roko",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 7.62,
+							"winner": "b"
+						},
+						{
+							"seconds": 7.53,
+							"winner": "b"
+						},
+						{
+							"seconds": 7.53,
+							"winner": "b"
+						}
+					],
+					"index": 0,
+					"round": 3,
+					"seed_a": 1,
+					"seed_b": 4,
+					"winner": "roko",
+					"wins_a": 0,
+					"wins_b": 3
+				},
+				{
+					"a": "donat",
+					"b": "pumpoo",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 24.55,
+							"winner": "b"
+						},
+						{
+							"seconds": 19.35,
+							"winner": "b"
+						},
+						{
+							"seconds": 28.93,
+							"winner": "b"
+						}
+					],
+					"index": 1,
+					"round": 3,
+					"seed_a": 2,
+					"seed_b": 3,
+					"winner": "pumpoo",
+					"wins_a": 0,
+					"wins_b": 3
+				}
+			],
+			"name": "Semi-finals"
+		},
+		{
+			"best_of": 7,
+			"matches": [
+				{
+					"a": "roko",
+					"b": "pumpoo",
+					"bye": false,
+					"draws": 0,
+					"games": [
+						{
+							"seconds": 22.58,
+							"winner": "a"
+						},
+						{
+							"seconds": 24.6,
+							"winner": "b"
+						},
+						{
+							"seconds": 26.98,
+							"winner": "b"
+						},
+						{
+							"seconds": 22.58,
+							"winner": "a"
+						},
+						{
+							"seconds": 28.3,
+							"winner": "b"
+						},
+						{
+							"seconds": 24.15,
+							"winner": "b"
+						}
+					],
+					"index": 0,
+					"round": 4,
+					"seed_a": 4,
+					"seed_b": 3,
+					"winner": "pumpoo",
+					"wins_a": 2,
+					"wins_b": 4
+				}
+			],
+			"name": "Final"
+		}
+	],
+	"seed": 2,
+	"seeding": "the one-on-one ranking in arena_rankings.csv, with seeds 3-4 and 5-8 drawn at random within their groups"
+}

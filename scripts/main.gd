@@ -236,6 +236,8 @@ func _ensure_input_actions() -> void:
 		"fire_banishing": [KEY_F],
 		"glitch_evade": [KEY_C],
 		"glitch_combo": [KEY_X],
+		"glitch_repeat": [KEY_Z],
+		"glitch_phase": [KEY_G],
 		# Shift is also station_sprint; the run drill reads that action with
 		# Input.is_action_pressed, so both can share the key.
 		"glitch_dash": [KEY_SHIFT],

@@ -407,6 +407,20 @@ func _add_group_layer(group_id: String, layer_node: Node2D) -> void:
 		_groups[group_id] = {"blocked": true, "cells": [], "shapes": [], "layers": [], "body": body}
 	_groups[group_id]["layers"].append(layer_node)
 
+## Adds a door group over `cells`, blocked, for a door or obstacle the world
+## draws itself rather than a "Door ..." layer of the map (the Kizaru ship's
+## obstacles). Does nothing if the group exists.
+func add_runtime_group(group_id: String, cells: Array[Vector2i]) -> void:
+	if _groups.has(group_id):
+		return
+	var layer := Node2D.new()
+	layer.name = "Layer_" + group_id
+	_add_group_layer(group_id, layer)
+	(_groups[group_id]["body"] as StaticBody2D).add_child(layer)
+	for cell in cells:
+		_add_group_cell(group_id, cell, Vector2(cell * tile_size) + Vector2(tile_size) * 0.5)
+	_apply_group(group_id)
+
 func _add_group_cell(group_id: String, cell: Vector2i, center: Vector2) -> void:
 	var collision := CollisionShape2D.new()
 	var shape := RectangleShape2D.new()
