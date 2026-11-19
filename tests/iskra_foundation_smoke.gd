@@ -48,9 +48,10 @@ func _run() -> void:
 	for item_id in GameData.ITEMS:
 		var definition := GameData.item(item_id)
 		if definition.get("kind", "") == "weapon" and item_id != "tvrdium_sword":
-			var expected: int = {1: 4, 2: 10, 3: 24}.get(int(definition.get("power", 1)), 4)
+			# Iron swords and spears set their own damage (15); the rest use the power table.
+			var expected: int = {"iron_sword": 15, "iron_spear": 15}.get(item_id, {1: 4, 2: 10, 3: 24}.get(int(definition.get("power", 1)), 4))
 			_check(GameData.weapon_damage(definition) == expected, "unchanged weapon damage: " + item_id)
-	_check(GameData.weapon_damage(GameData.item("tvrdium_sword")) == 40, "tvrdium has real 40 damage rather than power fallback")
+	_check(GameData.weapon_damage(GameData.item("tvrdium_sword")) == 20, "tvrdium has its own 20 damage rather than the power fallback")
 	var target := DamageProbe.new()
 	game.world.actors_root.add_child(target)
 	target.global_position = game.world.player.global_position + Vector2(8, 0)

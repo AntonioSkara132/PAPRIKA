@@ -109,7 +109,8 @@ func _run() -> void:
 	if armored_sample != null:
 		var original_health := armored_sample.health
 		armored_sample.take_damage(5)
-		_check(original_health - armored_sample.health == 5 - int(armored_sample.definition["armor"]), "armored zombie reduces but does not ignore weapon damage")
+		var lost := original_health - armored_sample.health
+		_check(lost > 0 and lost < 5 and lost == GameData.armored_damage(5, int(armored_sample.definition["armor"])), "armored zombie reduces but does not ignore weapon damage")
 		armored_sample.health = original_health
 	var heard_republic := false
 	var heard_recruiting := false

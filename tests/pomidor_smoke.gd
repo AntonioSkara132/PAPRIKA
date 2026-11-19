@@ -145,16 +145,11 @@ func _run() -> void:
 	var old: Dictionary = saved.duplicate(true)
 	old["schema"] = state.ARTICHOKE_SAVE_SCHEMA
 	old["current_planet"] = "artichoke"
-	old["planet_positions"].erase("pomidor")
-	old["planet_positions"].erase("chvarak")
-	old["planet_positions"].erase("engineeria")
-	old["planet_positions"].erase("skoljka")
+	_keep_planets(old, state.ARTICHOKE_PLANETS)
 	_check(state._valid_save(old), "a schema-11 save without Pomidor is still valid")
 	var before_embassy: Dictionary = saved.duplicate(true)
 	before_embassy["schema"] = state.POMIDOR_SAVE_SCHEMA
-	before_embassy["planet_positions"].erase("chvarak")
-	before_embassy["planet_positions"].erase("engineeria")
-	before_embassy["planet_positions"].erase("skoljka")
+	_keep_planets(before_embassy, state.POMIDOR_PLANETS)
 	_check(state._valid_save(before_embassy), "a schema-12 save on Pomidor without Chvarak and Engineeria is still valid")
 	var on_chvarak: Dictionary = before_embassy.duplicate(true)
 	on_chvarak["current_planet"] = "chvarak"
@@ -239,3 +234,10 @@ func _finish(game: Node) -> void:
 		remove_child(game)
 		game.free()
 	get_tree().quit(0 if failures == 0 else 1)
+
+
+## Drops the positions of every planet added after the old save's schema.
+func _keep_planets(save: Dictionary, planets: Array) -> void:
+	for planet in save["planet_positions"].keys():
+		if not planets.has(planet):
+			save["planet_positions"].erase(planet)

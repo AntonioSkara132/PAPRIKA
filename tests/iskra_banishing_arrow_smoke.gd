@@ -50,6 +50,9 @@ func _run() -> void:
 	_finish()
 
 func _reset() -> void:
+	# A defeat reloads the last save (main.gd); without one the MC just respawns,
+	# so an earlier save-and-load check cannot bring its arrow back.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH))
 	_release()
 	ui.cancel_scene()
 	ui.close_modal()
@@ -195,7 +198,7 @@ func _companion_hit() -> void:
 	await get_tree().create_timer(0.8).timeout
 	_check(not world.davor.down and world.davor.health == world.davor.max_health, "the Banishing Arrow flies past Davor without downing him")
 	_check(respawns == 1 and not encounters.arrow_in_flight(), "an arrow that passes Davor still reaches the MC")
-	_check(world.davor.max_health == 260 and world.davor.strike_damage == 30 and world.davor.get_up_seconds == 10.0, "Davor keeps his normal stats and recovery time")
+	_check(world.davor.max_health == 260 and world.davor.strike_damage == 30 and world.davor.get_up_seconds == 0.0, "Davor keeps his normal stats and stays down until revived")
 
 func _flight_reload() -> void:
 	_reset()
@@ -209,6 +212,8 @@ func _flight_reload() -> void:
 	world.apply_loaded_state()
 	_check(encounters.arrow.snapshot() == saved, "reload restores exact projectile position direction and remaining distance")
 	_check(warnings == 1, "reload does not announce or issue another shot")
+	# Otherwise the hit below reloads this save, arrow still in flight.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH))
 	ui.close_modal()
 	await get_tree().create_timer(1.0).timeout
 	_check(respawns == 1, "restored arrow still hits rather than disappearing on load")

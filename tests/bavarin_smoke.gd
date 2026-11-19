@@ -388,6 +388,7 @@ func _check_climb_and_bombs() -> void:
 	legacy["current_planet"] = "smokva"
 	legacy["planet_positions"].erase("bavarin")
 	legacy["planet_positions"].erase("skamp")
+	legacy["planet_positions"].erase("ambar")
 	_check(GameState._valid_save(legacy), "schema 18 saves from before Bavarin stay valid")
 	legacy["current_planet"] = "bavarin"
 	_check(not GameState._valid_save(legacy), "a schema 18 save cannot be on Bavarin")

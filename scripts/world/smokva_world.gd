@@ -136,6 +136,14 @@ const DRINKS := {
 	"cedevita": {"name": "Cedevita", "price": 4, "health": 3,
 		"line": "Cedevita, orange. Four gold: two for the powder, one for the water, one for stirring. I stirred it very well."},
 }
+## Food from Krešo's kitchen: ordinary food items (GameData "toast", "burek",
+## "cevapi") that go into the pack, eaten with H or given to a companion from
+## the pack. Price and healing come from GameData; here is what Krešo says.
+const FOOD_LINES := {
+	"toast": "Toast, ham and cheese. The ham is real. The cheese is mostly real. The crumbs stay here, they're mine.",
+	"burek": "Burek with meat. Yesterday's, but yesterday was a good day. Yogurt is extra. Looking at the yogurt is also extra.",
+	"cevapi": "Ten ćevapi with onion and lepinja. Nobody fights well hungry. Nobody pays well hungry either.",
+}
 ## The hackers drinking at Smokva: sprite (assets/art/smokva/hackers/), name and
 ## the lines they say, one per talk, in turn.
 const HACKERS := {
@@ -544,7 +552,9 @@ func story_status_text() -> String:
 	if has_flag("dvornik_beaten") and not in_flight():
 		if dvornik_duel_active:
 			return "Dvornik is beaten."
-		return "Smokva is free, and Dvornik's Elite Armor is yours. What comes after Dvornik is not in the game yet."
+		if has_flag("davor_armored"):
+			return "Smokva is free, and Davor wears Dvornik's Elite Armor. Veki on the pad flies the party to Ambar, where Julius lives."
+		return "Smokva is free, and Dvornik's Elite Armor is yours."
 	if dvornik_duel_active and is_instance_valid(dvornik):
 		return "Duel with Dvornik (%d/%d). Red rings, a gold line and dotted lines show what comes; beer and mud make him stop to wipe his armor." % [dvornik.health, dvornik.max_health]
 	if dvornik_waiting():
@@ -903,6 +913,7 @@ func _talk_to_kreso() -> void:
 		_choice("Play darts", open_darts),
 		_choice("Play table soccer", open_table_soccer),
 		_choice("Buy a drink", drinks_menu),
+		_choice("Order food", food_menu),
 	]
 	if not has_flag("donat_joined"):
 		choices.append(_choice("Ask about a Republic ship", ask_about_ship))
@@ -1041,6 +1052,26 @@ func buy_drink(id: String) -> bool:
 	_tell("Krešo", String(drink["line"]))
 	return true
 
+## Krešo's kitchen. After each purchase he says his line and offers the menu
+## again, so several meals can be bought in a row; "Nothing" ends it.
+func food_menu(said: String = "Kitchen's open. Toast, burek or ćevapi, wrapped to take away. Eat it when it hurts.") -> void:
+	var choices := []
+	for id: String in FOOD_LINES:
+		var item := GameData.item(id)
+		choices.append(_choice("%s (%d gold, heals %d)" % [item["name"], item["buy"], item["heal"]], buy_food.bind(id)))
+	choices.append(_choice("Nothing", Callable()))
+	_tell("Krešo", said, choices)
+
+## Krešo takes the money first, then the food goes into the pack.
+func buy_food(id: String) -> bool:
+	var item := GameData.item(id)
+	if not GameState.spend_gold(int(item["buy"])):
+		food_menu("No gold, no %s. I can let you smell it. Smelling is free. Today." % item["name"])
+		return false
+	GameState.add_item(id)
+	food_menu("%s %d gold. Anything else?" % [String(FOOD_LINES[id]), int(item["buy"])])
+	return true
+
 func _spawn_hackers() -> void:
 	for id: String in HACKERS:
 		if PARROTS.has(id) and has_flag("parrots_beaten"):
@@ -1084,9 +1115,13 @@ func talk_to_hacker(id: String) -> void:
 func _talk_to_veki() -> void:
 	if in_flight():
 		_talk_to_veki_in_flight()
+	elif has_flag("davor_armored"):
+		_tell("Veki", "My pad, my ship, no Kizaru. The Turtles say Julius sits in Pajser, on Ambar, in a palace the size of a planet. I can land on the meadow west of the town. Shall we?", [
+			_choice("Fly to Ambar", func() -> void: story_travel_requested.emit("ambar")),
+			_choice("Not yet", Callable()),
+		])
 	elif has_flag("dvornik_beaten"):
-		_tell("Veki", "My pad, my ship, no Kizaru. Where we go next, I don't know yet.")
-		GameState.notify("What comes after Dvornik is not in the game yet.")
+		_tell("Veki", "My pad, my ship, no Kizaru. Give Davor his gold first, then we'll talk about where we go.")
 	elif back_from_bavarin():
 		var offer := [
 			_choice("Fly to Skamp", func() -> void: story_travel_requested.emit("skamp")),
@@ -3378,6 +3413,10 @@ func _dvornik_won() -> void:
 	_hold_dvornik_duel(true)
 	set_flag("dvornik_beaten")
 	GameState.add_item("elite_armor")
+	# Opto's power-up after Dvornik: more health, longer shields.
+	if is_instance_valid(party_opto):
+		party_opto.grow_to_full_health()
+		GameState.notify("Opto: +%d health, and his shields last longer." % OptoFighter.DVORNIK_HEALTH_BONUS)
 	var at := dvornik.global_position if is_instance_valid(dvornik) else _walkable(DVORNIK_AT)
 	_end_dvornik_duel()
 	dvornik_duel_active = true
@@ -3462,5 +3501,34 @@ func _lasta_lands() -> void:
 		]
 		if not is_instance_valid(party_opto):
 			lines.remove_at(3)
-		_scene(lines, func() -> void:
-			GameState.notify("Smokva is free. What comes after Dvornik is not in the game yet.")))
+		_scene(lines, _give_davor_armor))
+
+## The MC gives Dvornik's Elite Armor to Davor, who leapt the hole that opened
+## the bridge. Davor refuses at first. From then on he wears it everywhere
+## (GameState.dress_davor): 6 armor, +200 health and +15 attack.
+func _give_davor_armor() -> void:
+	if GameState.davor_armored() or not is_instance_valid(party_davor):
+		GameState.notify("Smokva is free. What comes after Dvornik is not in the game yet.")
+		return
+	_scene([
+		_line("", "You carry the folded gold plates over to Davor and set them down at his feet."),
+		_line("You", "This is yours."),
+		_line("Davor", "Mine? You beat him. You took it off him. Wear it."),
+		_line("You", "You leapt that hole when nobody else could, and that opened the bridge. You held the Admins while I was stuck in the brig. You deserve it more than I do."),
+		_line("Davor", "I'm an old man. Gold on an old man is a waste of gold. Give it to Donat, he'd at least enjoy being looked at."),
+		_line("Donat", "I would. But he's right, it's yours."),
+		_line("You", "I'm not taking it back. Put it on."),
+		_line("", "Davor looks at the plates for a long time. Then he picks up the breastplate and turns it over in his hands."),
+		_line("Davor", "...Fine. Over my own clothes, though. I'm not dressing up like him."),
+		_line("", "He buckles the breastplate on over his shirt, then the shoulder plates, the knee guards and the boots. The gold catches the light from the yard."),
+		_line("Davor", "Heavier than a plank. I'll get used to it."),
+	], func() -> void:
+		if GameState.equipment.get("armor", "") == "elite_armor":
+			GameState.equipment["armor"] = ""
+			GameState.equipment_changed.emit()
+		GameState.remove_item("elite_armor")
+		set_flag("davor_armored")
+		GameState.dress_davor(party_davor)
+		GameState.notify("Davor wears the Elite Armor: 6 armor, +200 health, +15 attack.")
+		GameState.notify("Smokva is free. Talk to Veki to fly to Ambar."))
+

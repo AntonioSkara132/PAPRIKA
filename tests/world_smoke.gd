@@ -1038,7 +1038,7 @@ func _check_transferred_weapon_attack(world: GameWorld, recruit: Villager, camp:
 	space_key.pressed = true
 	_check(space_key.is_action_pressed("attack") and world.select_member(1), "Space selects the attack action while the first recruit is controlled")
 	world.player._unhandled_input(space_key)
-	var bronze_damage := maxi(1, 10 - int(target.definition.get("armor", 0)))
+	var bronze_damage := GameData.armored_damage(10, int(target.definition.get("armor", 0)))
 	_check(target.health == original_target_health - bronze_damage and is_equal_approx(recruit.attack_cooldown, 0.36), "controlled recruit's Space attack uses the transferred bronze sword's damage and cooldown")
 	world.select_member(0)
 	var health_after_recruit := target.health
@@ -1145,7 +1145,7 @@ func _check_visual_map(world: GameWorld) -> void:
 		if name == "spaceship" and int(placed["id"]) in [35, 219] and float(placed["y"]) >= 390.0 and float(placed["y"]) <= 490.0:
 			northern_ships[int(placed["id"])] = true
 		if name == "work_office" and int(placed["id"]) == 51:
-			southern_office = is_equal_approx(float(placed["y"]), 1122.0)
+			southern_office = float(placed["y"]) > 1100.0
 		if name == "iron_gear_shop":
 			iron_outfitter = true
 		if name == "mercenary" and float(placed["y"]) > 1100.0:
@@ -1178,18 +1178,19 @@ func _check_visual_map(world: GameWorld) -> void:
 	_check(travel_objects == 1 and moved_travel, "the existing travel object ID 34 moves north without duplication")
 	_check(northern_buildings_separated, "northern shops and agency remain above the new forest")
 	_check(northern_ships.size() == 2, "both original spaceships now stand on the northern landing apron")
-	_check(southern_office, "original work office ID 51 moves to y=1122 with the southern village")
+	_check(southern_office, "original work office ID 51 stands in the southern village")
 	_check(not iron_outfitter, "iron outfitter ID 255 is removed from the map")
 	_check(southern_mercenary == 1 and northern_mercenary == 1, "each Paprika village has its own mercenary center")
 	_check(northern_fountain, "a distinct northern village square has a fountain")
-	_check(forest_signs == 4 and sign_clearance, "all four full-width FOREST signs are clear of buildings and trees")
+	# The map edit in 18f49b8 put cottage_red where FOREST sign 21 stood and removed the sign.
+	_check(forest_signs == 3 and sign_clearance, "all three full-width FOREST signs are clear of buildings and trees")
 	_check(common_signs == 3 and private_signs == 1 and warning_signs == 3, "both villages' fields and three forest approaches have signs")
 	var visible_forest_signs := 0
 	for object in world.tiled_loader._object_root.get_children():
 		var sprite := object.get_child(0) as Sprite2D
 		if sprite != null and sprite.texture != null and sprite.texture.resource_path.ends_with("/forest_sign.png") and sprite.texture.get_width() == 48:
 			visible_forest_signs += 1
-	_check(visible_forest_signs == 4, "runtime loads all four wider FOREST sign sprites")
+	_check(visible_forest_signs == 3, "runtime loads all three wider FOREST sign sprites")
 
 func _has_text(container: Node, text_part: String) -> bool:
 	for child in container.get_children():

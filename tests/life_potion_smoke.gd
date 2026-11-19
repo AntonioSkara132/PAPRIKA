@@ -41,10 +41,12 @@ func _run() -> void:
 	GameState.add_item("tvrdium_armor")
 	GameState.equip_item("tvrdium_armor")
 	GameState.damage_player(8)
-	_check(GameState.potion_health == 13, "armor reduces a hit before the potion absorbs it")
+	# Tvrdium armor (5) lets 2 of an 8-point hit through (GameData.armored_damage).
+	var after_hit: int = GameData.LIFE_POTION_HEALTH - GameData.armored_damage(8, 5)
+	_check(after_hit > GameData.LIFE_POTION_HEALTH - 8 and GameState.potion_health == after_hit, "armor reduces a hit before the potion absorbs it")
 	_check(GameState.save_game(), "save with an active potion")
 	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(GameState.SAVE_PATH))
-	_check(int(saved.get("potion_health", -1)) == 13 and GameState._valid_save(saved), "potion health is saved and validates")
+	_check(int(saved.get("potion_health", -1)) == after_hit and GameState._valid_save(saved), "potion health is saved and validates")
 	var bad := saved.duplicate(true)
 	bad["potion_health"] = 99
 	_check(not GameState._valid_save(bad), "a save with more potion health than one dose is rejected")
@@ -52,8 +54,11 @@ func _run() -> void:
 	old.erase("potion_health")
 	_check(GameState._valid_save(old), "older saves without potion health still load")
 	GameState.potion_health = 0
-	_check(GameState.load_game() and GameState.potion_health == 13, "load restores the active potion")
+	_check(GameState.load_game() and GameState.potion_health == after_hit, "load restores the active potion")
 
+	# A defeat reloads the last save (main.gd), which would bring the potion back;
+	# without a save the player respawns and keeps the current inventory.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH))
 	player._respawn()
 	_check(GameState.potion_health == 0, "defeat ends the potion's strength")
 	_check(GameState.inventory.get("life_potion", 0) == 0, "both bottles were drunk")

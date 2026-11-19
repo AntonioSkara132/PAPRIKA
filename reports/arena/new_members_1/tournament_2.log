@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hacker arena tournament: 26 entrants, MC now loadout, seed 2, seeded from the one-on-one ranking in arena_rankings.csv.
+
+PLAY-IN (best of 5)
+  (1) Flasta: bye
+  (16) Mr. CarrotNose 2-3 (17) Shelly  -> Shelly  (upset)
+  (8) Colonel Pjeskers 3-0 (25) Hacker  -> Colonel Pjeskers
+  (9) Davor 3-0 (24) Ruff  -> Davor
+  (4) Cena: bye
+  (13) Sandro 3-0 (20) Puffa  -> Sandro
+  (5) Pumpoo: bye
+  (12) Burrow 3-0 (21) Scoot  -> Burrow
+  (2) Donat: bye
+  (15) Luster 3-0 (18) Fidger  -> Luster
+  (7) Zvonko 3-0 (26) Phase Hacker  -> Zvonko
+  (10) Flaps 3-0 (23) Jumpsuit Hacker  -> Flaps
+  (3) MC (Iron Sword): bye
+  (14) Snoot 3-0 (19) Opto  -> Snoot
+  (6) Roko: bye
+  (11) Mladen 3-0 (22) Pyjama Hacker  -> Mladen
+
+ROUND OF 16 (best of 5)
+  (1) Flasta 3-0 (17) Shelly  -> Flasta
+  (8) Colonel Pjeskers 3-0 (9) Davor  -> Colonel Pjeskers
+  (4) Cena 3-0 (13) Sandro  -> Cena
+  (5) Pumpoo 3-0 (12) Burrow  -> Pumpoo
+  (2) Donat 3-0 (15) Luster  -> Donat
+  (7) Zvonko 3-0 (10) Flaps  -> Zvonko
+  (3) MC (Iron Sword) 3-0 (14) Snoot  -> MC (Iron Sword)
+  (6) Roko 3-0 (11) Mladen  -> Roko
+
+QUARTER-FINALS (best of 5)
+  (1) Flasta 3-0 (8) Colonel Pjeskers  -> Flasta
+  (4) Cena 3-0 (5) Pumpoo  -> Cena
+  (2) Donat 3-0 (7) Zvonko  -> Donat
+  (3) MC (Iron Sword) 0-3 (6) Roko  -> Roko  (upset)
+
+SEMI-FINALS (best of 5)
+  (1) Flasta 0-3 (4) Cena  -> Cena  (upset)
+  (2) Donat 3-0 (6) Roko  -> Donat
+
+FINAL (best of 7)
+  (4) Cena 0-4 (2) Donat  -> Donat
+CHAMPION: Donat (seed 2)
+Tournament done in 59 s. Report: /tmp/tmp.HJcRCIOHnj/tournament_now.md

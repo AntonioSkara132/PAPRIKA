@@ -10,7 +10,11 @@ extends Node
 ## with a bye and a replayed draw; a small pairs tournament runs to a champion
 ## pair, and no story pair hurts itself; Dvornik's Admins pair up only on one
 ## team, fight the other team on either side, count as beaten once they sit
-## down, and their fights end; and the batch mode writes its report.
+## down, and their fights end; the user can play one side's Lastans (the keys
+## move the played body while the others keep their AI, 1-4 change bodies, a
+## blow and an arrow land for the right team, a beaten body hands the keys on,
+## and the MC's double health applies only to the MC on the user's side); and
+## the batch mode writes its report.
 ## Run with an isolated save folder:
 ##   d=$(mktemp -d -p /dev/shm); XDG_DATA_HOME=$d timeout 900 godot --headless --path . tests/hacker_arena_smoke.tscn; rm -rf "$d"
 
@@ -38,6 +42,7 @@ func _run() -> void:
 	Engine.physics_ticks_per_second = int(60.0 * SPEED)
 	Engine.max_physics_steps_per_frame = int(60.0 * SPEED)
 	await get_tree().physics_frame
+	await _check_playing()
 	await _check_everyone_on_one_team()
 	await _check_opponents_hurt_each_other()
 	await _check_mixed_teammates()
@@ -51,6 +56,95 @@ func _run() -> void:
 	await _check_pairs_tournament(data_home)
 	_check_batch_report(data_home)
 	_finish()
+
+## Playing side A's Lastans: the MC with the bow and Davor against a frozen
+## hacker with a huge health pool.
+func _check_playing() -> void:
+	var main: Node = load("res://scripts/main.gd").new()
+	main.call("_ensure_input_actions")
+	main.free()
+	arena.start_fight(["mc:iron_bow", "davor"], ["hacker"], 0, 1000.0)
+	var mc: Player = world.teams.mc
+	var davor: RaidSoldier
+	var hacker: Enemy
+	for entry in world.teams.fighters:
+		if entry["node"] is RaidSoldier:
+			davor = entry["node"]
+		elif entry["node"] is Enemy:
+			hacker = entry["node"]
+	hacker.max_health = 100000
+	hacker.health = hacker.max_health
+	hacker.set_physics_process(false)
+	# Davor waits while the MC is tested, so only the MC's arrow can hurt the hacker.
+	davor.set_physics_process(false)
+	_check(world.play(0), "side A's Lastans can be played")
+	_check(world.played == mc and world.controlled_actor() == mc and not davor.controlled, "the keys start in the MC's body")
+	var mc_max := GameState.max_health
+	await get_tree().physics_frame
+	var from := mc.global_position
+	Input.action_press("move_up")
+	await _wait_game_seconds(0.3)
+	Input.action_release("move_up")
+	_check(mc.global_position.y < from.y - 10.0, "the movement keys move the played MC (%.0f -> %.0f)" % [from.y, mc.global_position.y])
+	mc.facing = Vector2.RIGHT
+	mc.global_position = world.walkable(hacker.global_position + Vector2(-80, 0))
+	mc._attack_cooldown = 0.0
+	var before := hacker.health
+	var arrows := world.actors_root.get_child_count()
+	_push_key(KEY_SPACE)
+	await get_tree().physics_frame
+	var arrow: Projectile
+	for node in world.actors_root.get_children():
+		if node is Projectile:
+			arrow = node
+	_check(arrow != null and world.actors_root.get_child_count() > arrows, "Space fires the played MC's bow")
+	_check(arrow != null and int(world.teams.helper_team.get(arrow.get_instance_id(), -1)) == 0, "the played MC's arrow is on his team")
+	await _wait_game_seconds(1.0)
+	_check(hacker.health < before, "the played MC's arrow hurts the hacker")
+	var davor_max := davor.max_health
+	davor.set_physics_process(true)
+	_push_key(KEY_2)
+	_check(world.played == davor and davor.controlled and world.controlled_actor() == davor, "2 puts the user in Davor's body (no Donat on the side)")
+	_check(davor.max_health == ceili(davor_max / 2.0) and GameState.max_health == mc_max * 2, "played Davor has half health and the MC on his side double")
+	davor.global_position = world.walkable(hacker.global_position + Vector2(-14, 0))
+	davor.facing = Vector2.RIGHT
+	davor._cooldown = 0.0
+	before = hacker.health
+	_push_key(KEY_SPACE)
+	await _wait_game_seconds(0.3)
+	_check(hacker.health < before, "Space in Davor's body hits the hacker")
+	from = davor.global_position
+	Input.action_press("move_left")
+	await _wait_game_seconds(0.3)
+	Input.action_release("move_left")
+	_check(davor.global_position.x < from.x - 10.0, "the movement keys move played Davor")
+	davor.take_damage(100000, hacker.global_position)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_check(world.played == mc and not davor.controlled, "the keys go back to the MC when Davor is beaten")
+	_check(GameState.max_health == mc_max, "the MC's health is back to normal once no companion is played")
+	arena.clear_fight()
+	_check(not world.playing() and world.played == null, "clearing the deck ends the play")
+	await get_tree().physics_frame
+	# The MC on the other side keeps his normal health while Davor is played.
+	arena.start_fight(["davor"], ["mc:iron_sword"], 0, 1000.0)
+	mc_max = GameState.max_health
+	_check(world.play(0) and world.played is RaidSoldier, "a side with only Davor plays Davor")
+	_check(GameState.max_health == mc_max, "the MC on the other side does not get double health")
+	arena.clear_fight()
+	await get_tree().physics_frame
+	arena.start_fight(["pumpoo"], ["hacker"], 0, 1000.0)
+	_check(not world.play(0), "a side of hackers cannot be played")
+	arena.clear_fight()
+	await get_tree().physics_frame
+
+func _push_key(code: Key) -> void:
+	for pressed in [true, false]:
+		var key := InputEventKey.new()
+		key.keycode = code
+		key.physical_keycode = code
+		key.pressed = pressed
+		get_viewport().push_input(key)
 
 ## All 24 fighters (the MC once, with the spear) on team 0 against one frozen hacker with a huge health pool:
 ## everyone spawns on the deck, they hurt the hacker, and after 30 seconds of
@@ -431,11 +525,11 @@ func _check_batch_report(data_home: String) -> void:
 		"--batch", "--rounds=1", "--only=group", "--jobs=2", "--report-dir=" + directory], output, true)
 	_check(code == 0, "the batch run exits cleanly (code %d)" % code)
 	var report := FileAccess.get_file_as_string(directory.path_join("arena_report.md"))
-	_check(report.contains("## Group ranking") and report.contains("Purple Parrots") and report.contains("The squad"), "the batch writes the markdown report with the group ranking")
+	_check(report.contains("## Group ranking") and report.contains("Purple Parrots") and report.contains("Lastans"), "the batch writes the markdown report with the group ranking")
 	for file in ["arena_pairings.csv", "arena_rankings.csv", "arena_fights.csv"]:
 		var text := FileAccess.get_file_as_string(directory.path_join(file))
 		_check(text.count("\n") >= 2, "the batch writes %s" % file)
-	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 11, "the batch fights all ten group pairings")
+	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 16, "the batch fights all fifteen group pairings")
 
 func _health(node: Node) -> int:
 	if node is Player:

@@ -195,11 +195,9 @@ func _check_migration(saved) -> void:
 	var station_save: Dictionary = saved.duplicate(true)
 	station_save["schema"] = state.MILITARY_ROUND_SAVE_SCHEMA
 	station_save["current_planet"] = "station"
-	station_save["planet_positions"].erase("artichoke")
-	station_save["planet_positions"].erase("pomidor")
-	station_save["planet_positions"].erase("chvarak")
-	station_save["planet_positions"].erase("engineeria")
-	station_save["planet_positions"].erase("skoljka")
+	for planet in station_save["planet_positions"].keys():
+		if not state.STATION_PLANETS.has(planet):
+			station_save["planet_positions"].erase(planet)
 	_check(state._valid_save(station_save), "a schema-10 station save without Artichoke stays valid")
 	var on_front: Dictionary = station_save.duplicate(true)
 	on_front["current_planet"] = "artichoke"
@@ -345,7 +343,8 @@ func _check_raid(game: Node, front: ArtichokeWorld, ui: GameUI) -> void:
 	await _physics_frames(3)
 	_check(walker.health < walker_health and front.minefield_mines().size() == 16, "Republic soldiers set off minefield mines too")
 	ui.open_inventory()
-	var ready_button := _find_button(ui.modal_content, "Field Mine x3")
+	ui.inventory_panel._select("field_mine")
+	var ready_button := _find_button(ui.inventory_panel, "Ready")
 	if ready_button != null:
 		ready_button.pressed.emit()
 	ui.close_modal()
@@ -377,6 +376,7 @@ func _check_raid(game: Node, front: ArtichokeWorld, ui: GameUI) -> void:
 			marching = marching or unit._march.size() > 1
 	_check(marching, "the reinforcements march along a route towards the battery")
 	_messages.clear()
+	_forget_save()
 	state.health = 1
 	player.take_damage(50)
 	await _physics_frames(2)
@@ -550,6 +550,7 @@ func _check_defense(game: Node, front: ArtichokeWorld, ui: GameUI) -> void:
 
 	# The player's defeat also loses the defense.
 	front.start_defense()
+	_forget_save()
 	state.health = 1
 	player.take_damage(50)
 	await _physics_frames(2)
@@ -825,6 +826,7 @@ func _check_story(game: Node, front: ArtichokeWorld, ui: GameUI) -> void:
 	player.global_position = front.mine_spots[0]
 	front.place_field_mine()
 	_check(front.open_mine_spots().size() == 2 and front.mine_duty_active, "a mine on a marked spot lays it")
+	_forget_save()
 	state.health = 1
 	player.take_damage(50)
 	await _physics_frames(2)
@@ -1140,6 +1142,11 @@ func _interact_service(world: Node, ui: GameUI, id: String) -> bool:
 		return false
 	_interact(world.player)
 	return ui.modal_overlay.visible and ui._active_service_id == id
+
+## A defeat reloads the last save (main.gd), which would replace this world.
+## Without a save the player just respawns at base, which is what these checks test.
+func _forget_save() -> void:
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH))
 
 func _quick_save(game: Node) -> bool:
 	var event := InputEventAction.new()

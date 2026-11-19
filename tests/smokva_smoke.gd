@@ -83,7 +83,7 @@ func _run() -> void:
 
 	# Krešo at the bar.
 	world._on_spot("bar")
-	_check(ui.scene_playing() and ui._scene_choices.size() == 5 and String(ui._scene_choices[3]["label"]) == "Ask about a Republic ship", "Krešo offers darts, table soccer, drinks and news of the ship")
+	_check(ui.scene_playing() and ui._scene_choices.size() == 6 and String(ui._scene_choices[4]["label"]) == "Ask about a Republic ship", "Krešo offers darts, table soccer, drinks, food and news of the ship")
 	_check(String(ui._scene_lines[0]["text"]).contains("Funny eyes") and _scene_texts().contains("Same eyes") and _scene_texts().contains("long time ago"), "The first time, Krešo notices the eyes and remembers someone with the same ones")
 	var darts_choice: Callable = ui._scene_choices[0]["action"]
 	ui.cancel_scene()
@@ -92,7 +92,7 @@ func _run() -> void:
 	world.close_bar_game()
 	await get_tree().process_frame
 	world._talk_to_kreso()
-	_check(String(ui._scene_lines[0]["text"]) == SmokvaWorld.KRESO_LINES[0] and ui._scene_choices.size() == 5, "After that, Krešo starts on his usual lines")
+	_check(String(ui._scene_lines[0]["text"]) == SmokvaWorld.KRESO_LINES[0] and ui._scene_choices.size() == 6, "After that, Krešo starts on his usual lines")
 	ui.cancel_scene()
 	world._talk_to_kreso()
 	_check(String(ui._scene_lines[0]["text"]) == SmokvaWorld.KRESO_LINES[1], "Krešo's next visit has a new line")
@@ -139,6 +139,22 @@ func _run() -> void:
 	ui.cancel_scene()
 	_check(not world.buy_drink("cedevita") and GameState.gold == 1, "Krešo gives no credit")
 	ui.cancel_scene()
+	GameState.restore_health()
+
+	# Food to take away: ordinary food items for the pack, eaten with H.
+	world.food_menu()
+	_check(ui.scene_playing() and ui._scene_choices.size() == 4, "Krešo sells toast, burek and ćevapi")
+	ui.cancel_scene()
+	GameState.gold = 0
+	_check(not world.buy_food("toast") and int(GameState.inventory.get("toast", 0)) == 0, "no gold, no food")
+	ui.cancel_scene()
+	GameState.add_gold(100)
+	_check(world.buy_food("toast") and ui.scene_playing() and ui._scene_choices.size() == 4, "after a purchase Krešo offers the menu again")
+	_check(world.buy_food("burek") and world.buy_food("cevapi") and GameState.gold == 100 - 10 - 16 - 28, "toast, burek and ćevapi cost 10, 16 and 28")
+	ui.cancel_scene()
+	_check(["toast", "burek", "cevapi"].all(func(id: String) -> bool: return int(GameState.inventory.get(id, 0)) == 1 and GameData.item(id)["kind"] == "food" and ItemIcons.icon_path(id) != ItemIcons.UNKNOWN_ICON_PATH and ResourceLoader.exists(ItemIcons.icon_path(id))), "they go into the pack as food with icons")
+	GameState.health = 1
+	_check(GameState.use_food("cevapi") and GameState.health == mini(33, GameState.max_health), "ćevapi heal 32 like any food")
 	GameState.restore_health()
 
 	# The hackers.
@@ -213,6 +229,10 @@ func _run() -> void:
 	GameState.buy_arrow_bundle("bronze_arrow")
 	GameState.buy_arrow_bundle("iron_arrow")
 	_check(int(GameState.inventory.get("bronze_arrow", 0)) == bronze_before + 10 and int(GameState.inventory.get("iron_arrow", 0)) >= 10 and GameState.gold == gold_before + 200 - 45 - 90, "bronze and iron arrows can be bought from him")
+	var fire_before := int(GameState.inventory.get("fire_arrow", 0))
+	GameState.gold = 200
+	_check(GameState.buy_arrow_bundle("fire_arrow") and int(GameState.inventory.get("fire_arrow", 0)) == fire_before + 10 and GameState.gold == 0, "Fire Bolts can be bought from him, ten for 200 gold")
+	_check(not GameState.buy_arrow_bundle("fire_arrow") and int(GameState.inventory.get("fire_arrow", 0)) == fire_before + 10, "without the gold, no Fire Bolts")
 	GameState.gold = gold_before
 	ui.close_modal()
 	world.talk_to_hacker("chandelier")

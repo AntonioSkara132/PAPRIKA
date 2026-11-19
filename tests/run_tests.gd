@@ -118,8 +118,9 @@ func _test_armor() -> void:
 	state.start_new_game()
 	_check(state.add_item("wood_armor") and state.equip_item("wood_armor"), "wood armor can be added and equipped")
 	_check(state.armor_protection() == 1, "wood armor protects against one damage")
-	_check(state.damage_player(4) == 3 and state.health == 17, "four raw damage becomes three health loss")
-	_check(state.damage_player(1) == 0 and state.health == 17, "armor blocks one raw damage completely")
+	# GameData.armored_damage: within wood armor's reach of 5, a hit of h costs h*h / (h + 4), at least 1.
+	_check(state.damage_player(4) == 2 and state.health == 18, "four raw damage becomes two health loss")
+	_check(state.damage_player(1) == 1 and state.health == 17, "a one-point hit still costs one health through armor")
 	state.free()
 
 
@@ -674,12 +675,7 @@ func _test_undeployed_legacy_camp(state, deployed_save: Variant) -> void:
 		return
 	var schema_eight: Dictionary = deployed_save.duplicate(true)
 	schema_eight["schema"] = 8
-	schema_eight["planet_positions"].erase("station")
-	schema_eight["planet_positions"].erase("artichoke")
-	schema_eight["planet_positions"].erase("pomidor")
-	schema_eight["planet_positions"].erase("chvarak")
-	schema_eight["planet_positions"].erase("engineeria")
-	schema_eight["planet_positions"].erase("skoljka")
+	_keep_planets(schema_eight, GameStateScript.LEGACY_PLANETS)
 	for change in ["missing", "false", "wrong_type"]:
 		var invalid: Dictionary = schema_eight.duplicate(true)
 		match change:
@@ -689,12 +685,7 @@ func _test_undeployed_legacy_camp(state, deployed_save: Variant) -> void:
 		_check(not state._valid_save(invalid), "schema-eight deployed mixed camp roster rejects %s permission" % change)
 	var schema_seven: Dictionary = schema_eight.duplicate(true)
 	schema_seven["schema"] = 7
-	schema_seven["planet_positions"].erase("station")
-	schema_seven["planet_positions"].erase("artichoke")
-	schema_seven["planet_positions"].erase("pomidor")
-	schema_seven["planet_positions"].erase("chvarak")
-	schema_seven["planet_positions"].erase("engineeria")
-	schema_seven["planet_positions"].erase("skoljka")
+	_keep_planets(schema_seven, GameStateScript.LEGACY_PLANETS)
 	schema_seven.erase("camp_unlocked")
 	_check(state._valid_save(schema_seven), "schema-seven mixed deployed camp save remains valid without the new unlock field")
 	var invalid_seven: Dictionary = schema_seven.duplicate(true)
@@ -748,12 +739,7 @@ func _test_planet_save(state) -> void:
 	if not saved is Dictionary:
 		return
 	saved["schema"] = 4
-	saved["planet_positions"].erase("station")
-	saved["planet_positions"].erase("artichoke")
-	saved["planet_positions"].erase("pomidor")
-	saved["planet_positions"].erase("chvarak")
-	saved["planet_positions"].erase("engineeria")
-	saved["planet_positions"].erase("skoljka")
+	_keep_planets(saved, GameStateScript.LEGACY_PLANETS)
 	var legacy_file := FileAccess.open(GameStateScript.SAVE_PATH, FileAccess.WRITE)
 	_check(legacy_file != null, "schema-four Brudet fixture can be written")
 	if legacy_file == null:
@@ -872,7 +858,7 @@ func _test_embassy_travel() -> void:
 		# A schema-13 save from Rudnik still loads and gains the Skoljka arrival.
 		var schema_thirteen: Dictionary = saved.duplicate(true)
 		schema_thirteen["schema"] = GameStateScript.EMBASSY_SAVE_SCHEMA
-		schema_thirteen["planet_positions"].erase("skoljka")
+		_keep_planets(schema_thirteen, GameStateScript.EMBASSY_PLANETS)
 		_check(state._valid_save(schema_thirteen), "a schema-13 save without Skoljka is valid")
 		var with_skoljka: Dictionary = schema_thirteen.duplicate(true)
 		with_skoljka["planet_positions"]["skoljka"] = [1.0, 2.0]
@@ -889,14 +875,14 @@ func _test_embassy_travel() -> void:
 	_check(state.travel_fare("engineeria") == -1 and not state.can_travel("engineeria"), "no ship goes back to Rudnik")
 	_check(state.save_game(), "a save on Skoljka is written")
 	saved = JSON.parse_string(FileAccess.get_file_as_string(GameStateScript.SAVE_PATH))
-	_check(saved is Dictionary and saved.get("schema") == GameStateScript.SKOLJKA_SAVE_SCHEMA and state._valid_save(saved), "a schema-14 save on Skoljka is valid")
+	_check(saved is Dictionary and saved.get("schema") == GameStateScript.SAVE_SCHEMA and state._valid_save(saved), "a current save on Skoljka is valid")
 	if saved is Dictionary:
 		var no_passage: Dictionary = saved.duplicate(true)
 		no_passage["defeated_persistent_enemies"].erase(state.PASSAGE_FLAG)
 		_check(not state._valid_save(no_passage), "a save on Skoljka without passage on the ore ship is rejected")
 		var missing_position: Dictionary = saved.duplicate(true)
 		missing_position["planet_positions"].erase("skoljka")
-		_check(not state._valid_save(missing_position), "a schema-14 save needs the Skoljka position")
+		_check(not state._valid_save(missing_position), "a current save needs the Skoljka position")
 	_check(state.load_game() and state.current_planet == "skoljka" and state.player_position == state.SKOLJKA_ARRIVAL, "the Skoljka save loads back on the dock")
 	state.current_planet = "pomidor"
 	_check(not state.can_travel("chvarak"), "after the crash the transport no longer flies to Chvarak")
@@ -1006,12 +992,7 @@ func _test_brudet_save(state) -> void:
 		return
 	var schema_six: Dictionary = saved.duplicate(true)
 	schema_six["schema"] = 6
-	schema_six["planet_positions"].erase("station")
-	schema_six["planet_positions"].erase("artichoke")
-	schema_six["planet_positions"].erase("pomidor")
-	schema_six["planet_positions"].erase("chvarak")
-	schema_six["planet_positions"].erase("engineeria")
-	schema_six["planet_positions"].erase("skoljka")
+	_keep_planets(schema_six, GameStateScript.LEGACY_PLANETS)
 	schema_six.erase("legacy_camp_roster")
 	_check(state._valid_save(schema_six), "schema-six deployed Brudet team remains valid without schema-nine roster field")
 	var schema_six_file := FileAccess.open(GameStateScript.SAVE_PATH, FileAccess.WRITE)
@@ -1029,12 +1010,7 @@ func _test_brudet_save(state) -> void:
 	if saved is Dictionary:
 		var schema_five: Dictionary = saved.duplicate(true)
 		schema_five["schema"] = 5
-		schema_five["planet_positions"].erase("station")
-		schema_five["planet_positions"].erase("artichoke")
-		schema_five["planet_positions"].erase("pomidor")
-		schema_five["planet_positions"].erase("chvarak")
-		schema_five["planet_positions"].erase("engineeria")
-		schema_five["planet_positions"].erase("skoljka")
+		_keep_planets(schema_five, GameStateScript.LEGACY_PLANETS)
 		schema_five["current_planet"] = "paprika"
 		schema_five["player_position"] = [830.0, 1368.0]
 		schema_five["planet_positions"]["paprika"] = [830.0, 1368.0]
@@ -1093,22 +1069,12 @@ func _test_road_save(state) -> void:
 	_check(not state._valid_save(undeployed), "schema-nine save rejects road kills without deployment")
 	var old_schema: Dictionary = saved.duplicate(true)
 	old_schema["schema"] = 6
-	old_schema["planet_positions"].erase("station")
-	old_schema["planet_positions"].erase("artichoke")
-	old_schema["planet_positions"].erase("pomidor")
-	old_schema["planet_positions"].erase("chvarak")
-	old_schema["planet_positions"].erase("engineeria")
-	old_schema["planet_positions"].erase("skoljka")
+	_keep_planets(old_schema, GameStateScript.LEGACY_PLANETS)
 	old_schema.erase("legacy_camp_roster")
 	_check(not state._valid_save(old_schema), "road cleanup cannot appear in a schema-six save")
 	var schema_seven: Dictionary = saved.duplicate(true)
 	schema_seven["schema"] = 7
-	schema_seven["planet_positions"].erase("station")
-	schema_seven["planet_positions"].erase("artichoke")
-	schema_seven["planet_positions"].erase("pomidor")
-	schema_seven["planet_positions"].erase("chvarak")
-	schema_seven["planet_positions"].erase("engineeria")
-	schema_seven["planet_positions"].erase("skoljka")
+	_keep_planets(schema_seven, GameStateScript.LEGACY_PLANETS)
 	schema_seven.erase("camp_unlocked")
 	_check(state._valid_save(schema_seven), "schema-seven road save remains valid without the new camp unlock field")
 	var legacy_file := FileAccess.open(GameStateScript.SAVE_PATH, FileAccess.WRITE)
@@ -1145,12 +1111,7 @@ func _test_solo_save(state) -> void:
 		return
 	var old_schema: Dictionary = saved.duplicate(true)
 	old_schema["schema"] = 7
-	old_schema["planet_positions"].erase("station")
-	old_schema["planet_positions"].erase("artichoke")
-	old_schema["planet_positions"].erase("pomidor")
-	old_schema["planet_positions"].erase("chvarak")
-	old_schema["planet_positions"].erase("engineeria")
-	old_schema["planet_positions"].erase("skoljka")
+	_keep_planets(old_schema, GameStateScript.LEGACY_PLANETS)
 	old_schema.erase("camp_unlocked")
 	_check(not state._valid_save(old_schema), "new solo hacker bounty cannot appear in a schema-seven save")
 	state.start_new_game()
@@ -1166,12 +1127,7 @@ func _test_legacy_hacker_save(state) -> void:
 		_check(false, "legacy Paprika hacker fixture is readable")
 		return
 	legacy["schema"] = 7
-	legacy["planet_positions"].erase("station")
-	legacy["planet_positions"].erase("artichoke")
-	legacy["planet_positions"].erase("pomidor")
-	legacy["planet_positions"].erase("chvarak")
-	legacy["planet_positions"].erase("engineeria")
-	legacy["planet_positions"].erase("skoljka")
+	_keep_planets(legacy, GameStateScript.LEGACY_PLANETS)
 	legacy.erase("camp_unlocked")
 	legacy["active_jobs"] = {"hacker_bounty": 0}
 	legacy["tracked_job_id"] = "hacker_bounty"
@@ -1194,12 +1150,7 @@ func _test_legacy_hacker_save(state) -> void:
 	if not defeated is Dictionary:
 		return
 	defeated["schema"] = 7
-	defeated["planet_positions"].erase("station")
-	defeated["planet_positions"].erase("artichoke")
-	defeated["planet_positions"].erase("pomidor")
-	defeated["planet_positions"].erase("chvarak")
-	defeated["planet_positions"].erase("engineeria")
-	defeated["planet_positions"].erase("skoljka")
+	_keep_planets(defeated, GameStateScript.LEGACY_PLANETS)
 	defeated.erase("camp_unlocked")
 	defeated["defeated_persistent_enemies"] = ["hacker_forest"]
 	var old_file := FileAccess.open(GameStateScript.SAVE_PATH, FileAccess.WRITE)
@@ -1240,12 +1191,7 @@ func _test_legacy_brudet_hacker_save(state) -> void:
 		_check(false, "legacy Brudet hacker fixture is readable")
 		return
 	legacy["schema"] = 7
-	legacy["planet_positions"].erase("station")
-	legacy["planet_positions"].erase("artichoke")
-	legacy["planet_positions"].erase("pomidor")
-	legacy["planet_positions"].erase("chvarak")
-	legacy["planet_positions"].erase("engineeria")
-	legacy["planet_positions"].erase("skoljka")
+	_keep_planets(legacy, GameStateScript.LEGACY_PLANETS)
 	legacy.erase("camp_unlocked")
 	legacy["active_jobs"] = {"brudet_hacker_team": 0}
 	legacy["tracked_job_id"] = "brudet_hacker_team"
@@ -1282,12 +1228,7 @@ func _test_military_save(state) -> void:
 		_check(false, "old fixture is readable")
 		return
 	old["schema"] = 8
-	old["planet_positions"].erase("station")
-	old["planet_positions"].erase("artichoke")
-	old["planet_positions"].erase("pomidor")
-	old["planet_positions"].erase("chvarak")
-	old["planet_positions"].erase("engineeria")
-	old["planet_positions"].erase("skoljka")
+	_keep_planets(old, GameStateScript.LEGACY_PLANETS)
 	for key in ["current_area", "military_barracks_position", "military_stage", "military_storage", "military_stored_equipment", "military_meal_credits", "military_cannon_hits", "military_trap_progress"]:
 		old.erase(key)
 	_check(state._valid_save(old), "schema-nine save validates with two planets")
@@ -1361,11 +1302,7 @@ func _test_military_save(state) -> void:
 		_check(state.load_game() and state.military_cannon_round_active and state.military_cannon_phase == "loaded" and state.military_cannon_hits.is_empty(), "loaded cannon round and unfired progress survive reload")
 		var old_station_save: Dictionary = cannon.duplicate(true)
 		old_station_save["schema"] = GameStateScript.STATION_SAVE_SCHEMA
-		old_station_save["planet_positions"].erase("artichoke")
-		old_station_save["planet_positions"].erase("pomidor")
-		old_station_save["planet_positions"].erase("chvarak")
-		old_station_save["planet_positions"].erase("engineeria")
-		old_station_save["planet_positions"].erase("skoljka")
+		_keep_planets(old_station_save, GameStateScript.STATION_PLANETS)
 		old_station_save["military_cannon_hits"] = ["cannon_target_0"]
 		for field in ["military_cannon_round_active", "military_cannon_phase", "military_trap_round_active", "military_trap_equipped", "military_trap_mine_position"]:
 			old_station_save.erase(field)
@@ -1427,3 +1364,10 @@ func _test_military_save(state) -> void:
 	_check(state.enlist_military(Vector2(1500, 720)) and state.military_stage == "graduated" and state.enter_military_barracks(Vector2(241, 405)) and state.military_withdraw_gear() and state.equipment["weapon"] == "stick" and state.inventory.get("wood_sword") == 1 and state.inventory.get("stick") == 1 and state.save_game(), "return visit restores chest contents once without deleting newly acquired gear")
 	state.start_new_game()
 	_check(state.load_game() and state.military_stage == "graduated" and state.inventory.get("military_uniform") == 1 and state.inventory.get("stick") == 1 and state.inventory.get("wood_sword") == 1 and state.military_storage.is_empty(), "graduated chest retrieval survives another reload")
+
+
+## Drops the positions of every planet added after an old save's schema.
+func _keep_planets(save: Dictionary, planets: Array) -> void:
+	for planet in save["planet_positions"].keys():
+		if not planets.has(planet):
+			save["planet_positions"].erase(planet)

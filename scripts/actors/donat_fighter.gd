@@ -267,10 +267,21 @@ func seconds_to_next_hit() -> float:
 		if node is Enemy and node != self and (node as Enemy).health > 0 and global_position.distance_to((node as Node2D).global_position) <= AI_THREAT_SIGHT:
 			soonest = minf(soonest, (node as Enemy).seconds_until_hit(self))
 	if get_parent() != null:
+		var teams: ArenaTeams = (_world as ArenaWorld).teams if _world is ArenaWorld else null
+		var team := teams.team_of(self) if teams != null else -1
 		for node in get_parent().get_children():
-			if node is Projectile and not (node as Projectile).from_player:
+			if node is Projectile and _shot_at_him(node as Projectile, teams, team):
 				soonest = minf(soonest, _arrow_arrival(node as Projectile))
 	return soonest
+
+## True when `arrow` comes from his opponents. In the story those are the
+## hackers' shots (from_player false). In the arena the party's arrows are
+## from_player too, so there the shooter's team decides.
+func _shot_at_him(arrow: Projectile, teams: ArenaTeams, team: int) -> bool:
+	if teams == null or team < 0:
+		return not arrow.from_player
+	var shooter := teams.team_of(arrow)
+	return shooter >= 0 and shooter != team
 
 ## When `arrow` reaches him, or INF if it will pass him by or fall short.
 func _arrow_arrival(arrow: Projectile) -> float:

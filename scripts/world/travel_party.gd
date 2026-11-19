@@ -20,8 +20,8 @@ extends Node
 ## RaidSoldier AI, the player's body with _drive_body. Everyone in "follow"
 ## walks after the body the player is in.
 
-## Every companion is down while the player cannot go back to their own body
-## (player_playable off).
+## Every playable companion is down while the player cannot go back to their
+## own body (player_playable off).
 signal everyone_down
 
 const ORDERS := ["follow", "hold", "attack"]
@@ -123,12 +123,14 @@ func select(index: int) -> bool:
 	GameState.notify("You are in %s." % controlled_name())
 	return true
 
-## Gives `order` ("follow", "hold" or "attack") to every body the player is not in.
+## Gives `order` ("follow", "hold" or "attack") to every body the player is not
+## in. Companions who are not playable (set_playable) are elsewhere, keeping a
+## place of their own, and keep their order.
 func give_order(order: String) -> void:
 	if not ORDERS.has(order):
 		return
 	for i in companions.size():
-		if i + 1 != controlled and is_instance_valid(companions[i]):
+		if i + 1 != controlled and is_instance_valid(companions[i]) and playable(companions[i]):
 			companions[i].set_order(order)
 	if controlled != 0:
 		player_order = order
@@ -239,13 +241,18 @@ func move_all(to: Vector2) -> void:
 		if is_instance_valid(companion):
 			bodies.append(companion)
 	var leader := controlled_actor()
+	if leader is RaidSoldier:
+		(leader as RaidSoldier).place(to)
 	leader.global_position = to
 	var others := bodies.filter(func(body: CharacterBody2D) -> bool: return body != leader)
 	for i in others.size():
 		var body: CharacterBody2D = others[i]
 		var spot := to + Vector2(-16 + 32 * (i % 2), 14 + 10 * int(i / 2.0))
 		var walkable := world.tiled_loader.nearest_walkable_position(spot)
-		body.global_position = walkable if walkable.is_finite() else spot
+		if body is RaidSoldier:
+			(body as RaidSoldier).place(walkable if walkable.is_finite() else spot)
+		else:
+			body.global_position = walkable if walkable.is_finite() else spot
 		body.velocity = Vector2.ZERO
 		if body is RaidSoldier:
 			var companion := body as RaidSoldier
@@ -262,7 +269,9 @@ func _on_downed(companion: RaidSoldier) -> void:
 			for i in companions.size():
 				if is_instance_valid(companions[i]) and not companions[i].down and playable(companions[i]) and select(i + 1):
 					break
-		if companions.all(func(c: RaidSoldier) -> bool: return not is_instance_valid(c) or c.down):
+		# Companions who are not playable (Davor at the palace door on Ambar)
+		# are elsewhere and do not count.
+		if companions.all(func(c: RaidSoldier) -> bool: return not is_instance_valid(c) or c.down or not playable(c)):
 			everyone_down.emit()
 		return
 	if _companion(controlled) == companion and not keep_control_when_down:

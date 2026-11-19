@@ -39,9 +39,20 @@ extends RaidSoldier
 ## party within SHIELD_HELP_DISTANCE is below SHIELD_HELP_SHARE of their
 ## health, and uses the ring when at least two enemies it can reach are inside
 ## it. After the training he also uses the Small Ring when an enemy is inside
-## its reach, and the Golden Armor when he is hurt while no shield is up. Like
+## its reach, and the Golden Armor when he is hurt while no shield is up.
+## In a fight on his own (on "follow" or "attack") he stays back to support
+## (_support_step): while an enemy is within SUPPORT_SIGHT of the body the
+## player is in, he stands SUPPORT_DISTANCE behind that body, on the side away
+## from the nearest enemy to it, close enough that the Large Ring reaches the
+## enemies at that body. While supporting he uses the Large Ring on a single
+## enemy too, and the boat hook only on an enemy that comes within
+## SUPPORT_CLOSE of him; when it is gone he steps back out. Like
 ## Donat and Davor he has half his health while the player is in his body
 ## (RaidSoldier.halve_when_controlled).
+##
+## After Dvornik is beaten on Smokva (DVORNIK_FLAG, see dvornik_bonus) he has
+## DVORNIK_HEALTH_BONUS more health, and both shields last DVORNIK_SHIELD_SHARE
+## times as long.
 
 signal ring_burst(kind: String, targets: Array)
 
@@ -66,6 +77,16 @@ const SHIELD_SPEED_SHARE := 0.7
 const SHIELD_COOLDOWN := 12.0
 const SHIELD_HELP_DISTANCE := 70.0
 const SHIELD_HELP_SHARE := 0.4
+## Support: how far behind the player's body he stands, how close an enemy
+## must come before he fights it with the boat hook, and how far from the
+## player's body an enemy counts.
+const SUPPORT_DISTANCE := 22.0
+const SUPPORT_CLOSE := 30.0
+const SUPPORT_SIGHT := 140.0
+## The power-up after Dvornik.
+const DVORNIK_FLAG := "smokva_dvornik_beaten"
+const DVORNIK_HEALTH_BONUS := 20
+const DVORNIK_SHIELD_SHARE := 1.25
 const GOLDEN_ARMOR := 10
 const GOLDEN_ARMOR_SECONDS := 6.0
 const GOLDEN_ARMOR_COOLDOWN := 18.0
@@ -92,6 +113,8 @@ var _slowed := false
 var _glow: Node2D
 var _cast_left := 0.0
 var _cast_fx: Node2D
+## True while _support_step has him standing behind the player's body.
+var _supporting := false
 
 func _ready() -> void:
 	super._ready()
@@ -103,14 +126,42 @@ static func create(world: GameWorld, at: Vector2, slot_index: int) -> OptoFighte
 	var opto := OptoFighter.new()
 	opto.name = "PartyOpto"
 	opto.configure("opto", "Opto", "res://assets/art/skamp/opto.png", at, "spear", slot_index, world)
-	opto.max_health = MAX_HEALTH_OPTO
-	opto.health = MAX_HEALTH_OPTO
+	opto.max_health = full_health()
+	opto.health = opto.max_health
 	opto.armor = ARMOR_OPTO
 	opto.speed = SPEED_OPTO
 	opto.strike_damage = 12
 	opto.strike_cooldown = 0.8
 	opto.follow_sight = 110.0
 	return opto
+
+## True once Dvornik is beaten: more health and longer shields.
+static func dvornik_bonus() -> bool:
+	return GameState.defeated_persistent_enemies.has(DVORNIK_FLAG)
+
+## His maximum health on his own.
+static func full_health() -> int:
+	return MAX_HEALTH_OPTO + (DVORNIK_HEALTH_BONUS if dvornik_bonus() else 0)
+
+## How long the shield stands (`moving`: the bubble that moves with him).
+static func shield_seconds(moving: bool) -> float:
+	return (MOVING_SHIELD_SECONDS if moving else SHIELD_SECONDS) * (DVORNIK_SHIELD_SHARE if dvornik_bonus() else 1.0)
+
+## Gives this Opto the health from the power-up after Dvornik, when the flag
+## has just been set; while the player is in his body he gets half of it.
+func grow_to_full_health() -> void:
+	var full := full_health()
+	if controlled and _full_max_health > 0:
+		if _full_max_health < full:
+			health += ceili((full - _full_max_health) / 2.0)
+			_full_max_health = full
+			max_health = ceili(full / 2.0)
+	elif max_health < full:
+		health += full - max_health
+		max_health = full
+	health = mini(health, max_health)
+	if _health_bar != null:
+		_refresh_health_bar()
 
 ## True once Davor has trained him on the flight from Skamp.
 static func trained() -> bool:
@@ -287,13 +338,13 @@ func _finish_cast() -> void:
 	elif power == "shield":
 		var shield := OptoShield.new()
 		if new_powers():
-			shield.setup(global_position, SHIELD_RADIUS, MOVING_SHIELD_SECONDS)
+			shield.setup(global_position, SHIELD_RADIUS, shield_seconds(true))
 			shield.follow = self
 			moving_shield = shield
 			_slowed = true
 			speed = SPEED_OPTO * SHIELD_SPEED_SHARE
 		else:
-			shield.setup(global_position, SHIELD_RADIUS, SHIELD_SECONDS)
+			shield.setup(global_position, SHIELD_RADIUS, shield_seconds(false))
 		get_parent().add_child(shield)
 
 func _burst_ring(kind: String, radius: float, damage: int, push: float) -> void:
@@ -371,15 +422,56 @@ func _physics_process(delta: float) -> void:
 		_ai_powers()
 		if casting != "":
 			return
+		if _support_step(delta):
+			return
 	super._physics_process(delta)
 
+## On his own in a fight: keeps SUPPORT_DISTANCE behind the body the player is
+## in, away from the enemy nearest to it. Returns false when RaidSoldier's own
+## steps apply: no fight near the player's body, an enemy close to Opto (the
+## boat hook), an order other than follow or attack, or when he is leaping,
+## rejoining or going back.
+func _support_step(delta: float) -> bool:
+	_supporting = _wants_support()
+	if not _supporting or _world.nearest_hostile(global_position, SUPPORT_CLOSE) != null:
+		return false
+	var anchor := _world.party_leader()
+	var enemy: Node2D = _world.nearest_hostile(anchor.global_position, SUPPORT_SIGHT)
+	z_index = 100 + int(global_position.y)
+	_cooldown = maxf(0.0, _cooldown - delta)
+	_repath -= delta
+	var away := anchor.global_position - enemy.global_position
+	if away.length() < 1.0:
+		away = global_position - anchor.global_position
+	var goal: Vector2 = anchor.global_position + away.normalized() * SUPPORT_DISTANCE
+	if _world.tiled_loader != null and not _world.tiled_loader.is_walkable_position(goal):
+		goal = _world.tiled_loader.nearest_walkable_position(goal)
+		if not goal.is_finite():
+			goal = anchor.global_position
+	if global_position.distance_to(goal) > 6.0:
+		_walk_to(goal, speed)
+	else:
+		velocity = Vector2.ZERO
+		facing = (enemy.global_position - global_position).normalized()
+	return true
+
+## True in a fight near the player's body, when he supports (see _support_step).
+func _wants_support() -> bool:
+	if not fights or order not in ["follow", "attack"] or leaping() or returning or rejoining:
+		return false
+	var anchor := _world.party_leader()
+	if anchor == null or anchor == self:
+		return false
+	return _world.nearest_hostile(anchor.global_position, SUPPORT_SIGHT) != null
+
 ## On his own: the shield for someone hurt nearby, the Large Ring for two or
-## more enemies, and after the training the Small Ring for one close enemy.
+## more enemies (one while supporting), and after the training the Small Ring
+## for one close enemy.
 func _ai_powers() -> void:
 	if shield_ready() and _someone_hurt_nearby():
 		raise_shield()
 		return
-	if ring_ready() and ring_targets().size() >= 2:
+	if ring_ready() and ring_targets().size() >= (1 if _supporting else 2):
 		ring_attack()
 		return
 	if small_ring_ready() and not ring_targets(SMALL_RING_RADIUS).is_empty():

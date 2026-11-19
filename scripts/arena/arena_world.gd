@@ -11,14 +11,31 @@ extends GameWorld
 ##     Turtle in a snow cloud seen from too far, as SmokvaWorld does.
 ##   - movement_factor: Sandro's paint (0.6), Scoot's hype ring for his own team's
 ##     Kiwis, Flaps' yolk (0.45) and Roko's tar (0.5) for the other team only.
-##   - drive_player_body: the MC is moved by ArenaMcAi; the hidden stand-in
-##     player is not moved at all.
+##   - drive_player_body: the MC is moved by ArenaMcAi, or by the keyboard
+##     while the user plays him (see play); the hidden stand-in player is not
+##     moved at all.
 ## Pumpoo's ice makes anyone on it slide, as on the Lasta (_slide_on_ice).
 ## Opto's shield bubbles are run here too (ArenaTeams.step_shields), before the
 ## fighters move.
 ## The companions need a world.player to fight at all, so when the MC is not in
 ## the fight a hidden, frozen stand-in Player plays that part. It is nobody's
-## target (ArenaTeams keeps it out of "party_target").
+## target (ArenaTeams keeps it out of "party_target"). It sits one node down
+## (StandInHolder), so Player finds this world as its parent's parent, as it
+## finds any world from the actors' node.
+##
+## Playing the Lastans (play): the user takes one team's MC, Donat, Davor and
+## Opto. Keys 1-4 put them in the MC's, Donat's, Davor's or Opto's body, in that
+## order, skipping whoever is not in the fight; the body they are in moves with
+## the movement keys and fights with the game's own keys (Space, the Shift and
+## Ctrl chords, X, C, Z, G), and the others keep their AI. A body in the
+## player's hands follows the story's rules: Donat, Davor and Opto have half
+## their health while played (RaidSoldier.halve_when_controlled), and the MC,
+## when he is on the same team, has double health meanwhile. When the played
+## body is beaten the keys move to the next one standing.
+## The fighting keys are not acted on when pressed: they are kept and replayed
+## in the played team's party slot (PlayKeys), so a blow looks for targets in
+## that slot's view of the teams and an arrow joins the right team, as the AI's
+## blows and arrows do.
 
 const MAP := "res://maps/smokva.tmj"
 ## The open part of the deck: the walkable cells of the Walls layer.
@@ -36,6 +53,12 @@ var teams: ArenaTeams
 var mc_ai := ArenaMcAi.new()
 var stand_in: Player
 var _ice_drift: Dictionary = {}
+## The bodies the user can play, in the order of keys 1-4 (empty when the AI
+## fights for everyone), the team they are on, and the one the keys move now.
+var play_bodies: Array[Node2D] = []
+var play_team := -1
+var played: Node2D
+var _play_keys: PlayKeys
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -74,7 +97,10 @@ func _make_stand_in() -> void:
 	stand_in.visible = false
 	stand_in.collision_layer = 0
 	stand_in.collision_mask = 0
-	add_child(stand_in)
+	var holder := Node.new()
+	holder.name = "StandInHolder"
+	add_child(holder)
+	holder.add_child(stand_in)
 	stand_in.set_process_unhandled_input(false)
 	stand_in.remove_from_group("party_target")
 	player = stand_in
@@ -90,9 +116,138 @@ func use_mc(mc: Player) -> void:
 			stand_in.add_to_group("player")
 		player = stand_in
 
-## The arena keys are handled by the arena itself, not by squad orders.
-func _unhandled_input(_event: InputEvent) -> void:
-	pass
+# ---------- playing the Lastans ----------
+
+## The keys the arena itself reads during a fight, which are never a fighter's.
+const ARENA_KEYS := [KEY_P, KEY_R, KEY_TAB, KEY_ESCAPE]
+## The fighters the user can play, in key order.
+const PLAYABLE := ["mc", "donat", "davor", "opto"]
+
+## Hands team `team`'s Lastans to the user, the first of them under the keys.
+## Returns false when that team has none. Call it once the fight is spawned.
+func play(team: int) -> bool:
+	stop_playing()
+	var by_id := {}
+	var mc_here := false
+	for entry in teams.fighters:
+		var id := ArenaRoster.base_id(String(entry["id"]))
+		if int(entry["team"]) == team and PLAYABLE.has(id) and bool(entry["counts"]):
+			by_id[id] = entry["node"]
+			mc_here = mc_here or id == "mc"
+	for id: String in PLAYABLE:
+		if by_id.has(id):
+			play_bodies.append(by_id[id])
+	if play_bodies.is_empty():
+		return false
+	play_team = team
+	for body in play_bodies:
+		if body is RaidSoldier:
+			# The MC's double health is for the MC on the user's side only.
+			(body as RaidSoldier).doubles_player_body = mc_here
+	if mc_here:
+		# A save's squad would take the MC's movement keys (Player._physics_process).
+		GameState.squad_deployed = false
+	_play_keys = PlayKeys.new()
+	_play_keys.world = self
+	_play_keys.process_physics_priority = ArenaTeams.slot_base(team, ArenaTeams.PARTY) + 5
+	add_child(_play_keys)
+	select_body(0)
+	return true
+
+## Gives every body back to the AI.
+func stop_playing() -> void:
+	for body in play_bodies:
+		if is_instance_valid(body) and body is RaidSoldier:
+			(body as RaidSoldier).controlled = false
+	play_bodies.clear()
+	play_team = -1
+	played = null
+	if _play_keys != null:
+		_play_keys.queue_free()
+		_play_keys = null
+
+func playing() -> bool:
+	return not play_bodies.is_empty()
+
+## Puts the user in body `index` of play_bodies. A beaten body cannot be taken.
+func select_body(index: int) -> bool:
+	if index < 0 or index >= play_bodies.size():
+		return false
+	var body := play_bodies[index]
+	if teams.is_beaten(body):
+		return false
+	if body == played:
+		return true
+	if is_instance_valid(played):
+		if played is RaidSoldier:
+			(played as RaidSoldier).controlled = false
+		(played as CharacterBody2D).velocity = Vector2.ZERO
+	played = body
+	if body is RaidSoldier:
+		(body as RaidSoldier).controlled = true
+	(body as CharacterBody2D).velocity = Vector2.ZERO
+	return true
+
+## When the played body is beaten, the keys move to the next one standing.
+func _keep_a_body() -> void:
+	if not playing() or (played != null and not teams.is_beaten(played)):
+		return
+	var start := maxi(0, play_bodies.find(played))
+	for step in play_bodies.size():
+		if select_body((start + step) % play_bodies.size()):
+			return
+	if played is RaidSoldier and is_instance_valid(played):
+		(played as RaidSoldier).controlled = false
+	played = null
+
+func controlled_actor() -> CharacterBody2D:
+	if playing() and is_instance_valid(played):
+		return played as CharacterBody2D
+	return player
+
+## The attack key in a companion's body, as TravelParty.attack_as: Donat slashes,
+## the others strike at the nearest opponent in reach or the way they face.
+func attack_as(actor: CharacterBody2D) -> void:
+	var companion := actor as RaidSoldier
+	if companion == null or not play_bodies.has(companion) or companion.down:
+		return
+	if companion is DonatFighter:
+		companion._strike(null)
+		return
+	var target := nearest_hostile(companion.global_position, companion._reach())
+	if target != null:
+		companion.facing = (target.global_position - companion.global_position).normalized()
+	companion._strike(target)
+
+## Keys 1-4 change bodies at once; the other fighting keys wait for PlayKeys.
+## The arena's own keys go on to the arena.
+func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if not playing() or key == null or ARENA_KEYS.has(key.keycode):
+		return
+	var index := TravelParty.body_key(event)
+	if index >= 0:
+		select_body(index)
+	elif _play_keys != null:
+		_play_keys.pending.append(event)
+	get_viewport().set_input_as_handled()
+
+## Replays the user's fighting keys in their team's party slot, through the
+## played MC, or through the stand-in for a companion's body (Player reads
+## the chords and calls controlled_actor and attack_as).
+class PlayKeys extends Node:
+	var world: ArenaWorld
+	var pending: Array[InputEvent] = []
+
+	func _physics_process(_delta: float) -> void:
+		world._keep_a_body()
+		var keys := pending
+		pending = []
+		if world.played == null:
+			return
+		var reader: Player = world.played as Player if world.played is Player else world.stand_in
+		for event in keys:
+			reader._unhandled_input(event)
 
 func walkable(at: Vector2) -> Vector2:
 	var spot := tiled_loader.nearest_walkable_position(at)
@@ -102,6 +257,8 @@ func drive_player_body(body: Player, delta: float) -> bool:
 	if body == stand_in:
 		body.velocity = Vector2.ZERO
 		return true
+	if body == played:
+		return false
 	mc_ai.step(body, self, delta)
 	return true
 

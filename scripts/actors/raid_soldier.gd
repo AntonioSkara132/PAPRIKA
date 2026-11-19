@@ -33,6 +33,17 @@ const LEAP_DETOUR := 1.3
 const LEAP_HEIGHT := 26.0
 ## A soldier that can leap walks straight at an obstacle and jumps once it is this close.
 const LEAP_TAKEOFF := 36.0
+## No blow or shot lands on a soldier in the air. Out of the player's hands, a
+## soldier that can leap (Davor) hops out of the way when an enemy winds up a
+## strike at him or a shot flies straight at him from within DODGE_SEE: at
+## most once every DODGE_COOLDOWN seconds, and then only with DODGE_CHANCE.
+const DODGE_SEE := 60.0
+## How far off a shot's line he still counts as in its way.
+const DODGE_LANE := 14.0
+const DODGE_COOLDOWN := 3.0
+const DODGE_CHANCE := 0.6
+## A dodge hop shorter than this is not worth taking.
+const DODGE_MIN_HOP := 24.0
 ## How long Sandro's mind control (SnowTurtle) turns a companion against the party.
 const CHARM_SECONDS := 5.0
 ## A charmed companion hits the party for this share of its strike damage.
@@ -66,8 +77,9 @@ var bow_damage := 12
 var can_leap := false
 ## Seconds after being downed until the soldier gets up with full health; 0 stays down.
 var get_up_seconds := 0.0
-## Where a downed soldier with no get-up timer reappears once the player
-## leaves them behind. INF keeps them lying where they fell.
+## Where a downed soldier with no get-up timer reappears once the body the
+## player is in (GameWorld.controlled_actor) leaves them behind. INF keeps them
+## lying where they fell.
 var return_point := Vector2.INF
 const LEFT_BEHIND_DISTANCE := 480.0
 var _get_up_left := 0.0
@@ -75,6 +87,9 @@ var _leap_from := Vector2.ZERO
 var _leap_to := Vector2.INF
 var _leap_time := -1.0
 var _leap_shadow: Polygon2D
+## The share of attacks he tries to dodge; DODGE_CHANCE unless a test sets it.
+var dodge_chance := DODGE_CHANCE
+var _dodge_cooldown := 0.0
 var _collision: CollisionShape2D
 ## "follow", "hold", "attack", "patrol" or "hunt".
 var order := "follow"
@@ -116,7 +131,11 @@ var controlled := false:
 		if on and charmed_left > 0.0:
 			end_charm()
 		_scale_health_for_control(on)
-		GameState.set_body_controlled(self, on)
+		if doubles_player_body:
+			GameState.set_body_controlled(self, on)
+## Whether taking this body doubles the MC's health. False in the hacker arena
+## when the MC is not on this body's team (ArenaWorld.play).
+var doubles_player_body := true
 ## Donat and Davor: the player in their body fights better than their AI, so
 ## they need only half the health (see controlled).
 var halve_when_controlled := false
@@ -241,7 +260,7 @@ func return_to(point: Vector2) -> void:
 	remove_from_group("party_target")
 
 func take_damage(amount: int, _source_position: Vector2 = Vector2.ZERO) -> void:
-	if down or returning or amount <= 0 or OptoFighter.shielded(self):
+	if down or returning or amount <= 0 or leaping() or OptoFighter.shielded(self):
 		return
 	health = maxi(0, health - GameData.armored_damage(amount, armor))
 	_refresh_health_bar()
@@ -274,7 +293,7 @@ func _physics_process(delta: float) -> void:
 		_get_up_left -= delta
 		if _get_up_left <= 0.0:
 			get_up()
-	elif down and return_point.is_finite() and _world != null and _world.player != null and global_position.distance_to(_world.player.global_position) > LEFT_BEHIND_DISTANCE:
+	elif down and return_point.is_finite() and _world != null and _world.player != null and global_position.distance_to(_world.controlled_actor().global_position) > LEFT_BEHIND_DISTANCE:
 		global_position = return_point
 		revive(max_health / 4)
 		GameState.notify("%s was carried back to the arrival point." % soldier_name)
@@ -286,6 +305,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_repath -= delta
+	_dodge_cooldown = maxf(0.0, _dodge_cooldown - delta)
+	if can_leap and charmed_left <= 0.0 and not returning and _dodge():
+		return
 	if charmed_left > 0.0:
 		_step_charmed(delta)
 		return
@@ -449,6 +471,17 @@ func _strike(target: Node2D) -> void:
 		tween.tween_property(line, "modulate:a", 0.0, 0.14)
 		tween.tween_callback(line.queue_free)
 
+## Seconds until this soldier's next close blow can land on `target`, INF if
+## none is coming. A soldier's blow has no wind-up, so this is the time left
+## on its cooldown while `target` stands in its reach. Arrows are read from the
+## Projectile itself. Only the arena asks (ArenaProxy), for Donat's evade.
+func seconds_until_hit(target: Node2D) -> float:
+	if down or returning or not fights or is_archer() or charmed_left > 0.0 or target == null:
+		return INF
+	if global_position.distance_to(target.global_position) > _reach() + 5.0:
+		return INF
+	return _cooldown
+
 func _loose_arrow(target: Node2D, damage: int) -> void:
 	_cooldown = 1.15
 	var projectile := Projectile.new()
@@ -585,13 +618,57 @@ func controlled_leap() -> bool:
 				_start_leap(landing)
 				return true
 			distance += tile * 0.5
+	return _hop(direction, 12.0)
+
+## A leap of up to CONTROLLED_HOP along `direction` over open ground; false
+## when there is less than `shortest` of room.
+func _hop(direction: Vector2, shortest: float) -> bool:
+	var navigation := _world.tiled_loader
 	var hop := 0.0
 	while hop + 4.0 <= CONTROLLED_HOP and navigation.is_walkable_position(global_position + direction * (hop + 4.0)):
 		hop += 4.0
-	if hop < 12.0:
+	if hop < shortest:
 		return false
 	_start_leap(global_position + direction * hop)
 	return true
+
+## Hops away from a blow or a shot coming at him (see DODGE_SEE); true when he
+## jumped.
+func _dodge() -> bool:
+	if _dodge_cooldown > 0.0 or _world == null or _world.get("tiled_loader") == null or KizaruSeal.stops(self):
+		return false
+	var from := _threat()
+	if not from.is_finite():
+		return false
+	_dodge_cooldown = DODGE_COOLDOWN
+	if randf() > dodge_chance:
+		return false
+	var away := (global_position - from).normalized()
+	if away == Vector2.ZERO:
+		away = Vector2.DOWN
+	for direction: Vector2 in [away, away.orthogonal(), -away.orthogonal()]:
+		if _hop(direction, DODGE_MIN_HOP):
+			return true
+	return false
+
+## Where the danger comes from: an enemy winding up a strike at him, or a shot
+## that can hit him flying at him from within DODGE_SEE. Vector2.INF if none.
+func _threat() -> Vector2:
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if node is Enemy and (node as Enemy).state == Enemy.State.TELEGRAPH and (node as Enemy)._attack_target == self:
+			return (node as Node2D).global_position
+	if get_parent() == null:
+		return Vector2.INF
+	for node in get_parent().get_children():
+		if not node is Projectile or node.is_queued_for_deletion() or ((node as Projectile).collision_mask & collision_layer) == 0:
+			continue
+		var shot := node as Projectile
+		var offset := global_position - shot.global_position
+		if offset.length() > DODGE_SEE or shot.direction.dot(offset) <= 0.0:
+			continue
+		if absf(shot.direction.normalized().cross(offset)) <= DODGE_LANE:
+			return shot.global_position
+	return Vector2.INF
 
 func leaping() -> bool:
 	return _leap_time >= 0.0
@@ -722,6 +799,15 @@ func _step_leap(delta: float) -> void:
 
 ## Ends a leap on landing, or puts the soldier back where it jumped from when
 ## the leap is cut short.
+## Puts the soldier at `at` at once, as through a door. A leap in progress is
+## dropped; it would otherwise carry on from where it started.
+func place(at: Vector2) -> void:
+	_end_leap(true)
+	_leap_to = Vector2.INF
+	_path_goal = Vector2.INF
+	global_position = at
+	velocity = Vector2.ZERO
+
 func _end_leap(landed: bool) -> void:
 	if not leaping():
 		return

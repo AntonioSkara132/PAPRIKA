@@ -317,6 +317,7 @@ func open_inventory() -> void:
 	if modal_overlay.visible and _active_service_id == "inventory":
 		close_modal()
 		return
+	_end_text_prompt()
 	_active_service_id = "inventory"
 	_active_service_name = "Inventory & Equipment"
 	planet_map.visible = false

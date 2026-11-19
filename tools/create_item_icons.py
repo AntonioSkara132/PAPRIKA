@@ -186,6 +186,26 @@ def draw_icon(item_id):
         for x in (3, 8, 12):
             d.polygon([(x, 4), (x + 3, 9), (x + 1, 13), (x - 2, 13), (x - 3, 9)], fill="#7a4a5a", outline=INK)
             d.point((x - 1, 10), fill="#c98f7a")
+    elif item_id == "toast":
+        # Krešo's ham-and-cheese toast, cut corner to corner.
+        d.polygon([(2, 4), (13, 4), (13, 13), (2, 13)], fill="#d9a35c", outline=INK)
+        d.polygon([(3, 5), (12, 5), (12, 12), (3, 12)], fill="#f0cf8a")
+        d.line((3, 7, 12, 7), fill="#e59a9a")
+        d.line((3, 9, 12, 9), fill="#f3df6b")
+        d.line((3, 12, 12, 5), fill=INK)
+    elif item_id == "burek":
+        # A coil of burek, flaky and brown, on a paper square.
+        d.polygon([(1, 10), (8, 14), (15, 10), (8, 7)], fill="#efe6d2", outline=INK)
+        d.ellipse((2, 3, 13, 12), fill="#cf9550", outline=INK)
+        d.arc((4, 5, 11, 11), 0, 300, fill="#8f5a2c")
+        d.arc((6, 6, 9, 9), 60, 360, fill="#8f5a2c")
+        d.point([(4, 5), (10, 4), (12, 8)], fill="#f3d39a")
+    elif item_id == "cevapi":
+        # Ćevapi in a lepinja with chopped onion.
+        d.ellipse((1, 6, 14, 14), fill="#e2bd80", outline=INK)
+        for y in (6, 8, 10):
+            d.line((3, y, 12, y), fill="#7a3f24", width=2)
+        d.point([(4, 7), (8, 9), (11, 7), (6, 11), (10, 11)], fill="#f4f1e6")
     elif item_id == "bandage":
         d.polygon([(2, 6), (10, 2), (14, 9), (6, 13)], fill="#f1e4c7", outline=INK)
         d.polygon([(5, 5), (9, 3), (12, 9), (8, 11)], fill="#d8baa0")
@@ -210,6 +230,7 @@ ITEM_IDS = (
     "fish_stew", "olive_bread", "citrus", "tomato_soup", "stuffed_peppers",
     "ale", "orange_cloth", "kelp_broth", "shellfish_stew", "greenhouse_salad",
     "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs",
+    "toast", "burek", "cevapi",
     "life_potion", "sea_glass_cloth",
     "fishing_rod", "banishing_arrow", "martin_letter", "board_credentials",
     "embassy_letters", "winch_gear", "skoljka_company_part",

@@ -203,6 +203,8 @@ func _check_win() -> void:
 		await _frames(1)
 	await _frames(3)
 	_check(smokva.has_flag("dvornik_beaten"), "beating Dvornik is saved")
+	_check(not is_instance_valid(smokva.party_opto) or smokva.party_opto.max_health == OptoFighter.MAX_HEALTH_OPTO + 20, "Opto gets +20 health")
+	_check(is_equal_approx(OptoFighter.shield_seconds(false), OptoFighter.SHIELD_SECONDS * 1.25) and is_equal_approx(OptoFighter.shield_seconds(true), OptoFighter.MOVING_SHIELD_SECONDS * 1.25), "and his shields last 1.25 times as long")
 	_check(int(GameState.inventory.get("elite_armor", 0)) == 1 and GameData.item("elite_armor").get("kind", "") == "armor", "the MC takes his Elite Armor")
 	_check(_scene_texts().contains("navy underclothes") and _scene_texts().contains("white gloves"), "he takes the armor off down to his underclothes")
 	await _capture("beaten")
@@ -214,6 +216,13 @@ func _check_win() -> void:
 	_check(_scene_texts().contains("My yard"), "the end scene plays once the Lasta has landed")
 	_skip()
 	await _frames(2)
+	_check(_scene_texts().contains("You deserve it") and _scene_texts().contains("Gold on an old man"), "the MC gives Davor the Elite Armor and Davor refuses at first")
+	_skip()
+	await _frames(2)
+	var davor: RaidSoldier = smokva.party_davor
+	_check(GameState.davor_armored() and int(GameState.inventory.get("elite_armor", 0)) == 0, "Davor keeps the Elite Armor and the MC no longer has it")
+	_check(davor.armor == 6 and davor.max_health == 460 and davor.strike_damage == 45, "on Davor it gives 6 armor, +200 health and +15 attack")
+	_check(davor._sprite.texture.resource_path == GameState.DAVOR_ARMORED_ART, "Davor wears the gold armor sprite")
 	_check(not smokva.dvornik_duel_active and not is_instance_valid(smokva.dvornik), "the duel is over")
 	_check(not is_instance_valid(smokva.kizaru_pad_sprite) and smokva.lasta_sprite.position == SmokvaWorld.LASTA_AT, "the wreck is gone and the Lasta stands in her usual place")
 	var back := true
@@ -222,7 +231,6 @@ func _check_win() -> void:
 	_check(back and smokva.veki.visible and smokva.kreso_sprite.visible, "the companions, Veki and Krešo are back on the ground")
 	_check(smokva._yard_soldiers.is_empty() and get_tree().get_nodes_in_group("dvornik_puddle").is_empty(), "the soldiers and the mud are gone")
 	_check(smokva.story_status_text().contains("Smokva is free"), "the status says Smokva is free")
-	_check(GameState.equip_item("elite_armor") and GameState.armor_protection() == 6, "the Elite Armor can be worn")
 	await _capture("end")
 	smokva.capture_player_position()
 	_check(GameState.save_game() and game._load_saved_game(), "saving and loading after the duel")
@@ -233,6 +241,9 @@ func _check_win() -> void:
 	smokva.move_player(SmokvaWorld.DVORNIK_MC_AT)
 	await _frames(3)
 	_check(not smokva.dvornik_duel_active, "the yard is quiet afterwards")
+	var loaded_davor: RaidSoldier = smokva.party_davor
+	_check(not is_instance_valid(smokva.party_opto) or smokva.party_opto.max_health == OptoFighter.MAX_HEALTH_OPTO + 20, "after a load Opto keeps the +20 health (%d)" % (smokva.party_opto.max_health if is_instance_valid(smokva.party_opto) else -1))
+	_check(is_instance_valid(loaded_davor) and loaded_davor.armor == 6 and loaded_davor.max_health == 460 and loaded_davor.strike_damage == 45 and loaded_davor._sprite.texture.resource_path == GameState.DAVOR_ARMORED_ART, "after a load Davor still wears the Elite Armor")
 
 func actors_projectiles() -> Array:
 	return smokva.actors_root.get_children().filter(func(node) -> bool: return node is Projectile and not (node as Projectile).from_player)

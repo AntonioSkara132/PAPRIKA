@@ -34,6 +34,10 @@ extends Node2D
 ## Tournament, with no window:
 ##   godot --headless --path . res://scenes/hacker_arena.tscn -- --tournament --mc=now --seed=1
 ##   Add --draw to draw seeds 3-4, 5-8 and 9 and up into the bracket at random.
+##   Add --shuffle to draw every entrant's place in the bracket at random
+##   (from --seed) instead of seeding by the ranking; the reports then show no
+##   seed numbers and no upsets.
+##   Add --elite-davor to enter Davor in the Elite Armor instead of without it.
 ##   A one-on-one knockout tournament (ArenaTournament) of every character once,
 ##   seeded from the latest batch's one-on-one ranking, with the MC in the
 ##   "now" (default) or "early" loadout. Prints the bracket round by round and
@@ -49,8 +53,13 @@ extends Node2D
 ## weapon, L switches him between the "now" and "early" loadouts, G puts a
 ## whole group on the gold slot's side (press again for the next group, then
 ## back to two slots), F starts the fight from anywhere.
+## P in the picker chooses whether the user plays: off, side A's Lastans or
+## side B's Lastans (the MC, Donat, Davor and Opto on that side; ArenaWorld.play).
 ## In a fight: Space pause, R rerun the same setup, 1-3 speed (1x, 2x, 4x),
-## Tab or Esc back to the picker.
+## Tab or Esc back to the picker. While the user plays, the game's own keys
+## move and fight (arrows or WASD, Space, the Shift and Ctrl chords, X, C, Z,
+## G), 1-4 change bodies (MC, Donat, Davor, Opto), P pauses, the speed stays at
+## 1x, and R, Tab and Esc work as above.
 ##
 ## The MC's health, Brine, drills, Glitching and armor are read from the save
 ## when there is one (the save is only read, never written), and otherwise are
@@ -129,6 +138,8 @@ var _tournament_level := "now"
 ## the other one, kept while the first is shown.
 var _tournament_pairs := false
 var _other_tournament: ArenaTournament
+## Which side's Lastans the user plays in picker fights: -1 none, 0 side A, 1 side B.
+var play_side := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -232,6 +243,7 @@ func clear_fight() -> void:
 			director.queue_free()
 	_directors.clear()
 	world.teams.clear()
+	world.stop_playing()
 	world.use_mc(null)
 
 func _physics_process(delta: float) -> void:
@@ -461,7 +473,7 @@ func run_tournament(t: ArenaTournament, verbose: bool = false) -> void:
 	if verbose:
 		for r in range(printed + 1, t.rounds.size()):
 			_print_round(t, r)
-		print("CHAMPION: %s (seed %d)" % [ArenaTournament.entrant_name(t.champion()), t.seed_of(t.champion())])
+		print("CHAMPION: %s" % ArenaTournament.entrant_name(t.champion()) if t.random_draw else "CHAMPION: %s (seed %d)" % [ArenaTournament.entrant_name(t.champion()), t.seed_of(t.champion())])
 
 func _print_round(t: ArenaTournament, r: int) -> void:
 	print("")
@@ -496,7 +508,7 @@ static func write_tournament(t: ArenaTournament, directory: String) -> String:
 ## among themselves from `run_seed`, as in a tennis draw: the 3rd and 4th best
 ## can each meet the top seed in the semi-final, and the unseeded entrants
 ## land in any open slot of the bracket.
-static func new_tournament(level: String, run_seed: int, rankings_csv: String, pairs: bool = false, draw: bool = false) -> ArenaTournament:
+static func new_tournament(level: String, run_seed: int, rankings_csv: String, pairs: bool = false, draw: bool = false, elite_davor: bool = false, shuffle: bool = false) -> ArenaTournament:
 	var seeded := ArenaTournament.seeded_pairs(level, rankings_csv) if pairs else ArenaTournament.seeded_entrants(level, rankings_csv)
 	var ids: Array = seeded[0]
 	if draw:
@@ -510,8 +522,27 @@ static func new_tournament(level: String, run_seed: int, rankings_csv: String, p
 				var keep = ids[i]
 				ids[i] = ids[j]
 				ids[j] = keep
+	if elite_davor:
+		for i in ids.size():
+			var parts := String(ids[i]).split("+")
+			for k in parts.size():
+				if parts[k] == "davor":
+					parts[k] = ArenaRoster.ELITE_DAVOR
+			ids[i] = "+".join(parts)
+	if shuffle:
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash("shuffle %d" % run_seed)
+		for i in range(ids.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var keep = ids[i]
+			ids[i] = ids[j]
+			ids[j] = keep
 	var t := ArenaTournament.new(ids, level, run_seed, PAIR_LIMIT if pairs else DUEL_LIMIT)
-	t.seeding_source = seeded[1] + (", with seeds 3-4, 5-8 and 9 and up drawn at random within their groups" if draw else "")
+	t.random_draw = shuffle
+	if shuffle:
+		t.seeding_source = "a random draw of every entrant (seed %d), not the ranking" % run_seed
+	else:
+		t.seeding_source = seeded[1] + (", with seeds 3-4, 5-8 and 9 and up drawn at random within their groups" if draw else "")
 	return t
 
 func _run_tournament(args: Dictionary) -> void:
@@ -522,7 +553,7 @@ func _run_tournament(args: Dictionary) -> void:
 		return
 	var report_dir := String(args.get("report-dir", ProjectSettings.globalize_path("res://reports/arena")))
 	var rankings := String(args.get("rankings", ProjectSettings.globalize_path("res://reports/arena/arena_rankings.csv")))
-	var t := new_tournament(level, int(args.get("seed", 1)), rankings, args.has("pairs"), args.has("draw"))
+	var t := new_tournament(level, int(args.get("seed", 1)), rankings, args.has("pairs"), args.has("draw"), args.has("elite-davor"), args.has("shuffle"))
 	print("Hacker arena %stournament: %d entrants, MC %s loadout, seed %d, seeded from %s." % ["pairs " if t.is_pairs() else "", t.entrants.size(), level, t.run_seed, t.seeding_source])
 	var started := Time.get_ticks_msec()
 	_fast_physics(true)
@@ -614,9 +645,15 @@ func tournament_simulate() -> void:
 # ---------- visual mode ----------
 
 func _build_visual(args: Dictionary) -> void:
+	# The game's key bindings, which Main makes when the game starts; the
+	# played bodies read them.
+	var main: Node = load("res://scripts/main.gd").new()
+	main.call("_ensure_input_actions")
+	main.free()
 	world.add_camera()
 	_overlay = Overlay.new()
 	_overlay.teams = world.teams
+	_overlay.world = world
 	world.add_child(_overlay)
 	var layer := CanvasLayer.new()
 	layer.layer = 10
@@ -673,6 +710,7 @@ func start_from_picker() -> void:
 	clear_fight()
 	await get_tree().physics_frame
 	start_fight(sides[0], sides[1], _visual_round, limit_for(sides[0], sides[1]))
+	_start_playing()
 	_refresh_status()
 
 func _rerun() -> void:
@@ -684,6 +722,28 @@ func _rerun() -> void:
 	clear_fight()
 	await get_tree().physics_frame
 	start_fight(_last_setup[0], _last_setup[1], _visual_round, limit_for(_last_setup[0], _last_setup[1]))
+	_start_playing()
+
+## Hands the chosen side's Lastans to the user (play_side), at 1x speed.
+func _start_playing() -> void:
+	if play_side < 0 or fight.is_empty():
+		_set_help()
+		return
+	var team := int(fight["a_team"]) if play_side == 0 else 1 - int(fight["a_team"])
+	if world.play(team):
+		_speed_index = 0
+		Engine.time_scale = SPEEDS[0]
+	elif _result != null:
+		_result.text = "Side %s has no Lastans to play; the AI fights for everyone." % ["A", "B"][play_side]
+	_set_help()
+
+func _set_help() -> void:
+	if _help == null:
+		return
+	if world.playing():
+		_help.text = "Arrows/WASD move   Space attack   Shift/Ctrl glitch   1-4 body   P pause   R rerun   Tab or Esc: picker"
+	else:
+		_help.text = "Space pause   R rerun   1-3 speed   Tab or Esc: picker"
 
 func _refresh_status() -> void:
 	if _status == null or fight.is_empty():
@@ -693,6 +753,11 @@ func _refresh_status() -> void:
 	var paused := "  PAUSED" if get_tree().paused else ""
 	var sides := "  (side A on the %s)" % ("left" if int(fight["a_team"]) == 0 else "right")
 	_status.text = "%s   %s   speed %dx%s%s" % [names, time, int(SPEEDS[_speed_index]), paused, sides]
+	if world.playing():
+		var you := "nobody (all out)"
+		if world.played != null:
+			you = String(world.teams.entry_of(world.played).get("name", ""))
+		_status.text += "   you: %s" % you
 	if not _tmatch.is_empty():
 		var m := _tmatch
 		names = "%s %d - %d %s" % [ArenaTournament.entrant_name(m["a"]), m["wins_a"], m["wins_b"], ArenaTournament.entrant_name(m["b"])]
@@ -718,8 +783,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key.echo:
 		return
+	if world.playing() and key.keycode in [KEY_SPACE, KEY_1, KEY_2, KEY_3, KEY_4]:
+		# The fighter's keys; while paused they do nothing.
+		get_viewport().set_input_as_handled()
+		return
 	match key.keycode:
 		KEY_SPACE:
+			get_tree().paused = not get_tree().paused
+		KEY_P:
+			if not world.playing():
+				return
 			get_tree().paused = not get_tree().paused
 		KEY_R:
 			if _tmatch.is_empty():
@@ -743,6 +816,7 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Names and health bars over every fighter, drawn above everything on the deck.
 class Overlay extends Node2D:
 	var teams: ArenaTeams
+	var world: ArenaWorld
 	const TEAM_COLOURS := [Color("5fd6d3"), Color("d94b4b")]
 
 	func _ready() -> void:
@@ -771,6 +845,10 @@ class Overlay extends Node2D:
 			if teams.is_beaten(node):
 				text += " (out)"
 			draw_string(font, top + Vector2(-40, 4), text, HORIZONTAL_ALIGNMENT_CENTER, 80, 7, colour.lightened(0.3) if counts else Color(colour, 0.7))
+			if world != null and node == world.played:
+				# A gold arrow over the body the user is in.
+				var tip := top + Vector2(0, -3)
+				draw_colored_polygon(PackedVector2Array([tip, tip + Vector2(-4, -6), tip + Vector2(4, -6)]), Picker.GOLD)
 
 ## The fighter picker (art/concepts/hacker_arena_picker_concept.png): two slots
 ## for side A and two for side B at the top, the roster below in one row per
@@ -870,6 +948,8 @@ class Picker extends Control:
 					var weapons := ArenaRoster.weapons_for(level)
 					var index := weapons.find(ArenaRoster.mc_weapon(slots[active]))
 					slots[active] = ArenaRoster.with_weapon(weapons[wrapi(index + step, 0, weapons.size())], level)
+				elif focus == "slot" and ArenaRoster.base_id(String(slots[active])) == "davor" and groups[active / 2] == "":
+					slots[active] = "davor" if ArenaRoster.is_elite_davor(String(slots[active])) else ArenaRoster.ELITE_DAVOR
 				elif focus == "slot":
 					active = wrapi(active + step * 2, 0, 4)
 			KEY_ENTER, KEY_KP_ENTER:
@@ -892,6 +972,8 @@ class Picker extends Control:
 				_next_group(active / 2)
 			KEY_L:
 				_next_level()
+			KEY_P:
+				arena.play_side = wrapi(int(arena.play_side) + 2, 0, 3) - 1
 			KEY_ESCAPE:
 				if not arena.fight.is_empty():
 					arena._show_picker(false)
@@ -964,8 +1046,11 @@ class Picker extends Control:
 			draw_rect(fight_box, Color(GOLD, 0.18))
 			draw_rect(fight_box, GOLD, false, 1.0)
 		_text(font, Vector2(0, 150), "Enter: FIGHT" if problem.is_empty() else problem, 9 if problem.is_empty() else 7, GOLD if problem.is_empty() else SIDE_COLOURS[1], 640)
+		var play_side := int(arena.play_side)
+		_text(font, Vector2(0, 165), "P: AI fights both sides" if play_side < 0 else "P: you play side %s's Lastans" % ["A", "B"][play_side], 8,
+			MUTED if play_side < 0 else SIDE_COLOURS[play_side], 640)
 		_draw_roster(font)
-		_text(font, Vector2(0, 337), "Arrows choose   Enter put in slot / fight   Del empty slot   Tab next slot   G group   F fight   T tournament", 8, CREAM, 640)
+		_text(font, Vector2(0, 337), "Arrows choose   Enter put in slot / fight   Del empty slot   Tab next slot   G group   F fight   T tournament   P play", 8, CREAM, 640)
 		_text(font, Vector2(0, 350), "MC's slot: Left/Right weapon, L loadout   In a fight: Space pause   R rerun   1-3 speed   Tab/Esc picker", 8, MUTED, 640)
 
 	func _text(font: Font, at: Vector2, text: String, font_size: int, colour: Color, width: float) -> void:
@@ -1002,6 +1087,8 @@ class Picker extends Control:
 		if ArenaRoster.is_mc(id):
 			var weapon := String(GameData.item(ArenaRoster.mc_weapon(id)).get("name", ""))
 			draw_string(font, Vector2(x, box.position.y + 43), "< %s >   L: %s" % [weapon, ArenaRoster.mc_level(id)], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
+		elif ArenaRoster.base_id(id) == "davor":
+			draw_string(font, Vector2(x, box.position.y + 43), "< %s >" % ("Elite Armor" if ArenaRoster.is_elite_davor(id) else "Unarmored"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
 
 	func _draw_roster(font: Font) -> void:
 		draw_rect(ROSTER_BOX, PANEL)

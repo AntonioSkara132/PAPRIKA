@@ -25,11 +25,14 @@ const HOSTILES := [
 	["sea_creature", "Wildlife", "Skoljka", "assets/art/skoljka/sea_creature.png", "A hostile creature in the waters around Skoljka."],
 	["company_crew", "Republic forces", "Skoljka", "assets/art/skoljka/company_crew.png", "An armed company worker guarding its operations."],
 	["company_assassin", "Republic forces", "Skoljka", "assets/art/skoljka/company_crew_tool.png", "An attacker encountered during Skoljka's troubles."],
-	["republic_archer", "Republic forces", "Artichoke", "assets/art/artichoke/objects/republic_soldier.png", "A Republic soldier who fires from range."],
-	["republic_spearman", "Republic forces", "Artichoke", "assets/art/artichoke/objects/republic_soldier_2.png", "A Republic soldier armed with a spear."],
-	["republic_swordsman", "Republic forces", "Artichoke", "assets/art/artichoke/objects/republic_soldier_3.png", "A Republic soldier who fights with a sword."],
-	["republic_guardsman", "Republic forces", "Artichoke", "assets/art/artichoke/objects/republic_guardsman.png", "A heavily armored Republic defender."],
+	["republic_archer", "Republic forces", "Artichoke / Smokva", "assets/art/artichoke/objects/republic_soldier.png", "A Republic soldier who fires from range."],
+	["republic_spearman", "Republic forces", "Artichoke / Smokva", "assets/art/artichoke/objects/republic_soldier_2.png", "A Republic soldier armed with a spear."],
+	["republic_swordsman", "Republic forces", "Artichoke / Smokva", "assets/art/artichoke/objects/republic_soldier_3.png", "A Republic soldier who fights with a sword."],
+	["republic_guardsman", "Republic forces", "Artichoke / Smokva", "assets/art/artichoke/objects/republic_guardsman.png", "A heavily armored Republic defender."],
 	["republic_tvrdium_guard", "Republic forces", "Bavarin", "assets/art/bavarin/tvrdium_guard.png", "One of Martin's own guards at the Bavarin base, in Tvrdium armor that turns most blows and sends a quarter of every sword or spear hit back to the one who struck it. Arrows are not sent back."],
+	["admin_zvonko", "Republic forces", "Smokva, on the Kizaru ship", "assets/art/kizaru/zvonko.png", "One of Dvornik's two Admins, a showman who talks like a sports announcer. He throws his clubs Mirko and Slavko along a red line; they bounce once off a wall and come back to his hand. After a club hits someone he stops to bow to the crowd and can be hit freely. When Mladen's seal lands, he throws both clubs at the sealed one."],
+	["admin_mladen", "Republic forces", "Smokva, on the Kizaru ship", "assets/art/kizaru/mladen.png", "Dvornik's other Admin, who quotes regulations. A navy and gold ring shows under a target; whoever still stands in it is sealed and cannot use powers for a while. When someone uses a power near him he stops to look up the rule and shout the article, open to blows while he reads."],
+	["dvornik", "Republic forces", "Smokva", "assets/art/dvornik/dvornik.png", "One of the Republic's three Kizaru: a vain, mean aristocrat in polished gold parade armor who cannot stand dirt. He throws barrels and tables, dashes along gold lines, and fires exploding, Banishing and turning crossbow bolts. His plate turns most blows outside his openings; a puddle makes him stop and wipe his armor, and a Phase Strike goes straight through. Gold plates crack off at each quarter of his health."],
 	["void_hacker", "Other hostiles", "R-7", "assets/art/rock/hacker.png", "A hacker in pyjamas. He and a partner caught Veki in the Sea of Propuh and came to R-7 for the treasure Veki promised them in the cave. Fires light bolts and jumps across the fight like a phase hacker: a pink mark shows where he will reappear."],
 	["hacker_trooper", "Other hostiles", "R-7", "assets/art/rock/hacker_trooper.png", "A hacker in a jumpsuit who came to R-7 with Veki's captors. He has no bolts and does not jump; he closes in with a sword, and his heavier armor takes more off every hit."],
 	["parrot_puffa", "Julius Organization", "Smokva", "assets/art/smokva/hackers/parrot_puffa.png", "A Purple Parrot in a puffer jacket zipped up to his nose. He puffs up, a line shows where he will dash, then he charges along it; if he hits a wall he is dazed. Below half health he dashes twice."],
@@ -187,6 +190,9 @@ const SUBGROUPS := {
 	"republic_guardsman": "Republic army",
 	"martin_spy": "Martin's men",
 	"republic_tvrdium_guard": "Martin's men",
+	"admin_zvonko": "Kizaru Dvornik",
+	"admin_mladen": "Kizaru Dvornik",
+	"dvornik": "Kizaru Dvornik",
 	"company_crew": "Martin's men",
 	"company_assassin": "Martin's men",
 	"collector": "Debt collectors",
@@ -246,7 +252,7 @@ const ALSO_IN := {
 	"bonbon": [["Other hostiles", "Hackers"]],
 }
 
-const SUBGROUP_ORDER := ["Companions", "R-7", "Paprika & Brudet", "Paprika", "Brudet", "Chvarak", "Pomidor Council", "Army", "Engineering Board", "Iskra", "Green Squirrels", "Julius", "Red Pelicans", "Engineeria", "Skoljka", "Otpornik", "Smokva", "Bavarin", "Skamp", "Purple Parrots", "Bordeu Kiwis", "Snow Turtles", "Republic army", "Martin's men", "Debt collectors", "Hackers", "Bandits", "Undead", "Hired attackers"]
+const SUBGROUP_ORDER := ["Companions", "R-7", "Paprika & Brudet", "Paprika", "Brudet", "Chvarak", "Pomidor Council", "Army", "Engineering Board", "Iskra", "Green Squirrels", "Julius", "Red Pelicans", "Engineeria", "Skoljka", "Otpornik", "Smokva", "Bavarin", "Skamp", "Purple Parrots", "Bordeu Kiwis", "Snow Turtles", "Republic army", "Martin's men", "Kizaru Dvornik", "Debt collectors", "Hackers", "Bandits", "Undead", "Hired attackers"]
 
 static func entries() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

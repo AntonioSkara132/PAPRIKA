@@ -28,6 +28,8 @@ var _water_body: StaticBody2D
 ## walls but can be opened at runtime with set_group_blocked. Each id maps to
 ## {"blocked": bool, "cells": Array[Vector2i], "shapes": Array, "layers": Array}.
 var _groups: Dictionary = {}
+## Wall shapes open_area switched off.
+var _opened: Array[CollisionShape2D] = []
 ## Cells the map's fixed blockers make solid, before any group is applied, in
 ## the walking and amphibious grids.
 var _base_solid: Dictionary = {}
@@ -86,6 +88,7 @@ func clear_map() -> void:
 	_navigation = null
 	_amphibious_navigation = null
 	_groups.clear()
+	_opened.clear()
 	_base_solid.clear()
 	_base_amphibious_solid.clear()
 	while get_child_count() > 0:
@@ -271,7 +274,7 @@ func _create_static_object(name: String, texture: Texture2D, top_left: Vector2, 
 	holder.add_child(sprite)
 	# Barbed wire slows walkers and minefield marks are stepped on, so neither blocks movement.
 	# Skoljka's fish, jellyfish, coral and buoys ("sea_decor") are scenery only.
-	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "bavarin_scenery", "skamp_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
+	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
 		return
 	if name == "spaceship":
 		_add_collision_rect(Vector2(size.x * 0.70, 8), top_left + Vector2(size.x * 0.5, size.y - 9))
@@ -420,6 +423,34 @@ func add_runtime_group(group_id: String, cells: Array[Vector2i]) -> void:
 	for cell in cells:
 		_add_group_cell(group_id, cell, Vector2(cell * tile_size) + Vector2(tile_size) * 0.5)
 	_apply_group(group_id)
+
+## Makes the map's own collision inside `area` walkable (a smashed market
+## stall): its 8 px wall shapes are switched off and their cells become free in
+## both walking grids. restore_opened() puts them back.
+func open_area(area: Rect2) -> void:
+	if _collision_body == null:
+		return
+	for child in _collision_body.get_children():
+		var collision := child as CollisionShape2D
+		if collision == null or collision.disabled or _opened.has(collision) or not area.has_point(collision.position):
+			continue
+		collision.set_deferred("disabled", true)
+		_opened.append(collision)
+		var cell := Vector2i((collision.position / Vector2(tile_size)).floor())
+		if _navigation != null and _navigation.is_in_boundsv(cell) and not _cell_blocked_by_group(cell):
+			_navigation.set_point_solid(cell, false)
+			_amphibious_navigation.set_point_solid(cell, false)
+
+func restore_opened() -> void:
+	for collision in _opened:
+		if not is_instance_valid(collision):
+			continue
+		collision.set_deferred("disabled", false)
+		var cell := Vector2i((collision.position / Vector2(tile_size)).floor())
+		if _navigation != null and _navigation.is_in_boundsv(cell):
+			_navigation.set_point_solid(cell, true)
+			_amphibious_navigation.set_point_solid(cell, true)
+	_opened.clear()
 
 func _add_group_cell(group_id: String, cell: Vector2i, center: Vector2) -> void:
 	var collision := CollisionShape2D.new()

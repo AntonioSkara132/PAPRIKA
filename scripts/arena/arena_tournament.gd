@@ -35,6 +35,7 @@ const STORY_PAIRS := [
 	"pyjama+jumpsuit", "hacker+phase_hacker",
 	"roko+carrotnose",
 	"zvonko+mladen",
+	"flasta+pjeskers",
 ]
 
 ## Entrant ids, seed 1 first.
@@ -55,6 +56,10 @@ var run_seed := 0
 var rounds: Array = []
 ## Where the seeding came from, for the report.
 var seeding_source := ""
+## True when the entrants' places were drawn at random (--shuffle): the
+## numbers are then only bracket places, so the reports leave them out and
+## mark no upsets.
+var random_draw := false
 
 func _init(seeded_ids: Array, level: String = "now", new_seed: int = 0, game_limit: float = 150.0) -> void:
 	entrants = seeded_ids.duplicate()
@@ -225,8 +230,8 @@ static func label(id: String) -> String:
 
 ## "Luster 3-1 Puffa" with seeds, for the terminal and the report.
 func match_line(m: Dictionary) -> String:
-	var a := "(%d) %s" % [m["seed_a"], entrant_name(m["a"])]
-	var b := "(%d) %s" % [m["seed_b"], entrant_name(m["b"])]
+	var a := entrant_name(m["a"]) if random_draw else "(%d) %s" % [m["seed_a"], entrant_name(m["a"])]
+	var b := entrant_name(m["b"]) if random_draw else "(%d) %s" % [m["seed_b"], entrant_name(m["b"])]
 	if bool(m["bye"]):
 		return "%s: bye" % (a if m["a"] != "" else b)
 	var line := "%s %d-%d %s" % [a, m["wins_a"], m["wins_b"], b]
@@ -236,7 +241,7 @@ func match_line(m: Dictionary) -> String:
 		line += ", higher seed through after %d draws" % m["draws"]
 	if m["winner"] != "":
 		line += "  -> %s" % entrant_name(m["winner"])
-	if is_upset(m):
+	if is_upset(m) and not random_draw:
 		line += "  (upset)"
 	return line
 
@@ -325,7 +330,7 @@ func to_dict() -> Dictionary:
 	for id: String in entrants:
 		names[id] = label(id)
 	return {"entrants": entrants, "names": names, "art": art, "mc_level": mc_level, "seed": run_seed, "limit": limit,
-		"seeding": seeding_source, "champion": champion(), "rounds": round_list, "mc_weapon": _mc_weapon_name().trim_prefix("the "), "pairs": is_pairs()}
+		"seeding": seeding_source, "champion": champion(), "rounds": round_list, "mc_weapon": _mc_weapon_name().trim_prefix("the "), "pairs": is_pairs(), "random_draw": random_draw}
 
 func markdown() -> String:
 	var lines := PackedStringArray()
@@ -338,9 +343,12 @@ func markdown() -> String:
 		entrants.size(), who, mc_level, ArenaRoster.stat_line(ArenaRoster.with_weapon(ArenaRoster.DEFAULT_MC_WEAPON, mc_level)), _mc_weapon_name(),
 		seeding_source, bracket_size(), 1, bracket_size() - entrants.size(), best_of, final_best_of, int(limit), max_draws])
 	lines.append("")
-	lines.append("**Champion: %s** (seed %d)" % [entrant_name(champion()), seed_of(champion())])
+	if random_draw:
+		lines.append("**Champion: %s**" % entrant_name(champion()))
+	else:
+		lines.append("**Champion: %s** (seed %d)" % [entrant_name(champion()), seed_of(champion())])
 	lines.append("")
-	lines.append("## Seeds")
+	lines.append("## Bracket places (drawn at random)" if random_draw else "## Seeds")
 	lines.append("")
 	for i in entrants.size():
 		lines.append("%d. %s" % [i + 1, entrant_name(entrants[i])])
@@ -357,6 +365,9 @@ func markdown() -> String:
 		for m: Dictionary in list:
 			if is_upset(m):
 				upsets.append(m)
+	if random_draw:
+		lines.append("")
+		return "\n".join(lines)
 	lines.append("")
 	lines.append("## Upsets")
 	lines.append("")

@@ -267,6 +267,16 @@ func _check_phase_strike(smokva: SmokvaWorld) -> void:
 	player._attack_cooldown = 0.0
 	player._attack()
 	_check(health - armored.health == plain, "after it runs out a blow is cut by armor again")
+	# The same moves on Ctrl and Shift.
+	await _frames(40)
+	player.glitch_meter = player.glitch_meter_max()
+	health = armored.health
+	player._attack_cooldown = 0.0
+	_key(player, KEY_SPACE, false, true)
+	_check(health - armored.health == full and not player.phase_strike_ready(), "Ctrl + Space is a Phase Strike and its blow at once (%d of %d)" % [health - armored.health, full])
+	_key(player, KEY_SHIFT, true)
+	_check(_echo(smokva) != null, "Shift just after a blow is Repeat")
+	await _frames(40)
 	armored.queue_free()
 	# Dvornik's plate.
 	var dvornik := Dvornik.create(player.global_position + Vector2(14, 0), "glitching_two_test_dvornik")
@@ -481,6 +491,16 @@ func _reload(smokva: SmokvaWorld, label: String) -> SmokvaWorld:
 	await get_tree().process_frame
 	ui.cancel_scene()
 	return game.world as SmokvaWorld
+
+## A key going down with Shift or Ctrl held, sent to the player.
+func _key(player: Player, code: Key, shift: bool = false, ctrl: bool = false) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.shift_pressed = shift
+	event.ctrl_pressed = ctrl
+	event.pressed = true
+	player._unhandled_input(event)
 
 func _press(player: Player, action: String) -> void:
 	var event := InputEventAction.new()

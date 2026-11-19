@@ -153,6 +153,11 @@ var _banter_wait := 4.0
 var tank := TANK_JETS
 var refill_point := Vector2.INF
 var refilling := false
+## Pumpoo in the gallery on Ambar, where Cena cannot be seen: every this many
+## seconds he sprays the floor near the player, so Cena's wet feet show where
+## he walks (CenaBoss). 0 leaves him to his usual jets.
+var floor_spray_every := 0.0
+var _spray_left := 0.0
 var _jet_direction := Vector2.RIGHT
 ## Sandro.
 var disguised := false
@@ -225,6 +230,8 @@ func _physics_process(delta: float) -> void:
 	if sitting or health <= 0:
 		return
 	_tick_turtle(delta)
+	if _spray_floor(delta):
+		return
 	super._physics_process(delta)
 
 ## What counts down whatever the Turtle is doing.
@@ -547,13 +554,16 @@ static func push(body: Node2D, direction: Vector2, distance: float) -> void:
 # ---------- Pumpoo's ice jet ----------
 
 func _start_jet(target: Node2D) -> void:
+	_start_jet_along((target.global_position - global_position).normalized())
+	shout("Cold shower!")
+
+func _start_jet_along(direction: Vector2) -> void:
 	_power = "jet"
 	power_state = Power.WARN
 	_power_time = JET_WARN_SECONDS
 	_power_cooldown = JET_COOLDOWN
 	blows_since_jet = 0
-	_jet_direction = (target.global_position - global_position).normalized()
-	shout("Cold shower!")
+	_jet_direction = direction
 	var line := Line2D.new()
 	line.width = JET_WIDTH
 	line.default_color = Color(1.0, 0.25, 0.25, 0.3)
@@ -561,6 +571,46 @@ func _start_jet(target: Node2D) -> void:
 	line.z_index = 899
 	get_parent().add_child(line)
 	_warning = line
+
+## Pumpoo on the player's order (B, AmbarWorld): a jet of ice from where he
+## stands along `direction`, with the usual warning. Returns "" when it starts,
+## or why it cannot: he is busy, cooling down, or refilling his tank.
+func order_jet(direction: Vector2) -> String:
+	if enemy_id != "turtle_pumpoo" or health <= 0:
+		return "Pumpoo can't spray now."
+	if refilling or tank <= 0:
+		return "Pumpoo is refilling his tank."
+	if power_state != Power.NONE or _power_cooldown > 0.0:
+		return "Pumpoo isn't ready to spray again yet."
+	_start_jet_along(direction.normalized() if direction != Vector2.ZERO else Vector2.RIGHT)
+	velocity = Vector2.ZERO
+	# His own spraying waits, so it doesn't use up the tank meanwhile.
+	_spray_left = maxf(_spray_left, floor_spray_every)
+	shout(["Ice coming!", "There, on the floor!", "Laid it!"][_rng.randi() % 3])
+	return ""
+
+## Sprays the floor towards the body the player is in when floor_spray_every
+## says so; true when the spray starts this frame.
+func _spray_floor(delta: float) -> bool:
+	if floor_spray_every <= 0.0 or enemy_id != "turtle_pumpoo" or power_state != Power.NONE or tank <= 0 or refilling:
+		return false
+	_spray_left -= delta
+	if _spray_left > 0.0:
+		return false
+	_spray_left = floor_spray_every
+	var world := _world()
+	var player: Node2D = world.controlled_actor() if world != null else null
+	var toward := (player.global_position - global_position).normalized() if player != null else Vector2.RIGHT
+	if toward == Vector2.ZERO:
+		toward = Vector2.RIGHT
+	for attempt in 6:
+		var direction := toward.rotated(_rng.randf_range(-0.6, 0.6))
+		if world == null or world.tiled_loader == null or world.tiled_loader.is_walkable_position(global_position + direction * JET_LENGTH * 0.65):
+			_start_jet_along(direction)
+			velocity = Vector2.ZERO
+			shout(["Ice on the floor! Watch for his feet!", "Snow down! Look for prints!", "Wet floor, Cena!"][_rng.randi() % 3])
+			return true
+	return false
 
 func _on_jet(point: Vector2) -> bool:
 	var offset := point - global_position

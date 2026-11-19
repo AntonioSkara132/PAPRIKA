@@ -15,7 +15,8 @@ signal player_defeated
 
 const SAVE_PATH := "user://paprika_save.json"
 const SAVE_BACKUP_PATH := "user://paprika_save.backup.json"
-const SAVE_SCHEMA := 20
+const SAVE_SCHEMA := 21
+const AMBAR_SAVE_SCHEMA := 21
 const SKAMP_SAVE_SCHEMA := 20
 const BAVARIN_SAVE_SCHEMA := 19
 const SMOKVA_SAVE_SCHEMA := 18
@@ -38,7 +39,8 @@ const PAPRIKA_OLD_SOUTH_Y := 352.0
 const PAPRIKA_OLD_SOUTH_ROW := 22
 const PAPRIKA_LAYOUT_SHIFT := 768.0
 const PAPRIKA_FIELD_ROW_SHIFT := 48
-const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp"]
+const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar"]
+const SKAMP_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp"]
 const BAVARIN_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin"]
 const SMOKVA_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva"]
 const ROCK_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock"]
@@ -94,6 +96,10 @@ const BAVARIN_UNLOCK_FLAG := "smokva_ship_battle_won"
 ## west of the village.
 const SKAMP_ARRIVAL := Vector2(204, 316)
 const SKAMP_UNLOCK_FLAG := "bavarin_davor_freed"
+## Pajser on Ambar, where Julius lives. The Lasta flies there from Smokva once
+## Davor wears the Elite Armor after Dvornik; she lands on the western meadow.
+const AMBAR_ARRIVAL := Vector2(148, 844)
+const AMBAR_UNLOCK_FLAG := "smokva_davor_armored"
 ## Set when the MC merges with the Voice in the Dark on R-7 and becomes a Brine.
 const BRINE_FLAG := "brine_merged"
 const BRINE_MAX_HEALTH_BONUS := 52
@@ -163,7 +169,7 @@ var completed_unique_jobs: Array[String] = []
 var camp_unlocked: bool = false
 var player_position := Vector2(320, 220)
 var current_planet := "paprika"
-var planet_positions: Dictionary = {"paprika": [320.0, 220.0], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y]}
+var planet_positions: Dictionary = {"paprika": [320.0, 220.0], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y], "ambar": [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y]}
 var current_area := "exterior"
 var military_barracks_position := [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]
 var military_stage := "none"
@@ -251,7 +257,7 @@ func start_new_game() -> void:
 	camp_unlocked = false
 	player_position = Vector2(320, 220)
 	current_planet = "paprika"
-	planet_positions = {"paprika": [player_position.x, player_position.y], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y]}
+	planet_positions = {"paprika": [player_position.x, player_position.y], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y], "ambar": [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y]}
 	current_area = "exterior"
 	military_barracks_position = [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]
 	military_stage = "none"
@@ -452,7 +458,9 @@ func buy_item(item_id: String) -> bool:
 	return true
 
 func buy_arrow_bundle(item_id: String) -> bool:
-	if item_id not in ["bronze_arrow", "iron_arrow"]:
+	# Every arrow but the basic one, which never runs out; Fire Bolts only
+	# Fivecap sells (game_ui _build_smokva_arms).
+	if item_id not in ARROWS or item_id == BASIC_ARROW:
 		return false
 	var definition := GameData.item(item_id)
 	var price := int(definition.get("bundle_price", 0))
@@ -657,8 +665,44 @@ func capture_opto_health() -> int:
 ## group, sets where he is carried when left behind downed (the player's
 ## respawn point), and gives him the health he had when the game was saved or
 ## the party left the last planet. Saved at 0 he is down until fed.
+## Set when the MC gives Davor Dvornik's Elite Armor after the Kizaru duel.
+const DAVOR_ARMOR_FLAG := "smokva_davor_armored"
+const DAVOR_ARMORED_ART := "res://assets/art/engineeria/davor_armored.png"
+
+func davor_armored() -> bool:
+	return defeated_persistent_enemies.has(DAVOR_ARMOR_FLAG)
+
+## Puts the Elite Armor on Davor's body once he has it: Dvornik's gold plate
+## over his clothes, its protection, +200 health and +15 attack.
+func dress_davor(body: Node) -> void:
+	if davor_armored():
+		wear_elite_armor(body)
+
+## The Elite Armor on Davor's body, whether or not the story has reached it
+## (the arena uses this directly).
+func wear_elite_armor(body: Node) -> void:
+	if body == null or body.has_meta("elite_armor"):
+		return
+	body.set_meta("elite_armor", true)
+	var armor_item := GameData.item("elite_armor")
+	var sprite: Sprite2D = body.get("_sprite")
+	if sprite != null:
+		sprite.texture = load(DAVOR_ARMORED_ART) as Texture2D
+		sprite.position = Vector2(-sprite.texture.get_width() * 0.5, -sprite.texture.get_height() + 2)
+	body.armor = int(armor_item.get("protection", 0))
+	var health_bonus := int(armor_item.get("health_bonus", 0))
+	body.max_health = int(body.max_health) + health_bonus
+	body.health = int(body.health) + health_bonus
+	# A strike_damage of 0 means the RaidSoldier default of 10 per blow.
+	var strike := int(body.strike_damage) if int(body.strike_damage) > 0 else 10
+	body.strike_damage = strike + int(armor_item.get("damage_bonus", 0))
+	if body.has_method("_refresh_health_bar"):
+		body._refresh_health_bar()
+
 func apply_companion_health(id: String, body: Node) -> void:
 	body.add_to_group(id)
+	if id == "davor":
+		dress_davor(body)
 	var world: Node = body.get("_world")
 	if world != null and world.get("player") != null:
 		body.return_point = world.player.respawn_position
@@ -1743,6 +1787,8 @@ func load_game() -> bool:
 		planet_positions["bavarin"] = [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y]
 	if int(data["schema"]) < SKAMP_SAVE_SCHEMA:
 		planet_positions["skamp"] = [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y]
+	if int(data["schema"]) < AMBAR_SAVE_SCHEMA:
+		planet_positions["ambar"] = [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y]
 	current_area = String(data.get("current_area", "exterior"))
 	military_barracks_position = data.get("military_barracks_position", [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]).duplicate()
 	military_stage = String(data.get("military_stage", "none"))
@@ -1837,7 +1883,7 @@ func _valid_save(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 	var schema = data.get("schema", -1)
-	if not _is_number(schema) or float(schema) != float(int(schema)) or int(schema) not in [1, 2, SQUAD_SAVE_SCHEMA, PLANET_SAVE_SCHEMA, PAPRIKA_LAYOUT_SCHEMA, BRUDET_TEAM_SAVE_SCHEMA, PAPRIKA_LOCAL_RECRUIT_SCHEMA, CAMP_UNLOCK_SAVE_SCHEMA, STATION_SAVE_SCHEMA, MILITARY_ROUND_SAVE_SCHEMA, ARTICHOKE_SAVE_SCHEMA, POMIDOR_SAVE_SCHEMA, EMBASSY_SAVE_SCHEMA, SKOLJKA_SAVE_SCHEMA, ISKRA_SAVE_SCHEMA, OTPORNIK_SAVE_SCHEMA, ROCK_SAVE_SCHEMA, SMOKVA_SAVE_SCHEMA, BAVARIN_SAVE_SCHEMA, SKAMP_SAVE_SCHEMA]:
+	if not _is_number(schema) or float(schema) != float(int(schema)) or int(schema) not in [1, 2, SQUAD_SAVE_SCHEMA, PLANET_SAVE_SCHEMA, PAPRIKA_LAYOUT_SCHEMA, BRUDET_TEAM_SAVE_SCHEMA, PAPRIKA_LOCAL_RECRUIT_SCHEMA, CAMP_UNLOCK_SAVE_SCHEMA, STATION_SAVE_SCHEMA, MILITARY_ROUND_SAVE_SCHEMA, ARTICHOKE_SAVE_SCHEMA, POMIDOR_SAVE_SCHEMA, EMBASSY_SAVE_SCHEMA, SKOLJKA_SAVE_SCHEMA, ISKRA_SAVE_SCHEMA, OTPORNIK_SAVE_SCHEMA, ROCK_SAVE_SCHEMA, SMOKVA_SAVE_SCHEMA, BAVARIN_SAVE_SCHEMA, SKAMP_SAVE_SCHEMA, AMBAR_SAVE_SCHEMA]:
 		return false
 	schema = int(schema)
 	var item_counts = data.get("inventory", null)
@@ -1851,7 +1897,7 @@ func _valid_save(data: Variant) -> bool:
 	if schema >= PLANET_SAVE_SCHEMA:
 		var planet = data.get("current_planet", null)
 		var positions = data.get("planet_positions", null)
-		var allowed_planets: Array = PLANETS if schema >= SKAMP_SAVE_SCHEMA else BAVARIN_PLANETS if schema >= BAVARIN_SAVE_SCHEMA else SMOKVA_PLANETS if schema >= SMOKVA_SAVE_SCHEMA else ROCK_PLANETS if schema >= ROCK_SAVE_SCHEMA else OTPORNIK_PLANETS if schema >= OTPORNIK_SAVE_SCHEMA else ISKRA_PLANETS if schema >= ISKRA_SAVE_SCHEMA else SKOLJKA_PLANETS if schema >= SKOLJKA_SAVE_SCHEMA else EMBASSY_PLANETS if schema >= EMBASSY_SAVE_SCHEMA else POMIDOR_PLANETS if schema >= POMIDOR_SAVE_SCHEMA else ARTICHOKE_PLANETS if schema >= ARTICHOKE_SAVE_SCHEMA else STATION_PLANETS if schema >= STATION_SAVE_SCHEMA else LEGACY_PLANETS
+		var allowed_planets: Array = PLANETS if schema >= AMBAR_SAVE_SCHEMA else SKAMP_PLANETS if schema >= SKAMP_SAVE_SCHEMA else BAVARIN_PLANETS if schema >= BAVARIN_SAVE_SCHEMA else SMOKVA_PLANETS if schema >= SMOKVA_SAVE_SCHEMA else ROCK_PLANETS if schema >= ROCK_SAVE_SCHEMA else OTPORNIK_PLANETS if schema >= OTPORNIK_SAVE_SCHEMA else ISKRA_PLANETS if schema >= ISKRA_SAVE_SCHEMA else SKOLJKA_PLANETS if schema >= SKOLJKA_SAVE_SCHEMA else EMBASSY_PLANETS if schema >= EMBASSY_SAVE_SCHEMA else POMIDOR_PLANETS if schema >= POMIDOR_SAVE_SCHEMA else ARTICHOKE_PLANETS if schema >= ARTICHOKE_SAVE_SCHEMA else STATION_PLANETS if schema >= STATION_SAVE_SCHEMA else LEGACY_PLANETS
 		if not planet is String or not allowed_planets.has(planet) or not positions is Dictionary or positions.size() != allowed_planets.size():
 			return false
 		for planet_id in allowed_planets:
@@ -2035,6 +2081,8 @@ func _valid_military_save(data: Dictionary, item_counts: Dictionary, gear: Dicti
 	if data["current_planet"] == "bavarin" and not Array(data.get("defeated_persistent_enemies", [])).has(BAVARIN_UNLOCK_FLAG):
 		return false
 	if data["current_planet"] == "skamp" and not Array(data.get("defeated_persistent_enemies", [])).has(SKAMP_UNLOCK_FLAG):
+		return false
+	if data["current_planet"] == "ambar" and not Array(data.get("defeated_persistent_enemies", [])).has(AMBAR_UNLOCK_FLAG):
 		return false
 	if schema >= MILITARY_ROUND_SAVE_SCHEMA:
 		if (not cannon_round_active and cannon_phase != "empty") or (cannon_round_active and stage != "cannon") or (stage != "cannon" and cannon_phase != "empty"):

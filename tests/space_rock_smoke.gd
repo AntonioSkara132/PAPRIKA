@@ -120,6 +120,7 @@ func _run() -> void:
 	legacy["planet_positions"].erase("smokva")
 	legacy["planet_positions"].erase("bavarin")
 	legacy["planet_positions"].erase("skamp")
+	legacy["planet_positions"].erase("ambar")
 	_check(GameState._valid_save(legacy), "schema 16 saves stay valid")
 	_check(game._load_saved_game(), "loading the R-7 save")
 	world = game.world as SpaceRockWorld
@@ -135,6 +136,12 @@ func _run() -> void:
 		world.player.velocity = (world.marker("cave_entry") - world.player.global_position).normalized() * 120.0
 		world.player.move_and_slide()
 	_check(world.player.global_position.y < SpaceRockWorld.SEALED_ROCKS_BASE.position.y, "the rocks block the way out")
+	# The walk ends at the east end of the pile, next to the triangle on the wall;
+	# step along the rocks to stand above the way out before pushing.
+	world.player.global_position.x = world.marker("cave_entry").x
+	for i in 20:
+		world.player.velocity = (world.marker("cave_entry") - world.player.global_position).normalized() * 120.0
+		world.player.move_and_slide()
 	world.player._update_nearest_interactable()
 	_check(world.player._current_interactable == world._spots["cave_entry"] and world._spots["cave_entry"].get_interaction_text() == "Push the rocks", "the rocks can be pushed at")
 	world._on_spot("cave_entry")

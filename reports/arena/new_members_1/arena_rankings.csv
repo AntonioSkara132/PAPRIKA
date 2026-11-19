@@ -1,0 +1,33 @@
+kind,place,id,name,fights,wins,losses,draws,win_rate,score
+duel,1,flasta,Flasta,310,301,9,0,0.971,0.971
+duel,2,donat_duel,Donat (duel),310,290,20,0,0.935,0.935
+duel,3,donat,Donat,310,274,36,0,0.884,0.884
+duel,4,mc:iron_sword,MC (Iron Sword),260,225,35,0,0.865,0.865
+duel,5,cena,Cena,310,265,45,0,0.855,0.855
+duel,6,mc:iron_spear,MC (Iron Spear),260,217,43,0,0.835,0.835
+duel,7,pumpoo,Pumpoo,310,258,52,0,0.832,0.832
+duel,8,roko,Roko,310,247,63,0,0.797,0.797
+duel,9,zvonko,Zvonko,310,237,73,0,0.765,0.765
+duel,10,pjeskers,Colonel Pjeskers,310,220,90,0,0.710,0.710
+duel,11,davor,Davor,310,215,95,0,0.694,0.694
+duel,12,flaps,Flaps,310,195,115,0,0.629,0.629
+duel,13,mladen,Mladen,310,194,116,0,0.626,0.626
+duel,14,burrow,Burrow,310,184,126,0,0.594,0.594
+duel,15,sandro,Sandro,310,166,144,0,0.535,0.535
+duel,16,snoot,Snoot,310,147,163,0,0.474,0.474
+duel,17,luster,Luster,310,131,166,13,0.423,0.444
+duel,18,carrotnose,Mr. CarrotNose,310,129,181,0,0.416,0.416
+duel,19,shelly,Shelly,310,121,189,0,0.390,0.390
+duel,20,fidger,Fidger,310,119,191,0,0.384,0.384
+duel,21,opto,Opto,310,113,197,0,0.365,0.365
+duel,22,puffa,Puffa,310,100,203,7,0.323,0.334
+duel,23,scoot,Scoot,310,92,218,0,0.297,0.297
+duel,24,pyjama,Pyjama Hacker,310,92,218,0,0.297,0.297
+duel,25,jumpsuit,Jumpsuit Hacker,310,70,240,0,0.226,0.226
+duel,26,ruff,Ruff,310,57,253,0,0.184,0.184
+duel,27,mc:bronze_spear:early,MC early (Bronze Spear),260,43,217,0,0.165,0.165
+duel,28,mc:service_bow,MC (Service Bow),260,26,219,15,0.100,0.129
+duel,29,mc:bronze_sword:early,MC early (Bronze Sword),260,23,237,0,0.088,0.088
+duel,30,hacker,Hacker,310,22,288,0,0.071,0.071
+duel,31,phase_hacker,Phase Hacker,310,16,294,0,0.052,0.052
+duel,32,mc:bronze_bow:early,MC early (Bronze Bow),260,1,254,5,0.004,0.013

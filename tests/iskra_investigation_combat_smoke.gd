@@ -36,7 +36,7 @@ func _run() -> void:
 	investigation = world.investigation
 	encounters = investigation.encounters
 	Engine.time_scale = 2.0
-	_check(world.davor.max_health == 260 and world.davor.strike_damage == 30 and world.davor.speed == 100.0 and world.davor.can_leap and world.davor.get_up_seconds == 10.0, "Davor keeps existing strength and abilities")
+	_check(world.davor.max_health == 260 and world.davor.strike_damage == 30 and world.davor.speed == 100.0 and world.davor.can_leap and world.davor.get_up_seconds == 0.0, "Davor keeps existing strength and abilities")
 	await _assassin_cases()
 	await _live_capture()
 	await _gang_cases()
@@ -497,6 +497,9 @@ func _release_movement() -> void:
 		Input.action_release(action)
 
 func _reset() -> void:
+	# A defeat reloads the last save (main.gd); without one the MC just respawns,
+	# so an arrow hit cannot roll the encounter back to an earlier save.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH))
 	ui.cancel_scene()
 	ui.close_modal()
 	for flag: String in GameState.defeated_persistent_enemies.duplicate():

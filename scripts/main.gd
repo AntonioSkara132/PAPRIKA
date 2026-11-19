@@ -16,6 +16,7 @@ const WORLD_SCRIPTS := {
 	"smokva": "res://scripts/world/smokva_world.gd",
 	"bavarin": "res://scripts/world/bavarin_world.gd",
 	"skamp": "res://scripts/world/skamp_world.gd",
+	"ambar": "res://scripts/world/ambar_world.gd",
 }
 const DEBUG_GOLD_AMOUNT := 100_000
 
@@ -171,6 +172,7 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"smokva": "SmokvaWorld",
 		"bavarin": "BavarinWorld",
 		"skamp": "SkampWorld",
+		"ambar": "AmbarWorld",
 	}[location]
 	add_child(next_world)
 	var loader := next_world.get("tiled_loader") as TiledLoader
@@ -232,15 +234,16 @@ func _ensure_input_actions() -> void:
 		"order_follow": [KEY_Q],
 		"order_hold": [KEY_R],
 		"order_attack": [KEY_T],
+		"order_ice": [KEY_B],
 		"order_type": [KEY_ENTER, KEY_KP_ENTER],
 		"fire_banishing": [KEY_F],
 		"glitch_evade": [KEY_C],
 		"glitch_combo": [KEY_X],
 		"glitch_repeat": [KEY_Z],
 		"glitch_phase": [KEY_G],
-		# Shift is also station_sprint; the run drill reads that action with
-		# Input.is_action_pressed, so both can share the key.
-		"glitch_dash": [KEY_SHIFT],
+		# Shift on its own is read in Player._glitch_chord, which also takes a
+		# double tap of a direction, so glitch_dash has no key here.
+		"glitch_dash": [],
 		"toggle_hud": [KEY_TAB],
 		"pause": [KEY_ESCAPE],
 		"quick_save": [KEY_F5],

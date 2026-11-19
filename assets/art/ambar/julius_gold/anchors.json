@@ -1,0 +1,30 @@
+{
+ "phase_back": [
+  28,
+  20
+ ],
+ "phase_front": [
+  28,
+  20
+ ],
+ "gold_back": [
+  28,
+  20
+ ],
+ "gold_front": [
+  28,
+  20
+ ],
+ "gold_cracked_front": [
+  28,
+  20
+ ],
+ "stamp_ring": [
+  15,
+  6
+ ],
+ "crater": [
+  24,
+  10
+ ]
+}

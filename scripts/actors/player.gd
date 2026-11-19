@@ -28,6 +28,11 @@ var _armor_overlay: Sprite2D
 var _held_mine_icon: Sprite2D
 var _attack_cooldown := 0.0
 var _invulnerability := 0.0
+## Two taps of one direction this close together are a double tap.
+const DOUBLE_TAP_SECONDS := 0.25
+var _shift_alone := false
+var _last_tap := ""
+var _last_tap_at := -10.0
 var _position_report_timer := 0.0
 var _prompt_scan_timer := 0.0
 var _current_interactable: Node2D
@@ -193,6 +198,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	var world := get_parent().get_parent() as GameWorld
 	var active: CharacterBody2D = world.controlled_actor() if world != null else self
+	if event is InputEventKey and _glitch_chord(event as InputEventKey, active, world):
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("interact"):
 		_update_nearest_interactable()
 		if is_instance_valid(_current_interactable) and _current_interactable.has_method("interact"):
@@ -219,37 +227,101 @@ func _unhandled_input(event: InputEvent) -> void:
 				GameState.military_equip_practice_mine(false)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("glitch_repeat") or event.is_action_pressed("glitch_phase"):
-		# Glitching II is the MC's own; in a companion's body Z and G do nothing.
-		if active == self:
-			if event.is_action_pressed("glitch_repeat"):
-				glitch_repeat()
-			else:
-				glitch_phase_strike()
+		_glitch_key("glitch_repeat" if event.is_action_pressed("glitch_repeat") else "glitch_phase", active)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("glitch_evade") or event.is_action_pressed("glitch_combo") or event.is_action_pressed("glitch_dash"):
-		var move := "glitch_evade" if event.is_action_pressed("glitch_evade") else ("glitch_combo" if event.is_action_pressed("glitch_combo") else "glitch_dash")
-		if active == self:
-			# Dash is Donat's own move; in the MC's body Shift does nothing here.
-			if move == "glitch_evade":
-				glitch_evade()
-			elif move == "glitch_combo":
-				glitch_combo()
-		elif active != null and active.has_method(move):
-			active.call(move)
-		elif move == "glitch_dash" and active != null and active.has_method("raise_shield"):
-			# Shift in Opto's body raises his shield.
-			active.call("raise_shield")
-		elif move == "glitch_dash" and active != null and active.has_method("controlled_leap"):
-			# Davor has no Dash; Shift in his body is his leap.
-			active.call("controlled_leap")
+		_glitch_key("glitch_evade" if event.is_action_pressed("glitch_evade") else ("glitch_combo" if event.is_action_pressed("glitch_combo") else "glitch_dash"), active)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("use_food"):
-		for food_id in ["bread", "stew", "rye_bread", "berry_pie", "smoked_fish", "olive_bread", "fish_stew", "citrus", "kelp_broth", "shellfish_stew", "greenhouse_salad", "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs", "bandage"]:
+		for food_id in ["bread", "stew", "rye_bread", "berry_pie", "smoked_fish", "olive_bread", "fish_stew", "citrus", "kelp_broth", "shellfish_stew", "greenhouse_salad", "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs", "toast", "burek", "cevapi", "bandage"]:
 			if active == self and GameState.use_food(food_id):
 				break
 			if active is Villager and GameState.heal_recruit(active.villager_id, food_id):
 				break
 		get_viewport().set_input_as_handled()
+
+## The glitch moves on Shift and Ctrl, beside their own keys (X, C, Z, G):
+## - Shift + Space: Combo (X). Shift pressed just after a blow, while Repeat
+##   can still copy it (can_repeat), in the MC's own body: Repeat (Z).
+## - Ctrl + Space: Phase Strike (G) and the blow at once. Ctrl + a direction:
+##   Evade (C).
+## - Shift tapped on its own (let go before any other key), or the same
+##   direction tapped twice within DOUBLE_TAP_SECONDS: the body's own move,
+##   glitch_dash (Donat's Dash, Opto's shield, Davor's leap).
+## In the station run drill Shift is the sprint, so it does nothing else there.
+## True when the key was used here.
+func _glitch_chord(key: InputEventKey, active: CharacterBody2D, world: GameWorld) -> bool:
+	var training_run := GameState.current_planet == "station" and String(GameState.military_stage) == "run"
+	if key.physical_keycode == KEY_SHIFT or key.keycode == KEY_SHIFT:
+		if training_run:
+			return false
+		if key.pressed and not key.echo:
+			if active == self and can_repeat() and GameState.knows_glitch_move("repeat"):
+				_shift_alone = false
+				glitch_repeat()
+			else:
+				_shift_alone = true
+		elif not key.pressed and _shift_alone:
+			_shift_alone = false
+			_glitch_key("glitch_dash", active)
+		return true
+	if not key.pressed or key.echo:
+		return false
+	_shift_alone = false
+	var direction := ""
+	for action in ["move_left", "move_right", "move_up", "move_down"]:
+		if key.is_action(action):
+			direction = action
+	var attack := key.is_action("attack")
+	if key.shift_pressed and not training_run and attack:
+		_glitch_key("glitch_combo", active)
+		return true
+	if key.ctrl_pressed and (attack or direction != ""):
+		if attack:
+			_glitch_key("glitch_phase", active)
+			if active == self:
+				_attack()
+			elif world != null:
+				world.attack_as(active)
+		else:
+			_glitch_key("glitch_evade", active)
+		return attack
+	if direction == "" or key.shift_pressed or key.ctrl_pressed or key.alt_pressed:
+		return false
+	var now := Time.get_ticks_msec() / 1000.0
+	if direction == _last_tap and now - _last_tap_at <= DOUBLE_TAP_SECONDS:
+		_last_tap = ""
+		_glitch_key("glitch_dash", active)
+	else:
+		_last_tap = direction
+		_last_tap_at = now
+	return false
+
+## Runs the glitch move `move` (an input action name) in the body the player
+## controls.
+func _glitch_key(move: String, active: CharacterBody2D) -> void:
+	if move in ["glitch_repeat", "glitch_phase"]:
+		# Glitching II is the MC's own; in a companion's body these do nothing.
+		if active == self:
+			if move == "glitch_repeat":
+				glitch_repeat()
+			else:
+				glitch_phase_strike()
+		return
+	if active == self:
+		# Dash is Donat's own move; in the MC's body it does nothing.
+		if move == "glitch_evade":
+			glitch_evade()
+		elif move == "glitch_combo":
+			glitch_combo()
+	elif active != null and active.has_method(move):
+		active.call(move)
+	elif move == "glitch_dash" and active != null and active.has_method("raise_shield"):
+		# Opto's own move is his shield.
+		active.call("raise_shield")
+	elif move == "glitch_dash" and active != null and active.has_method("controlled_leap"):
+		# Davor has no Dash; his own move is his leap.
+		active.call("controlled_leap")
 
 func _attack(preferred_target: Node2D = null) -> void:
 	if _attack_cooldown > 0.0 or is_comboing():
@@ -320,7 +392,7 @@ func glitch_repeat() -> bool:
 	if not can_repeat():
 		if _glitch_short_notice <= 0.0:
 			_glitch_short_notice = 1.0
-			GameState.notify("Repeat copies an attack: press Z just after one.")
+			GameState.notify("Repeat copies an attack: press Z or Shift just after one.")
 		return false
 	if not _spend_glitch(float(GameData.GLITCH.repeat_cost)):
 		return false
@@ -457,11 +529,17 @@ func _nearest_damageable(reach: float) -> Node2D:
 	return nearest_damageable(get_tree(), global_position, facing, reach)
 
 ## The nearest visible damageable body within `reach` of `origin`, roughly in
-## front (`facing`). Also used by the copy Repeat leaves.
+## front (`facing`). Also used by the copy Repeat leaves. An invisible Cena
+## (CenaBoss, in "unseen" and out of "damageable") is hit too when the swing
+## goes where he is: nobody aims at him, but a blow there still lands.
 static func nearest_damageable(tree: SceneTree, origin: Vector2, toward: Vector2, reach: float) -> Node2D:
 	var best: Node2D
 	var best_distance := reach + 0.01
-	for candidate in tree.get_nodes_in_group("damageable"):
+	var candidates := tree.get_nodes_in_group("damageable")
+	for unseen in tree.get_nodes_in_group("unseen"):
+		if unseen is CenaBoss and (unseen as CenaBoss).health > 0 and not candidates.has(unseen):
+			candidates.append(unseen)
+	for candidate in candidates:
 		if not candidate is Node2D or not is_instance_valid(candidate):
 			continue
 		var node := candidate as Node2D

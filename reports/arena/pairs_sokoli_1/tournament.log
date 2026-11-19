@@ -1,0 +1,28 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Hacker arena pairs tournament: 12 entrants, MC now loadout, seed 7, seeded from the sum of the members' one-on-one scores in arena_rankings.csv, with seeds 3-4, 5-8 and 9 and up drawn at random within their groups.
+
+PLAY-IN (best of 5)
+  (1) Flasta & Pjeskers: bye
+  (8) Flaps & Scoot 3-2 (9) Luster & Puffa  -> Flaps & Scoot
+  (4) Zvonko & Mladen: bye
+  (5) Roko & CarrotNose 3-0 (12) Hacker & Phase H.  -> Roko & CarrotNose
+  (2) Donat & Davor: bye
+  (7) Snoot & Burrow 3-0 (10) Fidger & Shelly  -> Snoot & Burrow
+  (3) Pumpoo & Sandro: bye
+  (6) MC & Opto 3-0 (11) Pyjama & Jumpsuit  -> MC & Opto
+
+QUARTER-FINALS (best of 5)
+  (1) Flasta & Pjeskers 3-0 (8) Flaps & Scoot  -> Flasta & Pjeskers
+  (4) Zvonko & Mladen 3-0 (5) Roko & CarrotNose  -> Zvonko & Mladen
+  (2) Donat & Davor 3-0 (7) Snoot & Burrow  -> Donat & Davor
+  (3) Pumpoo & Sandro 0-3 (6) MC & Opto  -> MC & Opto  (upset)
+
+SEMI-FINALS (best of 5)
+  (1) Flasta & Pjeskers 3-0 (4) Zvonko & Mladen  -> Flasta & Pjeskers
+  (2) Donat & Davor 0-3 (6) MC & Opto  -> MC & Opto  (upset)
+
+FINAL (best of 7)
+  (1) Flasta & Pjeskers 4-0 (6) MC & Opto  -> Flasta & Pjeskers
+CHAMPION: Flasta & Pjeskers (seed 1)
+Tournament done in 25 s. Report: /home/antonio/ws/PAPRIKA/reports/arena/pairs_sokoli_1/tournament_pairs_now.md

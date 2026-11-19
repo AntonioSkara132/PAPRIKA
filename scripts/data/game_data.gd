@@ -86,6 +86,9 @@ const ITEMS := {
 	"copper_pot_roast": {"name": "Copper-Pot Roast", "kind": "food", "buy": 24, "sell": 10, "heal": 26},
 	"grilled_langoustines": {"name": "Grilled Langoustines", "kind": "food", "buy": 13, "sell": 5, "heal": 15},
 	"dried_figs": {"name": "Dried Figs", "kind": "food", "buy": 4, "sell": 1, "heal": 4},
+	"toast": {"name": "Toast", "kind": "food", "buy": 10, "sell": 4, "heal": 12},
+	"burek": {"name": "Burek", "kind": "food", "buy": 16, "sell": 6, "heal": 20},
+	"cevapi": {"name": "Ćevapi", "kind": "food", "buy": 28, "sell": 11, "heal": 32},
 	"life_potion": {"name": "Life Potion", "kind": "potion", "buy": 120, "sell": 40},
 	"sea_glass_cloth": {"name": "Sea-Glass Cloth", "kind": "trade", "buy": 17, "sell": 7},
 	"fishing_rod": {"name": "Fishing Rod", "kind": "tool", "buy": 65, "sell": 30},
@@ -123,7 +126,9 @@ const ITEMS := {
 	"iron_armor": {"name": "Iron Armor", "kind": "armor", "buy": 360, "protection": 3},
 	"tvrdium_armor": {"name": "Tvrdium Armor", "kind": "armor", "buy": 0, "sell": 300, "protection": 5},
 	# Dvornik's gold parade armor, taken from him on Smokva.
-	"elite_armor": {"name": "Elite Armor", "kind": "armor", "buy": 0, "sell": 400, "protection": 6},
+	# Only three in the game, worn by the Kizaru; never sold in shops. On Davor
+	# (GameState.dress_davor) it adds 200 health and 15 attack.
+	"elite_armor": {"name": "Elite Armor", "kind": "armor", "buy": 0, "sell": 400, "protection": 6, "health_bonus": 200, "damage_bonus": 15},
 	"red_tunic": {"name": "Red Villager Tunic", "kind": "clothing", "buy": 18, "color": "red"},
 	"blue_tunic": {"name": "Blue Villager Tunic", "kind": "clothing", "buy": 18, "color": "blue"},
 	"green_tunic": {"name": "Green Villager Tunic", "kind": "clothing", "buy": 18, "color": "green"},
@@ -298,6 +303,14 @@ const ENEMIES := {
 	"parrot_ruff_decoy": {"name": "Ruff", "level": 9, "max_health": 1, "damage": 22, "speed": 58.0, "reach": 26.0, "armor": 0, "attack_cooldown": 0.95, "event": "", "reward": 0},
 	"parrot_puffa": {"name": "Puffa", "level": 10, "max_health": 360, "damage": 24, "dash_damage": 30, "speed": 54.0, "reach": 26.0, "armor": 4, "attack_cooldown": 1.0, "event": "smokva_parrot_defeated", "reward": 110},
 	"parrot_luster": {"name": "Luster", "level": 11, "max_health": 420, "damage": 26, "bolt_damage": 14, "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 0.9, "event": "smokva_parrot_defeated", "reward": 140},
+	"firering_hacker": {"name": "Fire Ring Hacker", "level": 12, "max_health": 520, "damage": 24, "burn_damage": 12, "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.0, "event": "hacker_defeated", "reward": 300},
+	# Julius's palace on Ambar: the guards, and two of the Sokoli.
+	"palace_guard": {"name": "Palace Guard", "level": 11, "max_health": 280, "damage": 22, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.1, "event": "monster_defeated", "reward": 80},
+	"palace_crossbow": {"name": "Palace Crossbowman", "level": 11, "max_health": 200, "damage": 20, "speed": 50.0, "reach": 150.0, "ranged": true, "armor": 3, "attack_cooldown": 1.6, "event": "monster_defeated", "reward": 80},
+	"pjeskers": {"name": "Colonel Pjeskers", "level": 13, "max_health": 700, "damage": 24, "dish_heal": 40, "speed": 50.0, "reach": 26.0, "armor": 5, "attack_cooldown": 1.1, "event": "hacker_defeated", "reward": 0},
+	"flasta": {"name": "Flasta", "level": 14, "max_health": 760, "damage": 30, "speed": 62.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
+	"nikola": {"name": "Nikola", "level": 16, "max_health": 1200, "damage": 30, "speed": 70.0, "reach": 20.0, "armor": 6, "attack_cooldown": 1.5, "event": "hacker_defeated", "reward": 0},
+	"cena": {"name": "Cena", "level": 13, "max_health": 380, "damage": 50, "speed": 66.0, "reach": 24.0, "armor": 2, "attack_cooldown": 2.0, "event": "hacker_defeated", "reward": 0},
 	"donat_duel": {"name": "Donat", "level": 12, "max_health": 600, "damage": 28, "speed": 62.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	# The Bordeu Kiwis in the raid on Skamp (scripts/actors/skamp_kiwi.gd). Levels rank the hackers
 	# against each other. They never die: at 0 health a Kiwi is beaten, pays its reward and runs to the

@@ -70,5 +70,9 @@ func fighter_health() -> int:
 		return (fighter as RaidSoldier).health
 	return 0
 
-func seconds_until_hit(_target: Node2D) -> float:
+## A squad fighter's blow on `target`, so Donat's evade can read it
+## (RaidSoldier.seconds_until_hit). The MC's blows are not read.
+func seconds_until_hit(target: Node2D) -> float:
+	if is_instance_valid(fighter) and fighter is RaidSoldier:
+		return (fighter as RaidSoldier).seconds_until_hit(target)
 	return INF

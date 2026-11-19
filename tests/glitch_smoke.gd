@@ -204,6 +204,21 @@ func _check_routing() -> void:
 	_press("glitch_combo")
 	_press("glitch_dash")
 	_check(fake.get("calls") == ["evade", "combo", "dash"], "C, X and Shift go to the controlled body (%s)" % [fake.get("calls")])
+	fake.set("calls", [] as Array[String])
+	_key(KEY_SPACE, true, false)
+	_key(KEY_RIGHT, false, true)
+	_key(KEY_SHIFT)
+	_key(KEY_SHIFT, false, false, false)
+	_key(KEY_LEFT)
+	_key(KEY_LEFT)
+	_check(fake.get("calls") == ["combo", "evade", "dash", "dash"], "Shift + Space, Ctrl + a direction, Shift alone and a double tap go there too (%s)" % [fake.get("calls")])
+	_key(KEY_SHIFT)
+	_key(KEY_SPACE, true, false)
+	_key(KEY_SHIFT, false, false, false)
+	_key(KEY_UP)
+	OS.delay_msec(int(Player.DOUBLE_TAP_SECONDS * 1000.0) + 80)
+	_key(KEY_UP)
+	_check(fake.get("calls") == ["combo", "evade", "dash", "dash", "combo"], "Shift let go after a chord, or two slow taps, do not dash (%s)" % [fake.get("calls")])
 	_check(not player.is_phasing() and not player.is_comboing() and is_equal_approx(player.glitch_meter, meter), "the MC's own body does not glitch then")
 	ui_bar_for_fake = _bar_shows(40.0, 80.0)
 	_check(ui_bar_for_fake, "the HUD bar shows the controlled body's meter")
@@ -251,6 +266,16 @@ func _check_save() -> void:
 	await get_tree().process_frame
 	_check(GameState.glitch_level() == 1 and GameState.knows_glitch_move("combo"), "Glitching I survives the save")
 	_check(GameState.davor_drills_done() and GameState.max_health == max_health, "the drills and their health survive the save (%d, expected %d)" % [GameState.max_health, max_health])
+
+## A key going down (or up), with Shift or Ctrl held, sent to the player.
+func _key(code: Key, shift: bool = false, ctrl: bool = false, down: bool = true) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.keycode = code
+	event.shift_pressed = shift or (code == KEY_SHIFT and down)
+	event.ctrl_pressed = ctrl
+	event.pressed = down
+	player._unhandled_input(event)
 
 func _press(action: String) -> bool:
 	var event := InputEventAction.new()

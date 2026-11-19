@@ -60,6 +60,8 @@ extends Enemy
 ## (from 0) doing 1 + combo_growth * i times his damage.
 
 signal decoy_made(decoy: SmokvaBrawler)
+## Ruff's chain caught `target` (chain_hook). Ambar sends Puffa's dash at it.
+signal chain_hooked(target: Node2D)
 
 enum Power { NONE, WARN, ACTIVE, DAZED, OPEN }
 
@@ -74,6 +76,10 @@ const BOLT_WARN_SECONDS := 0.7
 const BOLT_COUNT := 8
 const BOLT_RANGE := 170.0
 const BOLT_COOLDOWN := 6.0
+## Luster's copied rings (glitch_rings): seconds between rings, and how long
+## the pink flash shows before each copy.
+const GLITCH_RING_DELAY := 0.55
+const GLITCH_RING_WARN := 0.3
 const SLASH_WARN_SECONDS := 0.4
 ## The warning before Donat's second slash, when he slashes twice.
 const SECOND_SLASH_WARN_SECONDS := 0.25
@@ -83,9 +89,36 @@ const DECOY_SPREAD := 28.0
 const LABEL_HEIGHT := -46.0
 ## What stops Puffa's dash and Luster's bolts: walls and the yard's furniture.
 const DASH_BLOCKERS := 1 | 16
+## Ruff's chain hook (chain_hook, set on Ambar). A grey line shows for
+## HOOK_WARN_SECONDS where he will throw; the first fighter of the other side
+## within HOOK_WIDTH of it, up to HOOK_RANGE away, is caught and cannot walk
+## for HOOK_HOLD_SECONDS (held). Hitting Ruff breaks the chain.
+const HOOK_RANGE := 150.0
+const HOOK_WIDTH := 12.0
+const HOOK_WARN_SECONDS := 0.5
+const HOOK_HOLD_SECONDS := 1.4
+const HOOK_COOLDOWN := 6.5
+## How far Ruff backs off from the nearest fighter when his chain is ready.
+const HOOK_BACK_OFF := 80.0
+## The nearest a fighter can be to be thrown at.
+const HOOK_MIN := 40.0
+const HOOK_DAMAGE_SHARE := 0.4
+const CHAIN_COLOR := Color("9aa3ad")
+## Puffa's glitch (dash_echo, set on Ambar): a pink afterimage runs his last
+## dash line again ECHO_WARN_SECONDS after it, for ECHO_DAMAGE_SHARE of the
+## dash's damage, to whoever stands on the line then.
+const ECHO_WARN_SECONDS := 0.4
+const ECHO_DAMAGE_SHARE := 0.75
+const ECHO_COLOR := Color(1.0, 0.6, 0.95)
+## Groups for the lines, chains and afterimages a brawler leaves on the map,
+## so a world can clear them when a fight ends.
+const FX_GROUP := "brawler_fx"
 
 ## Distances each fighter keeps between attacks.
 const LUSTER_DISTANCE := 100.0
+## How far down from the tower top Luster throws his ring while perched.
+const PERCH_REACH := 170.0
+const PERCH_Z := 1500
 const PUFFA_DISTANCE := 95.0
 ## How long Puffa backs off after a close attack, to line up his dash.
 const PUFFA_BACK_OFF_SECONDS := 0.9
@@ -144,6 +177,30 @@ var _dash_hit := false
 var _warning: Node2D
 var _stars: Node2D
 var _bolt_turn := 1.0
+## Luster's Glitching, learned after Smokva (Ambar sets LUSTER_GLITCH_RINGS): after each
+## ring he copies the motion and lets out this many more rings, one every
+## GLITCH_RING_DELAY, each turned half a step so its gaps fall where the last
+## ring's bolts flew. Below half health he makes one copy more. Before a copy
+## the chandelier flashes pink. 0 keeps the Smokva Luster.
+var glitch_rings := 0
+## Ambar: Luster up on the watch tower (set_perched). He does not move, his
+## bolts fly over walls down into the street, and he throws his ring at anyone
+## within PERCH_REACH. Nobody can walk up to him there; the world lets arrows
+## that reach the tower top hit him.
+var perched := false
+var _perch_mask := 0
+## Ambar: Ruff throws his chain (HOOK_*), Puffa's dashes are echoed
+## (ECHO_*), and Ruff's decoy has this much health instead of popping after
+## one hit (0 keeps the one-hit decoy).
+var chain_hook := false
+var dash_echo := false
+var decoy_health := 0
+var _sturdy_decoy := false
+var _hook_target: Node2D
+var _hook_chain: Line2D
+var _dash_from := Vector2.ZERO
+## Whom Puffa goes for while Ruff's chain holds them (charge_hooked).
+var _charge_target: Node2D
 var _slash_left_first := true
 ## Ruff splits only once.
 var split_done := false
@@ -205,6 +262,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_power_cooldown = maxf(0.0, _power_cooldown - delta)
 	_aimed_cooldown = maxf(0.0, _aimed_cooldown - delta)
+	if perched:
+		_step_perched(delta)
+		return
 	if enemy_id == "donat_duel":
 		# The slash is Donat's only attack; the ordinary strike never comes round.
 		_attack_cooldown = 1.0
@@ -226,11 +286,53 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	_after_base_step(before)
 
+## Puts Luster up on the tower top at `at`, or back down where he can be
+## walked up to. Up there walls neither stop him nor his bolts.
+func set_perched(on: bool, at: Vector2) -> void:
+	if on == perched:
+		global_position = at
+		return
+	_clear_warning()
+	power_state = Power.NONE
+	state = State.CHASE
+	velocity = Vector2.ZERO
+	global_position = at
+	perched = on
+	if on:
+		_perch_mask = collision_mask
+		collision_mask = 0
+	else:
+		collision_mask = _perch_mask
+	# Up on the cap he is drawn over the tower and the houses in front of it.
+	z_index = PERCH_Z if on else 100 + int(global_position.y)
+
+func _step_perched(delta: float) -> void:
+	velocity = Vector2.ZERO
+	if power_state != Power.NONE:
+		_power_time -= delta
+		_step_power(delta)
+		return
+	var target := _nearest_target()
+	if target == null:
+		return
+	var distance := global_position.distance_to(target.global_position)
+	if _power_cooldown <= 0.0 and distance < PERCH_REACH:
+		_start_bolt_warning()
+	else:
+		_fire_aimed_bolt(target, distance)
+
+## A bolt fired from the tower top flies over the tower and the houses.
+func _perch_shot(shot: Projectile) -> void:
+	if perched:
+		shot.collision_mask &= ~(ArenaTeams.WALLS | DASH_BLOCKERS)
+
 ## Starts this fighter's power at `target` when it is ready and in range.
 func _try_power(target: Node2D) -> bool:
 	var distance := global_position.distance_to(target.global_position)
 	match enemy_id:
 		"parrot_puffa":
+			if _charge_ready():
+				return true
 			if _power_cooldown <= 0.0 and distance > 44.0 and distance < 150.0 and _clear_line(target.global_position):
 				_second_dash = false
 				_start_dash_warning(target, DASH_WARN_SECONDS)
@@ -239,6 +341,12 @@ func _try_power(target: Node2D) -> bool:
 			if _power_cooldown <= 0.0 and distance < 140.0:
 				_start_bolt_warning()
 				return true
+		"parrot_ruff":
+			if chain_hook and _power_cooldown <= 0.0:
+				var mark := _hook_mark()
+				if mark != null:
+					_start_hook_warning(mark)
+					return true
 		"donat_duel":
 			if distance <= _attack_reach():
 				if _power_cooldown <= 0.0:
@@ -287,7 +395,13 @@ func _move_between_attacks(target: Node2D, delta: float) -> bool:
 						# He backs off and sidesteps until his dash is ready.
 						_circle(target, PUFFA_DISTANCE, 0.8, delta)
 			"parrot_ruff", "parrot_ruff_decoy":
-				handled = _flank(target, distance, delta)
+				if chain_hook and _power_cooldown <= 0.0:
+					# Chain ready and nobody far enough to throw at: he backs
+					# off to make room for the throw.
+					_circle(target, HOOK_BACK_OFF, 1.0, delta)
+					handled = true
+				else:
+					handled = _flank(target, distance, delta)
 			"donat_duel":
 				handled = _duel_footwork(target, distance, delta)
 	if handled:
@@ -402,6 +516,7 @@ func _fire_aimed_bolt(target: Node2D, distance: float) -> void:
 	var origin := global_position + Vector2(0, -12)
 	bolt.configure(origin, (target.global_position + Vector2(0, -3) - origin).normalized(), int(definition.get("bolt_damage", 14)), AIMED_BOLT_SPEED, AIMED_BOLT_RANGE, false)
 	bolt.collision_mask |= DASH_BLOCKERS
+	_perch_shot(bolt)
 	for child in bolt.get_children():
 		if child is Polygon2D:
 			child.color = Color(1.0, 0.92, 0.55)
@@ -457,7 +572,9 @@ func _step_power(delta: float) -> void:
 			if _power_time <= 0.0:
 				_release_power()
 		Power.ACTIVE:
-			if _glitch_dash:
+			if is_instance_valid(_hook_chain):
+				_step_hook()
+			elif _glitch_dash:
 				_step_glitch_dash(delta)
 			else:
 				_step_dash(delta)
@@ -473,6 +590,10 @@ func _release_power() -> void:
 			power_state = Power.ACTIVE
 			_dash_left = DASH_LENGTH
 			_dash_hit = false
+			_dash_from = global_position
+		"parrot_ruff":
+			_clear_warning()
+			_throw_hook()
 		"parrot_luster":
 			_clear_warning()
 			_fire_bolts()
@@ -571,6 +692,7 @@ func _start_dash_warning(target: Node2D, warn_seconds: float) -> void:
 	line.default_color = Color(1.0, 0.25, 0.25, 0.35)
 	line.points = PackedVector2Array([global_position + Vector2(0, -3), end + Vector2(0, -3)])
 	line.z_index = 899
+	line.add_to_group(FX_GROUP)
 	get_parent().add_child(line)
 	_warning = line
 	# He puffs up before he goes.
@@ -595,6 +717,7 @@ func _step_dash(delta: float) -> void:
 
 func _finish_dash(rest: float) -> void:
 	_sprite.scale = Vector2.ONE
+	_echo_dash()
 	# Below half health he turns and goes again at once.
 	if health <= max_health / 2 and not _second_dash:
 		var target := _nearest_target()
@@ -606,6 +729,8 @@ func _finish_dash(rest: float) -> void:
 	_power_time = rest
 
 func _daze() -> void:
+	if enemy_id == "parrot_puffa":
+		_echo_dash()
 	power_state = Power.DAZED
 	_power_time = DAZE_SECONDS
 	_sprite.scale = Vector2.ONE
@@ -640,12 +765,18 @@ func dazed() -> bool:
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	if enemy_id == "donat_duel" and _glitch_evades(amount):
 		return
-	if is_decoy:
+	if is_decoy and not _sturdy_decoy:
 		if health > 0 and amount > 0:
 			health = 0
 			_pop()
 		return
 	super.take_damage(amount, source_position)
+	if is_instance_valid(_hook_chain) and amount > 0:
+		# A hit on Ruff breaks his hold.
+		_release_hook()
+		power_state = Power.OPEN
+		_power_time = 0.6
+		shout("My chain!")
 	if enemy_id == "parrot_ruff" and not split_done and health > 0 and health <= max_health / 2:
 		split_done = true
 		# The hit that splits him is often an arrow, whose body_entered signal
@@ -674,6 +805,10 @@ func _split() -> void:
 	decoy.original = self
 	decoy.pressing = pressing
 	get_parent().add_child(decoy)
+	if decoy_health > 0:
+		decoy._sturdy_decoy = true
+		decoy.max_health = decoy_health
+		decoy.health = decoy_health
 	# Same name and the same health on the label: only the feather tells them apart.
 	decoy._label.text = _label.text
 	decoy._label.visible = true
@@ -712,9 +847,260 @@ func _die() -> void:
 		health = 1
 		return
 	_clear_warning()
+	_release_hook()
 	if is_instance_valid(decoy):
 		decoy._pop()
 	super._die()
+
+# ---------- Ruff's chain ----------
+
+func _start_hook_warning(target: Node2D) -> void:
+	power_state = Power.WARN
+	_power_time = HOOK_WARN_SECONDS
+	_power_cooldown = HOOK_COOLDOWN
+	_dash_direction = (target.global_position - global_position).normalized()
+	var line := Line2D.new()
+	line.width = 3.0
+	line.default_color = Color(CHAIN_COLOR, 0.55)
+	line.points = PackedVector2Array([global_position + Vector2(0, -10), _hook_end() + Vector2(0, -10)])
+	line.z_index = 899
+	line.add_to_group(FX_GROUP)
+	get_parent().add_child(line)
+	_warning = line
+	# He swings the chain over his head before he throws.
+	create_tween().tween_property(_sprite, "rotation", 0.25 * flank_side, HOOK_WARN_SECONDS * 0.8)
+
+## Whom Ruff throws his chain at: the nearest fighter of the other side
+## between HOOK_MIN and HOOK_RANGE away with nothing in between, or null.
+func _hook_mark() -> Node2D:
+	var mark: Node2D = null
+	var best := INF
+	for body in _hostiles():
+		var distance := global_position.distance_to(body.global_position)
+		if distance > HOOK_MIN and distance < HOOK_RANGE and distance < best and _clear_line(body.global_position):
+			best = distance
+			mark = body
+	return mark
+
+## Where the chain stops: HOOK_RANGE along the throw, or the first wall.
+func _hook_end() -> Vector2:
+	var end := global_position + _dash_direction * HOOK_RANGE
+	var wall := _blocked_at(end)
+	if not wall.is_empty():
+		end = Vector2(wall["position"]) + Vector2(0, 3)
+	return end
+
+## The chain flies along the warned line and catches the first fighter of
+## the other side on it. A miss leaves Ruff open for a moment.
+func _throw_hook() -> void:
+	_sprite.rotation = 0.0
+	var start := global_position
+	var end := _hook_end()
+	var length := start.distance_to(end)
+	var caught: Node2D = null
+	var best := INF
+	for body in _hostiles():
+		var offset := body.global_position - start
+		var along := offset.dot(_dash_direction)
+		if along < 0.0 or along > length + 6.0 or absf(offset.dot(_dash_direction.orthogonal())) > HOOK_WIDTH:
+			continue
+		if along < best:
+			best = along
+			caught = body
+	_hook_chain = Line2D.new()
+	_hook_chain.width = 2.0
+	_hook_chain.default_color = CHAIN_COLOR
+	_hook_chain.z_index = 899
+	_hook_chain.add_to_group(FX_GROUP)
+	get_parent().add_child(_hook_chain)
+	if caught == null:
+		_hook_chain.points = PackedVector2Array([start + Vector2(0, -10), end + Vector2(0, -10)])
+		var chain := _hook_chain
+		_hook_chain = null
+		var fade := chain.create_tween()
+		fade.tween_property(chain, "modulate:a", 0.0, 0.25)
+		fade.tween_callback(chain.queue_free)
+		power_state = Power.OPEN
+		_power_time = 0.5
+		return
+	_hook_target = caught
+	caught.set_meta("chain_hook", self)
+	caught.take_damage(int(_base_damage * HOOK_DAMAGE_SHARE), global_position)
+	power_state = Power.ACTIVE
+	_power_time = HOOK_HOLD_SECONDS
+	velocity = Vector2.ZERO
+	_step_hook()
+	shout("Got you!")
+	chain_hooked.emit(caught)
+
+func _step_hook() -> void:
+	velocity = Vector2.ZERO
+	var target := _hook_target
+	if _power_time <= 0.0 or not is_instance_valid(target) or target.get("down") == true or (target is Enemy and (target as Enemy).health <= 0):
+		_release_hook()
+		power_state = Power.OPEN
+		_power_time = 0.6
+		return
+	_hook_chain.points = PackedVector2Array([global_position + Vector2(0, -10), target.global_position + Vector2(0, -8)])
+
+func _release_hook() -> void:
+	if is_instance_valid(_hook_target) and _hook_target.get_meta("chain_hook", null) == self:
+		_hook_target.remove_meta("chain_hook")
+	_hook_target = null
+	if is_instance_valid(_hook_chain):
+		_hook_chain.queue_free()
+	_hook_chain = null
+
+## True while Ruff's chain holds `mover`: it cannot walk. Worlds that use the
+## chain return 0 from movement_factor for it.
+static func held(mover: Node) -> bool:
+	if mover == null or not mover.has_meta("chain_hook"):
+		return false
+	var ruff = mover.get_meta("chain_hook")
+	if is_instance_valid(ruff) and ruff is SmokvaBrawler and (ruff as SmokvaBrawler)._hook_target == mover and (ruff as SmokvaBrawler).health > 0:
+		return true
+	mover.remove_meta("chain_hook")
+	return false
+
+## Puffa's answer to Ruff's chain: he goes for whoever is caught, dropping a
+## close attack that has not landed yet, and dashes at them as soon as they
+## are in reach of his dash with nothing in between, ready or not. Once the
+## chain lets go he fights as before.
+func charge_hooked(target: Node2D) -> void:
+	if health <= 0 or not is_instance_valid(target) or power_state != Power.NONE:
+		return
+	_charge_target = target
+	focus_target = target
+	if state in [State.TELEGRAPH, State.RECOVER]:
+		state = State.CHASE
+		_attack_target = null
+		_heavy = false
+		_sprite.modulate = _base_modulate()
+	shout("Hold still!")
+	_charge_ready()
+
+## Dashes at the caught fighter when he can. False while he still has to
+## come closer (focus_target leads him there), or when the chain has let go.
+func _charge_ready() -> bool:
+	if _charge_target == null:
+		return false
+	if not is_instance_valid(_charge_target) or not SmokvaBrawler.held(_charge_target):
+		if focus_target == _charge_target:
+			focus_target = null
+		_charge_target = null
+		return false
+	var distance := global_position.distance_to(_charge_target.global_position)
+	if distance < 30.0 or distance > DASH_LENGTH or not _clear_line(_charge_target.global_position):
+		return false
+	var target := _charge_target
+	_charge_target = null
+	if focus_target == target:
+		focus_target = null
+	_second_dash = false
+	_start_dash_warning(target, DASH_WARN_SECONDS)
+	return true
+
+# ---------- Puffa's echo ----------
+
+## The pink afterimage of the dash that just ended: the line shows pink, then
+## the copy runs it and hits whoever of the other side stands on it, once.
+func _echo_dash() -> void:
+	if not dash_echo or get_parent() == null:
+		return
+	var from := _dash_from
+	var to := global_position
+	if from.distance_to(to) < 16.0:
+		return
+	var parent := get_parent()
+	var line := Line2D.new()
+	line.width = 6.0
+	line.default_color = Color(ECHO_COLOR, 0.35)
+	line.points = PackedVector2Array([from + Vector2(0, -3), to + Vector2(0, -3)])
+	line.z_index = 899
+	line.add_to_group(FX_GROUP)
+	parent.add_child(line)
+	var ghost := Sprite2D.new()
+	ghost.texture = _sprite.texture
+	ghost.centered = _sprite.centered
+	ghost.offset = _sprite.offset
+	ghost.flip_h = _sprite.flip_h
+	ghost.position = from + _sprite.position
+	ghost.modulate = Color(ECHO_COLOR, 0.0)
+	ghost.z_index = 100 + int(from.y)
+	ghost.add_to_group(FX_GROUP)
+	parent.add_child(ghost)
+	var tree := get_tree()
+	var teams = _teams()
+	var team: int = teams.team_of(self) if teams != null else -1
+	var damage := int(float(definition.get("dash_damage", definition.get("damage", 24))) * ECHO_DAMAGE_SHARE)
+	var sprite_offset := _sprite.position
+	var hit := {}
+	var travel := maxf(0.15, from.distance_to(to) / DASH_SPEED)
+	var tween := ghost.create_tween()
+	tween.tween_interval(ECHO_WARN_SECONDS)
+	tween.tween_property(ghost, "modulate:a", 0.8, 0.05)
+	tween.tween_method(func(t: float) -> void:
+		var at := from.lerp(to, t)
+		ghost.position = at + sprite_offset
+		for body in _hostiles_of(tree, teams, team):
+			if not hit.has(body.get_instance_id()) and body.global_position.distance_to(at) < 14.0:
+				hit[body.get_instance_id()] = true
+				body.take_damage(damage, at), 0.0, 1.0, travel)
+	tween.tween_property(ghost, "modulate:a", 0.0, 0.15)
+	tween.tween_callback(ghost.queue_free)
+	var fade := line.create_tween()
+	fade.tween_interval(ECHO_WARN_SECONDS + travel)
+	fade.tween_property(line, "modulate:a", 0.0, 0.15)
+	fade.tween_callback(line.queue_free)
+
+# ---------- Who is on the other side ----------
+
+## The world's two teams when this brawler fights in them (Ambar, the
+## arena), or null.
+func _teams() -> ArenaTeams:
+	var world := get_tree().get_first_node_in_group("game_world") if is_inside_tree() else null
+	var teams = world.get("teams") if world != null else null
+	if teams is ArenaTeams and is_instance_valid(teams) and not (teams as ArenaTeams).entry_of(self).is_empty():
+		return teams
+	return null
+
+## Puts a shot of this brawler on his team when he fights in teams. A shot
+## fired from a timer (the copied rings) comes outside the team's turn, so
+## the teams would not take it over, and its default aim includes his own
+## team: each copy would hit him as it appears.
+func _join_my_team(shot: Projectile) -> void:
+	var teams := _teams()
+	if teams == null:
+		return
+	var team := teams.team_of(self)
+	teams.helper_team[shot.get_instance_id()] = team
+	shot.collision_mask = (shot.collision_mask & ArenaTeams.WALLS) | DASH_BLOCKERS | ArenaTeams.TEAM_LAYERS[1 - team]
+
+func _hostiles() -> Array[Node2D]:
+	var teams := _teams()
+	return _hostiles_of(get_tree(), teams, teams.team_of(self) if teams != null else -1)
+
+## The fighters standing against `team`, or, outside the teams, the party
+## (group party_target). Downed ones are left out.
+static func _hostiles_of(tree: SceneTree, teams, team: int) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	var nodes: Array = []
+	if teams != null and is_instance_valid(teams):
+		for entry in (teams as ArenaTeams).fighters:
+			if int(entry["team"]) != team:
+				nodes.append(entry["node"])
+	elif tree != null:
+		nodes = tree.get_nodes_in_group("party_target")
+	for node in nodes:
+		if not is_instance_valid(node) or not node is Node2D or not node.has_method("take_damage") or node.get("down") == true:
+			continue
+		if node is Enemy and (node as Enemy).health <= 0:
+			continue
+		# Held in Julius's gold, the MC is out of the fight.
+		if node.is_in_group("trapped"):
+			continue
+		out.append(node)
+	return out
 
 # ---------- Luster's spiral ----------
 
@@ -753,8 +1139,40 @@ func _fire_bolts() -> void:
 			get_parent().add_child(bolt)
 			bolt.launch(centre, offset + TAU * i / BOLT_COUNT, int(definition.get("bolt_damage", 14)), BOLT_RANGE, turn)
 			bolt.collision_mask |= DASH_BLOCKERS
+			_perch_shot(bolt)
 	# The next ring turns the other way.
 	_bolt_turn = -_bolt_turn
+	if glitch_rings > 0:
+		var copies := glitch_rings + (1 if health <= max_health / 2 else 0)
+		for copy in copies:
+			_glitch_ring(GLITCH_RING_DELAY * (copy + 1), offset + PI / BOLT_COUNT * (copy + 1), -_bolt_turn if copy % 2 == 0 else _bolt_turn)
+
+## One copied ring, `delay` seconds after the first, from where he stands
+## then. The timers call methods on him, so a Luster who is gone by then
+## fires nothing.
+func _glitch_ring(delay: float, offset: float, turn: float) -> void:
+	get_tree().create_timer(maxf(0.0, delay - GLITCH_RING_WARN)).timeout.connect(_glitch_ring_flash.bind(offset, turn))
+
+func _glitch_ring_flash(offset: float, turn: float) -> void:
+	if health <= 0:
+		return
+	var pink := create_tween()
+	pink.tween_property(_sprite, "modulate", Color(1.8, 0.7, 1.6), GLITCH_RING_WARN * 0.5)
+	pink.tween_property(_sprite, "modulate", _base_modulate(), GLITCH_RING_WARN * 0.5)
+	get_tree().create_timer(GLITCH_RING_WARN).timeout.connect(_glitch_ring_fire.bind(offset, turn))
+
+func _glitch_ring_fire(offset: float, turn: float) -> void:
+	if health <= 0 or get_parent() == null:
+		return
+	var centre := global_position + Vector2(0, -12)
+	for i in BOLT_COUNT:
+		var bolt := SpiralBolt.new()
+		get_parent().add_child(bolt)
+		bolt.launch(centre, offset + TAU * i / BOLT_COUNT, int(definition.get("bolt_damage", 14)), BOLT_RANGE, turn)
+		bolt.collision_mask |= DASH_BLOCKERS
+		bolt.modulate = Color(1.0, 0.6, 0.95)
+		_join_my_team(bolt)
+		_perch_shot(bolt)
 
 # ---------- Donat's slash ----------
 

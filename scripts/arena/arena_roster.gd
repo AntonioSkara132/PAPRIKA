@@ -53,7 +53,7 @@ const EARLY_ARMOR := "bronze_armor"
 const FIGHTERS := ["luster", "puffa", "ruff",
 	"scoot", "snoot", "burrow", "flaps",
 	"pumpoo", "sandro", "fidger", "carrotnose", "shelly",
-	"roko", "pyjama", "jumpsuit", "hacker", "phase_hacker", "zvonko", "mladen",
+	"roko", "pyjama", "jumpsuit", "hacker", "phase_hacker", "zvonko", "mladen", "cena", "pjeskers", "flasta",
 	"donat_duel", "donat", "davor", "opto", "mc:iron_sword", "mc:iron_spear", "mc:service_bow",
 	"mc:bronze_sword:early", "mc:bronze_spear:early", "mc:bronze_bow:early"]
 const NAMES := {
@@ -61,17 +61,18 @@ const NAMES := {
 	"scoot": "Scoot", "snoot": "Snoot", "burrow": "Burrow", "flaps": "Flaps",
 	"pumpoo": "Pumpoo", "sandro": "Sandro", "fidger": "Fidger", "carrotnose": "Mr. CarrotNose", "shelly": "Shelly",
 	"roko": "Roko", "pyjama": "Pyjama Hacker", "jumpsuit": "Jumpsuit Hacker", "hacker": "Hacker", "phase_hacker": "Phase Hacker",
-	"zvonko": "Zvonko", "mladen": "Mladen",
+	"zvonko": "Zvonko", "mladen": "Mladen", "cena": "Cena", "pjeskers": "Colonel Pjeskers", "flasta": "Flasta",
 	"donat_duel": "Donat (duel)", "donat": "Donat", "davor": "Davor", "opto": "Opto", "mc": "MC",
 }
 ## Short names for the picker's cells.
-const SHORT_NAMES := {"carrotnose": "CarrotNose", "pyjama": "Pyjama", "jumpsuit": "Jumpsuit", "phase_hacker": "Phase H.", "donat_duel": "Donat duel"}
+const SHORT_NAMES := {"carrotnose": "CarrotNose", "pyjama": "Pyjama", "jumpsuit": "Jumpsuit", "phase_hacker": "Phase H.", "pjeskers": "Pjeskers", "donat_duel": "Donat duel"}
 const POWERS := {
 	"luster": "bolt ring", "puffa": "dash", "ruff": "split, decoy",
 	"scoot": "hype ring", "snoot": "peck flurry", "burrow": "digs under", "flaps": "glide, eggs, glitch",
 	"pumpoo": "ice jet", "sandro": "mind control, disguise", "fidger": "spin", "carrotnose": "snowmen, snowballs", "shelly": "circle run",
 	"roko": "tar, phase jump", "pyjama": "strike", "jumpsuit": "strike", "hacker": "quick strike", "phase_hacker": "phase jump",
 	"zvonko": "club throws, bow", "mladen": "seal, rule book",
+	"cena": "invisible, ignores armor", "pjeskers": "cooks, heals allies, traps", "flasta": "rage, pink echo, second form",
 	"donat_duel": "slash, glitch dash, evade", "donat": "slash, glitch", "davor": "sword, leap", "opto": "rings, shield, gold armor",
 }
 const GROUPS := {
@@ -80,17 +81,19 @@ const GROUPS := {
 	"turtles": ["pumpoo", "sandro", "fidger", "carrotnose", "shelly"],
 	"squad": ["davor", "donat", "opto", "mc"],
 	"admins": ["zvonko", "mladen"],
+	"sokoli": ["cena", "pjeskers", "flasta"],
 }
-const GROUP_ORDER := ["parrots", "kiwis", "turtles", "squad", "admins"]
-const GROUP_NAMES := {"parrots": "Purple Parrots", "kiwis": "Bordeu Kiwis", "turtles": "Snow Turtles", "squad": "The squad", "admins": "Dvornik's Admins"}
+const GROUP_ORDER := ["parrots", "kiwis", "turtles", "squad", "admins", "sokoli"]
+const GROUP_NAMES := {"parrots": "Purple Parrots", "kiwis": "Bordeu Kiwis", "turtles": "Snow Turtles", "squad": "Lastans", "admins": "Dvornik's Admins", "sokoli": "Sokoli"}
 ## The picker's rows. Donat in his duel is in the squad's row, after the companions.
 const PICKER_ROWS := [
-	["SQUAD", ["mc", "donat", "davor", "opto", "donat_duel"]],
+	["LASTANS", ["mc", "donat", "davor", "opto", "donat_duel"]],
 	["PARROTS", ["luster", "puffa", "ruff"]],
 	["KIWIS", ["scoot", "snoot", "burrow", "flaps"]],
 	["TURTLES", ["pumpoo", "sandro", "fidger", "carrotnose", "shelly"]],
 	["OTHERS", ["roko", "pyjama", "jumpsuit", "hacker", "phase_hacker"]],
 	["ADMINS", ["zvonko", "mladen"]],
+	["SOKOLI", ["cena", "pjeskers", "flasta"]],
 ]
 ## Fighters of the party's side (Player and the companions).
 const PARTY := ["donat", "davor", "opto", "mc"]
@@ -102,6 +105,13 @@ static var mc_source := "reference"
 ## Each loadout's GameState values: flags (Brine, drills, Glitching), max_health,
 ## armor, arrows and arrow_count. Set by mc_loadout.
 static var _levels := {}
+
+## Davor in Dvornik's Elite Armor (GameState.wear_elite_armor). Plain "davor"
+## is Davor without it; Left/Right on his slot switches between the two.
+const ELITE_DAVOR := "davor:elite"
+
+static func is_elite_davor(id: String) -> bool:
+	return id == ELITE_DAVOR
 
 ## "mc:iron_spear" -> "mc"; any other id is returned as it is.
 static func base_id(id: String) -> String:
@@ -130,6 +140,8 @@ static func display_name(id: String) -> String:
 		for part in id.split("+"):
 			names.append(display_name(part))
 		return " + ".join(names)
+	if is_elite_davor(id):
+		return "Elite Davor"
 	if is_mc(id) and ":" in id:
 		var weapon := String(GameData.item(mc_weapon(id)).get("name", mc_weapon(id)))
 		return "MC (%s)" % weapon if mc_level(id) == "now" else "MC %s (%s)" % [mc_level(id), weapon]
@@ -181,11 +193,17 @@ static func picker_art(id: String) -> String:
 		"donat", "donat_duel":
 			return DONAT_ART
 		"davor":
-			return DAVOR_ART
+			return GameState.DAVOR_ARMORED_ART if is_elite_davor(id) else DAVOR_ART
 		"opto":
 			return OPTO_ART
 		"zvonko", "mladen":
 			return KizaruAdmin.ART % base_id(id)
+		"cena":
+			return CenaBoss.ART
+		"pjeskers":
+			return PjeskersBoss.ART
+		"flasta":
+			return FlastaBoss.ART
 	return MC_PICKER_ART
 
 ## A short line for a picker slot: level, health and main powers.
@@ -200,6 +218,9 @@ static func stat_line(id: String) -> String:
 		parts.append("glitch" if flags.any(func(flag: String) -> bool: return flag.begins_with("glitch_level_")) else "no glitch")
 		parts.append(String(GameData.item(String(level.get("armor", ""))).get("name", "no armor")))
 		return "  ".join(parts)
+	if is_elite_davor(id):
+		var elite := GameData.item("elite_armor")
+		return "HP %d  armor %d  %s" % [int(COMPANION_HEALTH[key]) + int(elite.get("health_bonus", 0)), int(elite.get("protection", 0)), POWERS.get(key, "")]
 	if COMPANION_HEALTH.has(key):
 		return "HP %d  %s" % [int(COMPANION_HEALTH[key]), POWERS.get(key, "")]
 	var enemy_id := _enemy_id(key)
@@ -357,6 +378,25 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			var teams := world.teams
 			admin.opposes = func(body: Node) -> bool: return teams.team_of(body) >= 0 and teams.team_of(body) != teams.team_of(admin)
 			node = admin
+		"cena", "pjeskers", "flasta":
+			# AmbarWorld._make_foe, as in the ballroom (escape_share 0: no running off)
+			var sokol: SokolEnemy
+			if key == "cena":
+				sokol = CenaBoss.new()
+				sokol.configure(key, CenaBoss.ART, at, sid)
+			elif key == "flasta":
+				sokol = FlastaBoss.new()
+				sokol.configure(key, FlastaBoss.ART, at, sid)
+			else:
+				var pjeskers := PjeskersBoss.new()
+				pjeskers.configure(key, PjeskersBoss.ART, at, sid)
+				pjeskers.hold_at = Vector2.ZERO
+				# The deck has no stoves; he cooks on his own side of it.
+				pjeskers.stove = world.walkable(Vector2(at.x, ArenaWorld.CENTRE.y))
+				sokol = pjeskers
+			sokol.relentless = true
+			sokol.escape_share = 0.0
+			node = sokol
 		"donat_duel":
 			# SmokvaWorld.start_duel
 			var duel := SmokvaBrawler.new()
@@ -387,6 +427,9 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			davor.strike_cooldown = 0.6
 			davor.follow_sight = 140.0
 			davor.can_leap = true
+			# Elite Davor: in Dvornik's Elite Armor (6 armor, +200 health, +15 attack).
+			if is_elite_davor(id):
+				GameState.wear_elite_armor(davor)
 			davor.hunt(Vector2.INF, at, "hunt")
 			node = davor
 		"opto":
