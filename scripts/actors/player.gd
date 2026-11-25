@@ -4,8 +4,8 @@ extends CharacterBody2D
 signal prompt_changed(text: String)
 signal position_changed(position: Vector2)
 signal respawned
-## Emitted with "evade", "combo", "repeat" or "phase_strike" when that glitch
-## move starts (not when it is refused). The Lasta training drills listen to it.
+## Emitted with "evade", "combo", "repeat", "phase_strike", "ground_trap",
+## "ground_wave" or "ground_wall" when that glitch move starts (not when it is refused). The Lasta training drills listen to it.
 signal glitch_move_used(move: String)
 ## Emitted when the copy left by Repeat strikes: `target` is what its blow (or
 ## its arrow) hit, or null for a swing at nothing; `from` is where the copy
@@ -67,6 +67,23 @@ var _phase_blade: Line2D
 ## A Lasta drill sets this to "repeat" while it teaches Repeat, so Z works
 ## before the move is learned.
 var glitch_practice := ""
+## Seconds left before each Glitching III move can be used again.
+var _ground_cooldowns := {"ground_trap": 0.0, "ground_wave": 0.0, "ground_wall": 0.0}
+## The Glitching III moves and their input actions.
+## The marker of a Ground Trap being aimed (F held), or null.
+var _trap_aim: GroundAim
+## The outline of a Ground Wall being placed (B held past wall_aim_delay), or null.
+var _wall_aim: GroundAim
+## True from B pressed until it is let go or its outline shows; how long it has
+## been held.
+var _wall_pending := false
+var _wall_held := 0.0
+## The same for Ground Wave on Y: held past wall_aim_delay it becomes a snake
+## wave the player steers while Y stays down.
+var _snake: GroundGlitch
+var _wave_pending := false
+var _wave_held := 0.0
+const GROUND_KEYS := {"glitch_trap": "ground_trap", "glitch_wave": "ground_wave", "glitch_wall": "ground_wall"}
 
 func configure(texture_path: String, spawn_position: Vector2, bounds: Rect2) -> void:
 	global_position = spawn_position
@@ -148,6 +165,8 @@ func _physics_process(delta: float) -> void:
 		if _evade_left <= 0.0:
 			_end_evade()
 	_repeat_window_left = maxf(0.0, _repeat_window_left - delta)
+	for move in _ground_cooldowns:
+		_ground_cooldowns[move] = maxf(0.0, float(_ground_cooldowns[move]) - delta)
 	if _phase_left > 0.0:
 		_phase_left -= delta
 		if _phase_left <= 0.0:
@@ -165,6 +184,16 @@ func _physics_process(delta: float) -> void:
 		_prompt_scan_timer = 0.10
 		_update_nearest_interactable()
 	var world := get_parent().get_parent() as GameWorld
+	if ground_aiming() and (_ui_is_open() or KizaruSeal.stops(self) or (world != null and world.controlled_actor() != self)):
+		cancel_ground_aims()
+	if _wave_pending:
+		_wave_held += delta
+		if _wave_held >= float(GameData.GLITCH.wall_aim_delay):
+			_start_snake()
+	if _wall_pending:
+		_wall_held += delta
+		if _wall_held >= float(GameData.GLITCH.wall_aim_delay):
+			_begin_wall_aim()
 	if world != null and world.drive_player_body(self, delta):
 		pass
 	elif world != null and GameState.squad_deployed and GameState.controlled_member_id != "player":
@@ -174,6 +203,16 @@ func _physics_process(delta: float) -> void:
 			velocity = Vector2.ZERO
 			return
 		var input_direction := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		if steering_wave():
+			_snake.steer = input_direction
+			velocity = Vector2.ZERO
+			z_index = 100 + int(global_position.y)
+			return
+		if aiming_trap() or placing_wall():
+			_step_ground_aim(_trap_aim if aiming_trap() else _wall_aim, float(GameData.GLITCH.trap_reach if aiming_trap() else GameData.GLITCH.wall_reach), input_direction, delta)
+			velocity = Vector2.ZERO
+			z_index = 100 + int(global_position.y)
+			return
 		var training_run := GameState.current_planet == "station" and String(GameState.military_stage) == "run"
 		var sprinting := training_run and Input.is_action_pressed("station_sprint")
 		velocity = input_direction * (SPEED * 1.55 if sprinting else SPEED) * GameState.move_speed_scale()
@@ -194,10 +233,39 @@ func _physics_process(delta: float) -> void:
 		position_changed.emit(global_position)
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Escape while aiming a ground move cancels it instead of pausing.
+	if ground_aiming() and event.is_action_pressed("pause"):
+		cancel_ground_aims()
+		get_viewport().set_input_as_handled()
+		return
+	if (_wave_pending or steering_wave()) and event.is_action_released("glitch_wave"):
+		if _ui_is_open() or get_tree().paused:
+			cancel_wave_aim()
+		else:
+			release_wave()
+		get_viewport().set_input_as_handled()
+		return
+	if aiming_trap() and event.is_action_released("glitch_trap"):
+		if _ui_is_open() or get_tree().paused:
+			cancel_trap_aim()
+		else:
+			release_trap_aim()
+		get_viewport().set_input_as_handled()
+		return
+	if (_wall_pending or placing_wall()) and event.is_action_released("glitch_wall"):
+		if _ui_is_open() or get_tree().paused:
+			cancel_wall_aim()
+		else:
+			release_wall()
+		get_viewport().set_input_as_handled()
+		return
 	if _ui_is_open() or get_tree().paused:
 		return
 	var world := get_parent().get_parent() as GameWorld
 	var active: CharacterBody2D = world.controlled_actor() if world != null else self
+	# In the dream only walking and talking work.
+	if world != null and world.has_method("only_walk_and_talk") and world.call("only_walk_and_talk") and not event.is_action_pressed("interact"):
+		return
 	if event is InputEventKey and _glitch_chord(event as InputEventKey, active, world):
 		get_viewport().set_input_as_handled()
 		return
@@ -225,6 +293,31 @@ func _unhandled_input(event: InputEvent) -> void:
 				hold_field_mine(false)
 			if GameState.military_trap_equipped:
 				GameState.military_equip_practice_mine(false)
+		get_viewport().set_input_as_handled()
+	elif _ground_action(event) != "":
+		# Glitching III is the MC's own; in a companion's body these do nothing.
+		if active == self:
+			var action := _ground_action(event)
+			# Ground Trap is aimed while F is held and springs when it is let go.
+			if action == "glitch_trap":
+				if aiming_trap():
+					release_trap_aim()
+				else:
+					begin_trap_aim()
+			# Ground Wall: a tap raises it ahead, a longer hold places it.
+			elif action == "glitch_wall":
+				if _wall_pending or placing_wall():
+					release_wall()
+				else:
+					press_wall()
+			# Ground Wave: a tap sends it ahead, a longer hold aims it.
+			elif action == "glitch_wave":
+				if _wave_pending or steering_wave():
+					release_wave()
+				else:
+					press_wave()
+			else:
+				_glitch_key(action, active)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("glitch_repeat") or event.is_action_pressed("glitch_phase"):
 		_glitch_key("glitch_repeat" if event.is_action_pressed("glitch_repeat") else "glitch_phase", active)
@@ -300,6 +393,10 @@ func _glitch_chord(key: InputEventKey, active: CharacterBody2D, world: GameWorld
 ## Runs the glitch move `move` (an input action name) in the body the player
 ## controls.
 func _glitch_key(move: String, active: CharacterBody2D) -> void:
+	if GROUND_KEYS.has(move):
+		if active == self:
+			glitch_ground(String(GROUND_KEYS[move]))
+		return
 	if move in ["glitch_repeat", "glitch_phase"]:
 		# Glitching II is the MC's own; in a companion's body these do nothing.
 		if active == self:
@@ -425,6 +522,220 @@ func glitch_phase_strike() -> bool:
 	glitch_move_used.emit("phase_strike")
 	KizaruSeal.power_used(self, "phase_strike")
 	return true
+
+## The Glitching III input action `event` presses ("glitch_trap", ...), or ""
+## if it presses none or the MC does not know that move. F and B are other
+## worlds' keys too (Iskra's Banishing arrow, Ambar's ice order), so they are
+## left to the world until the move is learned.
+func _ground_action(event: InputEvent) -> String:
+	for action: String in GROUND_KEYS:
+		if InputMap.has_action(action) and event.is_action_pressed(action):
+			var move := String(GROUND_KEYS[action])
+			if GameState.knows_glitch_move(move) or glitch_practice == move:
+				return action
+	return ""
+
+## Runs the Glitching III move `move` ("ground_trap", "ground_wave" or
+## "ground_wall"). They are the MC's own moves, used in his own body on any
+## world. Each costs meter and then has a cooldown (GameData.GLITCH). Returns
+## false if the move is unknown, sealed, cooling down, or the meter is short.
+## Ground Trap springs at `at` (global), or trap_aim_start ahead of the MC when
+## `at` is Vector2.INF; with F the player aims it (begin_trap_aim). Ground Wall
+## stands with its middle at `at`, or wall_distance ahead of the MC; with B
+## held the player places it (press_wall). Ground Wave runs along `toward`,
+## or the way the MC faces when it is zero; with Y held the player steers it
+## as a snake (press_wave).
+func glitch_ground(move: String, at: Vector2 = Vector2.INF, toward: Vector2 = Vector2.ZERO) -> bool:
+	if not _ground_usable(move):
+		return false
+	var short := move.trim_prefix("ground_")
+	if not _spend_glitch(float(GameData.GLITCH[short + "_cost"])):
+		return false
+	_ground_cooldowns[move] = float(GameData.GLITCH[short + "_cooldown"])
+	var holder := get_parent()
+	match move:
+		"ground_trap":
+			if at == Vector2.INF:
+				at = global_position + facing * float(GameData.GLITCH.trap_aim_start)
+			GroundGlitch.trap(holder, at, self)
+		"ground_wave":
+			var weapon := GameState.weapon_definition()
+			var amount := GameState.brine_damage(int(GameData.GLITCH.wave_damage) + roundi(GameData.weapon_damage(weapon) * float(GameData.GLITCH.wave_weapon_share)))
+			var line := facing if toward.length_squared() < 0.01 else toward.normalized()
+			GroundGlitch.wave(holder, global_position + line * 8.0, line, amount, self)
+		"ground_wall":
+			var world := get_parent().get_parent()
+			var loader: TiledLoader = world.get("tiled_loader") as TiledLoader if world != null else null
+			# `at` is the wall's middle; GroundGlitch.wall takes the point it stands
+			# wall_distance in front of.
+			var from_point := global_position if at == Vector2.INF else at - facing * float(GameData.GLITCH.wall_distance)
+			GroundGlitch.wall(holder, from_point, facing, loader, self)
+	glitch_move_used.emit(move)
+	KizaruSeal.power_used(self, move)
+	return true
+
+## True when the MC can use the Glitching III move `move` now: known (or being
+## practised), not sealed, not cooling down (with a notice) and enough meter
+## for it (with a notice).
+func _ground_usable(move: String) -> bool:
+	if not _ground_cooldowns.has(move):
+		return false
+	if not (GameState.knows_glitch_move(move) or glitch_practice == move) or KizaruSeal.stops(self):
+		return false
+	if float(_ground_cooldowns[move]) > 0.0:
+		if _glitch_short_notice <= 0.0:
+			_glitch_short_notice = 1.0
+			GameState.notify("%s is not ready (%.1f s)." % [move.capitalize(), float(_ground_cooldowns[move])])
+		return false
+	var cost := float(GameData.GLITCH[move.trim_prefix("ground_") + "_cost"])
+	if glitch_meter < cost:
+		return _spend_glitch(cost)
+	return true
+
+func aiming_trap() -> bool:
+	return is_instance_valid(_trap_aim)
+
+## F pressed: the trap marker appears trap_aim_start ahead of the MC. Nothing
+## is spent until the trap springs (release_trap_aim). False when Ground Trap
+## cannot be used now.
+func begin_trap_aim() -> bool:
+	if aiming_trap() or not _ground_usable("ground_trap"):
+		return false
+	_trap_aim = GroundAim.new()
+	_trap_aim.by = self
+	_trap_aim.move = "ground_trap"
+	get_parent().add_child(_trap_aim)
+	_trap_aim.global_position = global_position + facing * float(GameData.GLITCH.trap_aim_start)
+	velocity = Vector2.ZERO
+	return true
+
+## F let go: the trap springs under the marker.
+func release_trap_aim() -> bool:
+	if not aiming_trap():
+		return false
+	var at := _trap_aim.global_position
+	cancel_trap_aim()
+	return glitch_ground("ground_trap", at)
+
+## The marker goes without a trap: a panel opened, the seal, or the player left
+## the MC's body.
+func cancel_trap_aim() -> void:
+	if is_instance_valid(_trap_aim):
+		_trap_aim.queue_free()
+	_trap_aim = null
+
+## One step of aiming `aim`: the movement keys move it, no further than `reach`
+## from the MC, and the MC turns to face it.
+func _step_ground_aim(aim: GroundAim, reach: float, input_direction: Vector2, delta: float) -> void:
+	var at := aim.global_position + input_direction * float(GameData.GLITCH.trap_aim_speed) * delta
+	var offset := at - global_position
+	if offset.length() > reach:
+		offset = offset.normalized() * reach
+	aim.global_position = global_position + offset
+	if offset.length_squared() > 4.0:
+		facing = _cardinal(offset)
+
+func placing_wall() -> bool:
+	return is_instance_valid(_wall_aim)
+
+## B pressed: starts counting how long it is held. Nothing is spent yet.
+func press_wall() -> bool:
+	if _wall_pending or placing_wall() or not _ground_usable("ground_wall"):
+		return false
+	_wall_pending = true
+	_wall_held = 0.0
+	return true
+
+## B held past wall_aim_delay: the wall's outline shows where a tap would raise
+## it, and the movement keys move it while the MC stands still.
+func _begin_wall_aim() -> void:
+	_wall_pending = false
+	_wall_aim = GroundAim.new()
+	_wall_aim.by = self
+	_wall_aim.move = "ground_wall"
+	get_parent().add_child(_wall_aim)
+	_wall_aim.global_position = global_position + facing * float(GameData.GLITCH.wall_distance)
+	velocity = Vector2.ZERO
+
+## B let go: the wall rises ahead of the MC after a tap, or on its outline.
+func release_wall() -> bool:
+	if placing_wall():
+		var at := _wall_aim.global_position
+		cancel_wall_aim()
+		return glitch_ground("ground_wall", at)
+	if _wall_pending:
+		cancel_wall_aim()
+		return glitch_ground("ground_wall")
+	return false
+
+## True while any ground move is being aimed or its key is held for a hold.
+func ground_aiming() -> bool:
+	return aiming_trap() or _wall_pending or placing_wall() or _wave_pending or steering_wave()
+
+func cancel_ground_aims() -> void:
+	cancel_trap_aim()
+	cancel_wall_aim()
+	cancel_wave_aim()
+
+## True while a snake wave runs and the player steers it (Y held).
+func steering_wave() -> bool:
+	return is_instance_valid(_snake) and _snake.snaking()
+
+## Y pressed: starts counting how long it is held. Nothing is spent yet.
+func press_wave() -> bool:
+	if _wave_pending or steering_wave() or not _ground_usable("ground_wave"):
+		return false
+	_wave_pending = true
+	_wave_held = 0.0
+	return true
+
+## Y held past wall_aim_delay: the snake wave starts out the way the MC faces,
+## paid for now like any wave; the movement keys steer it while Y stays down.
+func _start_snake() -> void:
+	_wave_pending = false
+	_wave_held = 0.0
+	var short := "wave"
+	if not _ground_usable("ground_wave") or not _spend_glitch(float(GameData.GLITCH[short + "_cost"])):
+		return
+	_ground_cooldowns["ground_wave"] = float(GameData.GLITCH.wave_cooldown)
+	var weapon := GameState.weapon_definition()
+	var amount := GameState.brine_damage(int(GameData.GLITCH.wave_damage) + roundi(GameData.weapon_damage(weapon) * float(GameData.GLITCH.wave_weapon_share)))
+	_snake = GroundGlitch.snake(get_parent(), global_position + facing * 8.0, facing, amount, self)
+	velocity = Vector2.ZERO
+	glitch_move_used.emit("ground_wave")
+	KizaruSeal.power_used(self, "ground_wave")
+
+## Y let go: after a tap the wave runs the way the MC faces; a snake wave stops
+## where its head is.
+func release_wave() -> bool:
+	if steering_wave():
+		_snake.end_snake()
+		_snake = null
+		return true
+	if _wave_pending:
+		cancel_wave_aim()
+		return glitch_ground("ground_wave")
+	return false
+
+## Escape, a panel, the seal or another body: a wave not yet sent is dropped
+## with nothing spent; a snake wave stops where its head is.
+func cancel_wave_aim() -> void:
+	_wave_pending = false
+	_wave_held = 0.0
+	if is_instance_valid(_snake):
+		_snake.end_snake()
+	_snake = null
+
+func cancel_wall_aim() -> void:
+	_wall_pending = false
+	_wall_held = 0.0
+	if is_instance_valid(_wall_aim):
+		_wall_aim.queue_free()
+	_wall_aim = null
+
+## Seconds before `move` (a Glitching III move) can be used again.
+func ground_cooldown(move: String) -> float:
+	return float(_ground_cooldowns.get(move, 0.0))
 
 ## True while a Phase Strike waits for its blow.
 func phase_strike_ready() -> bool:
@@ -566,6 +877,9 @@ func _show_melee_swing(reach: float, phased: bool = false) -> void:
 func take_damage(raw_damage: int, source_position: Vector2 = Vector2.ZERO, bypass_armor: bool = false) -> void:
 	if _invulnerability > 0.0 or GameState.health <= 0 or is_phasing() or OptoFighter.shielded(self):
 		return
+	raw_damage = OptoFighter.link_absorbs(self, raw_damage)
+	if raw_damage <= 0:
+		return
 	# Tvrdium armor sends a quarter of every melee hit back to the attacker,
 	# however much of the hit the armor stops, as spiked armor would. Hits that
 	# go around armor are not returned, and neither are hits dodged by Evade or
@@ -658,9 +972,11 @@ func set_costume_texture(texture_path: String) -> void:
 
 func _refresh_appearance() -> void:
 	if _brine_eye != null:
-		_brine_eye.visible = GameState.is_brine()
+		_brine_eye.visible = GameState.is_brine() and _costume_texture_path.is_empty()
 	if not _costume_texture_path.is_empty() and ResourceLoader.exists(_costume_texture_path):
+		# A costume is somebody else's body (the Bjelko flashback): no armor over it.
 		_sprite.texture = load(_costume_texture_path) as Texture2D
+		_armor_overlay.visible = false
 		return
 	var outfit := String(GameState.equipment.get("clothing", ""))
 	var color_name := String(GameData.item(outfit).get("color", ""))
@@ -702,3 +1018,78 @@ func _cardinal(value: Vector2) -> Vector2:
 	if absf(value.x) > absf(value.y):
 		return Vector2.RIGHT if value.x > 0.0 else Vector2.LEFT
 	return Vector2.DOWN if value.y > 0.0 else Vector2.UP
+
+## The marker of a ground move being aimed. For Ground Trap ("ground_trap"):
+## the trap's patch as a dashed blue and yellow outline, filled brighter when
+## an enemy stands inside. For Ground Wall ("ground_wall"): the tiles the wall
+## would rise on, across the way the MC faces.
+class GroundAim extends Node2D:
+	var by: Node2D
+	var move := "ground_trap"
+
+	func _ready() -> void:
+		name = "GroundAim"
+		z_index = 60
+		add_to_group("ground_aim")
+
+	func _process(_delta: float) -> void:
+		if not is_instance_valid(by):
+			queue_free()
+			return
+		queue_redraw()
+
+	## True when an enemy stands inside the patch the trap would cover.
+	func covers_enemy() -> bool:
+		var radius := float(GameData.GLITCH.trap_radius)
+		for node in get_tree().get_nodes_in_group("damageable"):
+			if node == by or not node is Node2D or not (node as Node2D).visible or node.is_in_group("party_target"):
+				continue
+			var offset := (node as Node2D).global_position - global_position
+			if Vector2(offset.x, offset.y / 0.6).length() <= radius:
+				return true
+		return false
+
+	## The tiles a wall raised here now would stand on, as GroundGlitch.wall
+	## picks them, in global coordinates.
+	func wall_rect() -> Rect2:
+		var tile := Vector2(16, 16)
+		var world := by.get_parent().get_parent() if is_instance_valid(by) else null
+		var loader: TiledLoader = world.get("tiled_loader") as TiledLoader if world != null else null
+		if loader != null:
+			tile = Vector2(loader.tile_size)
+		var face: Vector2 = (by as Player).facing if by is Player else Vector2.DOWN
+		var center := Vector2i((global_position / tile).floor())
+		var across := Vector2i(roundi(absf(face.y)), roundi(absf(face.x)))
+		var count := int(GameData.GLITCH.wall_cells)
+		var first := center - across * (count / 2)
+		var last := center + across * (count - 1 - count / 2)
+		return Rect2(Vector2(first) * tile, Vector2(last - first + Vector2i.ONE) * tile)
+
+	func _draw() -> void:
+		var pulse := 0.7 + 0.3 * sin(Time.get_ticks_msec() * 0.01)
+		if move == "ground_wall":
+			var rect := wall_rect()
+			rect.position -= global_position
+			draw_rect(rect, Color(GroundGlitch.BLUE, 0.2 * pulse))
+			draw_rect(rect, Color(GroundGlitch.YELLOW, pulse), false, 1.0)
+			return
+		var radius := float(GameData.GLITCH.trap_radius)
+		var blue := GroundGlitch.BLUE
+		var yellow := GroundGlitch.YELLOW
+		var points := PackedVector2Array()
+		for k in 24:
+			var angle := TAU * k / 24.0
+			points.append(Vector2(cos(angle) * radius, sin(angle) * radius * 0.6))
+		draw_colored_polygon(points, Color(yellow if covers_enemy() else blue, 0.22 * pulse))
+		for k in 24:
+			if k % 2 == 0:
+				draw_line(points[k], points[(k + 1) % 24], Color(yellow if k % 4 == 0 else blue, pulse), 1.0)
+		draw_rect(Rect2(Vector2(-1, -1), Vector2(2, 2)), Color(yellow, pulse))
+		if is_instance_valid(by):
+			var back := by.global_position - global_position
+			var length := back.length()
+			var step := 6.0
+			var d := radius
+			while d < length - 6.0:
+				draw_rect(Rect2((back / length * d).round(), Vector2(1, 1)), Color(blue, 0.6 * pulse))
+				d += step

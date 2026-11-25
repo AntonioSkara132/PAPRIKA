@@ -1,0 +1,827 @@
+#!/usr/bin/python3
+"""Build Phoenix, the capital of Breecia, from the approved concept
+(create_phoenix_concept.py and its two sheets).
+
+The outside is the concept at 1x, the size the people are drawn at: the spaceport in the
+south-west where the Lasta lands beside the Breecian warship, the Grand Avenue over the
+Great Bridge, through the trade square between the Bazaar and the Exchange and up to the
+palace square; Gregorio's palace in the north, the Sport Arena in its old crater in the
+north-west, the volcano and the obsidian quarry in the north-east, the lava field in the
+east and the Lenovian ghetto at its south end, behind the checkpoint bridge. The ground
+(ash, paving, the squares, the lava channels and the bridges over them, the lava field,
+the arena) is one backdrop image, with the glow of the lava and the falling ash drawn into
+it. Every house, shack, special building and prop is a separate "phoenix_scenery" sprite,
+sorted by its bottom edge like the actors, with its footprint cut out of the walk grid.
+
+The separate areas of the levels sheet lie below the outside, each drawn at 1x and shown
+at 2x, in the middle of its own 640 x 400 slot:
+- the palace: the great hall, and the first floor (council room, balcony room with the
+  balcony over the doors, Gregorio's study);
+- under the arena: the tunnel, the changing rooms and the store;
+- the Bazaar's stalls and its upper gallery;
+- the Exchange's trading floor and its ring gallery;
+- the warship's hold and its bridge;
+- the President's Library, through a door in the great hall's east wall. It is not on the
+  concept sheet: the user asked for a Breecian library after the sheet was drawn;
+- the dinner (create_phoenix_dinner_concept.py): the portrait corridor from a second door in
+  the great hall's east wall, the banquet hall, the kitchen, the pantry and the service yard.
+  The banquet hall and the corridor are drawn at game size and shown at 1x (each area's
+  "scale"); the rest are shown at 2x.
+The connections of the levels sheet are pairs of markers: using one end puts the party at
+the other end's "<name>_at" marker (PhoenixWorld.LINKS):
+ 1 palace_door / hall_door, 2 arena_tunnel / tunnel_door, 3 exchange_entrance /
+ exchange_door, 4 bazaar_entrance / bazaar_door, 5 warship_ramp / hold_ramp,
+ 6 hall_stairs / upper_stairs, 8 arena_ramp / field_ramp, 9 bazaar_stairs /
+ gallery_stairs, 10 exchange_stairs / ring_stairs, 11 hold_ladder / bridge_ladder,
+ 12 hall_library / library_door,
+ dinner 1 hall_dinner / corridor_hall, dinner 2 corridor_banquet / banquet_door, dinner 3
+ banquet_kitchen / kitchen_banquet, dinner 4 kitchen_pantry / pantry_door, dinner 5 kitchen_yard /
+ yard_kitchen.
+Connection 7 (the balcony door) is an open doorway inside the first floor's picture.
+The arena's field is on the outside map but walled in by the stands, so it is its own
+walkable region, reached only by the ramp from under the arena.
+
+Changes from the concept for play:
+- the people, the Lasta, the labels, the numbered circles and the parade line are left
+  out; the world script (scripts/world/phoenix_world.gd) places the Lasta and the people,
+  at the "crowd_", "square_guard_", "honour_guard_" and "checkpoint_" markers written
+  here from the concept's own positions (only those on open ground);
+- the dim ash sky is a CanvasModulate in the world script instead of a layer over the
+  picture, so the rooms get the same light; the lava's glow is drawn into the ground;
+- the Exchange's ring gallery has a smaller open well than on the sheet, so there is a
+  ring of floor to walk round it;
+- streets are walkable at least 16 px wide.
+
+Walking is an 8-pixel grid in the "Walls" tile layer (1 = blocked). The build fails if a
+point is more than 40 px from open ground, if a place to use is out of reach of where
+the player stands, or if an area is not one walkable piece (unless --debug is given).
+
+Also writes the people's sprites to assets/art/phoenix/: Malko, Gregorio and the two
+soldier outfits from create_breecia_admins_concept.py (the whole 24 x 36 frame), and
+Breecian citizens, Lenovian refugees and a quarry worker (16 x 24).
+
+Writes assets/art/phoenix/ and maps/phoenix*. With --debug it also writes the walk grid
+over the map to /dev/shm/phoenix_walk.png and each room to /dev/shm/phoenix_<area>.png.
+"""
+from __future__ import annotations
+
+from collections import deque
+import json
+import math
+import random
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFilter
+
+import create_breecia_admins_concept as admins
+import create_phoenix_dinner_cast_concept as cast
+import create_phoenix_dinner_concept as dn
+import create_phoenix_concept as c
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSETS = ROOT / "assets/art/phoenix"
+MAPS = ROOT / "maps"
+CELL = 8
+SCALE = 2
+OUT_W, OUT_H = c.W, c.H
+SLOT_W, SLOT_H = 640, 400
+ROWS = 8
+MAP_W = OUT_W
+MAP_H = OUT_H + ROWS * SLOT_H
+W, H = MAP_W // CELL, MAP_H // CELL
+RING = 6
+
+PALACE_X, PALACE_BOTTOM = c.PALACE_AT
+WARSHIP_X, WARSHIP_BOTTOM = 320, 1176
+BAZAAR_X, BAZAAR_BOTTOM = c.BAZAAR_AT
+EXCHANGE_X, EXCHANGE_BOTTOM = c.EXCHANGE_AT
+# The arena's field, inside the stands: centre and radii.
+FIELD = (c.ARENA[0], c.ARENA[1], c.ARENA[2] - 40, c.ARENA[3] - 36)
+# The Lasta on the first pad (the Bavarin drawing, 165 x 84, the Otpornik one at 0.75).
+LASTA_TOP_LEFT = (118, 1057)
+LASTA_BLOCK = (136, 1126, 266, 1140)
+
+# Points outside, in map pixels. Each connection has the place you use ("x") and the
+# place you arrive at from the other end ("x_at").
+OUTSIDE_POINTS = {
+    "arrival": (210, 1184),  # first, so the outside's flood starts here
+    "respawn": (210, 1184),
+    "veki_post": (124, 1152),
+    "lasta_door": (172, 1146),
+    "malko_post": (262, 1192),
+    "party_pad": (214, 1196),
+    "palace_door": (900, 336), "palace_door_at": (900, 352),
+    "arena_tunnel": (330, 450), "arena_tunnel_at": (330, 462),
+    "exchange_entrance": (EXCHANGE_X + 110, EXCHANGE_BOTTOM + 4), "exchange_entrance_at": (EXCHANGE_X + 110, EXCHANGE_BOTTOM + 14),
+    "bazaar_entrance": (736, BAZAAR_BOTTOM + 4), "bazaar_entrance_at": (736, BAZAAR_BOTTOM + 14),
+    "warship_ramp": (WARSHIP_X + 124, WARSHIP_BOTTOM + 2), "warship_ramp_at": (WARSHIP_X + 124, WARSHIP_BOTTOM + 14),
+    # places to look at
+    "eternal_flame": (900, 420), "statue_w": (780, 418), "statue_e": (1020, 418),
+    "great_bridge": (745, 884), "volcano": (1440, 300), "quarry": (1250, 330), "lava_pool": (1530, 600),
+    "lava_channel": (560, 870), "warship": (WARSHIP_X + 200, WARSHIP_BOTTOM + 4), "soup_kitchen": (1486, 1204),
+    "checkpoint": (1226, 1092), "tower": (226, 1020),
+    # the parade: the route from the pad to the palace square, in order (PhoenixWorld.PARADE)
+    "parade_0": (262, 1200), "parade_1": (300, 1244), "parade_2": (480, 1246), "parade_3": (636, 1240),
+    "parade_4": (640, 1010), "parade_5": (690, 930), "parade_6": (745, 880), "parade_7": (790, 834),
+    "parade_8": (900, 796), "parade_9": (900, 640), "parade_10": (900, 480), "parade_11": (900, 440),
+    # where the party stops on the palace square, and where Malko stands to wave them in
+    "square_party": (900, 446), "square_malko": (920, 360),
+    # where the people walk once the parade is over (PhoenixWorld.WALKERS)
+    "walk_trade_w": (820, 800), "walk_trade_e": (1000, 800), "walk_trade_s": (900, 824),
+    "walk_avenue_n": (900, 520), "walk_avenue_m": (900, 700), "walk_square_w": (780, 440), "walk_square_e": (1020, 440),
+    "walk_old_w": (200, 712), "walk_old_e": (520, 724), "walk_arena": (420, 520), "walk_lower_w": (860, 1100),
+    "walk_lower_e": (1050, 1060), "walk_lower_s": (1000, 960), "walk_port_w": (120, 1240), "walk_port_e": (560, 1250),
+    "walk_quarry": (1240, 380), "walk_palace_lane": (1060, 472),
+    "walk_ghetto_w": (1330, 1096), "walk_ghetto_m": (1480, 1110), "walk_ghetto_e": (1700, 1124), "walk_ghetto_s": (1440, 1240),
+}
+# The arena's field: its own region (the first point starts its flood).
+FIELD_POINTS = {
+    "field_ramp_at": (FIELD[0], FIELD[1] + FIELD[3] - 16),
+    "field_ramp": (FIELD[0], FIELD[1] + FIELD[3] - 6),
+    "field_centre": (FIELD[0], FIELD[1]),
+}
+# Points that are places to stand, and so are moved to the nearest open cell.
+# Points where the world script puts people (seats, the stage, the doors): kept where they
+# are drawn, without a check that they are in reach of open ground.
+PEOPLE_PREFIXES = ("seat_", "musician_", "banquet_guard_", "servant_", "dinner_", "kitchen_cook", "kitchen_servant")
+STAND_PREFIXES = ("walk_", "arrival", "respawn", "veki_post", "malko_post", "party_pad", "parade_", "square_",
+                  "crowd_", "honour_guard_", "checkpoint_", "hall_", "upper_", "field_centre", "keeper_",
+                  "bridge_party", "bridge_malko", "bridge_crew_")
+
+
+def boxes(*b):
+    return list(b)
+
+
+def tbl_boxes(x, y, w=12, h=8):
+    """A table and its four chairs, as create_phoenix_concept.tbl draws them."""
+    return [(x, y, x + w, y + h)] + [(cx, cy, cx + 3, cy + 3) for cx, cy in
+                                     ((x - 4, y + 2), (x + w + 1, y + 2), (x + w // 2 - 1, y - 4), (x + w // 2 - 1, y + h + 1))]
+
+
+def exchange_ring_play():
+    """The Exchange's ring gallery with a smaller open well than the sheet's, so a ring of
+    floor goes round it."""
+    img, d = c.room(120, 90, "red")
+    d.ellipse((26, 22, 94, 78), fill=(48, 40, 48), outline=c.INK)
+    d.ellipse((34, 30, 86, 70), fill=c.OBSIDIAN)
+    d.ellipse((50, 42, 70, 58), fill=c.WHITE)
+    d.ellipse((55, 46, 65, 54), fill=c.FLAG)
+    d.arc((26, 22, 94, 78), 0, 360, fill=c.WHITE, width=2)
+    for (x, y) in ((14, 14), (100, 14), (100, 74)):
+        d.rectangle((x - 4, y - 4, x + 8, y + 6), fill=c.WOOD, outline=c.INK)
+    c.stairs(d, (4, 60, 16, 84), down=True)
+    return img, [], "EXCHANGE: RING GALLERY"
+
+
+def great_hall_play():
+    """The great hall with a door in the east wall, into the President's Library."""
+    img = c.great_hall()[0]
+    great_hall_dinner_door(img)
+    d = ImageDraw.Draw(img)
+    d.rectangle((144, 58, 149, 73), fill=c.DOOR, outline=c.INK)
+    d.rectangle((143, 56, 149, 57), fill=c.OBSIDIAN)
+    return img, [], "PALACE GROUND FLOOR: GREAT HALL"
+
+
+def library():
+    """The President's Library, beside the great hall: shelves along the walls, Gregorio's
+    portrait on a stand, the founding declaration in a glass case, reading tables and a
+    bust of the President."""
+    img, d = c.room(150, 90, "red")
+    rng = random.Random(41)
+    spines = [c.FLAG, c.FLAG_D, c.WHITE_D, c.WOOD_LIGHT, c.OBS_SHEEN, c.REDS[3], c.CREAM]
+    for x0, x1 in ((6, 56), (94, 144)):  # shelves along the north wall
+        d.rectangle((x0, 8, x1, 16), fill=c.WOOD_DARK, outline=c.INK)
+        for row in (9, 13):
+            x = x0 + 1
+            while x < x1 - 1:
+                w = rng.choice((1, 1, 2))
+                d.rectangle((x, row, x + w - 1, row + 2), fill=rng.choice(spines))
+                x += w
+    for y0 in (26, 46):  # and down the east wall
+        d.rectangle((136, y0, 144, y0 + 14), fill=c.WOOD_DARK, outline=c.INK)
+        for y in range(y0 + 1, y0 + 13, 2):
+            d.line((137, y, 143, y), fill=rng.choice(spines))
+    # Gregorio's portrait on a stand, under two banners
+    for x in (57, 88):
+        c.banner(d, x, 8, 12)
+    d.rectangle((64, 8, 86, 22), fill=c.WOOD, outline=c.INK)
+    d.rectangle((66, 9, 84, 20), fill=c.OBS_MID)
+    d.ellipse((71, 10, 79, 17), fill=(214, 170, 140), outline=c.INK)   # the face
+    d.rectangle((70, 16, 80, 20), fill=c.FLAG)                          # the red coat
+    d.line((68, 23, 66, 25), fill=c.WOOD_DARK)
+    d.line((82, 23, 84, 25), fill=c.WOOD_DARK)
+    # the founding declaration in a glass case on a red cloth
+    c.rug(d, (60, 38, 90, 58))
+    d.rectangle((66, 42, 84, 52), fill=c.GLASS, outline=c.INK)
+    d.rectangle((68, 44, 82, 50), fill=c.CREAM)
+    for y in (45, 47, 49):
+        d.line((70, y, 80, y), fill=c.WOOD_DARK)
+    d.point((81, 49), fill=c.FLAG)
+    # reading tables, a lamp on each
+    for x in (24, 106):
+        c.tbl(d, x, 64, 18, 8)
+        d.ellipse((x + 7, 65, x + 11, 69), fill=c.GLOW, outline=c.INK)
+    # the bust of the President on a plinth
+    d.rectangle((118, 40, 128, 50), fill=c.WHITE_D, outline=c.INK)
+    d.ellipse((120, 33, 126, 40), fill=c.WHITE, outline=c.INK)
+    d.rectangle((119, 39, 127, 42), fill=c.WHITE, outline=c.INK)
+    # the librarian's desk by the door
+    d.rectangle((10, 24, 30, 31), fill=c.WOOD, outline=c.INK)
+    d.rectangle((14, 25, 20, 28), fill=c.CREAM)
+    # the door back to the great hall, in the west wall
+    d.rectangle((0, 38, 5, 53), fill=c.DOOR, outline=c.INK)
+    d.rectangle((0, 36, 6, 37), fill=c.OBSIDIAN)
+    return img, [], "PALACE: THE PRESIDENT'S LIBRARY"
+
+
+
+def great_hall_dinner_door(img):
+    """The door in the great hall's east wall, by the north braziers, into the portrait corridor."""
+    d = ImageDraw.Draw(img)
+    d.rectangle((144, 15, 149, 30), fill=c.DOOR, outline=c.INK)
+    d.rectangle((143, 13, 149, 14), fill=c.OBSIDIAN)
+
+
+def banquet_hall():
+    """The banquet hall of the dinner concept (create_phoenix_dinner_concept.py) without its
+    people: the U-shaped table, the checked dance floor, the musicians' stage in the round bay,
+    the braziers and the lights. Drawn at game size, so it is shown at 1x."""
+    mask = dn.hall_mask()
+    img = dn.floor_layer(mask)
+    dn.walls(img, mask)
+    dn.dance_floor(img)
+    dn.draw_furniture(img)
+    sprites = []
+    dn.wall_features(img, sprites)
+    for _feet, sprite, x, top in sprites:
+        img.alpha_composite(sprite, (x, top))
+    for (x, y) in [(xy[0], xy[1]) for xy in dn.SEATS.values()]:
+        if (x, y) != dn.SEATS["GENERAL"]:
+            img.alpha_composite(dn.high_chair(), (x - 9, y - 18))
+    img.alpha_composite(dn.high_chair(True), (174 - 13, 54 - 22))
+    glow = [(x, y, 22, 50) for x, y in ((24, 34), (276, 38), (28, 176), (254, 114))]
+    glow += [(120, 48, 40, 34), (150, 48, 40, 34), (180, 48, 40, 34), (66, 110, 30, 28), (234, 110, 30, 28)]
+    glow += [(x, 14, 14, 50) for x in (33, 69, 113, 193)]
+    dn.light_layer(img, glow)
+    return img, [], "PALACE: THE BANQUET HALL"
+
+
+def portrait_corridor():
+    """The portrait corridor from the great hall to the banquet hall: east from the great hall's
+    door, then south to the banquet hall's door. Portraits of Breecian worthies on the walls, a
+    red runner down the middle. Drawn at game size, shown at 1x."""
+    w, h = 220, 150
+    img, d = c.room(w, h, "red")
+    dark = (30, 24, 32)
+    d.rectangle((0, 0, w - 1, h - 1), fill=dark)
+    floor = (14, 24, 206, 62), (166, 24, 206, 140)
+    r = random.Random(77)
+    for box in floor:
+        d.rectangle(box, fill=(118, 76, 70))
+        for y in range(box[1], box[3], 8):
+            for x in range(box[0] - (y % 16) // 2, box[2], 16):
+                d.rectangle((max(box[0], x), y, min(box[2], x + 14), min(box[3], y + 6)),
+                            fill=dn.shade(c.REDS[3], r.choice((-34, -26, -18))))
+    d.rectangle((14, 8, 206, 24), fill=c.REDS[1], outline=c.INK)               # the north wall
+    d.rectangle((14, 40, 200, 44), fill=dn.RUNNER)                             # the runner east...
+    d.rectangle((182, 40, 190, 140), fill=dn.RUNNER)                           # ...and south
+    for x in range(30, 200, 26):                                               # portraits on the north wall
+        d.rectangle((x, 10, x + 12, 22), fill=c.WOOD, outline=c.INK)
+        d.rectangle((x + 2, 12, x + 10, 20), fill=r.choice((c.OBS_MID, (70, 60, 80), (90, 70, 60))))
+        d.ellipse((x + 4, 13, x + 8, 17), fill=(214, 170, 140))
+        d.rectangle((x + 3, 18, x + 9, 20), fill=r.choice((c.FLAG, c.WHITE_D, c.OBSIDIAN)))
+    for y in range(70, 136, 22):                                               # and down the east wall
+        d.rectangle((206, y, 212, y + 12), fill=c.WOOD, outline=c.INK)
+        d.point((209, y + 5), fill=(214, 170, 140))
+    for x, y in ((174, 96), (174, 126)):                                       # pedestals with vases
+        dn.pedestal(d, x, y)
+    dn.plant(d, 22, 60)
+    dn.plant(d, 202, 66)
+    d.line((14, 62, 166, 62), fill=c.INK)
+    d.line((14, 24, 14, 62), fill=c.INK)
+    d.line((206, 24, 206, 140), fill=c.INK)
+    d.line((166, 62, 166, 140), fill=c.INK)
+    d.rectangle((4, 32, 14, 54), fill=c.DOOR, outline=c.INK)                   # west door, to the great hall
+    d.rectangle((174, 140, 198, 148), fill=c.DOOR, outline=c.INK)              # south door, to the banquet hall
+    return img, [], "PALACE: PORTRAIT CORRIDOR"
+
+
+def palace_kitchen():
+    """The kitchen of the dinner concept without its cook and servants (the world places them)."""
+    blank = lambda *_a, **_k: Image.new("RGBA", (16, 24), (0, 0, 0, 0))
+    real = dn.cook, dn.servant
+    dn.cook, dn.servant = blank, blank
+    try:
+        img, _doors = dn.kitchen()
+    finally:
+        dn.cook, dn.servant = real
+    return img, [], "PALACE: KITCHEN"
+
+
+def palace_pantry():
+    img, _doors = dn.pantry()
+    d = ImageDraw.Draw(img)
+    d.rectangle((53, 11, 55, 21), fill=c.DOOR)                                  # the door to the kitchen, above the wine rack
+    return img, [], "PALACE: PANTRY"
+
+
+def service_yard():
+    """The kitchen's service yard: grey paving, a supply cart, crates and sacks, a gate."""
+    img, d = c.room(70, 52, "red")
+    d.rectangle((0, 0, 69, 51), fill=(96, 92, 100))
+    for x in range(4, 68, 8):
+        d.line((x, 2, x, 49), fill=(82, 78, 88))
+    d.rectangle((0, 0, 69, 6), fill=c.REDS[2])
+    d.ellipse((16, 12, 40, 28), fill=c.WOOD, outline=c.INK)                    # the cart
+    d.rectangle((20, 14, 36, 24), fill=c.WOOD_LIGHT, outline=c.INK)
+    for x in (22, 28):
+        d.ellipse((x, 15, x + 5, 19), fill=(196, 176, 130), outline=c.INK)
+    d.ellipse((14, 24, 22, 32), fill=c.INK)
+    d.ellipse((34, 24, 42, 32), fill=c.INK)
+    for x, y in ((50, 30), (58, 30), (54, 22)):                                # crates
+        d.rectangle((x, y, x + 8, y + 8), fill=c.WOOD_LIGHT, outline=c.INK)
+        d.line((x, y, x + 8, y + 8), fill=c.WOOD)
+    d.rectangle((28, 46, 46, 51), fill=c.STEEL_DARK, outline=c.INK)            # the gate, shut
+    d.rectangle((0, 0, 69, 51), outline=c.INK, width=2)
+    d.rectangle((0, 18, 2, 32), fill=c.DOOR)                                   # door 5, to the kitchen
+    return img, [], "PALACE: SERVICE YARD"
+
+
+# The separate areas: what draws each (at 1x), its slot (column, row) below the outside,
+# the open floor (x0, y0, x1, y1), what blocks it, and its points, all at 1x from the
+# area's top left. The first point is where the area's flood starts.
+AREAS = {
+    "great_hall": dict(draw=great_hall_play, slot=(0, 0), walk=[(3, 9, 146, 86)],
+                       blocked=[(x - 3, y - 3, x + 3, y + 3) for y in (22, 44, 66) for x in (40, 110)]
+                       + [(62, 8, 88, 16), (9, 44, 15, 50), (135, 44, 141, 50), (4, 50, 26, 80)],
+                       points={"hall_door_at": (75, 78), "hall_door": (75, 87), "hall_stairs": (15, 66), "hall_stairs_at": (32, 66),
+                               "hall_gregorio": (75, 22), "hall_malko": (54, 40), "hall_party": (75, 54), "throne": (75, 18),
+                               "hall_library": (143, 66), "hall_library_at": (128, 66),
+                               "hall_dinner": (143, 22), "hall_dinner_at": (128, 22)}),
+    "palace_upper": dict(draw=c.palace_upper, slot=(1, 0), walk=[(3, 9, 146, 86)],
+                         blocked=[(54, 8, 56, 35), (54, 47, 56, 70), (94, 8, 96, 35), (94, 47, 96, 70),
+                                  (38, 68, 67, 72), (83, 68, 112, 72), (38, 72, 40, 88), (110, 72, 112, 88),
+                                  (10, 20, 44, 40), (6, 46, 42, 54), (104, 20, 132, 30), (134, 10, 144, 40), (120, 52, 134, 62), (4, 64, 26, 86)],
+                         points={"upper_stairs_at": (34, 76), "upper_stairs": (15, 76), "balcony": (75, 84), "council_table": (28, 44),
+                                 "front_map": (26, 64), "study_desk": (118, 34), "strongbox": (127, 66), "upper_gregorio": (75, 30)}),
+    "under_arena": dict(draw=c.under_arena, slot=(0, 1), walk=[(3, 9, 146, 66)],
+                        blocked=[b for x0 in (6, 52, 98) for b in ((x0, 8, x0 + 1, 26), (x0 + 39, 8, x0 + 40, 26), (x0, 24, x0 + 15, 26),
+                                                                    (x0 + 27, 24, x0 + 40, 26), (x0 + 3, 9, x0 + 38, 14))]
+                        + [(10, 18, 42, 21), (56, 18, 88, 21), (120, 48, 146, 66)],
+                        points={"tunnel_door_at": (14, 36), "tunnel_door": (5, 36), "arena_ramp": (133, 57), "arena_ramp_at": (112, 56),
+                                "lockers": (26, 16), "kit_store": (118, 18)}),
+    "bazaar_ground": dict(draw=c.bazaar_ground, slot=(1, 1), walk=[(3, 9, 146, 56)],
+                          blocked=[(x, y - 3, x + 14, y + 8) for y in (14, 34) for x in range(8, 112, 20)] + [(132, 10, 146, 30)],
+                          points={"bazaar_door_at": (60, 50), "bazaar_door": (60, 57), "bazaar_stairs": (139, 20), "bazaar_stairs_at": (139, 38),
+                                  "keeper_food": (34, 27), "keeper_cloth": (94, 27), "bazaar_stalls": (54, 18)}),
+    "bazaar_gallery": dict(draw=c.bazaar_gallery, slot=(0, 2), walk=[(3, 9, 146, 56)],
+                           blocked=[(20, 22, 126, 44), (60, 10, 100, 16), (132, 10, 146, 30)] + tbl_boxes(8, 48, 10, 6) + tbl_boxes(32, 48, 10, 6),
+                           points={"gallery_stairs_at": (139, 38), "gallery_stairs": (139, 20), "gallery_rail": (72, 46), "cloth_bales": (80, 18)}),
+    "exchange_floor": dict(draw=c.exchange_floor, slot=(1, 2), walk=[(3, 9, 116, 86)],
+                           blocked=[(10, 8, 110, 14), (4, 60, 16, 84)]
+                           + [(60 + math.cos(math.radians(a)) * 34 - 3, 50 + math.sin(math.radians(a)) * 26 - 2,
+                               60 + math.cos(math.radians(a)) * 34 + 3, 50 + math.sin(math.radians(a)) * 26 + 2) for a in range(0, 360, 30)],
+                           points={"exchange_door_at": (60, 80), "exchange_door": (60, 87), "exchange_stairs": (10, 72), "exchange_stairs_at": (24, 72),
+                                   "price_boards": (60, 18), "seal": (60, 50)}),
+    "exchange_ring": dict(draw=exchange_ring_play, slot=(0, 3), walk=[(3, 9, 116, 86)],
+                          blocked=[(26, 22, 94, 78), (10, 10, 22, 20), (96, 10, 108, 20), (96, 70, 108, 80), (4, 60, 16, 84)],
+                          points={"ring_stairs_at": (22, 70), "ring_stairs": (10, 72), "ring_rail": (60, 84)}),
+    "warship_hold": dict(draw=c.warship_hold, slot=(1, 3), walk=[(3, 9, 156, 56)],
+                         blocked=[(10, 12, 88, 36), (100, 12, 141, 40), (145, 10, 152, 50)],
+                         points={"hold_ramp_at": (78, 44), "hold_ramp": (78, 55), "hold_ladder": (149, 30), "hold_ladder_at": (138, 48),
+                                 "landing_craft": (118, 44), "crates": (48, 40)}),
+    "warship_bridge": dict(draw=c.warship_bridge, slot=(0, 4), walk=[(3, 9, 156, 56)],
+                           blocked=[(10, 9, 150, 18), (70, 34, 90, 50), (145, 30, 152, 54)] + [(x, 22, x + 14, 28) for x in range(20, 140, 24)],
+                           points={"bridge_ladder_at": (138, 46), "bridge_ladder": (149, 44), "bridge_window": (60, 21), "captain_chair": (80, 52),
+                                   # the greeting: the party by the ladder, Malko by the window, three of the crew at the consoles
+                                   "bridge_party": (116, 46), "bridge_malko": (58, 42), "bridge_crew_0": (27, 32),
+                                   "bridge_crew_1": (99, 32), "bridge_crew_2": (123, 32)}),
+    "library": dict(draw=library, slot=(1, 4), walk=[(3, 9, 146, 86)],
+                    blocked=[(6, 8, 56, 17), (94, 8, 144, 17), (136, 26, 144, 60), (64, 8, 86, 25), (66, 42, 84, 52),
+                             (118, 33, 128, 50), (10, 24, 30, 31)] + tbl_boxes(24, 64, 18, 8) + tbl_boxes(106, 64, 18, 8),
+                    points={"library_door_at": (14, 46), "library_door": (4, 46), "library_shelves": (30, 20),
+                            "library_shelves_e": (118, 20), "library_desk": (20, 34), "library_portrait": (75, 28),
+                            "founding_case": (75, 56), "library_bust": (123, 54)}),
+    # The dinner (create_phoenix_dinner_concept.py): the portrait corridor from the great hall's
+    # east door, the banquet hall, and the kitchen with its pantry and service yard. The banquet
+    # hall and the corridor are drawn at game size (scale 1).
+    "banquet_hall": dict(draw=banquet_hall, slot=(0, 5), scale=1, walk=[(18, 30, 282, 184), (6, 150, 20, 170)],
+                         # the tables, the sideboard, the pedestals and the stage; the chairs are left
+                         # open, since the people sitting on them block the way
+                         blocked=[(64, 40, 236, 56), (58, 54, 74, 160), (226, 54, 242, 160),
+                                  (16, 58, 28, 104), (267, 48, 277, 58), (265, 84, 279, 98), (258, 132, 304, 184)]
+                         + [(x - 4, y - 10, x + 4, y) for x, y in ((20, 140), (300, 40), (20, 186), (40, 36), (236, 186))]
+                         + [(x - 5, y - 5, x + 5, y + 5) for x, y in ((24, 34), (276, 38), (28, 176), (254, 114))],
+                         points={"banquet_door_at": (22, 160), "banquet_door": (6, 160),
+                                 "banquet_kitchen": (238, 28), "banquet_kitchen_at": (246, 36),
+                                 "seat_opto": (106, 54), "seat_mc": (128, 54), "seat_gregorio": (150, 54), "seat_general": (174, 53),
+                                 "seat_stipki": (198, 54), "seat_donat": (88, 88), "seat_veki": (88, 114), "seat_treasury": (46, 88),
+                                 "seat_bojko": (46, 114), "seat_malko": (212, 88), "seat_olgra": (212, 114), "seat_interior": (254, 88),
+                                 "dinner_dance": (150, 132), "dinner_soldier_stop": (150, 66),
+                                 "musician_0": (268, 150), "musician_1": (282, 172), "musician_2": (296, 146),
+                                 "banquet_guard_0": (28, 150), "banquet_guard_1": (30, 182), "banquet_guard_2": (254, 36), "banquet_guard_3": (222, 34),
+                                 "servant_0": (252, 62), "servant_1": (262, 120), "banquet_roast": (22, 70)}),
+    "portrait_corridor": dict(draw=portrait_corridor, slot=(1, 5), scale=1, walk=[(18, 28, 204, 60), (170, 28, 204, 138)],
+                              blocked=[(169, 82, 180, 97), (169, 112, 180, 127), (16, 48, 28, 61), (196, 54, 208, 67)],
+                              points={"corridor_hall_at": (30, 44), "corridor_hall": (8, 44),
+                                      "corridor_banquet": (186, 146), "corridor_banquet_at": (186, 128),
+                                      "corridor_portraits": (90, 30)}),
+    "palace_kitchen": dict(draw=palace_kitchen, slot=(0, 6), walk=[(3, 24, 126, 96)],
+                           blocked=[(29, 39, 101, 55), (5, 61, 26, 79), (107, 65, 121, 88), (55, 69, 85, 81)],
+                           points={"kitchen_banquet_at": (64, 88), "kitchen_banquet": (64, 97),
+                                   "kitchen_pantry": (3, 47), "kitchen_pantry_at": (12, 47),
+                                   "kitchen_yard": (127, 44), "kitchen_yard_at": (118, 44),
+                                   "kitchen_cook": (20, 32), "kitchen_servant": (70, 62), "kitchen_hearth": (24, 24), "kitchen_range": (68, 24)}),
+    "palace_pantry": dict(draw=palace_pantry, slot=(1, 6), walk=[(3, 11, 53, 47)],
+                          blocked=[(37, 21, 55, 47), (5, 33, 25, 45)],
+                          points={"pantry_door_at": (46, 16), "pantry_door": (53, 16), "pantry_hams": (22, 20), "pantry_wine": (46, 34)}),
+    "service_yard": dict(draw=service_yard, slot=(0, 7), walk=[(3, 8, 67, 48)],
+                         blocked=[(13, 11, 43, 33), (49, 21, 67, 39)],
+                         points={"yard_kitchen_at": (8, 25), "yard_kitchen": (1, 25), "yard_cart": (28, 30),
+                                 "yard_crates": (56, 30), "yard_gate": (37, 47)}),
+}
+
+
+def footprint(kind, x, bottom, img):
+    """The ground a sprite stands on, blocked for walking."""
+    w, h = img.size
+    top = bottom - h + 1
+    if isinstance(kind, tuple):  # ("house", spec): the facade and roof, and the outside stairs on the right
+        s = kind[1]
+        right = s["x"] + s["w"] + (11 if "stair" in s["feat"] and s["floors"] > 1 else 0)
+        return (s["x"], top + 10, right, bottom)
+    if kind == "palace":
+        return (x + 14, top + 10, x + 426, bottom - 1)
+    if kind == "warship":
+        return (x + 6, top + 62, x + 292, bottom - 6)
+    if kind == "special":
+        return (x + 4, top + 10, x + w - 4, bottom)
+    if kind == "shack":
+        return (x + 2, bottom - min(h - 8, 26), x + w - 3, bottom)
+    if kind == "flat":
+        return None
+    return (x + 1, bottom - min(h * 0.5, 8), x + w - 1, bottom)
+
+
+def scenery():
+    """The concept's buildings and props without the people: (bottom, image, x, kind)."""
+    sprites = []
+
+    def put(sprite, x, bottom, kind="prop"):
+        sprites.append((bottom, sprite, int(x), kind))
+
+    for hs in c.city_houses():
+        put(c.house(hs), hs["x"] - c.M, hs["bottom"], ("house", hs))
+    for x, bottom, sp in c.ghetto_shacks():
+        put(sp, x, bottom, "shack")
+    put(c.palace(), PALACE_X, PALACE_BOTTOM, "palace")
+    put(c.bazaar(), BAZAAR_X, BAZAAR_BOTTOM, "special")
+    put(c.exchange(), EXCHANGE_X, EXCHANGE_BOTTOM, "special")
+    put(c.tower(), 200, 1012, "special")
+    put(c.hangar(), 40, 1012, "special")
+    put(c.warship(), WARSHIP_X, WARSHIP_BOTTOM, "warship")
+    put(c.soup_kitchen(), 1440, 1196, "special")
+    for x in (780, 1020):
+        put(c.statue(), x - 15, 412)
+    for x in (684, 1116):
+        put(c.brazier(), x - 6, 352)
+    r = random.Random(5)
+    crowd = []
+    for (ax, ay), (bx, by) in zip(c.AVENUE, c.AVENUE[1:]):
+        ln = math.hypot(bx - ax, by - ay)
+        nx, ny = -(by - ay) / ln, (bx - ax) / ln
+        for i in range(0, int(ln), 34):
+            x, y = ax + (bx - ax) * i / ln, ay + (by - ay) * i / ln
+            for sgn in (-1, 1):
+                px, py = x + nx * sgn * 22, y + ny * sgn * 22
+                put(c.flagpole() if (i // 34) % 2 else c.brazier(), px - 3, py)
+                for k in range(2):
+                    crowd.append((px + nx * sgn * (8 + 8 * k) + r.randint(-6, 6), py + ny * sgn * (8 + 8 * k) + r.randint(-3, 3)))
+    for i, (x, y) in enumerate(((830, 790), (960, 808), (870, 818), (1000, 790))):
+        put(c.stall((c.FLAG, (70, 60, 70), c.FLAG, (120, 150, 100))[i]), x, y)
+    put(c.crane(), 1196, 300, "special")
+    for k in range(7):
+        put(c.obsidian_block(k), 1200 + (k % 4) * 20, 330 + (k // 4) * 12)
+    put(c.cart(), 1258, 340)
+    put(c.cart(), 1322, 310)
+    r = random.Random(5)
+    for k in range(18):
+        x, y = r.randint(1290, 1760), r.randint(400, 960)
+        if c.point_in(c.LAVA_FIELD, x, y) and not (1520 < x < 1680 and 520 < y < 600):
+            put(c.hornito(k) if k % 3 else c.steam_vent(k), x, y)
+    put(c.flagpole(30), 1276, 1066)
+    return sprites, crowd
+
+
+def walk_mask(sprites):
+    """255 where people can walk outside."""
+    mask = Image.new("L", (OUT_W, OUT_H), 255)
+    md = ImageDraw.Draw(mask)
+    cx, cy = c.VOLCANO
+    md.polygon(c.blob(cx, cy + 4, 190, 124, 502, jag=0.08, n=24), fill=0)  # the upper slopes and the crater
+    for pts in ([(cx - 50, cy - 18), (cx - 80, cy + 20), (1540, 196)],
+                [(cx + 10, cy - 8), (cx + 30, cy + 70), (cx + 10, cy + 150), (cx - 20, 360)],
+                [(cx + 46, cy - 20), (cx + 110, cy + 40), (cx + 150, cy + 130)]):
+        md.line(pts, fill=0, width=16, joint="curve")
+    for pts, width in c.CHANNELS:
+        md.line(pts, fill=0, width=width + 10, joint="curve")
+    md.polygon(c.blob(1600, 560, 74, 40, 904), fill=0)  # the open lava pool
+    ax, ay, rx, ry = c.ARENA
+    md.polygon(c.blob(ax, ay, rx + 30, ry + 24, 602, jag=0.04, n=26), fill=0)  # the rim and the stands
+    x0, y0, x1, y1 = c.GROUNDS
+    md.rectangle(c.GROUNDS, outline=0, width=7)  # the wall round the palace grounds
+    md.rectangle((872, y1 - 8, 928, y1 + 2), fill=255)  # its gate
+    md.rectangle(LASTA_BLOCK, fill=0)
+    for bottom, sprite, x, kind in sprites:
+        rect = footprint(kind, x, bottom, sprite)
+        if rect:
+            md.rectangle(rect, fill=0)
+    for pts, width, _ in c.STREETS:
+        md.line(pts, fill=255, width=max(width, 16), joint="curve")
+        for p in pts[1:-1]:
+            r = max(width, 16) / 2
+            md.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=255)
+    # Props that stand on a street are walked round all the same, and the parapets of the
+    # Great Bridge and the others stay walls: only the deck is open.
+    for bottom, sprite, x, kind in sprites:
+        if kind in ("special", "palace", "warship"):
+            md.rectangle(footprint(kind, x, bottom, sprite), fill=0)
+    fx, fy, frx, fry = FIELD
+    md.ellipse((fx - frx + 4, fy - fry + 4, fx + frx - 4, fy + fry - 4), fill=255)
+    return mask
+
+
+def ground_picture(sprites):
+    """The ground with shadows, the glow of the lava and the fires, the volcano's plume and
+    the falling ash."""
+    import numpy as np
+    img = Image.new("RGBA", (OUT_W, OUT_H), (0, 0, 0, 255))
+    c.ground(img)
+    fires = []
+    for bottom, sprite, x, kind in sorted(sprites, key=lambda s: s[0]):
+        top = int(bottom - sprite.height + 1)
+        if sprite.width < 60:
+            c.shadow(img, x + 3, bottom - 3, x + sprite.width + 3, bottom + 3)
+        if "fire" in sprite.info:
+            fx, fy = sprite.info["fire"]
+            fires.append((x + fx, top + fy))
+    a = np.array(img)
+    hot = ((a[..., 0] > 200) & (a[..., 1] > 70) & (a[..., 1] < 230) & (a[..., 2] < 90)).astype("uint8") * 255
+    m = Image.fromarray(hot, "L")
+    md = ImageDraw.Draw(m)
+    for x, y in fires:
+        md.ellipse((x - 3, y - 3, x + 3, y + 3), fill=255)
+    glow = m.filter(ImageFilter.GaussianBlur(10)).point(lambda v: min(150, v * 2))
+    layer = Image.new("RGBA", (OUT_W, OUT_H), (255, 120, 40, 0))
+    layer.putalpha(glow)
+    img.alpha_composite(layer)
+    c.overlays(img)
+    return img
+
+
+def slot_origin(area):
+    info = AREAS[area]
+    img = info["image"]
+    col, row = info["slot"]
+    cx = SLOT_W * col + SLOT_W / 2
+    cy = OUT_H + SLOT_H * row + SLOT_H / 2
+    k = info.get("scale", SCALE)
+    return (int(cx - img.width * k / 2) // CELL * CELL, int(cy - img.height * k / 2) // CELL * CELL)
+
+
+def area_mask(info):
+    img = info["image"]
+    mask = Image.new("L", img.size, 0)
+    d = ImageDraw.Draw(mask)
+    for box in info["walk"]:
+        d.rectangle(box, fill=255)
+    for box in info["blocked"]:
+        d.rectangle(box, fill=0)
+    return mask
+
+
+def people():
+    """The people's sprites: (name, image)."""
+    out = [("malko", admins.highlander()), ("gregorio", admins.gregorio()),
+           ("soldier_cossack", admins.cossack()), ("soldier_chokha", admins.chokha()), ("worker", c.worker(0))]
+    out += [(f"citizen_{k}", c.citizen(1000 + k * 37)) for k in range(8)]
+    out += [(f"refugee_{k}", c.refugee(k * 11)) for k in range(6)]
+    # the dinner: the rest of the KUD, the ministers, the dancers and musicians, the palace staff
+    # and General, Gregorio's dog
+    out += [("stipki", admins.lika()), ("olgra", admins.kokoshnik()), ("bojko", admins.sukmana()),
+            ("minister_treasury", cast.minister_treasury()), ("minister_interior", cast.minister_interior()),
+            ("dancer_woman", cast.dancer_woman()), ("dancer_man", cast.dancer_man()), ("musician", cast.musician()),
+            ("servant", dn.servant()), ("servant_jug", dn.servant(tray=False, jug=True)), ("cook", dn.cook()),
+            ("courier", dn.soldier()), ("general", dn.dog())]
+    return out
+
+
+def main():
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    for old in ASSETS.glob("sprite_*.png"):
+        old.unlink()
+    for name, img in people():
+        img.save(ASSETS / f"{name}.png")
+    sprites, crowd = scenery()
+    sprites.sort(key=lambda s: s[0])
+    walk_out = walk_mask(sprites)
+    ground = ground_picture(sprites)
+    # The rooms are drawn without their people: the world script places them.
+    real_place = c.place
+    c.place = lambda *_args: None
+    for name, info in AREAS.items():
+        info["image"] = info["draw"]()[0]
+        info["mask"] = area_mask(info)
+        info["origin"] = slot_origin(name)
+        x, y = info["origin"]
+        k = info.setdefault("scale", SCALE)
+        info["rect"] = (x, y, x + info["image"].width * k, y + info["image"].height * k)
+    c.place = real_place
+
+    def open_out(px, py):
+        return all(0 <= px + dx < OUT_W and 0 <= py + dy < OUT_H and walk_out.getpixel((px + dx, py + dy))
+                   for dx, dy in ((0, 0), (-2, 0), (2, 0), (0, -2), (0, 2)))
+
+    fx, fy, frx, fry = FIELD
+    walk = [[False] * W for _ in range(H)]
+    owner = {}
+    for row in range(H):
+        for col in range(W):
+            x, y = col * CELL + CELL // 2, row * CELL + CELL // 2
+            if y < OUT_H:
+                in_field = ((x - fx) / (frx + 8)) ** 2 + ((y - fy) / (fry + 8)) ** 2 < 1
+                owner[(col, row)] = "field" if in_field else "outside"
+                walk[row][col] = 0 < col < W - 1 and 0 < row < OUT_H // CELL - 1 and open_out(x, y)
+                continue
+            walk[row][col] = True
+            for name, info in AREAS.items():
+                x0, y0, x1, y1 = info["rect"]
+                if x0 - RING * CELL <= x < x1 + RING * CELL and y0 - RING * CELL <= y < y1 + RING * CELL:
+                    owner[(col, row)] = name
+                    sx, sy = (x - x0) // info["scale"], (y - y0) // info["scale"]
+                    m = info["mask"]
+                    walk[row][col] = x0 <= x < x1 and y0 <= y < y1 and all(
+                        0 <= sx + dx < m.width and 0 <= sy + dy < m.height and m.getpixel((sx + dx, sy + dy))
+                        for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)))
+
+    def flood(start):
+        seen = {start}
+        todo = deque([start])
+        while todo:
+            x, y = todo.popleft()
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if (nx, ny) not in seen and 0 <= nx < W and 0 <= ny < H and walk[ny][nx]:
+                    seen.add((nx, ny))
+                    todo.append((nx, ny))
+        return seen
+
+    def cell_of(p):
+        return (int(p[0]) // CELL, int(p[1]) // CELL)
+
+    debug = "--debug" in sys.argv
+    markers = []
+    problems = []
+
+    def marker(name, x, y):
+        markers.append(dict(id=0, name=name, type="marker", point=True, x=x, y=y, width=0, height=0, visible=True))
+
+    def region(name, points, origin, scale):
+        first = next(iter(points.values()))
+        start = cell_of((origin[0] + first[0] * scale, origin[1] + first[1] * scale))
+        if not walk[start[1]][start[0]]:
+            problems.append(f"{name}: the first point {first} is blocked")
+            return set()
+        reached = flood(start)
+        for cell, who in owner.items():
+            if who == name and cell not in reached:
+                walk[cell[1]][cell[0]] = False
+        for pname, (px, py) in points.items():
+            x, y = origin[0] + px * scale, origin[1] + py * scale
+            best = min(reached, key=lambda q: (q[0] * CELL + 4 - x) ** 2 + (q[1] * CELL + 4 - y) ** 2)
+            bx, by = best[0] * CELL + 4, best[1] * CELL + 4
+            distance = math.hypot(bx - x, by - y)
+            if pname.endswith("_at") or pname.startswith(STAND_PREFIXES):
+                if distance > 40:
+                    problems.append(f"{pname} is {distance:.0f}px from open ground")
+                marker(pname, bx, by)
+            elif not pname.startswith(PEOPLE_PREFIXES):
+                if distance > 26:
+                    problems.append(f"{pname} is {distance:.0f}px from the nearest place to stand (the reach is 31)")
+                marker(pname, round(x), round(y))
+            else:
+                marker(pname, round(x), round(y))
+        return reached
+
+    # The people of the parade and the guards, from the concept's own positions: each
+    # only where it stands on open ground, away from the avenue's middle.
+    people_points = {}
+    for k, (x, y) in enumerate(crowd):
+        if open_out(int(x), int(y)) and min(math.dist((x, y), p) for p in c.AVENUE) > 14:
+            people_points[f"crowd_{len(people_points):02d}"] = (x, y)
+    guards = {}
+    for i, x in enumerate(range(752, 1060, 26)):
+        if abs(x - 900) > 30:
+            guards[f"square_guard_{len(guards):02d}"] = (x, 452)
+    for k, x in enumerate(range(300, 620, 24)):
+        guards[f"honour_guard_{k:02d}"] = (x + 8, 1222)
+    guards["checkpoint_0"] = (1236, 1082)
+    guards["checkpoint_1"] = (1266, 1082)
+    reached_out = region("outside", {**OUTSIDE_POINTS}, (0, 0), 1)
+    counts = {"outside": len(reached_out)}
+    for pname, (x, y) in {**people_points, **guards}.items():
+        if cell_of((x, y)) in reached_out or pname.startswith(("square_guard", "checkpoint", "honour")):
+            best = min(reached_out, key=lambda q: (q[0] * CELL + 4 - x) ** 2 + (q[1] * CELL + 4 - y) ** 2)
+            if pname.startswith("crowd_"):
+                marker(pname, round(x), round(y))
+            else:
+                marker(pname, best[0] * CELL + 4, best[1] * CELL + 4)
+    counts["field"] = len(region("field", FIELD_POINTS, (0, 0), 1))
+    for name, info in AREAS.items():
+        counts[name] = len(region(name, info["points"], info["origin"], info["scale"]))
+        marker(f"{name}_rect_origin", *info["origin"])
+        marker(f"{name}_rect_end", *info["rect"][2:])
+    marker("lasta_at", *LASTA_TOP_LEFT)
+    pal_h = c.palace().height
+    bx, by = c.palace().info["balcony"]
+    marker("balcony_gregorio", PALACE_X + bx, PALACE_BOTTOM - pal_h + by + 1)
+    marker("palace_bottom", PALACE_X + 220, PALACE_BOTTOM)
+    for m in markers:
+        if m["name"].endswith("_at") and not walk[int(m["y"]) // CELL][int(m["x"]) // CELL]:
+            problems.append(f"{m['name']} is on a blocked cell")
+    if problems and not debug:
+        raise AssertionError("\n".join(problems))
+    for p in problems:
+        print("WARNING", p)
+
+    objects, tiles, images = [], [], {}
+
+    def gid(name, img):
+        if name not in images:
+            images[name] = len(images) + 100
+            img.save(ASSETS / name)
+            tiles.append(dict(id=len(images) - 1, image=f"../assets/art/phoenix/{name}", imagewidth=img.width, imageheight=img.height))
+        return images[name]
+
+    def obj(name, image_name, img, x, bottom, scale=1):
+        objects.append(dict(id=0, name=name, gid=gid(image_name, img), x=x, y=bottom, width=img.width * scale,
+                            height=img.height * scale, rotation=0, visible=True))
+
+    obj("ground_backdrop", "ground.png", ground, 0, OUT_H)
+    for name, info in AREAS.items():
+        obj("ground_backdrop", f"area_{name}.png", info["image"], info["origin"][0], info["rect"][3], info["scale"])
+    for index, (bottom, sprite, x, _kind) in enumerate(sprites):
+        obj("phoenix_scenery", f"sprite_{index:03d}.png", sprite, round(x), round(bottom))
+
+    blockers = [0 if walk[y][x] else 1 for y in range(H) for x in range(W)]
+    Image.new("RGBA", (CELL, CELL)).save(ASSETS / "collision.png")
+    layers = [dict(id=1, name="Background", type="objectgroup", objects=[o for o in objects if o["name"] == "ground_backdrop"], visible=True, opacity=1),
+              dict(id=2, name="Walls", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=blockers),
+              dict(id=3, name="City", type="objectgroup", objects=[o for o in objects if o["name"] != "ground_backdrop"], visible=True, opacity=1, draworder="topdown"),
+              dict(id=4, name="Markers", type="objectgroup", objects=markers, visible=True, opacity=1)]
+    everything = [o for layer in layers if layer["type"] == "objectgroup" for o in layer["objects"]]
+    for i, item in enumerate(everything, 1):
+        item["id"] = i
+    terrain = dict(type="tileset", version="1.10", name="phoenix_terrain", tilewidth=CELL, tileheight=CELL, tilecount=1, columns=1,
+                   image="../assets/art/phoenix/collision.png", imagewidth=CELL, imageheight=CELL, margin=0, spacing=0)
+    objectset = dict(type="tileset", version="1.10", name="phoenix_objects", tilewidth=MAP_W, tileheight=MAP_H,
+                     tilecount=len(tiles), columns=0, tiles=tiles)
+    world = dict(type="map", version="1.10", tiledversion="1.11.0", orientation="orthogonal", renderorder="right-down",
+                 infinite=False, width=W, height=H, tilewidth=CELL, tileheight=CELL, nextlayerid=5, nextobjectid=len(everything) + 1,
+                 layers=layers, tilesets=[dict(firstgid=1, source="phoenix_terrain.tsj"), dict(firstgid=100, source="phoenix_objects.tsj")])
+    for name, data in (("phoenix.tmj", world), ("phoenix_terrain.tsj", terrain), ("phoenix_objects.tsj", objectset)):
+        (MAPS / name).write_text(json.dumps(data, indent=2) + "\n")
+    print(f"Phoenix: {W}x{H} tiles of {CELL} px, {len(objects)} objects, {sum(blockers)} blocked cells, {len(markers)} markers"
+          f" ({len([m for m in markers if m['name'].startswith('crowd_')])} in the crowd)")
+    print("  " + ", ".join(f"{k} {v}" for k, v in counts.items()) + " open cells")
+
+    if debug:
+        view = Image.new("RGBA", (MAP_W, MAP_H), (0, 0, 0, 255))
+        view.alpha_composite(ground)
+        for name, info in AREAS.items():
+            big = info["image"].resize((info["image"].width * info["scale"], info["image"].height * info["scale"]), Image.NEAREST)
+            view.alpha_composite(big, info["origin"])
+        for bottom, sprite, x, _k in sprites:
+            view.alpha_composite(sprite, (int(x), int(bottom - sprite.height + 1)))
+        layer = Image.new("RGBA", view.size, (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        for row in range(H):
+            for col in range(W):
+                if not walk[row][col] and (col, row) in owner:
+                    ld.rectangle((col * CELL, row * CELL, col * CELL + CELL - 1, row * CELL + CELL - 1), fill=(255, 0, 0, 110))
+        for m in markers:
+            ld.ellipse((m["x"] - 2, m["y"] - 2, m["x"] + 2, m["y"] + 2), fill=(0, 255, 0, 255))
+            if not m["name"].startswith(("crowd_", "walk_")):
+                ld.text((m["x"] + 3, m["y"] - 4), m["name"], fill=(255, 255, 255, 255))
+        view.alpha_composite(layer)
+        view.convert("RGB").crop((0, 0, OUT_W, OUT_H)).save("/dev/shm/phoenix_walk.png")
+        for name, info in AREAS.items():
+            x0, y0, x1, y1 = info["rect"]
+            part = view.crop((x0 - 16, y0 - 16, x1 + 16, y1 + 16)).convert("RGB")
+            part.resize((part.width * 2, part.height * 2), Image.NEAREST).save(f"/dev/shm/phoenix_{name}.png")
+
+
+if __name__ == "__main__":
+    main()

@@ -105,6 +105,8 @@ const AREAS := {
 	"palace_kitchen": "THE PALACE · BASEMENT KITCHEN",
 	"palace_gallery": "THE PALACE · PORTRAIT GALLERY",
 	"palace_ballroom": "THE PALACE · BALLROOM",
+	"palace_office": "THE PALACE · THE OFFICE",
+	"palace_cell": "THE PALACE · THE CELL",
 }
 const LINKS := {
 	"capwalk_west": "capwalk_west_end_at", "capwalk_west_end": "capwalk_west_at",
@@ -119,6 +121,8 @@ const LINKS := {
 	"kitchen_stairs_top": "kitchen_arrive_at", "kitchen_stairs_up": "kitchen_stairs_top_at",
 	"turtles_split_exit": "gallery_arrive_at", "gallery_door": "turtles_split_exit_at",
 	"gallery_ballroom_door": "ballroom_arrive_at", "ballroom_stairs": "gallery_ballroom_door_at",
+	"gallery_office_door": "office_door_at", "office_door": "gallery_office_door_at",
+	"kitchen_cell_door": "cell_door_at", "cell_door": "kitchen_cell_door_at",
 }
 const SPOTS := {
 	"capwalk_west": "Climb the stairs to the cap walk",
@@ -154,6 +158,21 @@ const SPOTS := {
 	"inn_bar": "Look at the bar",
 	"cellar_shelves": "Look at the shelves",
 	"mayor_seat": "Look at the Mayor's chair",
+	"gallery_office_door": "Go through the green door",
+	"office_door": "Go back to the gallery",
+	"office_desk": "Look at the desk",
+	"office_shelves": "Look at the shelves",
+	"office_cabinet": "Look at the cabinet",
+	"office_globe": "Look at the globe",
+	"kitchen_cell_door": "Open the low door",
+	"cell_door": "Go back up to the kitchen",
+	"cell_blanket": "Look at the blanket",
+	"cell_horse": "Look at the toy horse",
+	"cell_drawings": "Look at the drawings on the wall",
+	"cell_hopscotch": "Look at the chalk on the floor",
+	"cell_bowls": "Look at the bowls",
+	"cell_bucket": "Look at the bucket",
+	"cell_vent": "Look at the vent",
 }
 const LOOKS := {
 	"fountain": "A round fountain of yellow stone. Amber beads are set into its rim, and the water runs out of a carved mushroom.",
@@ -166,8 +185,25 @@ const LOOKS := {
 	"inn_bar": "Mushroom beer in clay mugs, and a barman who has seen everything and says none of it.",
 	"cellar_shelves": "Spawn trays, sacks of straw and rows of jars. It smells of earth and wet wood.",
 	"mayor_seat": "A high chair behind a wide desk. Over it hangs a portrait of the Mayor, and behind the portrait, smaller, a portrait of Julius.",
+	"office_shelves": "Account books from floor to ceiling, in wine, green and grey bindings, a year on every spine. The oldest go back to before the Fall.",
+	"office_cabinet": "A cabinet of drawers, every one locked. Somebody has scratched at the lock of the bottom one and given up.",
+	"office_globe": "A globe of the planets Julius traded with. Little silver pins stick out of a dozen of them.",
+	"cell_blanket": "A patchwork blanket on a heap of straw, folded small. Next to it a pillow no bigger than a loaf of bread.",
+	"cell_horse": "A wooden horse on wheels, lying on its side. One wheel has been mended with string.",
+	"cell_drawings": "Chalk on the wall: a sun, a house, two stick figures holding hands. Next to them, rows of tally marks. Somebody was counting days.",
+	"cell_hopscotch": "A hopscotch chalked on the floorboards, the numbers in a child's hand.",
+	"cell_bowls": "Tin bowls and a cup. One bowl still has a crust of barley in it.",
+	"cell_bucket": "A water bucket, half full. A tin cup floats in it.",
+	"cell_vent": "A barred vent high in the wall. The noise of the stoves comes through it, and the smell of onions.",
 }
+## Julius's ledger: the sprite on the office desk and the pages read from it.
+const LEDGER_ON_DESK := "res://assets/art/ambar/office_ledger.png"
+const LEDGER_PAGES := "res://assets/art/ambar/ledger_pages.png"
+var ledger_sprite: Sprite2D
 const FLAG_PREFIX := "ambar_"
+## Asks the main scene for the Bjelko flashback (FlashbackWorld), which the
+## MC dreams after Julius is erased.
+signal dream_requested
 ## The fights in the city: the waves of team 1 (each a list of [enemy id,
 ## marker]), whether the Turtles fight in it and where they start, whether the
 ## MC fights alone, and the flag set when it is won.
@@ -291,7 +327,7 @@ const GOLD_SINK := 12.0
 const GOLD_PHASE_SINK := 6.0
 ## The ending: Davor's body lies here in the market (offset from market_center),
 ## and the MC finds the Banishing arrow on him within DAVOR_BODY_REACH.
-const DAVOR_BODY_OFFSET := Vector2(40, 30)
+const DAVOR_BODY_OFFSET := Vector2(16, -4)
 const DAVOR_BODY_REACH := 30.0
 const DAVOR_ART := "res://assets/art/engineeria/davor_armored.png"
 ## Ground glitch colours: Julius's, and the MC's (version B of the ending concept).
@@ -550,6 +586,16 @@ func _area_rect() -> Rect2:
 	var id := area()
 	return area_rects[id] if area_rects.has(id) else OUTSIDE_RECT
 
+## TravelParty calls this when the player switches bodies (1-4), so the
+## camera follows whoever is being played.
+func _camera_on(body: Node2D) -> void:
+	if _camera == null or not is_instance_valid(body) or _camera.get_parent() == body:
+		return
+	_camera.reparent(body)
+	_camera.position = Vector2(0, -24)
+	_camera.make_current()
+	refresh_camera()
+
 func refresh_camera() -> void:
 	if _camera == null:
 		return
@@ -660,6 +706,9 @@ func apply_loaded_state() -> void:
 	refresh_camera()
 	if not has_flag("julius_met"):
 		julius_scene.call_deferred()
+	elif has_flag("julius_erased") and not has_flag("dream_done"):
+		# A load after Julius, before the dream ended, starts the dream again.
+		_pass_out.call_deferred()
 
 func _on_player_respawned() -> void:
 	super._on_player_respawned()
@@ -692,7 +741,7 @@ func walkable(at: Vector2) -> Vector2:
 ## paths keep one cell off furniture wherever a lane is wide enough.
 func _keep_paths_off_walls() -> void:
 	var cell := float(tiled_loader.tile_size.x)
-	for area: String in ["palace_hall", "palace_kitchen", "palace_gallery", "palace_ballroom"]:
+	for area: String in ["palace_hall", "palace_kitchen", "palace_gallery", "palace_ballroom", "palace_office", "palace_cell"]:
 		var from := marker(area + "_rect_origin")
 		var to := marker(area + "_rect_end")
 		if not from.is_finite() or not to.is_finite() or from == to:
@@ -762,8 +811,40 @@ func _on_spot(id: String) -> void:
 		return
 	if id == "lasta_door":
 		talk_to_veki()
+	elif id == "office_desk":
+		_office_desk()
 	elif LOOKS.has(id):
 		_tell("", LOOKS[id])
+
+## The desk in Julius's office. The first time, the ledger lies open on it and
+## the MC takes it (the story item julius_ledger, readable from the pack).
+## Nothing here says what the KY in it are: that only becomes clear in Breecia.
+func _office_desk() -> void:
+	if has_flag("ledger_taken"):
+		_tell("", "The green lamp still burns over the desk. Papers, an inkwell, and a clean square in the dust where the ledger lay.")
+		return
+	var lines := [
+		_line("", "On the desk lies an account book in wine-red leather, open at pages 14 and 15. Dates, counts and sums, in a neat hand."),
+		_line("Opto", "That's a lot of money. Who's Phoenix?"),
+		_line("Donat", "Somebody who pays on time. Most of it, anyway."),
+	]
+	for line: Dictionary in lines:
+		line["picture"] = LEDGER_PAGES
+	lines.append(_line("", "You close the ledger and take it. Whatever Julius was selling, somebody will want to know."))
+	_scene(lines, func() -> void:
+		set_flag("ledger_taken")
+		GameState.add_item("julius_ledger")
+		_sync_clues()
+		GameState.notify("Julius's Ledger is in your pack. Open the pack to read it again."))
+
+## The ledger lies on the office desk until the MC takes it.
+func _sync_clues() -> void:
+	if ledger_sprite == null and markers.has("office_ledger_top_left"):
+		var at := marker("office_ledger_top_left")
+		ledger_sprite = _sprite_at(LEDGER_ON_DESK, at, 2.0, at.y + 24.0)
+		ledger_sprite.name = "Ledger"
+	if ledger_sprite != null:
+		ledger_sprite.visible = not has_flag("ledger_taken")
 
 ## The bouncy cap at the foot of the watch tower throws the party up onto its roof.
 func _bounce_up() -> void:
@@ -894,6 +975,7 @@ func _place_staff(staff: StationStaff, at: Variant) -> void:
 
 func _sync_story() -> void:
 	_sync_split()
+	_sync_clues()
 	var i := 0
 	for kind: String in TURTLE_KINDS:
 		var at: Variant = null
@@ -1065,6 +1147,12 @@ func _palace_way_shut(id: String) -> String:
 		return "The Turtles took the gallery. We take the kitchen; the stairs are in the corner."
 	if id == "gallery_ballroom_door" and not has_flag("cena_won"):
 		return "Not with Cena still in here."
+	if id in ["gallery_office_door", "kitchen_cell_door"] and has_flag("ballroom_met"):
+		return "No time for that now."
+	if id == "gallery_office_door" and not has_flag("cena_won"):
+		return "Not with Cena still in here."
+	if id == "kitchen_cell_door" and not has_flag("pjeskers_won"):
+		return "The cook first. Then we look round."
 	return ""
 
 ## Inside the palace: the guards in the hall, the cook in the kitchen, and
@@ -1089,6 +1177,21 @@ func _check_palace() -> void:
 		"palace_gallery":
 			if has_flag("pjeskers_won") and not has_flag("cena_won"):
 				_gallery_scene()
+		"palace_office":
+			if not has_flag("office_seen"):
+				set_flag("office_seen")
+				_scene([
+					_line("", "A quiet study. A desk with a green lamp, shelves of old account books, and Julius's portrait over the chair. Nobody is here."),
+					_line("Donat", "His counting room. Everything Julius ever sold, he wrote down somewhere."),
+				])
+		"palace_cell":
+			if not has_flag("cell_seen"):
+				set_flag("cell_seen")
+				_scene([
+					_line("", "A low room under the kitchen, with no window. The padlock on the door hangs open. Nobody is here."),
+					_line("Opto", "Somebody small slept here. More than one somebody."),
+					_line("Donat", "(He crouches by the bowls.) Days ago, not weeks. They were moved."),
+				])
 		"palace_ballroom":
 			if has_flag("cena_won") and not has_flag("ballroom_met"):
 				_ballroom_scene()
@@ -1469,7 +1572,7 @@ func _davor_falls() -> void:
 		_line("", "Nikola's fist catches Davor under the ribs. He folds, and goes down on the cobbles. His bow skids away under a stall."),
 		_line("", "Julius walks over, careful of the melons, and looks down at him for a long moment."),
 		_line("Julius", "I know that face. Older, and in better armour than he could ever afford... Davor."),
-		_line("Julius", "You burned our depots in the Resistance years. Three ships, and a year of work. I had people looking for you for a long time. They said you were dead."),
+		_line("Julius", "You burned our depots back when I ran with the Velvet Pups. Three ships, and a year of work. I had people looking for you for a long time. They said you were dead."),
 		_line("Davor", "(Spitting blood.) They were nearly right."),
 		_line("Julius", "Nearly. Let's finish their work."),
 		_line("", "He lays his hand flat on Davor's chest. For a moment Davor flickers and doubles, like a bad picture. Then he lies still."),
@@ -1630,14 +1733,14 @@ func davor_body_at() -> Vector2:
 	return _walkable(marker("market_center") + DAVOR_BODY_OFFSET)
 
 ## Davor lies in the market from Nikola's fall until the map is loaded again
-## after Julius is erased.
+## after the MC has dreamed and woken on the Lasta.
 func _sync_davor_body() -> void:
 	if not has_flag("nikola_beaten"):
 		if is_instance_valid(_davor_body):
 			_davor_body.queue_free()
 		_davor_body = null
 		return
-	if is_instance_valid(_davor_body) or has_flag("julius_erased"):
+	if is_instance_valid(_davor_body) or has_flag("dream_done"):
 		return
 	var at := davor_body_at()
 	_davor_body = Sprite2D.new()
@@ -1853,7 +1956,15 @@ func _julius_erased() -> void:
 		player.remove_from_group("trapped")
 		player.set_physics_process(true)
 		_sync_story()
-		GameState.notify("Julius is gone. This is the end of the Ambar chapter; what comes next is not in the game yet."))
+		_pass_out())
+
+## The MC drops in the market after Julius is gone, and dreams.
+func _pass_out() -> void:
+	_scene([
+		_line("", "You take one step towards Davor, and the market tips over."),
+		_line("", "The cobbles come up to meet you. Somewhere a long way off, Donat is shouting."),
+		_line("", "Then it is dark, and warm, and you are somewhere else."),
+	], func() -> void: dream_requested.emit())
 
 ## Each physics frame of the cap-walk fight: at low health, or once the time
 ## is up, Nikola throws the MC off the caps.
@@ -2499,7 +2610,7 @@ func _check_triggers() -> void:
 			and player.global_position.distance_to(davor_body_at()) <= DAVOR_BODY_REACH:
 		_davor_body_scene()
 		return
-	if has_flag("palace_entered") and area() in ["palace_hall", "palace_kitchen", "palace_gallery", "palace_ballroom"]:
+	if has_flag("palace_entered") and area() in ["palace_hall", "palace_kitchen", "palace_gallery", "palace_ballroom", "palace_office", "palace_cell"]:
 		_check_palace()
 		return
 	var at := controlled_actor().global_position
@@ -3206,6 +3317,7 @@ func _fight_won(id: String) -> void:
 				_line("Pumpoo", "He'll be up there. With the others."),
 				_line("Pumpoo", "Sandro and Fidger stay here till it's done. Then we take them home."),
 				_line("Donat", "Then let's get it done."),
+				_line("Opto", "(He looks at the green door between the niches.) That one's open now. Cena must have come out of there."),
 			], func() -> void:
 				_end_fight()
 				GameState.notify("Cena got away. The ballroom is up the side stairs at the end of the gallery."))

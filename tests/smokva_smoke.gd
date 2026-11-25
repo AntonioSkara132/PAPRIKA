@@ -84,7 +84,7 @@ func _run() -> void:
 	# Krešo at the bar.
 	world._on_spot("bar")
 	_check(ui.scene_playing() and ui._scene_choices.size() == 6 and String(ui._scene_choices[4]["label"]) == "Ask about a Republic ship", "Krešo offers darts, table soccer, drinks, food and news of the ship")
-	_check(String(ui._scene_lines[0]["text"]).contains("Funny eyes") and _scene_texts().contains("Same eyes") and _scene_texts().contains("long time ago"), "The first time, Krešo notices the eyes and remembers someone with the same ones")
+	_check(String(ui._scene_lines[0]["text"]).contains("Funny eyes") and _scene_texts().contains("Same look") and _scene_texts().contains("long time ago"), "The first time, Krešo notices the eyes and is reminded of someone")
 	var darts_choice: Callable = ui._scene_choices[0]["action"]
 	ui.cancel_scene()
 	darts_choice.call()
@@ -107,7 +107,7 @@ func _run() -> void:
 	_check(world.player._current_interactable == world._spots["photo"], "E at the wall selects the photo")
 	world._on_spot("photo")
 	_check(ui.scene_picture.visible and ui.scene_picture.texture == load(SmokvaWorld.PHOTO), "Looking at the photo shows it big")
-	_check(_scene_texts().contains("Davor") and _scene_texts().contains("white eyes") and _scene_texts().contains("D. and the kid"), "The photo shows Davor and a young man with white eyes, and Krešo wrote on the back")
+	_check(_scene_texts().contains("Davor") and _scene_texts().contains("young man") and _scene_texts().contains("D. and the kid"), "The photo shows Davor and a young man, and Krešo wrote on the back")
 	_check(not _scene_texts().contains("my eyes"), "Donat only comments on the photo once he has joined")
 	await _capture("smokva_photo")
 	_skip_lines()

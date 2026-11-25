@@ -270,7 +270,7 @@ const KRESO_LINES := [
 ## Krešo's greeting the first time the player talks to him.
 const KRESO_EYES_LINES := [
 	["Krešo", "Funny eyes. When did you go blind? HA!"],
-	["Krešo", "You remind me of some fucker that used to drink here, years back. Same eyes."],
+	["Krešo", "You remind me of some fucker that used to drink here, years back. Same look, like you're listening to somebody I can't hear."],
 	["You", "Who was he?"],
 	["Krešo", "Oh, that was a long time ago. Don't really remember. (He wipes the same glass for a long time.)"],
 ]
@@ -992,13 +992,13 @@ const DAVOR_STORY_LINES := [
 ]
 
 ## The faded photo between the TV and the back door: Davor at about 40 and the
-## Voice at about 20, a Brine already, drinking at this counter years ago. Only
-## the white eyes give him away; nobody names him.
+## Voice at about 20, before the fall of the Capital, so before he became a Brine:
+## his eyes are still ordinary grey. Nobody names him.
 func look_at_photo() -> void:
 	set_flag("photo_seen")
 	var lines := [
 		_photo_line("", "A faded photo in a wooden frame. Two men drinking at this counter, years ago."),
-		_photo_line("", "One of them is Davor, his beard still brown. The other is a young man with white eyes."),
+		_photo_line("", "One of them is Davor, his beard still brown. The other is a young man, hardly more than a boy, grinning like he just won something."),
 		_photo_line("", "Behind the counter, a younger Krešo is wiping a glass."),
 		_line("", "On the back, in Krešo's handwriting: \"SMOKVA. D. and the kid. Their tab is still open!! – K.\""),
 	]
@@ -3416,7 +3416,7 @@ func _dvornik_won() -> void:
 	# Opto's power-up after Dvornik: more health, longer shields.
 	if is_instance_valid(party_opto):
 		party_opto.grow_to_full_health()
-		GameState.notify("Opto: +%d health, and his shields last longer." % OptoFighter.DVORNIK_HEALTH_BONUS)
+		GameState.notify("Opto: +%d health while controlled (+%d autonomous); his shields last longer." % [OptoFighter.DVORNIK_HEALTH_BONUS / 2, OptoFighter.DVORNIK_HEALTH_BONUS])
 	var at := dvornik.global_position if is_instance_valid(dvornik) else _walkable(DVORNIK_AT)
 	_end_dvornik_duel()
 	dvornik_duel_active = true

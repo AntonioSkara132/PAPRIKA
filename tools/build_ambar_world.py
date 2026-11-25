@@ -1,7 +1,6 @@
 #!/usr/bin/python3
 """Build Pajser, the city on the mushroom planet Ambar, from the approved concept
-(create_ambar_concept.py and its two sheets). Phase 1: the city only; the palace rooms
-come later.
+(create_ambar_concept.py and its two sheets), with the city outside and the rooms below it.
 
 The outside is the concept at 1x, the size the people are drawn at: the meadow where
 the Lasta lands in the west, the market, the streets, the mushroom houses, the row of six
@@ -21,11 +20,19 @@ whole 640 x 360 screen round a small room, sees nothing of the next one:
 - the cap walk, the caps and rope bridges seen from above (a whole row, it is wider
   than a slot);
 - the inn room and the inn's upper room;
-- the east farm's cellar and the Mayor's office.
+- the east farm's cellar and the Mayor's office;
+- the palace rooms: the entrance hall, the basement kitchen, the portrait gallery and the
+  ballroom;
+- the two optional rooms of ambar_ledger_concept.png (create_ambar_ledger_concept.py):
+  Julius's office, behind a green door in the gallery's back wall, and the empty cell,
+  behind a low door in the kitchen's pantry shelf. Their furniture and both doors are
+  drawn by functions of that script, so the sheet and the map match. The ledger on the
+  office desk is not in the backdrop: it is assets/art/ambar/office_ledger.png, placed by
+  the world script at the marker "office_ledger_top_left" so that it can go once taken,
+  and its open pages are assets/art/ambar/ledger_pages.png.
 The connections of the levels sheet are pairs of markers: walking up to one end and using
 it puts the party at the other end's "<name>_at" marker (LINKS below, for the world
-script). The palace rooms (connections 1 to 6) are a later phase: the palace front door
-is the marker "palace_door" and leads nowhere yet.
+script). The palace front door is the marker "palace_door".
 
 Changes from the concept for play:
 - the people, the Lasta, the labels, the numbered circles, the red route line and the
@@ -84,7 +91,7 @@ OFF = 112                          # the strip added above the concept's top edg
 OUT_W, OUT_H = c.W, c.H + OFF
 SLOT_W, SLOT_H = 640, 400
 MAP_W = OUT_W
-MAP_H = OUT_H + 6 * SLOT_H
+MAP_H = OUT_H + 7 * SLOT_H
 W, H = MAP_W // CELL, MAP_H // CELL
 RING = 6
 FIGHT_W, FIGHT_H = 160, 120
@@ -110,6 +117,8 @@ LINKS = {
     "kitchen_stairs_top": "kitchen_arrive_at", "kitchen_stairs_up": "kitchen_stairs_top_at",
     "turtles_split_exit": "gallery_arrive_at", "gallery_door": "turtles_split_exit_at",
     "gallery_ballroom_door": "ballroom_arrive_at", "ballroom_stairs": "gallery_ballroom_door_at",
+    "gallery_office_door": "office_door_at", "office_door": "gallery_office_door_at",
+    "kitchen_cell_door": "cell_door_at", "cell_door": "kitchen_cell_door_at",
 }
 # Points that are used from close by (doors, stairs, hatches, props): kept where they are,
 # and only have to be in reach (26 px) of a place to stand. All others are places to
@@ -132,7 +141,9 @@ TOWER_FOOT_OPEN = 0.85
 # The cook's dishes appear on the kitchen tables, also kept where they are.
 RAW_POINTS = ("luster_tower_seen", "pjeskers_dish_1", "pjeskers_dish_2", "pjeskers_dish_3",
               # the ballroom's street wall where it breaks, and where the two leave down the street
-              "ballroom_wall_break", "ballroom_street_out")
+              "ballroom_wall_break", "ballroom_street_out",
+              # the top left of the ledger on the office desk, a sprite the world script places
+              "office_ledger_top_left")
 
 
 def use_point(name):
@@ -327,7 +338,9 @@ AREAS = {
                                    "dead_turtle_1": (58, 84), "dead_turtle_2": (80, 96), "pumpoo_gallery": (70, 78),
                                    "cena_start": (268, 66), "cena_escape": (291, 66),
                                    # the same side door later leads up to the ballroom
-                                   "gallery_ballroom_door": (292, 70), "gallery_ballroom_door_at": (280, 70)}),
+                                   "gallery_ballroom_door": (292, 70), "gallery_ballroom_door_at": (280, 70),
+                                   # the green door into Julius's office, in the middle of the back wall
+                                   "gallery_office_door": (150, 15), "gallery_office_door_at": (150, 27)}),
     # the ballroom (art/concepts/ballroom_concept.png), drawn at game size like the outside:
     # 464 x 300 px with the street strip east of the street wall
     "palace_ballroom": dict(draw=lambda: ballroom(), slot=(0, 5), scale=1, mask=lambda: ballroom_walk(), no_narrow=True,
@@ -339,7 +352,7 @@ AREAS = {
                                     (4, 30, 15, 99),                                     # shelves on the west wall
                                     (30, 48, 100, 61), (112, 48, 182, 61), (60, 82, 150, 95),   # the long tables
                                     (4, 100, 14, 108),                                   # the stub of the pantry's wall
-                                    (4, 109, 13, 136), (14, 128, 53, 136), (46, 118, 56, 128),  # pantry shelves, a sack
+                                    (4, 109, 13, 136), (14, 128, 28, 136), (42, 128, 53, 136), (46, 118, 56, 128),  # pantry shelves cut for the cell door, a sack
                                     (181, 62, 196, 100),                                 # barrels on the east wall
                                     (100, 113, 144, 124),                                # sacks by the front wall
                                     (156, 110, 196, 124)],                               # the service stairs, boarded up
@@ -352,8 +365,56 @@ AREAS = {
                                    # soldiers and two more traps lie on the way there
                                    "pjeskers_corner": (30, 114),
                                    "kitchen_guard_1": (106, 54), "kitchen_guard_2": (140, 102), "kitchen_guard_3": (54, 94),
-                                   "kitchen_trap_5": (70, 72), "kitchen_trap_6": (46, 101)}),
+                                   "kitchen_trap_5": (70, 72), "kitchen_trap_6": (46, 101),
+                                   # the low door into the empty cell, in the gap cut in the pantry shelf
+                                   "kitchen_cell_door": (35, 136), "kitchen_cell_door_at": (35, 125)}),
+    # Julius's office, through the green door in the gallery's back wall, 160 x 126 px
+    # (create_ambar_ledger_concept.py, sheet B); the ledger on the desk is a sprite
+    "palace_office": dict(draw=lambda: office_area(), slot=(1, 5), walk=[(7, 15, 153, 119)],
+                          blocked=[(7, 15, 22, 30), (135, 15, 153, 30),                # plants in the north corners
+                                   (8, 36, 20, 112), (140, 60, 152, 96),               # ledger shelves, the cabinet
+                                   (124, 28, 134, 41), (68, 15, 88, 25), (46, 26, 114, 44),   # globe, chair, desk
+                                   (62, 56, 72, 66), (90, 56, 100, 66), (30, 94, 38, 102)],   # visitor chairs, the bin
+                          points={"office_door_at": (77, 108), "office_door": (77, 121),
+                                  "office_desk": (88, 48), "office_shelves": (26, 74), "office_cabinet": (134, 78),
+                                  "office_globe": (129, 46), "office_ledger_top_left": (79, 29)}),
+    # the empty cell behind the kitchen's low door, 84 x 68 px (sheet E); the door is in
+    # the north wall, the walls are drawn folded out round the floor
+    "palace_cell": dict(draw=lambda: (cell_area(),), slot=(0, 6), walk=[(10, 10, 73, 56)],
+                        blocked=[(13, 42, 30, 56), (35, 44, 47, 54), (51, 13, 69, 26), (63, 45, 73, 55)],
+                        points={"cell_door_at": (40, 17), "cell_door": (40, 8),
+                                "cell_blanket": (22, 38), "cell_horse": (41, 40), "cell_drawings": (40, 55),
+                                "cell_hopscotch": (57, 36), "cell_bowls": (60, 30), "cell_bucket": (60, 50),
+                                "cell_vent": (70, 40)}),
 }
+
+
+def office_area():
+    """Julius's office for the map: the concept's room without the party and without the
+    ledger on the desk."""
+    import create_ambar_ledger_concept as lc
+    return (lc.office(people=False, ledger=False),)
+
+
+def cell_area():
+    """The empty cell for the map: the concept's room without the party member drawn for scale."""
+    import create_ambar_ledger_concept as lc
+    return lc.cell(people=False)
+
+
+def ledger_sprite():
+    """The open ledger on the office desk, alone, for the world script to place and take away."""
+    import create_ambar_ledger_concept as lc
+    img = Image.new("RGBA", lc.LEDGER_SIZE, (0, 0, 0, 0))
+    lc.ledger_on_desk(ImageDraw.Draw(img), 0, 0)
+    return img
+
+
+def ledger_pages():
+    """Pages 14 and 15 of the ledger, as the concept's sheet C draws them (3x), for reading."""
+    import create_ambar_ledger_concept as lc
+    img = lc.ledger_book()
+    return img.crop(img.getbbox())
 
 
 def palace_hall():
@@ -449,13 +510,17 @@ def palace_hall():
     return (img,)
 
 
-def palace_gallery():
+def palace_gallery(office_door=True):
     """The palace's portrait gallery seen from above, after room 2 of the levels sheet: a long
     hall with a pale marble floor (so dark footprints show), a bottle-green runner down its
     length, gilded portraits of Julius and his family on the long walls, busts on plinths and
     in two niches, velvet ropes, benches, tall windows with wine curtains on the front wall,
     the door from the hall at the west end and a little side door at the east end. Where two
-    Turtles lost their fight a curtain is torn down and a bust lies knocked over."""
+    Turtles lost their fight a curtain is torn down and a bust lies knocked over.
+
+    With office_door, the green door into Julius's office is in the middle of the back wall
+    (create_ambar_ledger_concept.py, sheet A): the two portraits that hung there move out to
+    x=126 and x=162, and the sconce at x=146 becomes two lamps at x=137 and x=163."""
     W_, H_ = 300, 130
     poly = [(4, 14), (104, 14), (104, 4), (124, 4), (124, 14), (176, 14), (176, 4), (196, 4), (196, 14),
             (296, 14), (296, 120), (4, 120)]
@@ -486,7 +551,8 @@ def palace_gallery():
             d.point((mx, y + 6), fill=c.WINE)
 
     # portraits on the back wall, and smaller ones between the windows on the front wall
-    for k, x in enumerate((14, 34, 54, 74, 134, 154, 214, 234, 254, 274)):
+    back = (14, 34, 54, 74, 126, 162, 214, 234, 254, 274) if office_door else (14, 34, 54, 74, 134, 154, 214, 234, 254, 274)
+    for k, x in enumerate(back):
         portrait(x, 3, k=k)
     for k, x in enumerate((36, 96, 186, 246)):
         portrait(x, 121, w=10, h=8, k=k + 1)
@@ -540,10 +606,13 @@ def palace_gallery():
     d.rectangle((292, 56, 297, 76), fill=c.WOOD_D, outline=c.INK)
     d.point((293, 66), fill=c.SILVER_L)
     # sconces along the back wall
-    for x in (44, 94, 146, 204, 264):
+    for x in (44, 94, 137, 163, 204, 264) if office_door else (44, 94, 146, 204, 264):
         c.glow(img, x, 17, 6, a=55)
         d = ImageDraw.Draw(img)
         d.rectangle((x - 1, 15, x + 1, 17), fill=c.AMBER, outline=c.INK)
+    if office_door:
+        import create_ambar_ledger_concept as lc
+        lc.office_door(d)
     return (img,)
 
 
@@ -701,11 +770,13 @@ def ballroom():
     return (img,)
 
 
-def palace_kitchen():
+def palace_kitchen(low_door=True):
     """The palace's basement kitchen seen from above, after room 3 of the levels sheet: a row
     of stoves along the back wall, the stairs up to the hall beside them, three long tables
     with a pot rack hanging over the middle one, shelves on the west wall, barrels and sacks,
-    a pantry nook open to the kitchen in the south-west corner and the service stairs up to the ballroom, boarded up."""
+    a pantry nook open to the kitchen in the south-west corner and the service stairs up to the ballroom, boarded up.
+    With low_door, the pantry shelf is cut at x 29-41 and a low door into the empty cell is in
+    the wall behind the gap (create_ambar_ledger_concept.py, sheet D)."""
     poly = [(4, 4), (196, 4), (196, 124), (54, 124), (54, 136), (4, 136)]
     img = c.shaped_floor(200, 140, poly, (206, 202, 192), "tiles", seed=23)
     d = ImageDraw.Draw(img)
@@ -796,6 +867,9 @@ def palace_kitchen():
         c.glow(img, x, y, 6, a=60)
         d = ImageDraw.Draw(img)
         d.rectangle((x - 1, y - 1, x + 1, y + 1), fill=c.AMBER, outline=c.INK)
+    if low_door:
+        import create_ambar_ledger_concept as lc
+        img = lc.add_low_door(img)
     return (img,)
 
 
@@ -1361,6 +1435,54 @@ def slot_origin(info):
     return (int(cx - img.width * SCALE / 2) // CELL * CELL, int(cy - img.height * SCALE / 2) // CELL * CELL)
 
 
+# Ambar's outdoor ground in the teal and mint of the user's reference picture
+# (art/concepts/ambar_teal_concept.png): the concept palette's yellow-green grass becomes
+# dark teal and its sand street becomes pale mint. The street colours are also the palace's
+# cream marble, so the street half applies to ground.png only; the scenery and the outdoor
+# areas get the grass half, and the palace interiors keep their colours.
+GRASS_TEAL = {
+    # light to dark
+    (184, 217, 90): (72, 150, 132),
+    (129, 149, 75): (58, 122, 114),
+    (141, 187, 60): (44, 114, 110),
+    (101, 129, 56): (36, 98, 96),
+    (94, 143, 50): (32, 90, 92),
+    (71, 101, 49): (26, 74, 78),
+    (63, 107, 52): (22, 66, 72),
+    (46, 92, 44): (20, 62, 68),
+    (34, 96, 64): (18, 70, 74),
+    (20, 62, 42): (12, 46, 54),
+}
+GROUND_TEAL = GRASS_TEAL | {
+    # street and paving, light to dark
+    (248, 242, 224): (236, 250, 238),
+    (240, 224, 172): (220, 244, 222),
+    (236, 226, 200): (218, 240, 226),
+    (228, 218, 192): (206, 234, 216),
+    (226, 204, 146): (196, 232, 206),
+    (214, 200, 168): (184, 222, 200),
+    (194, 168, 110): (160, 210, 182),
+    (178, 162, 128): (140, 192, 166),
+    (150, 124, 82): (96, 150, 128),
+}
+TEAL_GRASS_ONLY = {"area_capwalk.png", "area_tower_top.png"}
+
+
+def teal(img, mapping):
+    """A copy of img with every pixel whose colour is a key of mapping set to its value."""
+    if not mapping:
+        return img
+    img = img.convert("RGBA")
+    px = img.load()
+    for y in range(img.height):
+        for x in range(img.width):
+            r, g, b, a = px[x, y]
+            new = mapping.get((r, g, b))
+            if new:
+                px[x, y] = new + (a,)
+    return img
+
+
 def main():
     ASSETS.mkdir(parents=True, exist_ok=True)
     for old in ASSETS.glob("sprite_*.png"):
@@ -1369,6 +1491,8 @@ def main():
     c.puffball().save(ASSETS / "puffball.png")
     c.puffball(burst=True).save(ASSETS / "puffball_burst.png")
     c.bouncy().save(ASSETS / "bouncy_cap.png")
+    ledger_sprite().save(ASSETS / "office_ledger.png")
+    ledger_pages().save(ASSETS / "ledger_pages.png")
     AREAS["capwalk"] = capwalk_area()
     ground, sprites, walk_out = outside()
     for name, info in AREAS.items():
@@ -1521,6 +1645,8 @@ def main():
     def gid(name, img):
         if name not in images:
             images[name] = len(images) + 100
+            img = teal(img, GROUND_TEAL if name == "ground.png" else GRASS_TEAL if name in TEAL_GRASS_ONLY
+                       or name.startswith("sprite_") else {})
             img.save(ASSETS / name)
             tiles.append(dict(id=len(images) - 1, image=f"../assets/art/ambar/{name}", imagewidth=img.width, imageheight=img.height))
         return images[name]

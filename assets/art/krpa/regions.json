@@ -1,0 +1,137 @@
+{
+ "lasta_berth": {
+  "name": "Lasta berth",
+  "rect": [
+   0,
+   360,
+   250,
+   200
+  ]
+ },
+ "sokoli_berth": {
+  "name": "Sokoli berth",
+  "rect": [
+   480,
+   0,
+   320,
+   140
+  ]
+ },
+ "west_stacks": {
+  "name": "West stacks",
+  "rect": [
+   250,
+   140,
+   240,
+   300
+  ]
+ },
+ "north_alley": {
+  "name": "North alley",
+  "rect": [
+   490,
+   140,
+   200,
+   300
+  ]
+ },
+ "crane_cab": {
+  "name": "Crane cab and fuel",
+  "rect": [
+   690,
+   140,
+   420,
+   300
+  ]
+ },
+ "quay_west": {
+  "name": "West quay",
+  "rect": [
+   250,
+   440,
+   250,
+   100
+  ]
+ },
+ "market": {
+  "name": "Market square",
+  "rect": [
+   500,
+   440,
+   180,
+   140
+  ]
+ },
+ "quay_east": {
+  "name": "East quay",
+  "rect": [
+   680,
+   440,
+   430,
+   80
+  ]
+ },
+ "east_berth": {
+  "name": "East berth",
+  "rect": [
+   1110,
+   340,
+   234,
+   200
+  ]
+ },
+ "south_alley": {
+  "name": "Air plant and south alley",
+  "rect": [
+   250,
+   540,
+   250,
+   260
+  ]
+ },
+ "bunk_hulls": {
+  "name": "Bunk hulls",
+  "rect": [
+   500,
+   580,
+   180,
+   220
+  ]
+ },
+ "scrapyard": {
+  "name": "Scrapyard",
+  "rect": [
+   680,
+   520,
+   430,
+   280
+  ]
+ },
+ "scrap_berth": {
+  "name": "Scrap berth",
+  "rect": [
+   300,
+   800,
+   320,
+   96
+  ]
+ },
+ "hulk": {
+  "name": "The Hulk",
+  "rect": [
+   0,
+   912,
+   312,
+   192
+  ]
+ },
+ "cab": {
+  "name": "Crane cab",
+  "rect": [
+   352,
+   928,
+   248,
+   152
+  ]
+ }
+}

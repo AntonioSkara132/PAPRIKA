@@ -262,6 +262,9 @@ func return_to(point: Vector2) -> void:
 func take_damage(amount: int, _source_position: Vector2 = Vector2.ZERO) -> void:
 	if down or returning or amount <= 0 or leaping() or OptoFighter.shielded(self):
 		return
+	amount = OptoFighter.link_absorbs(self, amount)
+	if amount <= 0:
+		return
 	health = maxi(0, health - GameData.armored_damage(amount, armor))
 	_refresh_health_bar()
 	if health == 0:

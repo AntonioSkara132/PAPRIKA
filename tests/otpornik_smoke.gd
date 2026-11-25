@@ -139,6 +139,9 @@ func _run() -> void:
 	legacy["planet_positions"].erase("bavarin")
 	legacy["planet_positions"].erase("skamp")
 	legacy["planet_positions"].erase("ambar")
+	legacy["planet_positions"].erase("phoenix")
+	legacy["planet_positions"].erase("rock77")
+	legacy["planet_positions"].erase("transfer_station")
 	_check(GameState._valid_save(legacy), "schema 15 saves stay valid")
 
 	await _scrap_battle_checks()

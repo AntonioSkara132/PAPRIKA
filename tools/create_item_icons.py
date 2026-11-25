@@ -120,6 +120,14 @@ def draw_icon(item_id):
             d.rectangle((5, 10, 10, 12), fill="#6d8890")
         else:
             d.point((6, 12), fill="#ae5548")
+    elif item_id == "julius_ledger":
+        d.rectangle((2, 3, 13, 13), fill="#7c2a3a", outline=INK)
+        d.rectangle((4, 4, 13, 12), fill="#f6f0de", outline=INK)
+        d.line((5, 6, 11, 6), fill="#96a0be")
+        d.line((5, 8, 11, 8), fill="#96a0be")
+        d.line((5, 10, 9, 10), fill="#96a0be")
+        d.point([(2, 3), (2, 13)], fill="#c8ccd6")
+        d.line((3, 4, 3, 12), fill="#a8485a")
     elif item_id in ("winch_gear", "skoljka_company_part"):
         for x, y in [(6, 1), (10, 1), (2, 6), (12, 6), (6, 12), (10, 12)]:
             d.rectangle((x, y, x + 2, y + 3), fill="#a8a49b", outline=INK)
@@ -232,7 +240,7 @@ ITEM_IDS = (
     "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs",
     "toast", "burek", "cevapi",
     "life_potion", "sea_glass_cloth",
-    "fishing_rod", "banishing_arrow", "martin_letter", "board_credentials",
+    "fishing_rod", "banishing_arrow", "martin_letter", "julius_ledger", "board_credentials",
     "embassy_letters", "winch_gear", "skoljka_company_part",
     "skoljka_forged_work_order", "skoljka_repair_orders", "stick",
     "militia_club", "training_club", "training_bow", "wood_sword",

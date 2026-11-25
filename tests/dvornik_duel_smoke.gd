@@ -203,7 +203,7 @@ func _check_win() -> void:
 		await _frames(1)
 	await _frames(3)
 	_check(smokva.has_flag("dvornik_beaten"), "beating Dvornik is saved")
-	_check(not is_instance_valid(smokva.party_opto) or smokva.party_opto.max_health == OptoFighter.MAX_HEALTH_OPTO + 20, "Opto gets +20 health")
+	_check(not is_instance_valid(smokva.party_opto) or smokva.party_opto.max_health == OptoFighter.MAX_HEALTH_OPTO + OptoFighter.DVORNIK_HEALTH_BONUS, "Opto gets the earned +20 controlled health")
 	_check(is_equal_approx(OptoFighter.shield_seconds(false), OptoFighter.SHIELD_SECONDS * 1.25) and is_equal_approx(OptoFighter.shield_seconds(true), OptoFighter.MOVING_SHIELD_SECONDS * 1.25), "and his shields last 1.25 times as long")
 	_check(int(GameState.inventory.get("elite_armor", 0)) == 1 and GameData.item("elite_armor").get("kind", "") == "armor", "the MC takes his Elite Armor")
 	_check(_scene_texts().contains("navy underclothes") and _scene_texts().contains("white gloves"), "he takes the armor off down to his underclothes")
@@ -242,7 +242,7 @@ func _check_win() -> void:
 	await _frames(3)
 	_check(not smokva.dvornik_duel_active, "the yard is quiet afterwards")
 	var loaded_davor: RaidSoldier = smokva.party_davor
-	_check(not is_instance_valid(smokva.party_opto) or smokva.party_opto.max_health == OptoFighter.MAX_HEALTH_OPTO + 20, "after a load Opto keeps the +20 health (%d)" % (smokva.party_opto.max_health if is_instance_valid(smokva.party_opto) else -1))
+	_check(not is_instance_valid(smokva.party_opto) or smokva.party_opto.max_health == OptoFighter.MAX_HEALTH_OPTO + OptoFighter.DVORNIK_HEALTH_BONUS, "after a load Opto keeps the earned health (%d)" % (smokva.party_opto.max_health if is_instance_valid(smokva.party_opto) else -1))
 	_check(is_instance_valid(loaded_davor) and loaded_davor.armor == 6 and loaded_davor.max_health == 460 and loaded_davor.strike_damage == 45 and loaded_davor._sprite.texture.resource_path == GameState.DAVOR_ARMORED_ART, "after a load Davor still wears the Elite Armor")
 
 func actors_projectiles() -> Array:

@@ -37,6 +37,7 @@ const ICON_PATHS := {
 	"fishing_rod": "res://assets/art/river_planet/fishing_rod_icon.png",
 	"banishing_arrow": "res://assets/art/items/banishing_arrow.png",
 	"martin_letter": "res://assets/art/items/martin_letter.png",
+	"julius_ledger": "res://assets/art/items/julius_ledger.png",
 	"board_credentials": "res://assets/art/items/board_credentials.png",
 	"embassy_letters": "res://assets/art/items/embassy_letters.png",
 	"winch_gear": "res://assets/art/items/winch_gear.png",

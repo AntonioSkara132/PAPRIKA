@@ -65,6 +65,16 @@ func add_companion(companion: RaidSoldier) -> void:
 	companion.downed.connect(func(_id: String) -> void: _on_downed(companion))
 	companions.append(companion)
 
+## Removes a departing companion and keeps body-selection indices consistent.
+func remove_companion(companion: RaidSoldier) -> void:
+	if not companions.has(companion):
+		return
+	select(0)
+	companions.erase(companion)
+	_not_playable.erase(companion)
+	for i in companions.size():
+		companions[i].slot = i
+
 func controlled_actor() -> CharacterBody2D:
 	var companion := _companion(controlled)
 	return companion if companion != null else world.player

@@ -1,0 +1,16 @@
+{
+  "type": "tileset",
+  "name": "transfer_art",
+  "tilewidth": 2400,
+  "tileheight": 2112,
+  "tilecount": 1,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/transfer_station/ground.png",
+      "imagewidth": 2400,
+      "imageheight": 2112
+    }
+  ]
+}

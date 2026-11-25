@@ -1,0 +1,281 @@
+{
+  "workshop": {
+    "name": "Service workshop",
+    "rect": [
+      225,
+      915,
+      360,
+      270
+    ]
+  },
+  "office": {
+    "name": "Dock office",
+    "rect": [
+      600,
+      915,
+      270,
+      207
+    ]
+  },
+  "canteen": {
+    "name": "Canteen",
+    "rect": [
+      645,
+      636,
+      300,
+      234
+    ]
+  },
+  "bunks": {
+    "name": "Bunks",
+    "rect": [
+      345,
+      609,
+      264,
+      228
+    ]
+  },
+  "court": {
+    "name": "Cargo court",
+    "rect": [
+      990,
+      786,
+      366,
+      354
+    ]
+  },
+  "pumps": {
+    "name": "Pump room",
+    "rect": [
+      966,
+      1191,
+      321,
+      207
+    ]
+  },
+  "owner": {
+    "name": "Owner office",
+    "rect": [
+      1038,
+      531,
+      279,
+      186
+    ]
+  },
+  "loft": {
+    "name": "Control loft",
+    "rect": [
+      1371,
+      486,
+      270,
+      219
+    ]
+  },
+  "sokoli": {
+    "name": "Sokoli lock",
+    "rect": [
+      1047,
+      183,
+      312,
+      234
+    ]
+  },
+  "holding": {
+    "name": "Holding rooms",
+    "rect": [
+      1413,
+      201,
+      318,
+      228
+    ]
+  },
+  "inspection": {
+    "name": "Inspection",
+    "rect": [
+      1437,
+      816,
+      348,
+      276
+    ]
+  },
+  "crane": {
+    "name": "Crane bay",
+    "rect": [
+      1845,
+      690,
+      354,
+      459
+    ]
+  },
+  "republic": {
+    "name": "Republic lock",
+    "rect": [
+      1848,
+      372,
+      300,
+      228
+    ]
+  },
+  "passage_1": {
+    "name": "Passage 1",
+    "rect": [
+      150,
+      1026,
+      99,
+      48
+    ]
+  },
+  "passage_2": {
+    "name": "Passage 2",
+    "rect": [
+      561,
+      990,
+      63,
+      48
+    ]
+  },
+  "passage_3": {
+    "name": "Passage 3",
+    "rect": [
+      705,
+      846,
+      48,
+      93
+    ]
+  },
+  "passage_4": {
+    "name": "Passage 4",
+    "rect": [
+      585,
+      708,
+      84,
+      48
+    ]
+  },
+  "passage_5": {
+    "name": "Passage 5",
+    "rect": [
+      846,
+      1011,
+      168,
+      48
+    ]
+  },
+  "passage_6": {
+    "name": "Passage 6",
+    "rect": [
+      921,
+      738,
+      93,
+      126
+    ]
+  },
+  "passage_7": {
+    "name": "Passage 7",
+    "rect": [
+      1128,
+      1116,
+      48,
+      99
+    ]
+  },
+  "passage_8": {
+    "name": "Passage 8",
+    "rect": [
+      1128,
+      693,
+      48,
+      117
+    ]
+  },
+  "passage_9": {
+    "name": "Passage 9",
+    "rect": [
+      1293,
+      600,
+      102,
+      48
+    ]
+  },
+  "passage_10": {
+    "name": "Passage 10",
+    "rect": [
+      1182,
+      393,
+      48,
+      162
+    ]
+  },
+  "passage_11": {
+    "name": "Passage 11",
+    "rect": [
+      1335,
+      285,
+      102,
+      48
+    ]
+  },
+  "passage_12": {
+    "name": "Passage 12",
+    "rect": [
+      1554,
+      405,
+      48,
+      105
+    ]
+  },
+  "passage_13": {
+    "name": "Passage 13",
+    "rect": [
+      1554,
+      681,
+      48,
+      159
+    ]
+  },
+  "passage_14": {
+    "name": "Passage 14",
+    "rect": [
+      1761,
+      930,
+      108,
+      48
+    ]
+  },
+  "passage_15": {
+    "name": "Passage 15",
+    "rect": [
+      1971,
+      576,
+      48,
+      138
+    ]
+  },
+  "passage_16": {
+    "name": "Passage 16",
+    "rect": [
+      2124,
+      456,
+      141,
+      48
+    ]
+  },
+  "passage_17": {
+    "name": "Passage 17",
+    "rect": [
+      402,
+      1122,
+      636,
+      207
+    ]
+  },
+  "passage_18": {
+    "name": "Passage 18",
+    "rect": [
+      1236,
+      651,
+      183,
+      678
+    ]
+  }
+}

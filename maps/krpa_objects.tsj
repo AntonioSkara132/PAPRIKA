@@ -1,0 +1,551 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "krpa_objects",
+  "tilewidth": 1344,
+  "tileheight": 1120,
+  "tilecount": 90,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/krpa/area_hulk.png",
+      "imagewidth": 156,
+      "imageheight": 96
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/krpa/area_cab.png",
+      "imagewidth": 124,
+      "imageheight": 76
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/krpa/sprite_000.png",
+      "imagewidth": 44,
+      "imageheight": 36
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/krpa/sprite_001.png",
+      "imagewidth": 65,
+      "imageheight": 78
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/krpa/sprite_002.png",
+      "imagewidth": 65,
+      "imageheight": 66
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/krpa/sprite_003.png",
+      "imagewidth": 54,
+      "imageheight": 63
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/krpa/sprite_004.png",
+      "imagewidth": 62,
+      "imageheight": 89
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/krpa/sprite_005.png",
+      "imagewidth": 66,
+      "imageheight": 78
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/krpa/sprite_006.png",
+      "imagewidth": 68,
+      "imageheight": 89
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/krpa/sprite_007.png",
+      "imagewidth": 51,
+      "imageheight": 66
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/krpa/sprite_008.png",
+      "imagewidth": 72,
+      "imageheight": 63
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/krpa/sprite_009.png",
+      "imagewidth": 57,
+      "imageheight": 78
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/krpa/sprite_010.png",
+      "imagewidth": 26,
+      "imageheight": 17
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/krpa/sprite_011.png",
+      "imagewidth": 70,
+      "imageheight": 66
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/krpa/sprite_012.png",
+      "imagewidth": 28,
+      "imageheight": 23
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/krpa/sprite_013.png",
+      "imagewidth": 67,
+      "imageheight": 89
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/krpa/sprite_014.png",
+      "imagewidth": 62,
+      "imageheight": 78
+    },
+    {
+      "id": 17,
+      "image": "../assets/art/krpa/sprite_015.png",
+      "imagewidth": 11,
+      "imageheight": 34
+    },
+    {
+      "id": 18,
+      "image": "../assets/art/krpa/sprite_016.png",
+      "imagewidth": 64,
+      "imageheight": 66
+    },
+    {
+      "id": 19,
+      "image": "../assets/art/krpa/sprite_017.png",
+      "imagewidth": 53,
+      "imageheight": 63
+    },
+    {
+      "id": 20,
+      "image": "../assets/art/krpa/sprite_018.png",
+      "imagewidth": 67,
+      "imageheight": 66
+    },
+    {
+      "id": 21,
+      "image": "../assets/art/krpa/sprite_019.png",
+      "imagewidth": 64,
+      "imageheight": 63
+    },
+    {
+      "id": 22,
+      "image": "../assets/art/krpa/sprite_020.png",
+      "imagewidth": 86,
+      "imageheight": 123
+    },
+    {
+      "id": 23,
+      "image": "../assets/art/krpa/sprite_021.png",
+      "imagewidth": 63,
+      "imageheight": 78
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/krpa/sprite_022.png",
+      "imagewidth": 11,
+      "imageheight": 34
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/krpa/sprite_023.png",
+      "imagewidth": 48,
+      "imageheight": 37
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/krpa/sprite_024.png",
+      "imagewidth": 70,
+      "imageheight": 92
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/krpa/sprite_025.png",
+      "imagewidth": 45,
+      "imageheight": 37
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/krpa/sprite_026.png",
+      "imagewidth": 65,
+      "imageheight": 89
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/krpa/sprite_027.png",
+      "imagewidth": 66,
+      "imageheight": 92
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/krpa/sprite_028.png",
+      "imagewidth": 47,
+      "imageheight": 40
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/krpa/sprite_029.png",
+      "imagewidth": 54,
+      "imageheight": 37
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/krpa/sprite_030.png",
+      "imagewidth": 69,
+      "imageheight": 78
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/krpa/sprite_031.png",
+      "imagewidth": 58,
+      "imageheight": 66
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/krpa/sprite_032.png",
+      "imagewidth": 26,
+      "imageheight": 17
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/krpa/sprite_033.png",
+      "imagewidth": 57,
+      "imageheight": 104
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/krpa/sprite_034.png",
+      "imagewidth": 29,
+      "imageheight": 42
+    },
+    {
+      "id": 37,
+      "image": "../assets/art/krpa/sprite_035.png",
+      "imagewidth": 58,
+      "imageheight": 92
+    },
+    {
+      "id": 38,
+      "image": "../assets/art/krpa/sprite_036.png",
+      "imagewidth": 62,
+      "imageheight": 78
+    },
+    {
+      "id": 39,
+      "image": "../assets/art/krpa/sprite_037.png",
+      "imagewidth": 53,
+      "imageheight": 37
+    },
+    {
+      "id": 40,
+      "image": "../assets/art/krpa/sprite_038.png",
+      "imagewidth": 28,
+      "imageheight": 23
+    },
+    {
+      "id": 41,
+      "image": "../assets/art/krpa/sprite_039.png",
+      "imagewidth": 28,
+      "imageheight": 23
+    },
+    {
+      "id": 42,
+      "image": "../assets/art/krpa/sprite_040.png",
+      "imagewidth": 42,
+      "imageheight": 51
+    },
+    {
+      "id": 43,
+      "image": "../assets/art/krpa/sprite_041.png",
+      "imagewidth": 55,
+      "imageheight": 66
+    },
+    {
+      "id": 44,
+      "image": "../assets/art/krpa/sprite_042.png",
+      "imagewidth": 52,
+      "imageheight": 66
+    },
+    {
+      "id": 45,
+      "image": "../assets/art/krpa/sprite_043.png",
+      "imagewidth": 61,
+      "imageheight": 40
+    },
+    {
+      "id": 46,
+      "image": "../assets/art/krpa/sprite_044.png",
+      "imagewidth": 11,
+      "imageheight": 34
+    },
+    {
+      "id": 47,
+      "image": "../assets/art/krpa/sprite_045.png",
+      "imagewidth": 104,
+      "imageheight": 69
+    },
+    {
+      "id": 48,
+      "image": "../assets/art/krpa/sprite_046.png",
+      "imagewidth": 82,
+      "imageheight": 48
+    },
+    {
+      "id": 49,
+      "image": "../assets/art/krpa/sprite_047.png",
+      "imagewidth": 754,
+      "imageheight": 31
+    },
+    {
+      "id": 50,
+      "image": "../assets/art/krpa/sprite_048.png",
+      "imagewidth": 58,
+      "imageheight": 36
+    },
+    {
+      "id": 51,
+      "image": "../assets/art/krpa/sprite_049.png",
+      "imagewidth": 67,
+      "imageheight": 63
+    },
+    {
+      "id": 52,
+      "image": "../assets/art/krpa/sprite_050.png",
+      "imagewidth": 58,
+      "imageheight": 36
+    },
+    {
+      "id": 53,
+      "image": "../assets/art/krpa/sprite_051.png",
+      "imagewidth": 36,
+      "imageheight": 28
+    },
+    {
+      "id": 54,
+      "image": "../assets/art/krpa/sprite_052.png",
+      "imagewidth": 36,
+      "imageheight": 28
+    },
+    {
+      "id": 55,
+      "image": "../assets/art/krpa/sprite_053.png",
+      "imagewidth": 161,
+      "imageheight": 68
+    },
+    {
+      "id": 56,
+      "image": "../assets/art/krpa/sprite_054.png",
+      "imagewidth": 63,
+      "imageheight": 33
+    },
+    {
+      "id": 57,
+      "image": "../assets/art/krpa/sprite_055.png",
+      "imagewidth": 56,
+      "imageheight": 30
+    },
+    {
+      "id": 58,
+      "image": "../assets/art/krpa/sprite_056.png",
+      "imagewidth": 63,
+      "imageheight": 40
+    },
+    {
+      "id": 59,
+      "image": "../assets/art/krpa/sprite_057.png",
+      "imagewidth": 59,
+      "imageheight": 52
+    },
+    {
+      "id": 60,
+      "image": "../assets/art/krpa/sprite_058.png",
+      "imagewidth": 36,
+      "imageheight": 28
+    },
+    {
+      "id": 61,
+      "image": "../assets/art/krpa/sprite_059.png",
+      "imagewidth": 36,
+      "imageheight": 28
+    },
+    {
+      "id": 62,
+      "image": "../assets/art/krpa/sprite_060.png",
+      "imagewidth": 140,
+      "imageheight": 73
+    },
+    {
+      "id": 63,
+      "image": "../assets/art/krpa/sprite_061.png",
+      "imagewidth": 59,
+      "imageheight": 30
+    },
+    {
+      "id": 64,
+      "image": "../assets/art/krpa/sprite_062.png",
+      "imagewidth": 60,
+      "imageheight": 78
+    },
+    {
+      "id": 65,
+      "image": "../assets/art/krpa/sprite_063.png",
+      "imagewidth": 65,
+      "imageheight": 66
+    },
+    {
+      "id": 66,
+      "image": "../assets/art/krpa/sprite_064.png",
+      "imagewidth": 150,
+      "imageheight": 75
+    },
+    {
+      "id": 67,
+      "image": "../assets/art/krpa/sprite_065.png",
+      "imagewidth": 65,
+      "imageheight": 66
+    },
+    {
+      "id": 68,
+      "image": "../assets/art/krpa/sprite_066.png",
+      "imagewidth": 63,
+      "imageheight": 104
+    },
+    {
+      "id": 69,
+      "image": "../assets/art/krpa/sprite_067.png",
+      "imagewidth": 26,
+      "imageheight": 17
+    },
+    {
+      "id": 70,
+      "image": "../assets/art/krpa/sprite_068.png",
+      "imagewidth": 57,
+      "imageheight": 52
+    },
+    {
+      "id": 71,
+      "image": "../assets/art/krpa/sprite_069.png",
+      "imagewidth": 26,
+      "imageheight": 17
+    },
+    {
+      "id": 72,
+      "image": "../assets/art/krpa/sprite_070.png",
+      "imagewidth": 55,
+      "imageheight": 29
+    },
+    {
+      "id": 73,
+      "image": "../assets/art/krpa/sprite_071.png",
+      "imagewidth": 101,
+      "imageheight": 63
+    },
+    {
+      "id": 74,
+      "image": "../assets/art/krpa/sprite_072.png",
+      "imagewidth": 67,
+      "imageheight": 66
+    },
+    {
+      "id": 75,
+      "image": "../assets/art/krpa/sprite_073.png",
+      "imagewidth": 11,
+      "imageheight": 34
+    },
+    {
+      "id": 76,
+      "image": "../assets/art/krpa/sprite_074.png",
+      "imagewidth": 45,
+      "imageheight": 37
+    },
+    {
+      "id": 77,
+      "image": "../assets/art/krpa/sprite_075.png",
+      "imagewidth": 170,
+      "imageheight": 76
+    },
+    {
+      "id": 78,
+      "image": "../assets/art/krpa/sprite_076.png",
+      "imagewidth": 54,
+      "imageheight": 40
+    },
+    {
+      "id": 79,
+      "image": "../assets/art/krpa/sprite_077.png",
+      "imagewidth": 28,
+      "imageheight": 23
+    },
+    {
+      "id": 80,
+      "image": "../assets/art/krpa/sprite_078.png",
+      "imagewidth": 73,
+      "imageheight": 87
+    },
+    {
+      "id": 81,
+      "image": "../assets/art/krpa/sprite_079.png",
+      "imagewidth": 33,
+      "imageheight": 49
+    },
+    {
+      "id": 82,
+      "image": "../assets/art/krpa/sprite_080.png",
+      "imagewidth": 108,
+      "imageheight": 65
+    },
+    {
+      "id": 83,
+      "image": "../assets/art/krpa/sprite_081.png",
+      "imagewidth": 37,
+      "imageheight": 56
+    },
+    {
+      "id": 84,
+      "image": "../assets/art/krpa/sprite_082.png",
+      "imagewidth": 59,
+      "imageheight": 78
+    },
+    {
+      "id": 85,
+      "image": "../assets/art/krpa/sprite_083.png",
+      "imagewidth": 86,
+      "imageheight": 59
+    },
+    {
+      "id": 86,
+      "image": "../assets/art/krpa/sprite_084.png",
+      "imagewidth": 64,
+      "imageheight": 78
+    },
+    {
+      "id": 87,
+      "image": "../assets/art/krpa/sprite_085.png",
+      "imagewidth": 109,
+      "imageheight": 64
+    },
+    {
+      "id": 88,
+      "image": "../assets/art/krpa/sprite_086.png",
+      "imagewidth": 44,
+      "imageheight": 36
+    },
+    {
+      "id": 89,
+      "image": "../assets/art/krpa/ground.png",
+      "imagewidth": 1344,
+      "imageheight": 896
+    }
+  ]
+}

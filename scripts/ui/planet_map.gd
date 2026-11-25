@@ -11,6 +11,7 @@ const GOLD := Color("f5c34c")
 const ENGINEERIA := Color("dfaa65")
 const CAULIFLOWER := Color("9dcc86")
 const SEA := Color("7fb8c9")
+const BREECIA := Color("e0645a")
 
 signal close_requested
 
@@ -37,6 +38,7 @@ func _ready() -> void:
 	_label("ENGINEERIA · NW", Vector2(19, 47), Vector2(194, 14), 10, ENGINEERIA)
 	_label("CAULIFLOWER · NE", Vector2(244, 47), Vector2(194, 14), 10, CAULIFLOWER)
 	_label("SEA OF PROPUH", CHART_ORIGIN + Atlas.SEA_RECT.position + Vector2(8, 4), Vector2(110, 14), 10, SEA)
+	_label("BREECIA", CHART_ORIGIN + Atlas.BREECIA_RECT.position + Vector2(8, 4), Vector2(110, 14), 10, BREECIA)
 	_label("UNKNOWN WORLDS · %d" % Atlas.unknown_count(), CHART_ORIGIN + Vector2(9, Atlas.UNKNOWN_TOP - 22), Vector2(250, 14), 9, MUTED)
 	_label("Click a planet · Arrow keys / Tab browse · Enter selects", Vector2(14, 317), Vector2(330, 14), 9, MUTED)
 	_label("Library census · schematic, not to scale", Vector2(350, 317), Vector2(260, 14), 9, MUTED)
@@ -78,6 +80,7 @@ func _draw() -> void:
 		var point := CHART_ORIGIN + Vector2(rng.randi_range(2, 423), rng.randi_range(1, 244))
 		draw_rect(Rect2(point, Vector2.ONE), Color("494455") if index % 4 else Color("807181"))
 	draw_rect(Rect2(CHART_ORIGIN + Atlas.SEA_RECT.position, Atlas.SEA_RECT.size), Color(0.16, 0.3, 0.36, 0.3))
+	draw_rect(Rect2(CHART_ORIGIN + Atlas.BREECIA_RECT.position, Atlas.BREECIA_RECT.size), Color(0.36, 0.14, 0.12, 0.3))
 	draw_line(CHART_ORIGIN + Vector2(215, 5), CHART_ORIGIN + Vector2(215, 113), Color("39323e"))
 	if entries_by_id.has(current_planet_id):
 		var point: Vector2 = CHART_ORIGIN + entries_by_id[current_planet_id]["position"] + Vector2(22, -17)
@@ -145,7 +148,7 @@ func select_planet(id: String) -> void:
 	var entry: Dictionary = entries_by_id[id]
 	detail_name.text = entry["name"]
 	detail_faction.text = entry["faction"]
-	detail_faction.modulate = ENGINEERIA if entry["faction"] == "Engineeria" else CAULIFLOWER if entry["faction"] == "Cauliflower Confederation" else SEA if entry.get("region", "") == "sea" else Color.WHITE
+	detail_faction.modulate = ENGINEERIA if entry["faction"] == "Engineeria" else CAULIFLOWER if entry["faction"] == "Cauliflower Confederation" else BREECIA if entry["faction"] == "Breece" else SEA if entry.get("region", "") == "sea" else Color.WHITE
 	detail_terrain.text = entry["terrain"]
 	detail_description.text = entry["description"]
 	detail_image.texture = load(entry["image"]) as Texture2D

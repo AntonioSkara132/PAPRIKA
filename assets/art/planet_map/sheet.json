@@ -160,10 +160,20 @@
     ]
   },
   {
+    "id": "phoenix",
+    "image": "phoenix.png",
+    "region": [
+      0,
+      128,
+      32,
+      32
+    ]
+  },
+  {
     "id": "unknown",
     "image": "unknown.png",
     "region": [
-      0,
+      32,
       128,
       32,
       32

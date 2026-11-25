@@ -10,6 +10,16 @@ extends RefCounted
 ## aimed, in radians: 50 degrees.
 const SIDE_WEDGE := 0.87
 
+const REFIT_FLAG := "phoenix_lasta_refitted"
+const REFIT_HULL_BONUS := 35
+const REFIT_DAMAGE_BONUS := 4
+const TURBO_SECONDS := 2.0
+const TURBO_COOLDOWN := 8.0
+const TURBO_MULTIPLIER := 1.7
+var turbo_installed := false
+var turbo_left := 0.0
+var turbo_wait := 0.0
+
 var id := ""
 var display_name := ""
 var texture: Texture2D
@@ -50,6 +60,18 @@ func _init(ship_id: String, at: Vector2, facing: float) -> void:
 	launchers = int(definition.get("launchers", 0))
 	tnt_damage = int(definition.get("tnt_damage", 0))
 	reload_seconds = float(definition.get("reload", reload_seconds))
+	if id == "lasta" and GameState.defeated_persistent_enemies.has(REFIT_FLAG):
+		max_hull += REFIT_HULL_BONUS
+		hull = max_hull
+		tnt_damage += REFIT_DAMAGE_BONUS
+		turbo_installed = true
+
+func activate_turbo() -> bool:
+	if not turbo_installed or turbo_wait > 0.0 or turbo_left > 0.0 or sunk():
+		return false
+	turbo_left = TURBO_SECONDS
+	turbo_wait = TURBO_SECONDS + TURBO_COOLDOWN
+	return true
 
 func forward() -> Vector2:
 	return Vector2.from_angle(heading)
@@ -87,6 +109,9 @@ func loaded_share(side: String) -> float:
 ## Turns toward `steer` (-1 left, 1 right) and speeds up or slows down toward
 ## `throttle` (-1 to 1). Ships turn more slowly when nearly stopped.
 func steer_and_move(steer: float, throttle: float, current: Vector2, delta: float) -> void:
+	turbo_wait = maxf(0.0, turbo_wait - delta)
+	var boost_time := minf(delta, turbo_left)
+	turbo_left = maxf(0.0, turbo_left - delta)
 	var grip := 0.45 + 0.55 * (clampf(speed / max_speed, 0.0, 1.0) if max_speed > 0.0 else 0.0)
 	heading = wrapf(heading + clampf(steer, -1.0, 1.0) * turn_rate * grip * delta, -PI, PI)
 	if throttle > 0.0:
@@ -95,6 +120,8 @@ func steer_and_move(steer: float, throttle: float, current: Vector2, delta: floa
 		speed = maxf(0.0, speed + accel * 1.5 * throttle * delta)
 	drift = current
 	position += (forward() * speed + current) * delta
+	# Extra thrust follows the heading the player chose, even from a standstill.
+	position += forward() * max_speed * (TURBO_MULTIPLIER - 1.0) * boost_time
 	for side in reload:
 		reload[side] = maxf(0.0, float(reload[side]) - delta)
 	hit_flash = maxf(0.0, hit_flash - delta)

@@ -17,6 +17,10 @@ const WORLD_SCRIPTS := {
 	"bavarin": "res://scripts/world/bavarin_world.gd",
 	"skamp": "res://scripts/world/skamp_world.gd",
 	"ambar": "res://scripts/world/ambar_world.gd",
+	"flashback": "res://scripts/world/flashback_world.gd",
+	"phoenix": "res://scripts/world/phoenix_world.gd",
+	"rock77": "res://scripts/world/rock77_world.gd",
+	"transfer_station": "res://scripts/world/transfer_station_world.gd",
 }
 const DEBUG_GOLD_AMOUNT := 100_000
 
@@ -55,6 +59,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_tree().paused = not get_tree().paused
 		GameState.notify("Paused" if get_tree().paused else "Resumed")
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("quick_save") and not get_tree().paused and world != null and world.has_method("blocks_saving") and world.blocks_saving():
+		GameState.notify("You can't save in a dream.")
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("quick_save") and not get_tree().paused:
 		if world != null and world.has_method("capture_player_position"):
 			world.capture_player_position()
@@ -70,6 +77,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 func _on_travel_requested(destination: String) -> void:
+	if world != null and world.has_method("blocks_saving") and world.blocks_saving():
+		GameState.notify("You are dreaming.")
+		return
 	if not GameState.can_travel(destination):
 		return
 	if world != null and world.has_method("capture_player_position"):
@@ -89,6 +99,15 @@ func _on_story_travel_requested(destination: String) -> void:
 	var departure := GameState.player_position
 	_close_ui()
 	if _switch_world(destination, false, departure, "exterior", false, true) and game_ui != null:
+		game_ui.refresh_location()
+
+## Into the Bjelko flashback from Ambar. No travel rules, and
+## GameState.current_planet stays "ambar".
+func _on_dream() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world("ambar", false, Vector2.ZERO, "dream") and game_ui != null:
 		game_ui.refresh_location()
 
 func _on_station_area_requested(area: String) -> void:
@@ -141,6 +160,9 @@ func _on_player_defeated() -> void:
 
 func _switch_world(planet: String, traveling: bool = false, departure: Vector2 = Vector2.ZERO, area: String = "exterior", changing_area: bool = false, story: bool = false) -> bool:
 	var location := "station_barracks" if planet == "station" and area == "barracks" else planet
+	# The Bjelko flashback is a dream on Ambar: the planet stays, the world is Smokva of long ago.
+	if area == "dream":
+		location = "flashback"
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -173,6 +195,10 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"bavarin": "BavarinWorld",
 		"skamp": "SkampWorld",
 		"ambar": "AmbarWorld",
+		"flashback": "FlashbackWorld",
+		"phoenix": "PhoenixWorld",
+		"rock77": "Rock77World",
+		"transfer_station": "TransferStationWorld",
 	}[location]
 	add_child(next_world)
 	var loader := next_world.get("tiled_loader") as TiledLoader
@@ -203,6 +229,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	world = next_world
 	if world.has_signal("story_travel_requested"):
 		world.connect("story_travel_requested", _on_story_travel_requested)
+	if world.has_signal("dream_requested"):
+		world.connect("dream_requested", _on_dream)
 	# The new player reports its own prompt on its first update; drop the old world's.
 	if game_ui != null and game_ui.has_method("set_interaction_prompt"):
 		game_ui.set_interaction_prompt("")
@@ -244,6 +272,12 @@ func _ensure_input_actions() -> void:
 		# Shift on its own is read in Player._glitch_chord, which also takes a
 		# double tap of a direction, so glitch_dash has no key here.
 		"glitch_dash": [],
+		# Glitching III. F and B are also fire_banishing (Iskra) and order_ice
+		# (Ambar), which come before the MC can know these moves; Player takes
+		# F and B only once the move is learned. Y is free everywhere.
+		"glitch_trap": [KEY_F],
+		"glitch_wave": [KEY_Y],
+		"glitch_wall": [KEY_B],
 		"toggle_hud": [KEY_TAB],
 		"pause": [KEY_ESCAPE],
 		"quick_save": [KEY_F5],

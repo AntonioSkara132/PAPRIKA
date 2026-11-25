@@ -271,7 +271,7 @@ var _time := 0.0
 var rng := RandomNumberGenerator.new()
 
 static func ensure_input_actions() -> void:
-	for pair in [["ship_fire_left", KEY_Q], ["ship_fire_right", KEY_E], ["ship_hook", KEY_R]]:
+	for pair in [["ship_fire_left", KEY_Q], ["ship_fire_right", KEY_E], ["ship_hook", KEY_R], ["ship_turbo", KEY_SHIFT]]:
 		if not InputMap.has_action(pair[0]):
 			InputMap.add_action(pair[0])
 		if InputMap.action_get_events(pair[0]).is_empty():
@@ -349,6 +349,9 @@ func _input(event: InputEvent) -> void:
 		fire("right")
 	elif event.is_action_pressed("attack"):
 		fire(side_toward_enemy())
+	elif event.is_action_pressed("ship_turbo"):
+		if not is_over():
+			player.activate_turbo()
 	elif event.is_action_pressed("ship_hook"):
 		fire_hook()
 	elif event is InputEventKey and (event.is_action("move_left") or event.is_action("move_right") or event.is_action("move_up") or event.is_action("move_down")):
@@ -1448,6 +1451,9 @@ func _draw_hud() -> void:
 	else:
 		_panel(Rect2(8, 334, 252, 18), GOLD)
 		_text(Vector2(14, 347), "Q fire left   E fire right   SHOT: TNT")
+	if player.turbo_installed:
+		var turbo_text := "SHIFT TURBO" if player.turbo_wait <= 0.0 else ("TURBO ON" if player.turbo_left > 0.0 else "TURBO %.1fs" % player.turbo_wait)
+		_text(Vector2(330, 347), turbo_text, GOLD)
 	_panel(Rect2(540, 334, 92, 18), LAVENDER)
 	_text(Vector2(546, 347), "CURRENT", LAVENDER)
 	var arrow_at := Vector2(612, 343)

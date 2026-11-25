@@ -159,6 +159,8 @@ const OFF_DUTY_LINES := [
 	"Off duty. If the sergeant asks, you never saw me out here.",
 	"They doubled the watch since the Admin came back with his prisoner. Searchlights all night. Sand in everything.",
 	"The wind's the only thing nobody can order about. When it blows, the lads on the dunes can't see their own boots.",
+	"My granddad used to say: steal from the Senate and you walk through the door in the Capital. There's a prison on the other side, and nobody ever walked back out.",
+	"Is that prison still there? Nobody knows. Since the Fall nobody's heard a word from it.",
 ]
 const GATE_LINES := [
 	"The base is closed. Turn round.",
@@ -1495,6 +1497,7 @@ func _brine_shrugs() -> void:
 		_line("You", "Was that supposed to do something?"),
 		_line("Donat", "(Still face down.) Look at the eyes, genius. White. A Brine. Your fancy toys don't work on Brines."),
 		_line("Davor", "Ha! Look at his face! Oh, I wish I had a picture of that face."),
+		_line("Martin", "Those eyes. I was at the Capital the night it fell. I saw a hacker with eyes like that walk through a whole line of Admins."),
 		_line("Martin", "A Brine. ...Fine. Then I'll cut you up the ordinary way. It just takes longer."),
 	], func() -> void:
 		_hold_fight(false))

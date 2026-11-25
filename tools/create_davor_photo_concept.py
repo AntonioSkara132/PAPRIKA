@@ -3,8 +3,8 @@
 
 A faded photo hangs on the wall between the TV and the back door. It shows a
 Davor at about 40, his beard still brown, drinking at this counter with a Brine
-of about 20 with white eyes, the one Krešo half remembers: the Voice from
-R-7, before his body was destroyed. They knew each other
+of about 20, the Voice from R-7 (Davor's apprentice) before the fall of the
+Capital, when his eyes were still ordinary grey and his body still whole. They knew each other
 and came here together. A younger Krešo stands behind the counter.
 
 Writes art/concepts/davor_photo_concept.png and, for the game,
@@ -45,8 +45,8 @@ BRINE_HAIR_SHINE = (96, 70, 58)
 DAVOR_GREY = (176, 166, 150)
 BRINE_CLOAK = (78, 96, 84)
 BRINE_CLOAK_DARK = (56, 70, 62)
-BRINE_EYE = (255, 255, 255)
-BRINE_GLOW = (200, 236, 255)
+BRINE_EYE = (96, 104, 112)
+BRINE_GLOW = (236, 226, 214)
 KRESO_HAIR = (44, 30, 26)
 KRESO_APRON = (34, 90, 56)
 KRESO_DOT = (236, 200, 60)
@@ -88,9 +88,9 @@ def davor(d, x, y):
 
 
 def brine(d, x, y):
-    """The Voice at about 20, a Brine already: as tall as Davor, handsome, dark
-    hair swept to one side, a strong jaw, a sure half-smile, white eyes with a
-    faint glow, an open travel jacket over a light shirt, one arm over Davor's
+    """The Voice at about 20, not yet a Brine: as tall as Davor, handsome, dark
+    hair swept to one side, a strong jaw, a sure half-smile, ordinary grey eyes
+    (he is not a Brine yet), an open travel jacket over a light shirt, one arm over Davor's
     shoulder."""
     rect(d, x + 1, y + 1, 9, 3, BRINE_HAIR)            # hair, swept to the right
     rect(d, x + 3, y, 7, 1, BRINE_HAIR)
@@ -178,9 +178,6 @@ def faded(img):
         r, g, b, a = out.getpixel((x, i))
         out.putpixel((x, i), (min(255, r + 26), min(255, g + 24), min(255, b + 20), a))
     d.polygon([(w - 1, h - 6), (w - 1, h - 1), (w - 6, h - 1)], fill=(0, 0, 0, 0))
-    # The Brine's eyes stay white; they never fade on any print.
-    for ex in (34, 37):
-        out.putpixel((ex, 27), BRINE_EYE + (255,))
     return out
 
 
@@ -196,14 +193,13 @@ def framed(photo):
 
 def wall_frame():
     """The photo as it looks on the wall from across the room: a 10x8 frame with
-    two small figures and one white point for the eyes."""
+    two small figures."""
     img = Image.new("RGBA", (10, 8), FRAME)
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, 9, 7), outline=INK)
     d.rectangle((2, 2, 7, 5), fill=(200, 160, 120))
     d.point((3, 3), fill=(120, 90, 60))
     d.point((6, 3), fill=(90, 66, 50))
-    d.point((6, 2), fill=(255, 255, 255))
     return img
 
 
@@ -240,8 +236,8 @@ def build():
 
     panel(framed(faded(photo_scene())), 20, 10, 7, "THE PHOTO (shown big when you look at it)",
           "Davor at about 40, beard still brown with the first grey, the same grey cap and blue eyes, raises a beer.\n"
-          "The Brine, about 20, has an arm over his shoulder: handsome, dark hair swept aside, a half-smile, white eyes. He is the Voice from R-7.\n"
-          "Behind the counter, a younger Kreso wipes a glass. The colours have faded; the white eyes have not.")
+          "The Brine, about 20, has an arm over his shoulder: handsome, dark hair swept aside, a half-smile, grey eyes. He is the Voice from R-7, before he became a Brine.\n"
+          "Behind the counter, a younger Kreso wipes a glass. The colours have faded.")
     panel(wall_view(), 700, 10, 2, "WHERE IT HANGS",
           "Top wall of the bar, between the TV and the back door.\nA small frame you can walk up to and look at.")
     panel(back_of_photo(), 700, 160, 2, "THE BACK OF THE PHOTO",
@@ -249,7 +245,7 @@ def build():
     d.text((700, 340), "LOOKING AT IT (proposed lines)", font=FONT, fill=YELLOW)
     d.multiline_text((700, 360),
                      "\"A faded photo in a wooden frame. Two men drinking at this counter.\n"
-                     " One is Davor, years younger. The other is a young man with white eyes.\"\n\n"
+                     " One is Davor, years younger. The other is a young man, hardly more than a boy.\"\n\n"
                      "Turn it over: the back of the photo.\n\n"
                      "Then, if Kreso is asked about it:\n"
                      "Kreso: \"What photo? There's no photo there. There's never been a photo.\"\n"

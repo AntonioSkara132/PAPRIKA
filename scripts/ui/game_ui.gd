@@ -45,6 +45,7 @@ var _top_panels: Array[Control] = []
 var hud_hidden := false
 var _story_shows_top := true
 var _controls_label: Label
+var _ground_keys_label: Label
 var equipment_label: Label
 var job_label: Label
 var squad_label: Label
@@ -223,6 +224,7 @@ func open_service(service_id: String, display_name: String) -> void:
 		"artichoke_arms": _build_artichoke_arms()
 		"artichoke_mess": _build_artichoke_mess()
 		"pomidor_library": _build_pomidor_library()
+		"phoenix_library": _build_phoenix_library()
 		"pomidor_market": _build_pomidor_market()
 		"beer_hall": _build_beer_hall()
 		"pomidor_ship": _build_pomidor_ship()
@@ -561,6 +563,15 @@ func _build_hud() -> void:
 	controls.size = Vector2(624, 10)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	root.add_child(controls)
+	# The Glitching III keys get a line of their own in the bottom left corner,
+	# clear of the prompt box; the help line is already as wide as the screen.
+	_ground_keys_label = _label("", 6, Color(0.55, 0.72, 1.0, 0.95))
+	_ground_keys_label.name = "GroundKeys"
+	_ground_keys_label.position = Vector2(8, 336)
+	_ground_keys_label.size = Vector2(160, 10)
+	_ground_keys_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_ground_keys_label.visible = false
+	root.add_child(_ground_keys_label)
 
 func _build_modal() -> void:
 	modal_overlay = ColorRect.new()
@@ -670,10 +681,24 @@ func _refresh_glitch_bar() -> void:
 	if glitch_bar == null:
 		return
 	var body := _glitch_body()
+	_refresh_controls(body)
 	glitch_bar.visible = body != null
 	if body != null:
 		glitch_bar.max_value = float(body.glitch_meter_max())
 		glitch_bar.value = float(body.get("glitch_meter"))
+
+## The line above the help line: while the player is in the MC's body, the
+## Glitching III keys he knows, since no other help names them.
+func _refresh_controls(body: Node) -> void:
+	if _ground_keys_label == null:
+		return
+	var ground := []
+	if body is Player:
+		for pair: Array in [["ground_trap", "hold F ground trap"], ["ground_wave", "Y ground wave (hold to steer)"], ["ground_wall", "B ground wall"]]:
+			if GameState.knows_glitch_move(String(pair[0])):
+				ground.append(pair[1])
+	_ground_keys_label.text = "  ".join(ground)
+	_ground_keys_label.visible = not ground.is_empty() and not hud_hidden
 
 ## The name and health of the companion or squad member the player controls,
 ## as [name, health, max_health, down], or [] while the player is in their own
@@ -800,7 +825,8 @@ func _build_scene_panel(root: Control) -> void:
 	root.add_child(scene_picture)
 
 ## Shows the picture of a scene line at the largest whole-number scale that
-## fits above the scene panel, centred; hides it when the line has none.
+## fits above the scene panel, centred; hides it when the line has none. A
+## picture larger than that space is scaled down to fit, smoothly.
 func _show_scene_picture(path: String) -> void:
 	var texture := load(path) as Texture2D if not path.is_empty() else null
 	scene_picture.visible = texture != null
@@ -809,7 +835,9 @@ func _show_scene_picture(path: String) -> void:
 	# The same screen size the scene panel is placed in; the panel sits at the bottom.
 	var screen := BASE_SIZE / scale.x
 	var room := Vector2(screen.x - 32.0, screen.y - 12.0 - 96.0 - 16.0)
-	var times := maxf(1.0, floorf(minf(room.x / texture.get_width(), room.y / texture.get_height())))
+	var fit := minf(room.x / texture.get_width(), room.y / texture.get_height())
+	var times := floorf(fit) if fit >= 1.0 else fit
+	scene_picture.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if fit >= 1.0 else CanvasItem.TEXTURE_FILTER_LINEAR
 	scene_picture.texture = texture
 	scene_picture.size = texture.get_size()
 	scene_picture.scale = Vector2(times, times)
@@ -1376,6 +1404,27 @@ func _build_pomidor_library() -> void:
 	_add_heading("Today")
 	_add_body("It is year 97 after Block Founding. The Confederation is at war with the New Republic, which wants Artichoke back.")
 
+func _build_phoenix_library() -> void:
+	_add_body("By the President's own decree, this library is open to every citizen, free of charge. Handle the books with clean hands.")
+	_add_heading("The Dark Years")
+	_add_body("Before the Fall, Breecia was ruled from a far-off capital by the Old Republic. Our language was not taught in our schools, our songs were not sung at our feasts, and our sons were sent to die in other people's wars.")
+	_add_heading("The Return")
+	_add_body("When the Old Republic fell, its Order of Admins fell into disorder. Most of the Admins went off to serve new masters in the New Republic. One man chose his people. Gregorio, a son of Breecia, left the Order, and four loyal Admins followed him home.")
+	_add_heading("The Founding")
+	_add_body("On the steps of this very palace, Gregorio proclaimed the Independent State of Breecia: one people, one language, one homeland. That night the eternal flame was lit on the palace square, and it has never gone out.")
+	_add_heading("Our Great President")
+	_add_body("President Gregorio, the Flame of Breecia, has led Breecia from its first day. He rebuilt Phoenix in red stone and obsidian, raised the Great Bridge in a single summer and built a fleet no enemy dares to meet. He works through the night so that every Breecian may sleep in peace.")
+	_add_heading("The Titles of the President")
+	_add_body("By the will of the people, President Gregorio is known as: the Flame of Breecia; the Volcano of Thought; the Father of the Nation; the First Hussar of the Six Planets; the Genius of the Lava Fields. Citizens are reminded that the titles are used in full on public occasions.")
+	_add_heading("The War of Defence")
+	_add_body("The Republic has never forgiven Breecia for being free. For twenty years it has sent fleets and spies to destroy us, and for twenty years Breecian soldiers have stood on six planets and given back every blow.")
+	_add_heading("The Liberated Lands")
+	_add_body("Under the President's wise leadership, the lands once called Lenovija were freed from the Republic and returned to the Breecian homeland. Their former inhabitants are generously cared for in Phoenix.")
+	_add_heading("The KinderYouth")
+	_add_body("Gifted children from every corner of the State are welcomed into the President's personal care. In the KinderYouth they receive food, schooling, discipline and the great honour of serving their homeland.")
+	_add_heading("Long live the President!")
+	_add_body("LONG LIVE PRESIDENT GREGORIO! LONG LIVE FREE BREECIA!")
+
 func _build_pomidor_market() -> void:
 	_add_body("Every planet's produce comes through Pomidor's market. The Secretary of the Economy's clerks check the scales.")
 	_add_heading("Buy")
@@ -1804,7 +1853,7 @@ func _equip_recruit(villager_id: String, slot: String, item_id: String) -> void:
 	_reopen_service()
 
 func _reopen_service() -> void:
-	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing"]:
+	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing"]:
 		open_service(_active_service_id, _active_service_name)
 	elif _active_service_id == "inventory":
 		_refresh_inventory_panel()

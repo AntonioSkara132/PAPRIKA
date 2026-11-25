@@ -22,6 +22,34 @@ const STARTING_MAX_HEALTH := 20
 ## what Donat teaches on the Lasta. Level 2 is reached once both of its moves
 ## are learned (Donat teaches Repeat on the flight from Skamp, the MC finds
 ## Phase Strike in the duel with Dvornik; see GameState.learn_glitch_move).
+## Glitching III is ground glitching, the MC's own, in blue and yellow
+## (GroundGlitch). Each move has a cooldown on top of its cost, because each
+## does more than any Glitching II move: Ground Trap holds every enemy on a
+## patch of ground (trap_radius) for trap_seconds. The player picks the patch:
+## holding F shows a marker trap_aim_start ahead of the MC, the movement keys
+## move it at trap_aim_speed up to trap_reach away while the MC stands still,
+## and letting go springs the trap there;
+## a boss breaks free after trap_boss_seconds. Ground Wave runs wave_length
+## pixels in a straight line through the ground, under walls and props, and
+## hits each enemy it passes for wave_damage plus wave_weapon_share times the
+## weapon's damage (60 with an iron sword, more as a Brine), which beats a
+## whole Combo on a single enemy and reaches enemies behind cover. Ground Wall
+## (a tap of Y sends it the way the MC faces). With Y held past
+## wall_aim_delay it is a snake instead: the crack starts out the way the MC
+## faces at wave_snake_speed and the player steers its head with the movement
+## keys, turning at most wave_snake_turn radians a second, so its trail winds
+## through the ground; it ends when Y is let go or after wave_snake_length
+## pixels, and the MC stands still while steering.
+## Escape while aiming the trap, the wave or the wall cancels it, with nothing
+## spent. Ground Wall
+## raises a wall wall_cells tiles long a short way in front of the MC (a tap of
+## B), or, with B held past wall_aim_delay, where the player moves its outline
+## with the movement keys, up to wall_reach away; it is the floor lifted
+## wall_rise pixels out of the ground; it stops
+## enemies, their arrows and bolts for wall_seconds, and enemy paths go round
+## it. A hacker who knows Glitching III outclasses ordinary fighters, so these
+## are the MC's strongest moves, but each costs about half the meter and the
+## cooldowns stop him from holding an enemy in one trap after another.
 const GLITCH := {
 	"meter_max": 100.0,
 	"refill_per_second": 16.0,
@@ -40,6 +68,32 @@ const GLITCH := {
 	"repeat_delay": 0.5,
 	"phase_strike_cost": 40.0,
 	"phase_seconds": 1.5,
+	"trap_cost": 45.0,
+	"trap_cooldown": 7.0,
+	"trap_seconds": 3.0,
+	"trap_boss_seconds": 1.2,
+	"trap_radius": 22.0,
+	"trap_reach": 130.0,
+	"trap_aim_start": 40.0,
+	"trap_aim_speed": 200.0,
+	"wave_cost": 50.0,
+	"wave_cooldown": 6.0,
+	"wave_length": 170.0,
+	"wave_half_width": 12.0,
+	"wave_speed": 320.0,
+	"wave_snake_speed": 150.0,
+	"wave_snake_length": 300.0,
+	"wave_snake_turn": 4.5,
+	"wave_damage": 30,
+	"wave_weapon_share": 2.0,
+	"wall_cost": 40.0,
+	"wall_cooldown": 9.0,
+	"wall_seconds": 4.0,
+	"wall_cells": 3,
+	"wall_distance": 26.0,
+	"wall_aim_delay": 0.2,
+	"wall_reach": 110.0,
+	"wall_rise": 14.0,
 }
 ## True only while a Phase Strike blow is being dealt (Player.land_blow, and a
 ## phased Projectile when it hits). armored_damage lets such a blow through in
@@ -49,6 +103,7 @@ const GLITCH_LEVELS := [
 	{},
 	{"name": "Glitching I", "moves": ["evade", "combo"]},
 	{"name": "Glitching II", "moves": ["repeat", "phase_strike"]},
+	{"name": "Glitching III", "moves": ["ground_trap", "ground_wave", "ground_wall"]},
 ]
 ## +20 max health once, when Opto joins the party on Skamp (Dalibor's thanks).
 const SKAMP_THANKS_HEALTH := 20
@@ -95,6 +150,11 @@ const ITEMS := {
 	# Iva Most's letters to the Engineeria government, taken from the wreck. No shop lists key items.
 	"banishing_arrow": {"name": "Banishing Arrow", "kind": "key", "buy": 0, "sell": 0},
 	"martin_letter": {"name": "Martin's Letter", "kind": "key", "buy": 0, "sell": 0},
+	# Julius's account book from his office on Ambar. "picture" and "read" make it readable
+	# from the inventory (InventoryView's Read button).
+	"julius_ledger": {"name": "Julius's Ledger", "kind": "key", "buy": 0, "sell": 0,
+		"picture": "res://assets/art/ambar/ledger_pages.png",
+		"read": "Julius's account book, in wine-red leather. Pages 14 and 15: dates, counts and sums under the heading BREECIA / KinderYouth."},
 	"board_credentials": {"name": "Engineering Board Credentials", "kind": "key", "buy": 0, "sell": 0},
 	"embassy_letters": {"name": "Sealed Embassy Letters", "kind": "key", "buy": 0, "sell": 0},
 	# The spare gear for the Rudnik mine lift's winch, carried from the maintenance shed.
@@ -391,6 +451,7 @@ const ENEMIES := {
 ##   "fasten_on_touch": false when touching does not fasten the ships.
 ## - "board_on_hook": a catch with the Lasta's hook boards it, at any hull.
 const SHIPS := {
+	"sevina_ship": {"name": "Sevina", "art": "res://assets/art/ship_battle/kizaru_ship.png", "hull": 220, "max_speed": 72.0, "accel": 46.0, "turn_rate": 1.2, "radius": 26.0, "colour": "e8c35a", "board_on_hook": true, "beaten_text": "HOOK CAUGHT — BOARDING"},
 	"lasta": {"name": "Lasta", "art": "res://assets/art/ship_battle/lasta.png", "hull": 100, "max_speed": 70.0, "accel": 40.0, "turn_rate": 1.5, "radius": 17.0,
 		"launchers": 3, "tnt_damage": 9, "reload": 3.6, "lost_text": "THE LASTA CAN'T TAKE MORE"},
 	"diplomatic_ship": {"name": "Council Ship", "art": "res://assets/art/ship_battle/diplomatic_ship.png", "hull": 90, "max_speed": 62.0, "accel": 34.0, "turn_rate": 1.3, "radius": 18.0,

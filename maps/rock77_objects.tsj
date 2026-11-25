@@ -1,0 +1,431 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "rock77_objects",
+  "tilewidth": 1280,
+  "tileheight": 1344,
+  "tilecount": 70,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/rock77/ground.png",
+      "imagewidth": 1280,
+      "imageheight": 896
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/rock77/area_lasta_hold.png",
+      "imagewidth": 100,
+      "imageheight": 64
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/rock77/area_sokoli_hold.png",
+      "imagewidth": 110,
+      "imageheight": 64
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/rock77/area_breecia_hold.png",
+      "imagewidth": 120,
+      "imageheight": 64
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/rock77/area_airlock.png",
+      "imagewidth": 48,
+      "imageheight": 38
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/rock77/area_mess.png",
+      "imagewidth": 96,
+      "imageheight": 70
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/rock77/area_container.png",
+      "imagewidth": 70,
+      "imageheight": 34
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/rock77/area_cold_store.png",
+      "imagewidth": 64,
+      "imageheight": 44
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/rock77/sprite_000.png",
+      "imagewidth": 52,
+      "imageheight": 58
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/rock77/sprite_001.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/rock77/sprite_002.png",
+      "imagewidth": 28,
+      "imageheight": 22
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/rock77/sprite_003.png",
+      "imagewidth": 56,
+      "imageheight": 62
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/rock77/sprite_004.png",
+      "imagewidth": 72,
+      "imageheight": 78
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/rock77/sprite_005.png",
+      "imagewidth": 33,
+      "imageheight": 81
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/rock77/sprite_006.png",
+      "imagewidth": 53,
+      "imageheight": 59
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/rock77/sprite_007.png",
+      "imagewidth": 91,
+      "imageheight": 92
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/rock77/sprite_008.png",
+      "imagewidth": 71,
+      "imageheight": 73
+    },
+    {
+      "id": 17,
+      "image": "../assets/art/rock77/sprite_009.png",
+      "imagewidth": 26,
+      "imageheight": 20
+    },
+    {
+      "id": 18,
+      "image": "../assets/art/rock77/sprite_010.png",
+      "imagewidth": 55,
+      "imageheight": 28
+    },
+    {
+      "id": 19,
+      "image": "../assets/art/rock77/sprite_011.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 20,
+      "image": "../assets/art/rock77/sprite_012.png",
+      "imagewidth": 60,
+      "imageheight": 34
+    },
+    {
+      "id": 21,
+      "image": "../assets/art/rock77/sprite_013.png",
+      "imagewidth": 210,
+      "imageheight": 98
+    },
+    {
+      "id": 22,
+      "image": "../assets/art/rock77/sprite_014.png",
+      "imagewidth": 18,
+      "imageheight": 36
+    },
+    {
+      "id": 23,
+      "image": "../assets/art/rock77/sprite_015.png",
+      "imagewidth": 28,
+      "imageheight": 22
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/rock77/sprite_016.png",
+      "imagewidth": 34,
+      "imageheight": 28
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/rock77/sprite_017.png",
+      "imagewidth": 38,
+      "imageheight": 32
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/rock77/sprite_018.png",
+      "imagewidth": 18,
+      "imageheight": 36
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/rock77/sprite_019.png",
+      "imagewidth": 36,
+      "imageheight": 30
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/rock77/sprite_020.png",
+      "imagewidth": 22,
+      "imageheight": 16
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/rock77/sprite_021.png",
+      "imagewidth": 18,
+      "imageheight": 36
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/rock77/sprite_022.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/rock77/sprite_023.png",
+      "imagewidth": 40,
+      "imageheight": 46
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/rock77/sprite_024.png",
+      "imagewidth": 26,
+      "imageheight": 20
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/rock77/sprite_025.png",
+      "imagewidth": 26,
+      "imageheight": 20
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/rock77/sprite_026.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/rock77/sprite_027.png",
+      "imagewidth": 18,
+      "imageheight": 36
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/rock77/sprite_028.png",
+      "imagewidth": 22,
+      "imageheight": 16
+    },
+    {
+      "id": 37,
+      "image": "../assets/art/rock77/sprite_029.png",
+      "imagewidth": 42,
+      "imageheight": 36
+    },
+    {
+      "id": 38,
+      "image": "../assets/art/rock77/sprite_030.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 39,
+      "image": "../assets/art/rock77/sprite_031.png",
+      "imagewidth": 60,
+      "imageheight": 34
+    },
+    {
+      "id": 40,
+      "image": "../assets/art/rock77/sprite_032.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 41,
+      "image": "../assets/art/rock77/sprite_033.png",
+      "imagewidth": 36,
+      "imageheight": 22
+    },
+    {
+      "id": 42,
+      "image": "../assets/art/rock77/sprite_034.png",
+      "imagewidth": 36,
+      "imageheight": 42
+    },
+    {
+      "id": 43,
+      "image": "../assets/art/rock77/sprite_035.png",
+      "imagewidth": 56,
+      "imageheight": 14
+    },
+    {
+      "id": 44,
+      "image": "../assets/art/rock77/sprite_036.png",
+      "imagewidth": 14,
+      "imageheight": 18
+    },
+    {
+      "id": 45,
+      "image": "../assets/art/rock77/sprite_037.png",
+      "imagewidth": 14,
+      "imageheight": 18
+    },
+    {
+      "id": 46,
+      "image": "../assets/art/rock77/sprite_038.png",
+      "imagewidth": 60,
+      "imageheight": 34
+    },
+    {
+      "id": 47,
+      "image": "../assets/art/rock77/sprite_039.png",
+      "imagewidth": 36,
+      "imageheight": 22
+    },
+    {
+      "id": 48,
+      "image": "../assets/art/rock77/sprite_040.png",
+      "imagewidth": 34,
+      "imageheight": 28
+    },
+    {
+      "id": 49,
+      "image": "../assets/art/rock77/sprite_041.png",
+      "imagewidth": 60,
+      "imageheight": 150
+    },
+    {
+      "id": 50,
+      "image": "../assets/art/rock77/sprite_042.png",
+      "imagewidth": 14,
+      "imageheight": 18
+    },
+    {
+      "id": 51,
+      "image": "../assets/art/rock77/sprite_043.png",
+      "imagewidth": 48,
+      "imageheight": 54
+    },
+    {
+      "id": 52,
+      "image": "../assets/art/rock77/sprite_044.png",
+      "imagewidth": 50,
+      "imageheight": 14
+    },
+    {
+      "id": 53,
+      "image": "../assets/art/rock77/sprite_045.png",
+      "imagewidth": 26,
+      "imageheight": 20
+    },
+    {
+      "id": 54,
+      "image": "../assets/art/rock77/sprite_046.png",
+      "imagewidth": 24,
+      "imageheight": 18
+    },
+    {
+      "id": 55,
+      "image": "../assets/art/rock77/sprite_047.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 56,
+      "image": "../assets/art/rock77/sprite_048.png",
+      "imagewidth": 60,
+      "imageheight": 66
+    },
+    {
+      "id": 57,
+      "image": "../assets/art/rock77/sprite_049.png",
+      "imagewidth": 165,
+      "imageheight": 84
+    },
+    {
+      "id": 58,
+      "image": "../assets/art/rock77/sprite_050.png",
+      "imagewidth": 28,
+      "imageheight": 22
+    },
+    {
+      "id": 59,
+      "image": "../assets/art/rock77/sprite_051.png",
+      "imagewidth": 36,
+      "imageheight": 22
+    },
+    {
+      "id": 60,
+      "image": "../assets/art/rock77/sprite_052.png",
+      "imagewidth": 34,
+      "imageheight": 28
+    },
+    {
+      "id": 61,
+      "image": "../assets/art/rock77/sprite_053.png",
+      "imagewidth": 70,
+      "imageheight": 80
+    },
+    {
+      "id": 62,
+      "image": "../assets/art/rock77/sprite_054.png",
+      "imagewidth": 70,
+      "imageheight": 80
+    },
+    {
+      "id": 63,
+      "image": "../assets/art/rock77/sprite_055.png",
+      "imagewidth": 36,
+      "imageheight": 22
+    },
+    {
+      "id": 64,
+      "image": "../assets/art/rock77/sprite_056.png",
+      "imagewidth": 14,
+      "imageheight": 18
+    },
+    {
+      "id": 65,
+      "image": "../assets/art/rock77/sprite_057.png",
+      "imagewidth": 60,
+      "imageheight": 34
+    },
+    {
+      "id": 66,
+      "image": "../assets/art/rock77/sprite_058.png",
+      "imagewidth": 14,
+      "imageheight": 18
+    },
+    {
+      "id": 67,
+      "image": "../assets/art/rock77/sprite_059.png",
+      "imagewidth": 14,
+      "imageheight": 18
+    },
+    {
+      "id": 68,
+      "image": "../assets/art/rock77/sprite_060.png",
+      "imagewidth": 64,
+      "imageheight": 14
+    },
+    {
+      "id": 69,
+      "image": "../assets/art/rock77/sprite_061.png",
+      "imagewidth": 60,
+      "imageheight": 34
+    }
+  ]
+}

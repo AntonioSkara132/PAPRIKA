@@ -6,7 +6,7 @@ extends Node
 ## Turtles), Luster at the palace gate, losing a fight, saving and loading,
 ## and the party put back as it was after each fight. Then the palace: the
 ## guards in the entrance hall, Pjeskers in the kitchen and Cena in the
-## gallery.
+## gallery. The office and the cell have their own test, ambar_clues_smoke.
 
 var game: Node
 var world: AmbarWorld
@@ -249,6 +249,8 @@ func _check_luster() -> void:
 	_check(world.actors_root.get_children().any(func(node: Node) -> bool: return node is SpiralBolt), "Luster fires his bolts")
 	# Davor's arrows would hit him too; he waits while the rings are counted.
 	world.party_davor.set_physics_process(false)
+	# An arrow he loosed just before can still be in the air; let it land first.
+	await _until(func() -> bool: return not world.actors_root.get_children().any(func(node: Node) -> bool: return node is Projectile and not node is SpiralBolt and (node as Projectile).from_player), 90)
 	var luster_health := luster.health
 	var pink_seen := {}
 	_check(await _until(func() -> bool:
@@ -580,6 +582,7 @@ func _check_gallery() -> void:
 	cena.take_damage(100000)
 	_check(cena.has_escaped and await _until(func() -> bool: return world.has_flag("cena_won"), 60), "at a third of his health he gets away")
 	_check(_scene_texts().contains("Nobody hits me"), "out through the side door")
+	_check(_scene_texts().contains("green door"), "Opto points at the green door to the office")
 	ui._end_scene(Callable())
 	await _frames(2)
 	_party_restored("the gallery")
@@ -657,7 +660,7 @@ func _check_nikola_market() -> void:
 	_check(world.party.controlled_actor() == world.party_davor and not nikola._hostiles().has(world.player), "the player is Davor, and Nikola leaves the trapped MC alone")
 	world.party_davor.health = int(world.party_davor.max_health * 0.1)
 	_check(await _until(func() -> bool: return _scene_texts().contains("finish their work"), 120), "Davor goes down, and Julius knows him")
-	_check(_scene_texts().contains("Resistance years"), "Julius remembers him from the Resistance years")
+	_check(_scene_texts().contains("Velvet Pups"), "Julius remembers him from his Velvet Pups days")
 	ui._end_scene(Callable())
 	_check(await _until(func() -> bool: return _scene_texts().contains("give up, do you"), 120), "the MC breaks out of the gold into the air, and Julius asks if he ever gives up")
 	_check(world._gold.is_empty() and world.player.has_meta("flying_mask"), "the gold is gone, and the MC hangs over the crater")
@@ -702,6 +705,7 @@ func _check_nikola_air() -> void:
 func _check_julius_end() -> void:
 	_check(is_instance_valid(world._davor_body) and world._davor_body.visible, "Davor lies in the market after Nikola falls")
 	_check(world.pair_in_palace() and not world.party.playable(world.party_donat), "Donat and Opto are still in the palace; the MC faces Julius alone")
+	_check(world._camera != null and world._camera.get_parent() == world.player, "the camera is back on the MC after the ballroom")
 	await _capture("end_0_body")
 	if not is_instance_valid(world._davor_body):
 		return

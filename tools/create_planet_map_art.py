@@ -11,7 +11,7 @@ PREVIEW = ROOT / "art/concepts/planet_sprite_sheet.png"
 INK = (28, 23, 48)
 GOLD = (245, 195, 76)
 CREAM = (247, 241, 221)
-NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Unknown"]
+NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Unknown"]
 COLUMNS = 4
 ROWS = (len(NAMES) + COLUMNS - 1) // COLUMNS
 
@@ -206,6 +206,76 @@ def skamp():
     return image
 
 
+def mushroom(draw, x, y, cap, spot, tall=6, wide=4):
+    """A mushroom house standing on (x, y): a cream stem with a door, a round cap with spots."""
+    draw.rectangle((x - 2, y - tall, x + 2, y), fill=INK)
+    draw.rectangle((x - 1, y - tall + 1, x + 1, y - 1), fill=(236, 222, 190))
+    draw.point((x, y - 1), fill=(110, 67, 39))
+    draw.ellipse((x - wide - 1, y - tall - 5, x + wide + 1, y - tall + 2), fill=INK)
+    draw.ellipse((x - wide, y - tall - 4, x + wide, y - tall + 1), fill=cap)
+    draw.point((x - wide // 2, y - tall - 2), fill=spot)
+    draw.point((x + wide // 2, y - tall - 1), fill=spot)
+
+
+def ambar():
+    """Ambar: an independent planet of giant mushrooms and amber in the Sea of Propuh.
+    Dark teal grass and a pale mint street (the city's ground), amber glinting in the
+    ground, and Pajser's mushroom houses: a tall purple one, a red one and a small amber one."""
+    image = world((44, 114, 110), (34, 62, 66))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        d.line([(4, 21), (11, 18), (17, 19), (23, 15), (28, 14)], fill=(196, 232, 206), width=2)
+        d.line([(17, 19), (19, 24)], fill=(196, 232, 206), width=2)
+        for x, y in ((8, 13), (21, 22), (26, 19), (13, 23), (6, 17)):
+            d.point((x, y), fill=(242, 160, 61))
+        for x, y in ((9, 13), (22, 22)):
+            d.point((x, y), fill=GOLD)
+        for x, y in ((12, 12), (25, 11), (5, 20), (15, 21)):
+            d.point((x, y), fill=(22, 66, 72))
+    terrain(image, ground)
+    mushroom(draw, 10, 18, (150, 96, 200), (220, 190, 245), tall=8, wide=5)
+    mushroom(draw, 22, 16, (214, 72, 60), (250, 200, 180))
+    mushroom(draw, 17, 23, (242, 160, 61), (255, 222, 140), tall=4, wide=3)
+    return image
+
+
+def phoenix():
+    """Phoenix: Breecia's capital on a volcanic planet. Grey ash ground, a black volcano with a
+    glowing crater and a smoke plume, a lava channel crossed by a stone bridge, and red stone
+    houses with the palace's black dome."""
+    image = world((112, 104, 104), (48, 42, 48))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        # The black lava field in the east and the channel across the city.
+        d.polygon([(21, 18), (28, 15), (28, 25), (20, 25)], fill=(34, 28, 40))
+        d.line([(4, 21), (10, 22), (16, 20), (22, 22), (27, 21)], fill=(204, 58, 22), width=2)
+        d.line([(5, 21), (10, 21), (16, 19)], fill=(255, 124, 28))
+        d.point((24, 21), fill=(255, 214, 96))
+        # The bridge over the channel.
+        d.rectangle((12, 19, 14, 23), fill=(138, 130, 126))
+        for x, y in ((7, 16), (18, 24), (25, 17)):
+            d.point((x, y), fill=(86, 80, 82))
+    terrain(image, ground)
+    # The volcano, its crater glowing and smoke above it.
+    draw.polygon([(17, 18), (23, 6), (25, 6), (29, 18)], fill=INK)
+    draw.polygon([(18, 17), (23, 7), (25, 7), (28, 17)], fill=(48, 42, 48))
+    draw.line((22, 8, 26, 8), fill=(255, 124, 28))
+    draw.line((24, 9, 23, 13), fill=(204, 58, 22))
+    for x, y in ((24, 4), (25, 2), (23, 3)):
+        draw.point((x, y), fill=(160, 150, 150))
+    # Red stone houses and the palace with its black dome.
+    house(draw, 6, 18, (34, 28, 40), (190, 88, 66))
+    draw.rectangle((10, 11, 17, 18), fill=INK)
+    draw.rectangle((11, 12, 16, 17), fill=(158, 52, 44))
+    draw.ellipse((11, 7, 16, 13), fill=INK)
+    draw.ellipse((12, 8, 15, 12), fill=(54, 46, 64))
+    draw.point((13, 15), fill=(255, 214, 96))
+    draw.point((15, 14), fill=(255, 214, 96))
+    return image
+
+
 def planet(key):
     if key == "rock":
         return rock()
@@ -215,7 +285,11 @@ def planet(key):
         return bavarin()
     if key == "skamp":
         return skamp()
-    if key in ("unknown", "elektrika", "cichvarda", "ambar"):
+    if key == "ambar":
+        return ambar()
+    if key == "phoenix":
+        return phoenix()
+    if key in ("unknown", "elektrika", "cichvarda"):
         return unknown()
     palettes = {
         "paprika": ((115, 160, 78), (106, 80, 50)),

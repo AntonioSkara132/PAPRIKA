@@ -274,7 +274,7 @@ func _create_static_object(name: String, texture: Texture2D, top_left: Vector2, 
 	holder.add_child(sprite)
 	# Barbed wire slows walkers and minefield marks are stepped on, so neither blocks movement.
 	# Skoljka's fish, jellyfish, coral and buoys ("sea_decor") are scenery only.
-	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
+	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "rock77_scenery", "krpa_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
 		return
 	if name == "spaceship":
 		_add_collision_rect(Vector2(size.x * 0.70, 8), top_left + Vector2(size.x * 0.5, size.y - 9))
@@ -413,7 +413,9 @@ func _add_group_layer(group_id: String, layer_node: Node2D) -> void:
 ## Adds a door group over `cells`, blocked, for a door or obstacle the world
 ## draws itself rather than a "Door ..." layer of the map (the Kizaru ship's
 ## obstacles). Does nothing if the group exists.
-func add_runtime_group(group_id: String, cells: Array[Vector2i]) -> void:
+## With `collision` false the group only blocks the walking grids, for an
+## obstacle that has its own collision (the MC's Ground Wall).
+func add_runtime_group(group_id: String, cells: Array[Vector2i], collision: bool = true) -> void:
 	if _groups.has(group_id):
 		return
 	var layer := Node2D.new()
@@ -421,8 +423,27 @@ func add_runtime_group(group_id: String, cells: Array[Vector2i]) -> void:
 	_add_group_layer(group_id, layer)
 	(_groups[group_id]["body"] as StaticBody2D).add_child(layer)
 	for cell in cells:
-		_add_group_cell(group_id, cell, Vector2(cell * tile_size) + Vector2(tile_size) * 0.5)
+		# The grid as the map made it, so that opening the group later does not
+		# make a cell under a map wall walkable.
+		if _navigation != null and _navigation.is_in_boundsv(cell) and not _base_solid.has(cell) and not _cell_blocked_by_group(cell):
+			_base_solid[cell] = _navigation.is_point_solid(cell)
+			_base_amphibious_solid[cell] = _amphibious_navigation.is_point_solid(cell)
+		if collision:
+			_add_group_cell(group_id, cell, Vector2(cell * tile_size) + Vector2(tile_size) * 0.5)
+		else:
+			_groups[group_id]["cells"].append(cell)
 	_apply_group(group_id)
+
+## Opens a group added with add_runtime_group and forgets it, so the same id
+## can be added again.
+func remove_runtime_group(group_id: String) -> void:
+	if not _groups.has(group_id):
+		return
+	set_group_blocked(group_id, false)
+	var body := _groups[group_id]["body"] as StaticBody2D
+	_groups.erase(group_id)
+	if is_instance_valid(body):
+		body.queue_free()
 
 ## Makes the map's own collision inside `area` walkable (a smashed market
 ## stall): its 8 px wall shapes are switched off and their cells become free in

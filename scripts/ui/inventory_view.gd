@@ -15,6 +15,9 @@ var _scroll: ScrollContainer
 var _preview: Control
 var _slots: VBoxContainer
 var _summary: Label
+## Opto's shield-ball keys, beside the BACKPACK heading: the summary line has
+## no room left for them once the MC knows Glitching II.
+var _opto_moves: Label
 var _detail: Control
 var _confirm_layer: Control
 var _selected_id := ""
@@ -70,6 +73,9 @@ func _build() -> void:
 	close.name = "InventoryClose"
 	_label("EQUIPPED", Vector2(9, 30), Vector2(165, 17), 11, GOLD)
 	_label("BACKPACK", Vector2(190, 30), Vector2(341, 17), 11, GOLD)
+	_opto_moves = _label("", Vector2(300, 32), Vector2(241, 15), 9, Color(1.0, 0.86, 0.25))
+	_opto_moves.name = "OptoBallMoves"
+	_opto_moves.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	var divider := ColorRect.new()
 	divider.position = Vector2(181, 30)
 	divider.size = Vector2(1, 260)
@@ -156,6 +162,7 @@ func _build_loadout() -> void:
 	var glitch := GameState.glitch_moves_text()
 	if not glitch.is_empty():
 		_summary.text += "   " + glitch
+	_opto_moves.text = OptoFighter.moves_text()
 	var backing := ColorRect.new()
 	backing.size = _preview.size
 	backing.color = Color("292538")
@@ -260,6 +267,8 @@ func _build_detail() -> void:
 	elif kind == "potion":
 		var drink := _button("Drink", Vector2(action_x, 45), Vector2(67, 20), func() -> void: GameState.drink_life_potion(); refresh(), _detail)
 		drink.disabled = GameState.potion_health > 0
+	elif kind == "key" and (definition.has("picture") or definition.has("read")):
+		_button("Read", Vector2(action_x, 45), Vector2(67, 20), func() -> void: _read(definition), _detail)
 	elif _selected_id == "practice_mine":
 		var mine := _button("Unequip" if GameState.military_trap_equipped else "Equip", Vector2(0, 45), Vector2(80, 20), func() -> void: GameState.military_equip_practice_mine(not GameState.military_trap_equipped); refresh(), _detail)
 		mine.disabled = GameState.current_planet != "station" or GameState.military_stage != "trap" or not GameState.military_trap_round_active
@@ -275,6 +284,12 @@ func _build_detail() -> void:
 	if free > 1:
 		var drop_all := _button("Drop all free (%d)" % free, Vector2(83, 69), Vector2(154, 19), func() -> void: _confirm_drop(GameState.free_item_count(_selected_id)), _detail)
 		drop_all.disabled = not GameState.can_discard_item(_selected_id)
+
+## Closes the inventory and shows a story item's page as a scene line, with
+## its picture (a texture path) over the scene panel.
+func _read(definition: Dictionary) -> void:
+	if _ui != null and _ui.has_method("play_scene"):
+		_ui.play_scene([{"speaker": "", "text": String(definition.get("read", definition.get("name", ""))), "picture": String(definition.get("picture", ""))}])
 
 func _confirm_drop(amount: int) -> void:
 	for child in _confirm_layer.get_children():

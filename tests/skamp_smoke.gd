@@ -265,6 +265,9 @@ func _check_save_and_load() -> void:
 	legacy["current_planet"] = "smokva"
 	legacy["planet_positions"].erase("skamp")
 	legacy["planet_positions"].erase("ambar")
+	legacy["planet_positions"].erase("phoenix")
+	legacy["planet_positions"].erase("rock77")
+	legacy["planet_positions"].erase("transfer_station")
 	_check(GameState._valid_save(legacy), "schema 19 saves from before Skamp stay valid")
 	legacy["current_planet"] = "skamp"
 	_check(not GameState._valid_save(legacy), "a schema 19 save cannot be on Skamp")

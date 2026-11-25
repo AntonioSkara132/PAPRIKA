@@ -3,8 +3,8 @@
   "version": "1.10",
   "name": "ambar_objects",
   "tilewidth": 1280,
-  "tileheight": 3408,
-  "tilecount": 328,
+  "tileheight": 3808,
+  "tilecount": 330,
   "columns": 0,
   "tiles": [
     {
@@ -75,1902 +75,1914 @@
     },
     {
       "id": 11,
+      "image": "../assets/art/ambar/area_palace_office.png",
+      "imagewidth": 160,
+      "imageheight": 126
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/ambar/area_palace_cell.png",
+      "imagewidth": 84,
+      "imageheight": 68
+    },
+    {
+      "id": 13,
       "image": "../assets/art/ambar/sprite_000.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 12,
+      "id": 14,
       "image": "../assets/art/ambar/sprite_001.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 13,
+      "id": 15,
       "image": "../assets/art/ambar/sprite_002.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 14,
+      "id": 16,
       "image": "../assets/art/ambar/sprite_003.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 15,
+      "id": 17,
       "image": "../assets/art/ambar/sprite_004.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 16,
+      "id": 18,
       "image": "../assets/art/ambar/sprite_005.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 17,
+      "id": 19,
       "image": "../assets/art/ambar/sprite_006.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 18,
+      "id": 20,
       "image": "../assets/art/ambar/sprite_007.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 19,
+      "id": 21,
       "image": "../assets/art/ambar/sprite_008.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 20,
+      "id": 22,
       "image": "../assets/art/ambar/sprite_009.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 21,
+      "id": 23,
       "image": "../assets/art/ambar/sprite_010.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 22,
+      "id": 24,
       "image": "../assets/art/ambar/sprite_011.png",
       "imagewidth": 76,
       "imageheight": 45
     },
     {
-      "id": 23,
+      "id": 25,
       "image": "../assets/art/ambar/sprite_012.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 24,
+      "id": 26,
       "image": "../assets/art/ambar/sprite_013.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 25,
+      "id": 27,
       "image": "../assets/art/ambar/sprite_014.png",
       "imagewidth": 74,
       "imageheight": 49
     },
     {
-      "id": 26,
+      "id": 28,
       "image": "../assets/art/ambar/sprite_015.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 27,
+      "id": 29,
       "image": "../assets/art/ambar/sprite_016.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 28,
+      "id": 30,
       "image": "../assets/art/ambar/sprite_017.png",
       "imagewidth": 70,
       "imageheight": 49
     },
     {
-      "id": 29,
+      "id": 31,
       "image": "../assets/art/ambar/sprite_018.png",
       "imagewidth": 69,
       "imageheight": 69
     },
     {
-      "id": 30,
+      "id": 32,
       "image": "../assets/art/ambar/sprite_019.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 31,
+      "id": 33,
       "image": "../assets/art/ambar/sprite_020.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 32,
+      "id": 34,
       "image": "../assets/art/ambar/sprite_021.png",
       "imagewidth": 66,
       "imageheight": 66
     },
     {
-      "id": 33,
+      "id": 35,
       "image": "../assets/art/ambar/sprite_022.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 34,
+      "id": 36,
       "image": "../assets/art/ambar/sprite_023.png",
       "imagewidth": 67,
       "imageheight": 68
     },
     {
-      "id": 35,
+      "id": 37,
       "image": "../assets/art/ambar/sprite_024.png",
       "imagewidth": 91,
       "imageheight": 50
     },
     {
-      "id": 36,
+      "id": 38,
       "image": "../assets/art/ambar/sprite_025.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 37,
+      "id": 39,
       "image": "../assets/art/ambar/sprite_026.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 38,
+      "id": 40,
       "image": "../assets/art/ambar/sprite_027.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 39,
+      "id": 41,
       "image": "../assets/art/ambar/sprite_028.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 40,
+      "id": 42,
       "image": "../assets/art/ambar/sprite_029.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 41,
+      "id": 43,
       "image": "../assets/art/ambar/sprite_030.png",
       "imagewidth": 89,
       "imageheight": 46
     },
     {
-      "id": 42,
+      "id": 44,
       "image": "../assets/art/ambar/sprite_031.png",
       "imagewidth": 97,
       "imageheight": 70
     },
     {
-      "id": 43,
+      "id": 45,
       "image": "../assets/art/ambar/sprite_032.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 44,
+      "id": 46,
       "image": "../assets/art/ambar/sprite_033.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 45,
+      "id": 47,
       "image": "../assets/art/ambar/sprite_034.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 46,
+      "id": 48,
       "image": "../assets/art/ambar/sprite_035.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 47,
+      "id": 49,
       "image": "../assets/art/ambar/sprite_036.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 48,
+      "id": 50,
       "image": "../assets/art/ambar/sprite_037.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 49,
+      "id": 51,
       "image": "../assets/art/ambar/sprite_038.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 50,
+      "id": 52,
       "image": "../assets/art/ambar/sprite_039.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 51,
+      "id": 53,
       "image": "../assets/art/ambar/sprite_040.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 52,
+      "id": 54,
       "image": "../assets/art/ambar/sprite_041.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 53,
+      "id": 55,
       "image": "../assets/art/ambar/sprite_042.png",
       "imagewidth": 70,
       "imageheight": 72
     },
     {
-      "id": 54,
+      "id": 56,
       "image": "../assets/art/ambar/sprite_043.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 55,
+      "id": 57,
       "image": "../assets/art/ambar/sprite_044.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 56,
+      "id": 58,
       "image": "../assets/art/ambar/sprite_045.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 57,
+      "id": 59,
       "image": "../assets/art/ambar/sprite_046.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 58,
+      "id": 60,
       "image": "../assets/art/ambar/sprite_047.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 59,
+      "id": 61,
       "image": "../assets/art/ambar/sprite_048.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 60,
+      "id": 62,
       "image": "../assets/art/ambar/sprite_049.png",
       "imagewidth": 79,
       "imageheight": 50
     },
     {
-      "id": 61,
+      "id": 63,
       "image": "../assets/art/ambar/sprite_050.png",
       "imagewidth": 72,
       "imageheight": 50
     },
     {
-      "id": 62,
+      "id": 64,
       "image": "../assets/art/ambar/sprite_051.png",
       "imagewidth": 71,
       "imageheight": 43
     },
     {
-      "id": 63,
+      "id": 65,
       "image": "../assets/art/ambar/sprite_052.png",
       "imagewidth": 55,
       "imageheight": 42
     },
     {
-      "id": 64,
+      "id": 66,
       "image": "../assets/art/ambar/sprite_053.png",
       "imagewidth": 74,
       "imageheight": 51
     },
     {
-      "id": 65,
+      "id": 67,
       "image": "../assets/art/ambar/sprite_054.png",
       "imagewidth": 71,
       "imageheight": 65
     },
     {
-      "id": 66,
+      "id": 68,
       "image": "../assets/art/ambar/sprite_055.png",
       "imagewidth": 130,
       "imageheight": 102
     },
     {
-      "id": 67,
+      "id": 69,
       "image": "../assets/art/ambar/sprite_056.png",
       "imagewidth": 50,
       "imageheight": 46
     },
     {
-      "id": 68,
+      "id": 70,
       "image": "../assets/art/ambar/sprite_057.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 69,
+      "id": 71,
       "image": "../assets/art/ambar/sprite_058.png",
       "imagewidth": 48,
       "imageheight": 64
     },
     {
-      "id": 70,
+      "id": 72,
       "image": "../assets/art/ambar/sprite_059.png",
       "imagewidth": 54,
       "imageheight": 46
     },
     {
-      "id": 71,
+      "id": 73,
       "image": "../assets/art/ambar/sprite_060.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 72,
+      "id": 74,
       "image": "../assets/art/ambar/sprite_061.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 73,
+      "id": 75,
       "image": "../assets/art/ambar/sprite_062.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 74,
+      "id": 76,
       "image": "../assets/art/ambar/sprite_063.png",
       "imagewidth": 121,
       "imageheight": 102
     },
     {
-      "id": 75,
+      "id": 77,
       "image": "../assets/art/ambar/sprite_064.png",
       "imagewidth": 80,
       "imageheight": 48
     },
     {
-      "id": 76,
+      "id": 78,
       "image": "../assets/art/ambar/sprite_065.png",
       "imagewidth": 15,
       "imageheight": 21
     },
     {
-      "id": 77,
+      "id": 79,
       "image": "../assets/art/ambar/sprite_066.png",
       "imagewidth": 15,
       "imageheight": 21
     },
     {
-      "id": 78,
+      "id": 80,
       "image": "../assets/art/ambar/sprite_067.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 79,
+      "id": 81,
       "image": "../assets/art/ambar/sprite_068.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 80,
+      "id": 82,
       "image": "../assets/art/ambar/sprite_069.png",
       "imagewidth": 55,
       "imageheight": 45
     },
     {
-      "id": 81,
+      "id": 83,
       "image": "../assets/art/ambar/sprite_070.png",
       "imagewidth": 72,
       "imageheight": 88
     },
     {
-      "id": 82,
+      "id": 84,
       "image": "../assets/art/ambar/sprite_071.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 83,
+      "id": 85,
       "image": "../assets/art/ambar/sprite_072.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 84,
+      "id": 86,
       "image": "../assets/art/ambar/sprite_073.png",
       "imagewidth": 55,
       "imageheight": 43
     },
     {
-      "id": 85,
+      "id": 87,
       "image": "../assets/art/ambar/sprite_074.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 86,
+      "id": 88,
       "image": "../assets/art/ambar/sprite_075.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 87,
+      "id": 89,
       "image": "../assets/art/ambar/sprite_076.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 88,
+      "id": 90,
       "image": "../assets/art/ambar/sprite_077.png",
       "imagewidth": 75,
       "imageheight": 48
     },
     {
-      "id": 89,
+      "id": 91,
       "image": "../assets/art/ambar/sprite_078.png",
       "imagewidth": 61,
       "imageheight": 69
     },
     {
-      "id": 90,
+      "id": 92,
       "image": "../assets/art/ambar/sprite_079.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 91,
+      "id": 93,
       "image": "../assets/art/ambar/sprite_080.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 92,
+      "id": 94,
       "image": "../assets/art/ambar/sprite_081.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 93,
+      "id": 95,
       "image": "../assets/art/ambar/sprite_082.png",
       "imagewidth": 63,
       "imageheight": 68
     },
     {
-      "id": 94,
+      "id": 96,
       "image": "../assets/art/ambar/sprite_083.png",
       "imagewidth": 55,
       "imageheight": 44
     },
     {
-      "id": 95,
+      "id": 97,
       "image": "../assets/art/ambar/sprite_084.png",
       "imagewidth": 62,
       "imageheight": 110
     },
     {
-      "id": 96,
+      "id": 98,
       "image": "../assets/art/ambar/sprite_085.png",
       "imagewidth": 124,
       "imageheight": 123
     },
     {
-      "id": 97,
+      "id": 99,
       "image": "../assets/art/ambar/sprite_086.png",
       "imagewidth": 56,
       "imageheight": 111
     },
     {
-      "id": 98,
+      "id": 100,
       "image": "../assets/art/ambar/sprite_087.png",
       "imagewidth": 59,
       "imageheight": 90
     },
     {
-      "id": 99,
+      "id": 101,
       "image": "../assets/art/ambar/sprite_088.png",
       "imagewidth": 104,
       "imageheight": 122
     },
     {
-      "id": 100,
+      "id": 102,
       "image": "../assets/art/ambar/sprite_089.png",
       "imagewidth": 75,
       "imageheight": 112
     },
     {
-      "id": 101,
+      "id": 103,
       "image": "../assets/art/ambar/sprite_090.png",
       "imagewidth": 123,
       "imageheight": 123
     },
     {
-      "id": 102,
+      "id": 104,
       "image": "../assets/art/ambar/sprite_091.png",
       "imagewidth": 62,
       "imageheight": 69
     },
     {
-      "id": 103,
+      "id": 105,
       "image": "../assets/art/ambar/sprite_092.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 104,
+      "id": 106,
       "image": "../assets/art/ambar/sprite_093.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 105,
+      "id": 107,
       "image": "../assets/art/ambar/sprite_094.png",
       "imagewidth": 13,
       "imageheight": 19
     },
     {
-      "id": 106,
+      "id": 108,
       "image": "../assets/art/ambar/sprite_095.png",
       "imagewidth": 75,
       "imageheight": 51
     },
     {
-      "id": 107,
+      "id": 109,
       "image": "../assets/art/ambar/sprite_096.png",
       "imagewidth": 51,
       "imageheight": 45
     },
     {
-      "id": 108,
+      "id": 110,
       "image": "../assets/art/ambar/sprite_097.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 109,
+      "id": 111,
       "image": "../assets/art/ambar/sprite_098.png",
       "imagewidth": 50,
       "imageheight": 44
     },
     {
-      "id": 110,
+      "id": 112,
       "image": "../assets/art/ambar/sprite_099.png",
       "imagewidth": 13,
       "imageheight": 26
     },
     {
-      "id": 111,
+      "id": 113,
       "image": "../assets/art/ambar/sprite_100.png",
       "imagewidth": 13,
       "imageheight": 26
     },
     {
-      "id": 112,
+      "id": 114,
       "image": "../assets/art/ambar/sprite_101.png",
       "imagewidth": 73,
       "imageheight": 18
     },
     {
-      "id": 113,
+      "id": 115,
       "image": "../assets/art/ambar/sprite_102.png",
       "imagewidth": 73,
       "imageheight": 18
     },
     {
-      "id": 114,
+      "id": 116,
       "image": "../assets/art/ambar/sprite_103.png",
       "imagewidth": 15,
       "imageheight": 21
     },
     {
-      "id": 115,
+      "id": 117,
       "image": "../assets/art/ambar/sprite_104.png",
       "imagewidth": 15,
       "imageheight": 21
     },
     {
-      "id": 116,
+      "id": 118,
       "image": "../assets/art/ambar/sprite_105.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 117,
+      "id": 119,
       "image": "../assets/art/ambar/sprite_106.png",
       "imagewidth": 440,
       "imageheight": 44
     },
     {
-      "id": 118,
+      "id": 120,
       "image": "../assets/art/ambar/sprite_107.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 119,
+      "id": 121,
       "image": "../assets/art/ambar/sprite_108.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 120,
+      "id": 122,
       "image": "../assets/art/ambar/sprite_109.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 121,
+      "id": 123,
       "image": "../assets/art/ambar/sprite_110.png",
       "imagewidth": 60,
       "imageheight": 66
     },
     {
-      "id": 122,
+      "id": 124,
       "image": "../assets/art/ambar/sprite_111.png",
       "imagewidth": 70,
       "imageheight": 68
     },
     {
-      "id": 123,
+      "id": 125,
       "image": "../assets/art/ambar/sprite_112.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 124,
+      "id": 126,
       "image": "../assets/art/ambar/sprite_113.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 125,
+      "id": 127,
       "image": "../assets/art/ambar/sprite_114.png",
       "imagewidth": 16,
       "imageheight": 16
     },
     {
-      "id": 126,
+      "id": 128,
       "image": "../assets/art/ambar/sprite_115.png",
       "imagewidth": 16,
       "imageheight": 16
     },
     {
-      "id": 127,
+      "id": 129,
       "image": "../assets/art/ambar/sprite_116.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 128,
+      "id": 130,
       "image": "../assets/art/ambar/sprite_117.png",
       "imagewidth": 53,
       "imageheight": 45
     },
     {
-      "id": 129,
+      "id": 131,
       "image": "../assets/art/ambar/sprite_118.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 130,
+      "id": 132,
       "image": "../assets/art/ambar/sprite_119.png",
       "imagewidth": 73,
       "imageheight": 66
     },
     {
-      "id": 131,
+      "id": 133,
       "image": "../assets/art/ambar/sprite_120.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 132,
+      "id": 134,
       "image": "../assets/art/ambar/sprite_121.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 133,
+      "id": 135,
       "image": "../assets/art/ambar/sprite_122.png",
       "imagewidth": 78,
       "imageheight": 94
     },
     {
-      "id": 134,
+      "id": 136,
       "image": "../assets/art/ambar/sprite_123.png",
       "imagewidth": 72,
       "imageheight": 94
     },
     {
-      "id": 135,
+      "id": 137,
       "image": "../assets/art/ambar/sprite_124.png",
       "imagewidth": 70,
       "imageheight": 116
     },
     {
-      "id": 136,
+      "id": 138,
       "image": "../assets/art/ambar/sprite_125.png",
       "imagewidth": 70,
       "imageheight": 94
     },
     {
-      "id": 137,
+      "id": 139,
       "image": "../assets/art/ambar/sprite_126.png",
       "imagewidth": 76,
       "imageheight": 116
     },
     {
-      "id": 138,
+      "id": 140,
       "image": "../assets/art/ambar/sprite_127.png",
       "imagewidth": 74,
       "imageheight": 94
     },
     {
-      "id": 139,
+      "id": 141,
       "image": "../assets/art/ambar/sprite_128.png",
       "imagewidth": 70,
       "imageheight": 116
     },
     {
-      "id": 140,
+      "id": 142,
       "image": "../assets/art/ambar/sprite_129.png",
       "imagewidth": 10,
       "imageheight": 28
     },
     {
-      "id": 141,
+      "id": 143,
       "image": "../assets/art/ambar/sprite_130.png",
       "imagewidth": 10,
       "imageheight": 28
     },
     {
-      "id": 142,
+      "id": 144,
       "image": "../assets/art/ambar/sprite_131.png",
       "imagewidth": 21,
       "imageheight": 90
     },
     {
-      "id": 143,
+      "id": 145,
       "image": "../assets/art/ambar/sprite_132.png",
       "imagewidth": 17,
       "imageheight": 90
     },
     {
-      "id": 144,
+      "id": 146,
       "image": "../assets/art/ambar/sprite_133.png",
       "imagewidth": 69,
       "imageheight": 90
     },
     {
-      "id": 145,
+      "id": 147,
       "image": "../assets/art/ambar/sprite_134.png",
       "imagewidth": 22,
       "imageheight": 90
     },
     {
-      "id": 146,
+      "id": 148,
       "image": "../assets/art/ambar/sprite_135.png",
       "imagewidth": 25,
       "imageheight": 90
     },
     {
-      "id": 147,
+      "id": 149,
       "image": "../assets/art/ambar/sprite_136.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 148,
+      "id": 150,
       "image": "../assets/art/ambar/sprite_137.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 149,
+      "id": 151,
       "image": "../assets/art/ambar/sprite_138.png",
       "imagewidth": 54,
       "imageheight": 46
     },
     {
-      "id": 150,
+      "id": 152,
       "image": "../assets/art/ambar/sprite_139.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 151,
+      "id": 153,
       "image": "../assets/art/ambar/sprite_140.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 152,
+      "id": 154,
       "image": "../assets/art/ambar/sprite_141.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 153,
+      "id": 155,
       "image": "../assets/art/ambar/sprite_142.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 154,
+      "id": 156,
       "image": "../assets/art/ambar/sprite_143.png",
       "imagewidth": 61,
       "imageheight": 65
     },
     {
-      "id": 155,
+      "id": 157,
       "image": "../assets/art/ambar/sprite_144.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 156,
+      "id": 158,
       "image": "../assets/art/ambar/sprite_145.png",
       "imagewidth": 16,
       "imageheight": 16
     },
     {
-      "id": 157,
+      "id": 159,
       "image": "../assets/art/ambar/sprite_146.png",
       "imagewidth": 16,
       "imageheight": 16
     },
     {
-      "id": 158,
+      "id": 160,
       "image": "../assets/art/ambar/sprite_147.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 159,
+      "id": 161,
       "image": "../assets/art/ambar/sprite_148.png",
       "imagewidth": 60,
       "imageheight": 62
     },
     {
-      "id": 160,
+      "id": 162,
       "image": "../assets/art/ambar/sprite_149.png",
       "imagewidth": 53,
       "imageheight": 44
     },
     {
-      "id": 161,
+      "id": 163,
       "image": "../assets/art/ambar/sprite_150.png",
       "imagewidth": 75,
       "imageheight": 49
     },
     {
-      "id": 162,
+      "id": 164,
       "image": "../assets/art/ambar/sprite_151.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 163,
+      "id": 165,
       "image": "../assets/art/ambar/sprite_152.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 164,
+      "id": 166,
       "image": "../assets/art/ambar/sprite_153.png",
       "imagewidth": 90,
       "imageheight": 46
     },
     {
-      "id": 165,
+      "id": 167,
       "image": "../assets/art/ambar/sprite_154.png",
       "imagewidth": 58,
       "imageheight": 43
     },
     {
-      "id": 166,
+      "id": 168,
       "image": "../assets/art/ambar/sprite_155.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 167,
+      "id": 169,
       "image": "../assets/art/ambar/sprite_156.png",
       "imagewidth": 74,
       "imageheight": 48
     },
     {
-      "id": 168,
+      "id": 170,
       "image": "../assets/art/ambar/sprite_157.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 169,
+      "id": 171,
       "image": "../assets/art/ambar/sprite_158.png",
       "imagewidth": 73,
       "imageheight": 44
     },
     {
-      "id": 170,
+      "id": 172,
       "image": "../assets/art/ambar/sprite_159.png",
       "imagewidth": 66,
       "imageheight": 71
     },
     {
-      "id": 171,
+      "id": 173,
       "image": "../assets/art/ambar/sprite_160.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 172,
+      "id": 174,
       "image": "../assets/art/ambar/sprite_161.png",
       "imagewidth": 57,
       "imageheight": 67
     },
     {
-      "id": 173,
+      "id": 175,
       "image": "../assets/art/ambar/sprite_162.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 174,
+      "id": 176,
       "image": "../assets/art/ambar/sprite_163.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 175,
+      "id": 177,
       "image": "../assets/art/ambar/sprite_164.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 176,
+      "id": 178,
       "image": "../assets/art/ambar/sprite_165.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 177,
+      "id": 179,
       "image": "../assets/art/ambar/sprite_166.png",
       "imagewidth": 54,
       "imageheight": 41
     },
     {
-      "id": 178,
+      "id": 180,
       "image": "../assets/art/ambar/sprite_167.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 179,
+      "id": 181,
       "image": "../assets/art/ambar/sprite_168.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 180,
+      "id": 182,
       "image": "../assets/art/ambar/sprite_169.png",
       "imagewidth": 86,
       "imageheight": 96
     },
     {
-      "id": 181,
+      "id": 183,
       "image": "../assets/art/ambar/sprite_170.png",
       "imagewidth": 70,
       "imageheight": 50
     },
     {
-      "id": 182,
+      "id": 184,
       "image": "../assets/art/ambar/sprite_171.png",
       "imagewidth": 10,
       "imageheight": 12
     },
     {
-      "id": 183,
+      "id": 185,
       "image": "../assets/art/ambar/sprite_172.png",
       "imagewidth": 90,
       "imageheight": 49
     },
     {
-      "id": 184,
+      "id": 186,
       "image": "../assets/art/ambar/sprite_173.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 185,
+      "id": 187,
       "image": "../assets/art/ambar/sprite_174.png",
       "imagewidth": 48,
       "imageheight": 43
     },
     {
-      "id": 186,
+      "id": 188,
       "image": "../assets/art/ambar/sprite_175.png",
       "imagewidth": 18,
       "imageheight": 14
     },
     {
-      "id": 187,
+      "id": 189,
       "image": "../assets/art/ambar/sprite_176.png",
       "imagewidth": 80,
       "imageheight": 43
     },
     {
-      "id": 188,
+      "id": 190,
       "image": "../assets/art/ambar/sprite_177.png",
       "imagewidth": 65,
       "imageheight": 65
     },
     {
-      "id": 189,
+      "id": 191,
       "image": "../assets/art/ambar/sprite_178.png",
       "imagewidth": 49,
       "imageheight": 44
     },
     {
-      "id": 190,
+      "id": 192,
       "image": "../assets/art/ambar/sprite_179.png",
       "imagewidth": 49,
       "imageheight": 67
     },
     {
-      "id": 191,
+      "id": 193,
       "image": "../assets/art/ambar/sprite_180.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 192,
+      "id": 194,
       "image": "../assets/art/ambar/sprite_181.png",
       "imagewidth": 78,
       "imageheight": 48
     },
     {
-      "id": 193,
+      "id": 195,
       "image": "../assets/art/ambar/sprite_182.png",
       "imagewidth": 55,
       "imageheight": 44
     },
     {
-      "id": 194,
+      "id": 196,
       "image": "../assets/art/ambar/sprite_183.png",
       "imagewidth": 38,
       "imageheight": 34
     },
     {
-      "id": 195,
+      "id": 197,
       "image": "../assets/art/ambar/sprite_184.png",
       "imagewidth": 38,
       "imageheight": 34
     },
     {
-      "id": 196,
+      "id": 198,
       "image": "../assets/art/ambar/sprite_185.png",
       "imagewidth": 55,
       "imageheight": 46
     },
     {
-      "id": 197,
+      "id": 199,
       "image": "../assets/art/ambar/sprite_186.png",
       "imagewidth": 77,
       "imageheight": 48
     },
     {
-      "id": 198,
+      "id": 200,
       "image": "../assets/art/ambar/sprite_187.png",
       "imagewidth": 58,
       "imageheight": 69
     },
     {
-      "id": 199,
+      "id": 201,
       "image": "../assets/art/ambar/sprite_188.png",
       "imagewidth": 48,
       "imageheight": 41
     },
     {
-      "id": 200,
+      "id": 202,
       "image": "../assets/art/ambar/sprite_189.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 201,
+      "id": 203,
       "image": "../assets/art/ambar/sprite_190.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 202,
+      "id": 204,
       "image": "../assets/art/ambar/sprite_191.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 203,
+      "id": 205,
       "image": "../assets/art/ambar/sprite_192.png",
       "imagewidth": 38,
       "imageheight": 34
     },
     {
-      "id": 204,
+      "id": 206,
       "image": "../assets/art/ambar/sprite_193.png",
       "imagewidth": 81,
       "imageheight": 73
     },
     {
-      "id": 205,
+      "id": 207,
       "image": "../assets/art/ambar/sprite_194.png",
       "imagewidth": 54,
       "imageheight": 42
     },
     {
-      "id": 206,
+      "id": 208,
       "image": "../assets/art/ambar/sprite_195.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 207,
+      "id": 209,
       "image": "../assets/art/ambar/sprite_196.png",
       "imagewidth": 48,
       "imageheight": 41
     },
     {
-      "id": 208,
+      "id": 210,
       "image": "../assets/art/ambar/sprite_197.png",
       "imagewidth": 63,
       "imageheight": 67
     },
     {
-      "id": 209,
+      "id": 211,
       "image": "../assets/art/ambar/sprite_198.png",
       "imagewidth": 68,
       "imageheight": 73
     },
     {
-      "id": 210,
+      "id": 212,
       "image": "../assets/art/ambar/sprite_199.png",
       "imagewidth": 52,
       "imageheight": 41
     },
     {
-      "id": 211,
+      "id": 213,
       "image": "../assets/art/ambar/sprite_200.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 212,
+      "id": 214,
       "image": "../assets/art/ambar/sprite_201.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 213,
+      "id": 215,
       "image": "../assets/art/ambar/sprite_202.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 214,
+      "id": 216,
       "image": "../assets/art/ambar/sprite_203.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 215,
+      "id": 217,
       "image": "../assets/art/ambar/sprite_204.png",
       "imagewidth": 98,
       "imageheight": 74
     },
     {
-      "id": 216,
+      "id": 218,
       "image": "../assets/art/ambar/sprite_205.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 217,
+      "id": 219,
       "image": "../assets/art/ambar/sprite_206.png",
       "imagewidth": 53,
       "imageheight": 46
     },
     {
-      "id": 218,
+      "id": 220,
       "image": "../assets/art/ambar/sprite_207.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 219,
+      "id": 221,
       "image": "../assets/art/ambar/sprite_208.png",
       "imagewidth": 50,
       "imageheight": 63
     },
     {
-      "id": 220,
+      "id": 222,
       "image": "../assets/art/ambar/sprite_209.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 221,
+      "id": 223,
       "image": "../assets/art/ambar/sprite_210.png",
       "imagewidth": 74,
       "imageheight": 44
     },
     {
-      "id": 222,
+      "id": 224,
       "image": "../assets/art/ambar/sprite_211.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 223,
+      "id": 225,
       "image": "../assets/art/ambar/sprite_212.png",
       "imagewidth": 10,
       "imageheight": 12
     },
     {
-      "id": 224,
+      "id": 226,
       "image": "../assets/art/ambar/sprite_213.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 225,
+      "id": 227,
       "image": "../assets/art/ambar/sprite_214.png",
       "imagewidth": 58,
       "imageheight": 41
     },
     {
-      "id": 226,
+      "id": 228,
       "image": "../assets/art/ambar/sprite_215.png",
       "imagewidth": 18,
       "imageheight": 14
     },
     {
-      "id": 227,
+      "id": 229,
       "image": "../assets/art/ambar/sprite_216.png",
       "imagewidth": 77,
       "imageheight": 46
     },
     {
-      "id": 228,
+      "id": 230,
       "image": "../assets/art/ambar/sprite_217.png",
       "imagewidth": 18,
       "imageheight": 14
     },
     {
-      "id": 229,
+      "id": 231,
       "image": "../assets/art/ambar/sprite_218.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 230,
+      "id": 232,
       "image": "../assets/art/ambar/sprite_219.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 231,
+      "id": 233,
       "image": "../assets/art/ambar/sprite_220.png",
       "imagewidth": 49,
       "imageheight": 42
     },
     {
-      "id": 232,
+      "id": 234,
       "image": "../assets/art/ambar/sprite_221.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 233,
+      "id": 235,
       "image": "../assets/art/ambar/sprite_222.png",
       "imagewidth": 55,
       "imageheight": 44
     },
     {
-      "id": 234,
+      "id": 236,
       "image": "../assets/art/ambar/sprite_223.png",
       "imagewidth": 38,
       "imageheight": 34
     },
     {
-      "id": 235,
+      "id": 237,
       "image": "../assets/art/ambar/sprite_224.png",
       "imagewidth": 38,
       "imageheight": 34
     },
     {
-      "id": 236,
+      "id": 238,
       "image": "../assets/art/ambar/sprite_225.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 237,
+      "id": 239,
       "image": "../assets/art/ambar/sprite_226.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 238,
+      "id": 240,
       "image": "../assets/art/ambar/sprite_227.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 239,
+      "id": 241,
       "image": "../assets/art/ambar/sprite_228.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 240,
+      "id": 242,
       "image": "../assets/art/ambar/sprite_229.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 241,
+      "id": 243,
       "image": "../assets/art/ambar/sprite_230.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 242,
+      "id": 244,
       "image": "../assets/art/ambar/sprite_231.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 243,
+      "id": 245,
       "image": "../assets/art/ambar/sprite_232.png",
       "imagewidth": 60,
       "imageheight": 62
     },
     {
-      "id": 244,
+      "id": 246,
       "image": "../assets/art/ambar/sprite_233.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 245,
+      "id": 247,
       "image": "../assets/art/ambar/sprite_234.png",
       "imagewidth": 10,
       "imageheight": 12
     },
     {
-      "id": 246,
+      "id": 248,
       "image": "../assets/art/ambar/sprite_235.png",
       "imagewidth": 66,
       "imageheight": 68
     },
     {
-      "id": 247,
+      "id": 249,
       "image": "../assets/art/ambar/sprite_236.png",
       "imagewidth": 56,
       "imageheight": 41
     },
     {
-      "id": 248,
+      "id": 250,
       "image": "../assets/art/ambar/sprite_237.png",
       "imagewidth": 10,
       "imageheight": 12
     },
     {
-      "id": 249,
+      "id": 251,
       "image": "../assets/art/ambar/sprite_238.png",
       "imagewidth": 112,
       "imageheight": 56
     },
     {
-      "id": 250,
+      "id": 252,
       "image": "../assets/art/ambar/sprite_239.png",
       "imagewidth": 14,
       "imageheight": 30
     },
     {
-      "id": 251,
+      "id": 253,
       "image": "../assets/art/ambar/sprite_240.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 252,
+      "id": 254,
       "image": "../assets/art/ambar/sprite_241.png",
       "imagewidth": 38,
       "imageheight": 34
     },
     {
-      "id": 253,
+      "id": 255,
       "image": "../assets/art/ambar/sprite_242.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 254,
+      "id": 256,
       "image": "../assets/art/ambar/sprite_243.png",
       "imagewidth": 55,
       "imageheight": 45
     },
     {
-      "id": 255,
+      "id": 257,
       "image": "../assets/art/ambar/sprite_244.png",
       "imagewidth": 69,
       "imageheight": 66
     },
     {
-      "id": 256,
+      "id": 258,
       "image": "../assets/art/ambar/sprite_245.png",
       "imagewidth": 66,
       "imageheight": 67
     },
     {
-      "id": 257,
+      "id": 259,
       "image": "../assets/art/ambar/sprite_246.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 258,
+      "id": 260,
       "image": "../assets/art/ambar/sprite_247.png",
       "imagewidth": 49,
       "imageheight": 45
     },
     {
-      "id": 259,
+      "id": 261,
       "image": "../assets/art/ambar/sprite_248.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 260,
+      "id": 262,
       "image": "../assets/art/ambar/sprite_249.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 261,
+      "id": 263,
       "image": "../assets/art/ambar/sprite_250.png",
       "imagewidth": 54,
       "imageheight": 41
     },
     {
-      "id": 262,
+      "id": 264,
       "image": "../assets/art/ambar/sprite_251.png",
       "imagewidth": 86,
       "imageheight": 72
     },
     {
-      "id": 263,
+      "id": 265,
       "image": "../assets/art/ambar/sprite_252.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 264,
+      "id": 266,
       "image": "../assets/art/ambar/sprite_253.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 265,
+      "id": 267,
       "image": "../assets/art/ambar/sprite_254.png",
       "imagewidth": 57,
       "imageheight": 86
     },
     {
-      "id": 266,
+      "id": 268,
       "image": "../assets/art/ambar/sprite_255.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 267,
+      "id": 269,
       "image": "../assets/art/ambar/sprite_256.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 268,
+      "id": 270,
       "image": "../assets/art/ambar/sprite_257.png",
       "imagewidth": 50,
       "imageheight": 41
     },
     {
-      "id": 269,
+      "id": 271,
       "image": "../assets/art/ambar/sprite_258.png",
       "imagewidth": 62,
       "imageheight": 91
     },
     {
-      "id": 270,
+      "id": 272,
       "image": "../assets/art/ambar/sprite_259.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 271,
+      "id": 273,
       "image": "../assets/art/ambar/sprite_260.png",
       "imagewidth": 58,
       "imageheight": 45
     },
     {
-      "id": 272,
+      "id": 274,
       "image": "../assets/art/ambar/sprite_261.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 273,
+      "id": 275,
       "image": "../assets/art/ambar/sprite_262.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 274,
+      "id": 276,
       "image": "../assets/art/ambar/sprite_263.png",
       "imagewidth": 77,
       "imageheight": 46
     },
     {
-      "id": 275,
+      "id": 277,
       "image": "../assets/art/ambar/sprite_264.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 276,
+      "id": 278,
       "image": "../assets/art/ambar/sprite_265.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 277,
+      "id": 279,
       "image": "../assets/art/ambar/sprite_266.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 278,
+      "id": 280,
       "image": "../assets/art/ambar/sprite_267.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 279,
+      "id": 281,
       "image": "../assets/art/ambar/sprite_268.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 280,
+      "id": 282,
       "image": "../assets/art/ambar/sprite_269.png",
       "imagewidth": 79,
       "imageheight": 69
     },
     {
-      "id": 281,
+      "id": 283,
       "image": "../assets/art/ambar/sprite_270.png",
       "imagewidth": 86,
       "imageheight": 43
     },
     {
-      "id": 282,
+      "id": 284,
       "image": "../assets/art/ambar/sprite_271.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 283,
+      "id": 285,
       "image": "../assets/art/ambar/sprite_272.png",
       "imagewidth": 62,
       "imageheight": 112
     },
     {
-      "id": 284,
+      "id": 286,
       "image": "../assets/art/ambar/sprite_273.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 285,
+      "id": 287,
       "image": "../assets/art/ambar/sprite_274.png",
       "imagewidth": 55,
       "imageheight": 46
     },
     {
-      "id": 286,
+      "id": 288,
       "image": "../assets/art/ambar/sprite_275.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 287,
+      "id": 289,
       "image": "../assets/art/ambar/sprite_276.png",
       "imagewidth": 26,
       "imageheight": 26
     },
     {
-      "id": 288,
+      "id": 290,
       "image": "../assets/art/ambar/sprite_277.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 289,
+      "id": 291,
       "image": "../assets/art/ambar/sprite_278.png",
       "imagewidth": 81,
       "imageheight": 43
     },
     {
-      "id": 290,
+      "id": 292,
       "image": "../assets/art/ambar/sprite_279.png",
       "imagewidth": 14,
       "imageheight": 30
     },
     {
-      "id": 291,
+      "id": 293,
       "image": "../assets/art/ambar/sprite_280.png",
       "imagewidth": 53,
       "imageheight": 66
     },
     {
-      "id": 292,
+      "id": 294,
       "image": "../assets/art/ambar/sprite_281.png",
       "imagewidth": 51,
       "imageheight": 42
     },
     {
-      "id": 293,
+      "id": 295,
       "image": "../assets/art/ambar/sprite_282.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 294,
+      "id": 296,
       "image": "../assets/art/ambar/sprite_283.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 295,
+      "id": 297,
       "image": "../assets/art/ambar/sprite_284.png",
       "imagewidth": 51,
       "imageheight": 43
     },
     {
-      "id": 296,
+      "id": 298,
       "image": "../assets/art/ambar/sprite_285.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 297,
+      "id": 299,
       "image": "../assets/art/ambar/sprite_286.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 298,
+      "id": 300,
       "image": "../assets/art/ambar/sprite_287.png",
       "imagewidth": 53,
       "imageheight": 42
     },
     {
-      "id": 299,
+      "id": 301,
       "image": "../assets/art/ambar/sprite_288.png",
       "imagewidth": 68,
       "imageheight": 91
     },
     {
-      "id": 300,
+      "id": 302,
       "image": "../assets/art/ambar/sprite_289.png",
       "imagewidth": 73,
       "imageheight": 90
     },
     {
-      "id": 301,
+      "id": 303,
       "image": "../assets/art/ambar/sprite_290.png",
       "imagewidth": 14,
       "imageheight": 30
     },
     {
-      "id": 302,
+      "id": 304,
       "image": "../assets/art/ambar/sprite_291.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 303,
+      "id": 305,
       "image": "../assets/art/ambar/sprite_292.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 304,
+      "id": 306,
       "image": "../assets/art/ambar/sprite_293.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 305,
+      "id": 307,
       "image": "../assets/art/ambar/sprite_294.png",
       "imagewidth": 80,
       "imageheight": 69
     },
     {
-      "id": 306,
+      "id": 308,
       "image": "../assets/art/ambar/sprite_295.png",
       "imagewidth": 112,
       "imageheight": 56
     },
     {
-      "id": 307,
+      "id": 309,
       "image": "../assets/art/ambar/sprite_296.png",
       "imagewidth": 75,
       "imageheight": 50
     },
     {
-      "id": 308,
+      "id": 310,
       "image": "../assets/art/ambar/sprite_297.png",
       "imagewidth": 53,
       "imageheight": 43
     },
     {
-      "id": 309,
+      "id": 311,
       "image": "../assets/art/ambar/sprite_298.png",
       "imagewidth": 75,
       "imageheight": 44
     },
     {
-      "id": 310,
+      "id": 312,
       "image": "../assets/art/ambar/sprite_299.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 311,
+      "id": 313,
       "image": "../assets/art/ambar/sprite_300.png",
       "imagewidth": 14,
       "imageheight": 30
     },
     {
-      "id": 312,
+      "id": 314,
       "image": "../assets/art/ambar/sprite_301.png",
       "imagewidth": 55,
       "imageheight": 43
     },
     {
-      "id": 313,
+      "id": 315,
       "image": "../assets/art/ambar/sprite_302.png",
       "imagewidth": 69,
       "imageheight": 72
     },
     {
-      "id": 314,
+      "id": 316,
       "image": "../assets/art/ambar/sprite_303.png",
       "imagewidth": 71,
       "imageheight": 49
     },
     {
-      "id": 315,
+      "id": 317,
       "image": "../assets/art/ambar/sprite_304.png",
       "imagewidth": 11,
       "imageheight": 26
     },
     {
-      "id": 316,
+      "id": 318,
       "image": "../assets/art/ambar/sprite_305.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 317,
+      "id": 319,
       "image": "../assets/art/ambar/sprite_306.png",
       "imagewidth": 62,
       "imageheight": 67
     },
     {
-      "id": 318,
+      "id": 320,
       "image": "../assets/art/ambar/sprite_307.png",
       "imagewidth": 30,
       "imageheight": 18
     },
     {
-      "id": 319,
+      "id": 321,
       "image": "../assets/art/ambar/sprite_308.png",
       "imagewidth": 65,
       "imageheight": 73
     },
     {
-      "id": 320,
+      "id": 322,
       "image": "../assets/art/ambar/sprite_309.png",
       "imagewidth": 78,
       "imageheight": 51
     },
     {
-      "id": 321,
+      "id": 323,
       "image": "../assets/art/ambar/sprite_310.png",
       "imagewidth": 75,
       "imageheight": 43
     },
     {
-      "id": 322,
+      "id": 324,
       "image": "../assets/art/ambar/sprite_311.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 323,
+      "id": 325,
       "image": "../assets/art/ambar/sprite_312.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 324,
+      "id": 326,
       "image": "../assets/art/ambar/sprite_313.png",
       "imagewidth": 55,
       "imageheight": 43
     },
     {
-      "id": 325,
+      "id": 327,
       "image": "../assets/art/ambar/sprite_314.png",
       "imagewidth": 49,
       "imageheight": 42
     },
     {
-      "id": 326,
+      "id": 328,
       "image": "../assets/art/ambar/sprite_315.png",
       "imagewidth": 30,
       "imageheight": 16
     },
     {
-      "id": 327,
+      "id": 329,
       "image": "../assets/art/ambar/sprite_316.png",
       "imagewidth": 26,
       "imageheight": 26
