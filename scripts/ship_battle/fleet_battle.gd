@@ -43,7 +43,11 @@ extends Control
 ## KILL_CHANCE. More ships can hook into a fight that is already going: their
 ## soldiers join their fleet's side, and the other side's kills are spread
 ## over all of that side's ships by how many soldiers each has. A ship whose
-## soldiers all die is lost and destroyed. A ship with no soldiers left still
+## soldiers all die is lost. The winning ship with the most soldiers left puts
+## half of them on it as its crew, and the ship joins the winner's fleet with
+## its hull as it is; it flies a small flag in its new fleet's colour. When
+## the winner has only one soldier left, or the lost ship is a flagship or the
+## Lasta, it is destroyed instead. A ship with no soldiers left still
 ## sails and fires but cannot hook, and the first hook that catches it takes
 ## it at once. AI ships start a new fight only against a ship whose soldiers
 ## they outnumber by HOOK_EDGE, but join any fight their fleet is in.
@@ -213,6 +217,8 @@ var _turret_textures: Dictionary = {}
 ## Hull taken from the other fleet and ships sunk, by who did it: keys are
 ## "<team> <weapon>", e.g. "0 lasta", "1 cruiser", "1 flagship turrets".
 var damage_done: Dictionary = {}
+## Ships each fleet has taken by boarding and kept.
+var captures := [0, 0]
 var sunk_by: Dictionary = {}
 var rng := RandomNumberGenerator.new()
 
@@ -236,7 +242,10 @@ const DEFAULT_LINES := {
 	"hook_lasta": [["Donat", "Hooked her! Over the rail, everyone!"]],
 	"hooked_lasta": [["Veki", "They've hooked us! Hold the deck!"]],
 	"hooked_lasta_again": [["Donat", "Another one's hooked on! They're coming over both rails!"]],
-	"board_won": [["Donat", "Her deck is ours. Light the charges and get back across!"]],
+	"board_won": [["Donat", "Her deck is ours! Half of us stay on her, the rest back to the Lasta!"]],
+	"board_scuttled": [["Donat", "Too few of us to sail her. Light the charges and get back across!"]],
+	"captured_0": [["Admiral", "We've taken one of their ships! Put her in the line!"]],
+	"captured_1": [["Admiral", "They've taken one of ours. Hook her back if you can!"]],
 	"no_soldiers": [["Veki", "We've no one left to fight on deck. If they hook us now, the Lasta is theirs."]],
 	"hook_1": [["Republic", "Grapples out! Board their ships!"]],
 	"boarded": [["Veki", "They've taken the deck... the Lasta is lost!"]],
@@ -286,6 +295,8 @@ class Unit:
 	var boarding: Dictionary = {}
 	## True when it was lost to a boarding rather than to its hull.
 	var taken := false
+	## The fleet it was taken from by boarding, or -1 when it still sails for its own.
+	var captured_from := -1
 
 	func alive() -> bool:
 		return wreck < 0.0
@@ -329,6 +340,7 @@ func start() -> void:
 	smoke.clear()
 	hooks.clear()
 	boardings.clear()
+	captures = [0, 0]
 	_said.clear()
 	_radio_queue.clear()
 	radio_line = []
@@ -1029,9 +1041,15 @@ func _hold_together(a: Unit, b: Unit, delta: float) -> void:
 		along += PI
 	lighter.ship.heading = lerp_angle(lighter.ship.heading, along, minf(1.0, 2.0 * delta))
 
-## `winner`'s soldiers have taken `loser`; they set charges and it is destroyed.
+## `winner`'s soldiers have taken `loser`. Half of them stay on it as its crew
+## and it joins `winner`'s fleet. With only one soldier left to spare, or when
+## `loser` is a flagship or the Lasta, they set charges and it is destroyed.
 func _take(winner: Unit, loser: Unit) -> void:
 	if not loser.alive():
+		return
+	var crew := winner.soldiers / 2
+	if crew >= 1 and not loser.is_player and loser.kind != "flagship" and state == "fight":
+		_capture(winner, loser, crew)
 		return
 	loser.taken = true
 	loser.soldiers = 0
@@ -1041,7 +1059,27 @@ func _take(winner: Unit, loser: Unit) -> void:
 	loser.ship.hull = 0
 	_sink(loser)
 	if winner.is_player:
-		_say("board_won")
+		_say("board_scuttled")
+
+func _capture(winner: Unit, loser: Unit, crew: int) -> void:
+	winner.soldiers -= crew
+	loser.captured_from = loser.team
+	loser.team = winner.team
+	loser.soldiers = crew
+	loser.max_soldiers = maxi(loser.max_soldiers, crew)
+	loser.strength = winner.strength
+	loser.target = null
+	loser.retarget = 0.0
+	loser.going_home = false
+	loser.break_time = 0.0
+	loser.hook_wait = HOOK_COOLDOWN
+	# A place at the edge of its new fleet's formation, alternating sides.
+	var count: int = captures[winner.team]
+	loser.slot = Vector2(260.0, (1.0 if count % 2 == 0 else -1.0) * (560.0 + 70.0 * (count / 2)))
+	captures[winner.team] += 1
+	var by := _weapon(winner, " capture")
+	sunk_by[by] = int(sunk_by.get(by, 0)) + 1
+	_say("board_won" if winner.is_player else "captured_%d" % winner.team)
 
 func _turrets(unit: Unit, delta: float) -> void:
 	var reach := float(unit.definition.get("turret_range", 440.0))
@@ -1273,6 +1311,11 @@ func _draw_unit(unit: Unit) -> void:
 	draw_set_transform(ship.position - camera, ship.heading, Vector2.ONE)
 	draw_texture(ship.texture, -ship.texture.get_size() / 2.0, tint)
 	draw_set_transform(Vector2.ZERO)
+	if unit.captured_from >= 0 and unit.alive():
+		# A captured ship flies its new fleet's flag.
+		var pole := ship.position - camera + Vector2(0, -unit.half.y - 4.0)
+		draw_line(pole, pole + Vector2(0, -10), CREAM, 1.0)
+		draw_rect(Rect2(pole + Vector2(1, -10), Vector2(7, 5)), TEAM_COLOURS[unit.team])
 	for turret: Dictionary in unit.turrets:
 		var texture := _turret_texture(unit)
 		if texture == null:

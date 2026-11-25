@@ -196,9 +196,12 @@ func _run() -> void:
 		fight_seconds += STEP
 	print("Boarding: the Lasta's 12 against a battleship's 14 took %.1f s; the Lasta has %d left, the battleship %d" % [fight_seconds, lasta.soldiers, enemy.soldiers])
 	check(fight_seconds > 3.0, "A boarding fight takes time, not one moment: %.1f s" % fight_seconds)
-	var loser := enemy if lasta.soldiers > 0 else lasta
-	check(not loser.alive() and loser.taken and loser.soldiers == 0, "The side whose soldiers all die loses its ship, which is destroyed")
-	check(lasta.alive() and lasta.soldiers > 0 and lasta.soldiers < FleetBattle.LASTA_SOLDIERS, "The Lasta wins this one and keeps the soldiers she has left")
+	check(lasta.alive() and enemy.alive() and enemy.team == FleetBattle.BREECIA and enemy.captured_from == FleetBattle.REPUBLIC,
+		"The Lasta wins and the battleship she took joins Breecia")
+	check(enemy.soldiers >= 1 and lasta.soldiers >= 1 and enemy.soldiers <= lasta.soldiers + 1 and enemy.strength == FleetBattle.LASTA_STRENGTH,
+		"Half the Lasta's soldiers stay on her as her crew: the Lasta %d, the battleship %d" % [lasta.soldiers, enemy.soldiers])
+	check(battle.captures[FleetBattle.BREECIA] == 1 and battle._said.has("board_won"), "Breecia counts the ship it took")
+	check(battle.nearest_enemy(enemy) != lasta and battle.fleet_count(FleetBattle.BREECIA) == 16 + 1, "The captured ship fights for Breecia now")
 
 	# Two Republic battleships hook the Lasta: both crews fight hers at once.
 	var gang := _quiet_battle()
@@ -230,7 +233,22 @@ func _run() -> void:
 	battle.fire_hook("left")
 	for i in 40:
 		battle._tick_hooks(STEP)
-	check(not empty_ship.alive() and empty_ship.taken and not lasta.boarded(), "A ship with no soldiers is taken the moment a hook catches it")
+	check(empty_ship.alive() and empty_ship.team == FleetBattle.BREECIA and not lasta.boarded(), "A ship with no soldiers is taken the moment a hook catches it")
+
+	# With one soldier left there is nobody to spare for a crew, so the ship is destroyed.
+	var last_one := _first(battle, FleetBattle.REPUBLIC, "battleship")
+	last_one.soldiers = 0
+	var kept_soldiers := lasta.soldiers
+	lasta.soldiers = 1
+	battle._take(lasta, last_one)
+	check(not last_one.alive() and last_one.taken and last_one.team == FleetBattle.REPUBLIC, "With one soldier left the Lasta destroys the ship she took")
+	lasta.soldiers = kept_soldiers
+	# Flagships are never kept: taking one destroys it.
+	var flag_battle := _quiet_battle()
+	var their_flag := _first(flag_battle, FleetBattle.REPUBLIC, "flagship")
+	flag_battle._take(_first(flag_battle, FleetBattle.BREECIA, "cruiser"), their_flag)
+	flag_battle.step(STEP)
+	check(not their_flag.alive() and flag_battle.state == "won", "Taking their flagship destroys it and wins the battle")
 
 	var small_escort := _first(battle, FleetBattle.REPUBLIC, "escort")
 	small_escort.hook_wait = 0.0
@@ -243,7 +261,7 @@ func _run() -> void:
 	lasta.soldiers = 0
 	check(not battle.fire_hook("left"), "With no soldiers the Lasta can't hook")
 	check(lasta.alive(), "but she still sails and fights")
-	var republic_ship := _first(battle, FleetBattle.REPUBLIC, "battleship")
+	var republic_ship := _first(battle, FleetBattle.REPUBLIC, "flagship")
 	battle._catch(republic_ship, lasta)
 	battle.step(STEP)
 	check(battle.state == "lost" and battle.lost_reason == "boarded" and battle.end_banner() == "THEY TOOK THE LASTA", "Hooked with no soldiers, the Lasta is taken and the battle is lost")
@@ -302,7 +320,7 @@ func _run() -> void:
 		for key: String in battle.sunk_by:
 			if key.ends_with("boarding"):
 				boarded += int(battle.sunk_by[key])
-		print("    ships taken by boarding: %d" % boarded)
+		print("    ships destroyed by boarding: %d, captured: Breecia %d, Republic %d" % [boarded, battle.captures[0], battle.captures[1]])
 		check(battle.state != "fight", "Playout %d ends within %d s" % [run, int(LONGEST)])
 		check(seconds > 30.0, "Playout %d lasts more than half a minute" % run)
 		if battle.state == "won":
