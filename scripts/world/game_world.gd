@@ -130,21 +130,26 @@ func party_leader() -> Node2D:
 	return player
 
 var ship_battle: ShipBattle
+var fleet_battle: FleetBattle
 var _battle_layer: CanvasLayer
 
+## True while a ship battle or the fleet battle is open.
 func ship_battle_open() -> bool:
-	return ship_battle != null and is_instance_valid(ship_battle)
+	return (ship_battle != null and is_instance_valid(ship_battle)) or (fleet_battle != null and is_instance_valid(fleet_battle))
+
+func _ensure_battle_layer() -> void:
+	if _battle_layer == null:
+		_battle_layer = CanvasLayer.new()
+		_battle_layer.name = "ShipBattleLayer"
+		_battle_layer.layer = 1001
+		add_child(_battle_layer)
 
 ## Opens a ship battle (scripts/ship_battle/ship_battle.gd) against `enemy_id`
 ## from GameData.SHIPS, over the world, with the player flying `player_id`.
 ## `on_finished` gets the result: "won", "lost", "harpooned" or "boarded".
 func open_ship_battle(enemy_id: String, lines: Dictionary, crew: Array, on_finished: Callable, player_id: String = "lasta") -> ShipBattle:
 	close_ship_battle()
-	if _battle_layer == null:
-		_battle_layer = CanvasLayer.new()
-		_battle_layer.name = "ShipBattleLayer"
-		_battle_layer.layer = 1001
-		add_child(_battle_layer)
+	_ensure_battle_layer()
 	ship_battle = ShipBattle.new()
 	ship_battle.name = "ShipBattle"
 	ship_battle.enemy_id = enemy_id
@@ -157,10 +162,32 @@ func open_ship_battle(enemy_id: String, lines: Dictionary, crew: Array, on_finis
 		on_finished.call(result))
 	return ship_battle
 
+## Opens the fleet battle (scripts/ship_battle/fleet_battle.gd), Breecia
+## against the Republic, with the player flying the Lasta in the Breecian
+## fleet. Empty `lines` keep FleetBattle.DEFAULT_LINES. `on_finished` gets
+## "won" (the Republic flagship sank) or "lost" (the Lasta or the Breecian
+## flagship sank).
+func open_fleet_battle(lines: Dictionary, crew: Array, on_finished: Callable) -> FleetBattle:
+	close_ship_battle()
+	_ensure_battle_layer()
+	fleet_battle = FleetBattle.new()
+	fleet_battle.name = "FleetBattle"
+	if not lines.is_empty():
+		fleet_battle.lines = lines
+	fleet_battle.crew = crew
+	_battle_layer.add_child(fleet_battle)
+	fleet_battle.finished.connect(func(result: String) -> void:
+		fleet_battle = null
+		on_finished.call(result))
+	return fleet_battle
+
 func close_ship_battle() -> void:
-	if ship_battle_open():
+	if ship_battle != null and is_instance_valid(ship_battle):
 		ship_battle.queue_free()
+	if fleet_battle != null and is_instance_valid(fleet_battle):
+		fleet_battle.queue_free()
 	ship_battle = null
+	fleet_battle = null
 
 func controlled_actor() -> CharacterBody2D:
 	if GameState.controlled_member_id != "player":

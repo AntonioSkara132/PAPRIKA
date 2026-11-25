@@ -494,6 +494,42 @@ const SHIPS := {
 		"tactic": "standoff", "keep_distance": 170.0, "close_in_after": 75.0, "bolt_damage": 4, "bolt_cooldown": 3.0, "bolt_colour": "5fd6d3",
 		"harpoon_first": 22.0, "harpoon_cooldown": 8.0, "harpoon_range": 160.0, "harpoon_speed": 130.0, "board_share": 0.35,
 		"colour": "5fd6d3", "beaten_text": "THEY'RE COMING ACROSS", "harpoon_text": "HARPOONED"},
+	# The fleet battle (scripts/ship_battle/fleet_battle.gd), Breecia against the Republic. Both
+	# fleets have the same ships in their own colours. "fleet_class" picks how a ship fights:
+	# - escort: "nose_launchers" throw dynamite straight ahead ("dynamite_damage", "reload");
+	# - battleship, cruiser, flagship: "rows" rows of "launchers" TNT launchers on each side;
+	#   a cruiser's "bow_gun" fires a shell ahead; a flagship's "turrets" (offsets from its
+	#   middle, nose to the right) turn to aim anywhere within "turret_range", and its hangar
+	#   holds "hangar" spare escorts and takes back damaged ones.
+	# - every ship carries "soldiers", who fight when ships are hooked together.
+	# The two flagships differ: Breecia's is slow and heavy with three rows of cannons and two
+	# turrets; the Republic's is faster with two rows and four stronger, longer-reaching turrets.
+	"breecia_flagship": {"name": "Breecian Flagship", "art": "res://assets/art/fleet_battle/breecia_flagship.png", "fleet_class": "flagship", "soldiers": 40,
+		"hull": 1800, "max_speed": 26.0, "accel": 12.0, "turn_rate": 0.4, "rows": 3, "launchers": 6, "tnt_damage": 3, "reload": 6.0,
+		"turrets": [[60, 0], [-2, 0]], "turret_art": "res://assets/art/fleet_battle/breecia_turret.png", "turret_damage": 5, "turret_reload": 3.2,
+		"turret_range": 440.0, "hangar": 4, "colour": "e2783a"},
+	"breecia_cruiser": {"name": "Breecian Cruiser", "art": "res://assets/art/fleet_battle/breecia_cruiser.png", "fleet_class": "cruiser", "soldiers": 24,
+		"hull": 600, "max_speed": 40.0, "accel": 20.0, "turn_rate": 0.7, "rows": 2, "launchers": 5, "tnt_damage": 3, "reload": 5.0,
+		"bow_gun": true, "bow_damage": 4, "bow_reload": 3.0, "colour": "e2783a"},
+	"breecia_battleship": {"name": "Breecian Battleship", "art": "res://assets/art/fleet_battle/breecia_battleship.png", "fleet_class": "battleship", "soldiers": 14,
+		"hull": 280, "max_speed": 55.0, "accel": 28.0, "turn_rate": 1.1, "rows": 1, "launchers": 4, "tnt_damage": 3, "reload": 4.2, "colour": "e2783a"},
+	"breecia_escort": {"name": "Breecian Escort", "art": "res://assets/art/fleet_battle/breecia_escort.png", "fleet_class": "escort", "soldiers": 4,
+		"hull": 40, "max_speed": 88.0, "accel": 60.0, "turn_rate": 2.3, "nose_launchers": 2, "dynamite_damage": 3, "reload": 3.2, "colour": "e2783a"},
+	"breecia_escort_light": {"name": "Breecian Escort", "art": "res://assets/art/fleet_battle/breecia_escort_light.png", "fleet_class": "escort", "soldiers": 3,
+		"hull": 34, "max_speed": 100.0, "accel": 70.0, "turn_rate": 2.6, "nose_launchers": 1, "dynamite_damage": 3, "reload": 2.6, "colour": "e2783a"},
+	"republic_flagship": {"name": "Republic Flagship", "art": "res://assets/art/fleet_battle/republic_flagship.png", "fleet_class": "flagship", "soldiers": 40,
+		"hull": 1300, "max_speed": 40.0, "accel": 20.0, "turn_rate": 0.6, "rows": 2, "launchers": 6, "tnt_damage": 3, "reload": 6.0,
+		"turrets": [[54, 0], [-2, 0], [-42, -30], [-42, 30]], "turret_art": "res://assets/art/fleet_battle/republic_turret.png", "turret_damage": 6, "turret_reload": 3.0,
+		"turret_range": 480.0, "hangar": 4, "colour": "e2ba46"},
+	"republic_cruiser": {"name": "Republic Cruiser", "art": "res://assets/art/fleet_battle/republic_cruiser.png", "fleet_class": "cruiser", "soldiers": 24,
+		"hull": 600, "max_speed": 40.0, "accel": 20.0, "turn_rate": 0.7, "rows": 2, "launchers": 5, "tnt_damage": 3, "reload": 5.0,
+		"bow_gun": true, "bow_damage": 4, "bow_reload": 3.0, "colour": "e2ba46"},
+	"republic_battleship": {"name": "Republic Battleship", "art": "res://assets/art/fleet_battle/republic_battleship.png", "fleet_class": "battleship", "soldiers": 14,
+		"hull": 280, "max_speed": 55.0, "accel": 28.0, "turn_rate": 1.1, "rows": 1, "launchers": 4, "tnt_damage": 3, "reload": 4.2, "colour": "e2ba46"},
+	"republic_escort": {"name": "Republic Escort", "art": "res://assets/art/fleet_battle/republic_escort.png", "fleet_class": "escort", "soldiers": 4,
+		"hull": 40, "max_speed": 88.0, "accel": 60.0, "turn_rate": 2.3, "nose_launchers": 2, "dynamite_damage": 3, "reload": 3.2, "colour": "e2ba46"},
+	"republic_escort_light": {"name": "Republic Escort", "art": "res://assets/art/fleet_battle/republic_escort_light.png", "fleet_class": "escort", "soldiers": 3,
+		"hull": 34, "max_speed": 100.0, "accel": 70.0, "turn_rate": 2.6, "nose_launchers": 1, "dynamite_damage": 3, "reload": 2.6, "colour": "e2ba46"},
 }
 
 const CROP_BY_TILE_ID := {
