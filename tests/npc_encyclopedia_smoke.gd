@@ -27,9 +27,12 @@ func _run() -> void:
 		check(not String(entry["intro"]).is_empty(), "Missing introduction " + id)
 		check(NpcEncyclopedia.CATEGORIES.has(entry["category"]), "Unknown category " + id)
 		check(not NpcEncyclopedia.stats(entry).is_empty(), "Missing facts " + id)
-	# Ruff's decoy is described in Ruff's entry and Donat's duel in Donat's.
+	# Ruff's decoy is described in Ruff's entry, Two-Tone's copies in Two-Tone's
+	# and Donat's duel in Donat's.
 	for enemy_id in GameData.ENEMIES:
-		check(ids.has(enemy_id) or enemy_id in ["bandit", "camp_bandit", "parrot_ruff_decoy", "donat_duel", "martin_admin"], "Missing hostile " + enemy_id)
+		check(ids.has(enemy_id) or enemy_id in ["bandit", "camp_bandit", "parrot_ruff_decoy", "donat_duel", "martin_admin", "ledomat_two_tone_copy",
+				# The KUD in the council-room fight: the person entries (Malko, Bojko, Štipki, Olgra) describe them.
+				"kud_malko", "kud_bojko", "kud_stipki", "kud_olgra"], "Missing hostile " + enemy_id)
 	for id in ["donat", "kreso", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "martin", "voice_in_the_dark", "otpornik_foreman", "klara_rog", "opto", "dalibor", "skamp_villager", "bavarin_villager"]:
 		check(ids.has(id), "Missing person " + id)
 	check(NpcEncyclopedia.subgroups("Julius Organization").has("Purple Parrots"), "Purple Parrots under Julius")

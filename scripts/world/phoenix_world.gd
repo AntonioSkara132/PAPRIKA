@@ -12,7 +12,7 @@ extends GameWorld
 ## palace on its basalt hill in the north; the Sport Arena in an old crater in
 ## the north-west; the volcano and the obsidian quarry in the north-east; the
 ## black lava field in the east, and past the checkpoint bridge at its south
-## end, the Lenovian ghetto under the falling ash. The arena's field is open
+## end, the Lenovijan ghetto under the falling ash. The arena's field is open
 ## only from under the stands.
 ##
 ## The separate areas lie below the outside on the map, each in its own slot,
@@ -107,6 +107,13 @@ const AREAS := {
 	"palace_kitchen": "PALACE KITCHEN",
 	"palace_pantry": "PANTRY",
 	"service_yard": "SERVICE YARD",
+	"family_shack": "FAMILY'S SHACK",
+	"volcano_adit": "THE QUARRY ADIT",
+	"lava_tube": "THE LAVA TUBE",
+	"ky_yard": "THE DRILL YARD",
+	"ky_dorms": "THE DORMITORIES",
+	"ky_hall": "THE SCHOOL HALL",
+	"ky_opto": "OPTO'S ROOM",
 }
 const LINKS := {
 	"palace_door": "hall_door_at", "hall_door": "palace_door_at",
@@ -125,6 +132,14 @@ const LINKS := {
 	"banquet_kitchen": "kitchen_banquet_at", "kitchen_banquet": "banquet_kitchen_at",
 	"kitchen_pantry": "pantry_door_at", "pantry_door": "kitchen_pantry_at",
 	"kitchen_yard": "yard_kitchen_at", "yard_kitchen": "kitchen_yard_at",
+	"shack_entrance": "shack_door_at", "shack_door": "shack_entrance_at",
+	# the KinderYouth school inside the volcano (PhoenixStorm)
+	"quarry_adit": "adit_out_at", "adit_out": "quarry_adit_at",
+	"adit_tube": "tube_adit_at", "tube_adit": "adit_tube_at",
+	"tube_store": "kyard_store_at", "kyard_store": "tube_store_at",
+	"kyard_dorms": "kdorm_yard_at", "kdorm_yard": "kyard_dorms_at",
+	"kyard_hall": "kyh_yard_at", "kyh_yard": "kyard_hall_at",
+	"kyh_opto": "opto_room_door_at", "opto_room_door": "kyh_opto_at",
 }
 const SPOTS := {
 	"palace_door": "Go into the palace",
@@ -207,6 +222,40 @@ const SPOTS := {
 	"yard_cart": "Look at the cart",
 	"yard_crates": "Look at the crates",
 	"yard_gate": "Look at the gate",
+	# the ghetto (PhoenixGhetto)
+	"ridge_west": "Look at the lava channel",
+	"ridge_east": "Look at the ridge",
+	"wall_of_names": "Read the names on the wall",
+	"tent_school": "Look into the tent school",
+	"shack_entrance": "Knock on the door",
+	"shack_door": "Go out to the ghetto",
+	"shack_cot": "Look at the cot",
+	"shack_drawing": "Look at the drawing",
+	"shack_stove": "Look at the stove",
+	# the KinderYouth school inside the volcano (PhoenixStorm)
+	"quarry_adit": "Go into the old adit",
+	"adit_out": "Go out to the quarry",
+	"adit_tube": "Go on into the lava tube",
+	"adit_cart": "Look at the cart",
+	"adit_picks": "Look at the picks",
+	"tube_adit": "Go back into the adit",
+	"tube_store": "Go up into the storeroom",
+	"tube_bridge": "Look at the crust bridge",
+	"kyard_store": "Go down into the lava tube",
+	"kyard_dorms": "Go to the dormitories",
+	"kyard_hall": "Go into the school hall",
+	"kyard_gate": "Look at the gate",
+	"kyard_flag": "Look at the flag",
+	"kdorm_yard": "Go out to the yard",
+	"kdorm_a": "Open dormitory A",
+	"kdorm_b": "Open dormitory B",
+	"kdorm_c": "Open dormitory C",
+	"kyh_yard": "Go out to the yard",
+	"kyh_opto": "Open the door behind the stage",
+	"kyh_portrait": "Look at the portrait",
+	"opto_room_door": "Go out to the hall",
+	"opto_room_bed": "Look at the bed",
+	"opto_room_desk": "Look at the desk",
 }
 const LOOKS := {
 	"eternal_flame": "A fire in an obsidian bowl, fed from the lava below the square. It has burned since Breecia was founded, the plaque says, and a guard stands by it day and night.",
@@ -218,7 +267,7 @@ const LOOKS := {
 	"lava_pool": "A pool of lava on the black field, crusted over at the edges and bright in the middle. Something pops in it every few seconds.",
 	"lava_channel": "The lava runs through the city in a stone channel, slow and orange, with black crust floating on it. Nobody has put a railing on the bank. Nobody needs one.",
 	"warship": "The Breecian warship that stopped the Lasta in orbit. Red and white on the hull, rows of guns along both sides, and soldiers going up and down the ramp.",
-	"soup_kitchen": "A long queue of Lenovians in front of a hatch. A woman ladles soup into whatever people hold out. The queue is longer than the pot.",
+	"soup_kitchen": "A long queue of Lenovijans in front of a hatch. A woman ladles soup into whatever people hold out. The queue is longer than the pot.",
 	"checkpoint": "A barrier, a flagpole and two soldiers at the end of the bridge. On this side the streets are swept. On the other side the ash lies where it falls.",
 	"tower": "The spaceport's control tower, red stone up to the top and a glass room on it. Someone up there is watching the Lasta.",
 	"field_centre": "The arena's field, laid in an old crater. The stands go up on every side in red stone, and the ash has been swept off the sand.",
@@ -304,12 +353,12 @@ const WALKERS := {
 		"The ash gets into everything. The bread, the beds, your teeth. You stop noticing after a year or two.",
 		"My son's in the army. He writes every month. Most months.",
 	]},
-	"lenovian_old_man": {"name": "Old man", "art": "refugee_0", "route": ["walk_ghetto_w", "walk_ghetto_m", "walk_ghetto_s"], "lines": [
+	"lenovijan_old_man": {"name": "Old man", "art": "refugee_0", "route": ["walk_ghetto_w", "walk_ghetto_m", "walk_ghetto_s"], "lines": [
 		"Lenovija? There is no Lenovija. You can look on any map in this city.",
 		"I had a house with a garden once. Plums. You can't grow plums in ash.",
 		"They call him the Flame of Breecia. We know what a flame does. We lived next to one.",
 	]},
-	"lenovian_girl": {"name": "Girl", "art": "refugee_2", "route": ["walk_ghetto_m", "walk_ghetto_e", "walk_ghetto_s"], "lines": [
+	"lenovijan_girl": {"name": "Girl", "art": "refugee_2", "route": ["walk_ghetto_m", "walk_ghetto_e", "walk_ghetto_s"], "lines": [
 		"Are you from the parade? We heard the music from here.",
 		"Mum says don't talk to anyone in a uniform. You're not in a uniform, so it's fine.",
 	]},
@@ -397,7 +446,17 @@ var balcony_gregorio: Sprite2D
 var lasta_sprite: Sprite2D
 var party: TravelParty
 var preparation: PhoenixPreparation
+var homecoming: PhoenixHomecoming
+var ghetto: PhoenixGhetto
+var opto_leaves: PhoenixOptoLeaves
+var confrontation: PhoenixConfrontation
+var escape: PhoenixEscape
+var storm: PhoenixStorm
+## Test hook: an ArenaMcAi that drives the player's body (phoenix_confrontation_smoke).
+var fight_ai: ArenaMcAi
 var party_olgra: OlgraFighter
+## Where Olgra stands at the speech, from the party's place on the palace steps.
+const OLGRA_ON_STEPS := Vector2(-26, -4)
 var party_donat: DonatFighter
 var party_opto: OptoFighter
 var crowd: Array[Node2D] = []
@@ -477,6 +536,24 @@ func _ready() -> void:
 	_spawn_dinner()
 	preparation = PhoenixPreparation.new(self)
 	add_child(preparation)
+	homecoming = PhoenixHomecoming.new(self)
+	homecoming.name = "Homecoming"
+	add_child(homecoming)
+	ghetto = PhoenixGhetto.new(self)
+	ghetto.name = "Ghetto"
+	add_child(ghetto)
+	opto_leaves = PhoenixOptoLeaves.new(self)
+	opto_leaves.name = "OptoLeaves"
+	add_child(opto_leaves)
+	confrontation = PhoenixConfrontation.new(self)
+	confrontation.name = "Confrontation"
+	add_child(confrontation)
+	escape = PhoenixEscape.new(self)
+	escape.name = "Escape"
+	add_child(escape)
+	storm = PhoenixStorm.new(self)
+	storm.name = "Storm"
+	add_child(storm)
 	apply_loaded_state()
 
 func marker(id: String) -> Vector2:
@@ -531,6 +608,10 @@ func story_status_text() -> String:
 		return "Dinner with Gregorio and the KUD in the banquet hall: through the great hall's east door and the portrait corridor. Sit at your place to start. You are in %s." % body
 	if not back_from_rock77():
 		return "Gregorio is taking you to Rock 77 to meet the Sokoli. You are in %s." % body
+	if confrontation.active() and has_flag("veki_left"):
+		return confrontation.status() + " You are in %s." % body
+	if homecoming.active():
+		return homecoming.status() + " You are in %s." % body
 	if has_flag("kids_asked"):
 		return preparation.status() + " You are in %s." % body
 	return "Back in Phoenix. You are in %s." % body
@@ -573,6 +654,7 @@ func capture_player_position() -> void:
 
 func apply_loaded_state() -> void:
 	preparation.stop_training()
+	opto_leaves.stop()
 	player.global_position = _safe_loaded_position(GameState.player_position)
 	player.velocity = Vector2.ZERO
 	GameState.player_position = player.global_position
@@ -595,6 +677,12 @@ func apply_loaded_state() -> void:
 		meeting_scene.call_deferred()
 	elif back_from_rock77() and not has_flag("kids_asked"):
 		study_scene.call_deferred()
+	elif confrontation.active():
+		confrontation.resume.call_deferred()
+	elif opto_leaves.active():
+		opto_leaves.resume.call_deferred()
+	elif homecoming.active():
+		homecoming.resume.call_deferred()
 	elif dinner_on() and area() == "banquet_hall":
 		_seat_party()
 
@@ -671,6 +759,13 @@ func move_player(to: Vector2) -> void:
 ## Uses spot `id`: through a door, up or down stairs, a ramp or a ladder to
 ## the other end of its link, the library's books, or a look at something.
 func _on_spot(id: String) -> void:
+	if ghetto.use_spot(id):
+		return
+	if storm.use_spot(id):
+		return
+	if id == "upper_stairs" and confrontation.stairs_shut():
+		GameState.notify("The stairs are shut: the KUD are between you and them.")
+		return
 	if LINKS.has(id) and warship_way_out() and WARSHIP_WAY.has(id):
 		move_player(marker(LINKS[id]))
 		if id == "hold_ramp":
@@ -735,6 +830,14 @@ func _line(speaker: String, text: String) -> Dictionary:
 			focus = guests[id]
 	if speaker == "Soldier" and courier != null and courier.visible:
 		focus = courier
+	if focus == null and ghetto != null:
+		focus = ghetto.focus(speaker)
+	if focus == null and opto_leaves != null:
+		focus = opto_leaves.focus(speaker)
+	if focus == null and confrontation != null:
+		focus = confrontation.focus(speaker)
+	if focus == null and storm != null:
+		focus = storm.focus(speaker)
 	return {"speaker": speaker, "text": text, "focus": focus}
 
 func _lines(pairs: Array) -> Array:
@@ -789,7 +892,11 @@ func _soldier(id: String, at: Vector2, index: int, lines: Array) -> StationStaff
 	soldier.name = id
 	soldier.configure("phoenix:" + id, "Soldier", ART + String(SOLDIER_ART[index % SOLDIER_ART.size()]) + ".png", at)
 	actors_root.add_child(soldier)
-	soldier.service_requested.connect(func(_id: String, _title: String) -> void: _tell("Soldier", next_line(id, lines)))
+	soldier.service_requested.connect(func(_id: String, _title: String) -> void:
+		# After Opto's send-off the palace's guards give one answer (PhoenixOptoLeaves).
+		if id.begins_with("SquareGuard") and opto_leaves.talk_palace("Soldier"):
+			return
+		_tell("Soldier", next_line(id, lines)))
 	return soldier
 
 func _spawn_soldiers() -> void:
@@ -801,7 +908,7 @@ func _spawn_soldiers() -> void:
 	]
 	var checkpoint_lines := [
 		"Guests of the President may cross. Mind your pockets on the other side.",
-		"Lenovians stay that side of the bridge after dark. Orders.",
+		"Lenovijans stay that side of the bridge after dark. Orders.",
 	]
 	var index := 0
 	while markers.has("honour_guard_%02d" % index):
@@ -812,7 +919,16 @@ func _spawn_soldiers() -> void:
 		guards.append(_soldier("SquareGuard%02d" % index, marker("square_guard_%02d" % index), index, square_lines))
 		index += 1
 	for k in 2:
-		guards.append(_soldier("Checkpoint%d" % k, marker("checkpoint_%d" % k), k, checkpoint_lines))
+		var guard := StationStaff.new()
+		var id := "Checkpoint%d" % k
+		guard.name = id
+		guard.configure("phoenix:" + id, "Soldier", ART + String(SOLDIER_ART[k % SOLDIER_ART.size()]) + ".png", marker("checkpoint_%d" % k))
+		actors_root.add_child(guard)
+		# Closed from the offers after Krpa on (PhoenixGhetto).
+		guard.service_requested.connect(func(_id: String, _title: String) -> void:
+			if not ghetto.talk_checkpoint():
+				_tell("Soldier", next_line(id, checkpoint_lines)))
+		guards.append(guard)
 	var crew_lines := [
 		"Welcome aboard. Sorry about the guns. We point them at everybody.",
 		"Mind the ladder. The rungs get hot when we come in through the ash.",
@@ -877,7 +993,11 @@ func _spawn_dinner() -> void:
 		guest.name = "Guest_" + id
 		guest.configure("phoenix:" + id, String(info["name"]), ART + String(info["art"]) + ".png", marker("seat_" + id))
 		actors_root.add_child(guest)
-		guest.service_requested.connect(func(_id: String, _title: String) -> void: _tell(String(info["name"]), next_line(id, info["lines"])))
+		guest.service_requested.connect(func(_id: String, _title: String) -> void:
+			if id == "olgra" and not dinner_on() and olgra_at_palace():
+				talk_to_olgra()
+			else:
+				_tell(String(info["name"]), next_line(id, info["lines"])))
 		guests[id] = guest
 	for at: String in STAFF:
 		var row: Array = STAFF[at]
@@ -885,7 +1005,9 @@ func _spawn_dinner() -> void:
 		person.name = "Staff_" + at
 		person.configure("phoenix:" + at, String(row[0]), ART + String(row[1]) + ".png", marker(at))
 		actors_root.add_child(person)
-		person.service_requested.connect(func(_id: String, _title: String) -> void: _tell(String(row[0]), next_line(at, row[2])))
+		person.service_requested.connect(func(_id: String, _title: String) -> void:
+			if not opto_leaves.talk_palace(String(row[0])):
+				_tell(String(row[0]), next_line(at, row[2])))
 		staff[at] = person
 	for k in 6:
 		dancers.append(_figure("Dancer%d" % k, "dancer_woman" if k % 2 == 0 else "dancer_man", marker("dinner_dance")))
@@ -988,6 +1110,11 @@ func _sync_story() -> void:
 	var dinner := dinner_on()
 	for id: String in guests:
 		_place(guests[id], "seat_" + id if dinner else "")
+	if not dinner and olgra_at_palace():
+		_place(guests["olgra"], "hall_olgra")
+		if not has_flag("speech_done"):
+			guests["olgra"].global_position = _walkable(PhoenixHomecoming.STEPS_PARTY + OLGRA_ON_STEPS)
+			guests["olgra"].z_index = 100 + int(guests["olgra"].global_position.y)
 	for sprite: Node2D in dancers + musicians:
 		sprite.visible = dinner
 	_kolo_on = true
@@ -1002,6 +1129,12 @@ func _sync_story() -> void:
 		veki.global_position = marker("veki_post")
 		veki.z_index = 100 + int(veki.global_position.y)
 	preparation.sync()
+	homecoming.sync()
+	ghetto.sync()
+	opto_leaves.sync()
+	confrontation.sync()
+	escape.sync()
+	storm.sync()
 
 ## The parade point where Malko picks up the parade on a load: the one
 ## nearest the player, so a save halfway up the avenue goes on from there.
@@ -1014,6 +1147,10 @@ func _nearest_parade_index() -> int:
 	return best
 
 func talk_to_veki() -> void:
+	if ghetto.talk_veki():
+		return
+	if homecoming.talk_veki():
+		return
 	if preparation.talk_veki():
 		return
 	if dinner_on():
@@ -1032,6 +1169,14 @@ func talk_to_veki() -> void:
 	]))
 
 func talk_to_malko() -> void:
+	# Once Veki has gone in the Needle, Malko talks about her flight; before
+	# that, after Opto's send-off, he is too busy to talk about Opto.
+	if ghetto.talk_malko():
+		return
+	if opto_leaves.talk_malko():
+		return
+	if homecoming.talk_malko():
+		return
 	if not has_flag("greeted") and not has_flag("arrived"):
 		bridge_scene()
 		return
@@ -1057,6 +1202,10 @@ func talk_to_malko() -> void:
 	]))
 
 func talk_to_gregorio() -> void:
+	if opto_leaves.talk_gregorio():
+		return
+	if homecoming.talk_gregorio():
+		return
 	if preparation.talk_gregorio():
 		return
 	if dinner_on():
@@ -1074,6 +1223,8 @@ func talk_to_gregorio() -> void:
 	]))
 
 func talk_to_donat() -> void:
+	if storm.talk_donat():
+		return
 	if parade_on():
 		_tell("Donat", next_line("donat_parade", [
 			"Smile and wave. I've done this before. It never ends well.",
@@ -1099,6 +1250,10 @@ func talk_to_donat() -> void:
 	]))
 
 func talk_to_opto() -> void:
+	if storm.talk_opto():
+		return
+	if homecoming.talk_opto():
+		return
 	if parade_on():
 		_tell("Opto", next_line("opto_parade", [
 			"Nobody in Skamp ever cheered for me. Except Dad, once, when I caught a big one.",
@@ -1229,6 +1384,7 @@ func meeting_scene() -> void:
 		["Gregorio", "Five of us did not. We were Breecians before we were Admins. So we left the Order and came home, to our own people, our own language, our own songs."],
 		["Gregorio", "Here we founded the Independent State of Breecia. A state for Breecians, answering to no one in a far-off capital."],
 		["Gregorio", "The Republic has never forgiven us for it. For twenty years they have been trying to destroy us. Twenty years of war, on six planets."],
+		["Gregorio", "We were five then. We are four now. The Republic killed the fifth in the first year of the war, and we buried him here, in Breecian ground."],
 		["Gregorio", "We are not the bigger side. So we paid for help. Julius had hackers, and we paid him a fortune to send them to the front."],
 		["Gregorio", "He took the money. Then he took our KinderYouth: children with hacker powers, the ones we gather and look after. He took them, and he asked a ransom for each."],
 		["Opto", "Children? With powers?"],
@@ -1352,6 +1508,32 @@ func study_scene() -> void:
 		GameState.notify("Gregorio asked you to stop the handover of the children to the Republic. Donat said no."))
 
 ## The camera back on the body the player is in, after the look up at the balcony.
+func talk_to_olgra() -> void:
+	if storm.talk_olgra():
+		return
+	if escape.talk_olgra():
+		return
+	if opto_leaves.talk_olgra():
+		return
+	if homecoming.talk_olgra():
+		return
+	if olgra_at_palace():
+		_tell("Olgra", next_line("olgra_palace", [
+			"I'm back at my post. The palace has ears, and mine are the best of them.",
+			"(She listens to something in the walls for a moment.) If you need me, I'm here in the hall.",
+		]))
+		return
+	_tell("Olgra", "Spoken words, not thoughts. Get us close enough, and I'll listen. I'll fight beside you too.")
+
+## The camera eases to `offset` from the player, as on the palace square.
+func _look_to(offset: Vector2) -> void:
+	if _camera == null:
+		return
+	if _look_tween != null:
+		_look_tween.kill()
+	_look_tween = create_tween()
+	_look_tween.tween_property(_camera, "offset", offset, LOOK_SECONDS).set_trans(Tween.TRANS_SINE)
+
 func _look_back() -> void:
 	if _look_tween != null:
 		_look_tween.kill()
@@ -1375,7 +1557,10 @@ func _sync_party() -> void:
 		party_opto.add_to_group("opto")
 		party_opto.return_point = player.respawn_position
 		party.add_companion(party_opto)
-	if not has_flag("donat_left") and not is_instance_valid(party_donat):
+	# For the storm on the school Donat and Olgra fight beside the MC again,
+	# and Opto comes back to the party once he is found (PhoenixStorm).
+	var storming := storm.with_party()
+	if (not has_flag("donat_left") or storming) and not is_instance_valid(party_donat):
 		party_donat = DonatFighter.new()
 		party_donat.name = "PartyDonat"
 		party_donat.configure("donat", "Donat", "res://assets/art/smokva/donat.png", _walkable(player.global_position + Vector2(-18, 14)), "sword", 0, self)
@@ -1394,22 +1579,31 @@ func _sync_party() -> void:
 		party.companions.push_front(party_donat)
 		for i in party.companions.size():
 			party.companions[i].slot = i
-	if has_flag("donat_left") and is_instance_valid(party_donat):
+	# Opto goes to the KinderYouth school at the send-off (PhoenixOptoLeaves).
+	if has_flag("opto_left") and not storm.opto_back() and is_instance_valid(party_opto):
+		drop_opto()
+	if storm.opto_back() and not is_instance_valid(party_opto):
+		party_opto = OptoFighter.create(self, _walkable(player.global_position + Vector2(18, 14)), party.companions.size())
+		actors_root.add_child(party_opto)
+		party_opto._refresh_health_bar()
+		party_opto.set_talk(talk_to_opto)
+		party_opto.add_to_group("opto")
+		party_opto.return_point = player.respawn_position
+		party.add_companion(party_opto)
+	if has_flag("donat_left") and not storming and is_instance_valid(party_donat):
 		party.remove_companion(party_donat)
 		party_donat.remove_from_group("donat")
 		party_donat.remove_from_group("party_target")
 		party_donat.queue_free()
 		party_donat = null
-	if not has_flag("mission_briefed") and is_instance_valid(party_olgra):
-		party.remove_companion(party_olgra)
-		party_olgra.remove_from_group("olgra")
-		party_olgra.remove_from_group("party_target")
-		party_olgra.queue_free()
-		party_olgra = null
-	if has_flag("mission_briefed") and not is_instance_valid(party_olgra):
+	# Olgra follows the MC from the briefing until the children are home from Krpa;
+	# after that she is back at the palace (olgra_at_palace).
+	if (not has_flag("mission_briefed") or olgra_at_palace()) and not storming and is_instance_valid(party_olgra):
+		drop_olgra()
+	if ((has_flag("mission_briefed") and not olgra_at_palace()) or storming) and not is_instance_valid(party_olgra):
 		party_olgra = OlgraFighter.create(self, _walkable(player.global_position + Vector2(18, 14)))
 		actors_root.add_child(party_olgra)
-		party_olgra.set_talk(func() -> void: _tell("Olgra", "Spoken words, not thoughts. Get us close enough, and I'll listen. I'll fight beside you too."))
+		party_olgra.set_talk(talk_to_olgra)
 		party.add_companion(party_olgra)
 		GameState.apply_companion_health("olgra", party_olgra)
 	party.select(0)
@@ -1419,6 +1613,30 @@ func _sync_party() -> void:
 		companion.global_position = _walkable(player.global_position + RaidSoldier.FOLLOW_SLOTS[companion.slot])
 		companion.set_order("follow")
 	party.player_order = "follow"
+
+## True once the KUD is home from Krpa: Olgra has left the party and is in the
+## palace, on the steps for the speech and in the great hall after it.
+func olgra_at_palace() -> bool:
+	return has_flag("kids_home")
+
+func drop_olgra() -> void:
+	if not is_instance_valid(party_olgra):
+		return
+	party.remove_companion(party_olgra)
+	party_olgra.remove_from_group("olgra")
+	party_olgra.remove_from_group("party_target")
+	party_olgra.queue_free()
+	party_olgra = null
+
+## Opto leaves the party for good.
+func drop_opto() -> void:
+	if not is_instance_valid(party_opto):
+		return
+	party.remove_companion(party_opto)
+	party_opto.remove_from_group("opto")
+	party_opto.remove_from_group("party_target")
+	party_opto.queue_free()
+	party_opto = null
 
 func _camera_on(body: Node2D) -> void:
 	if _camera == null or not is_instance_valid(body) or _camera.get_parent() == body:
@@ -1452,7 +1670,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 	super._unhandled_input(event)
 
+## HeavyLance rings slow the party (Bojko's Heavy Lance).
+func movement_factor(at: Vector2, mover: Node = null) -> float:
+	return HeavyLance.factor(get_tree(), at, mover)
+
+## True while a defeat must not load the last save (the KUD fight).
+func fight_blocks_reload() -> bool:
+	return confrontation != null and confrontation.blocks_reload()
+
 func drive_player_body(body: Player, delta: float) -> bool:
+	if fight_ai != null and confrontation.fighting():
+		fight_ai.step(body, self, delta)
+		return true
 	return party != null and party.drive_player_body(body, delta)
 
 func _process(delta: float) -> void:

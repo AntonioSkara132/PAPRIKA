@@ -609,7 +609,7 @@ ICONS = (
     (i_sword, "Obsidian Sword", "700 gold"), (i_spear, "Obsidian Spear", "800 gold"), (i_bow, "Obsidian Bow", "850 gold"),
     (i_arrows, "Obsidian Arrows", "10 per bundle"), (i_lamellar, "Lamellar Armour", "900 gold"),
     (lambda: shirt(WHITE, FLAG, "cross"), "Folk Shirt (white)", "clothing"),
-    (lambda: shirt(FLAG, WHITE, "bands"), "Folk Shirt (red)", "clothing"), (i_coat, "Lenovian Coat", "clothing"),
+    (lambda: shirt(FLAG, WHITE, "bands"), "Folk Shirt (red)", "clothing"), (i_coat, "Lenovijan Coat", "clothing"),
     (i_skewers, "Lamb Skewers", "food"), (i_bread, "Cheese Bread", "food"), (i_soup, "Beetroot Soup", "food"),
     (i_dumplings, "Dumplings", "food"), (i_kvass, "Kvass", "food"),
 )
@@ -794,9 +794,9 @@ def main():
          "Tvrdium).\n"
          "3 Food stall (cook): lamb skewers, cheese bread, beetroot soup, dumplings, kvass. Heals a little more "
          "than Skamp's food and costs a little more.\n"
-         "4 Clothier: the white and the red folk shirt, and a grey Lenovian coat; she does not say where she got "
+         "4 Clothier: the white and the red folk shirt, and a grey Lenovijan coat; she does not say where she got "
          "the coat.\n"
-         "5 Soup kitchen: watery soup for a few coins, little health; buying a bowl gets a short Lenovian line.\n"
+         "5 Soup kitchen: watery soup for a few coins, little health; buying a bowl gets a short Lenovijan line.\n"
          "6 Pilots' hostel: no shop. Veki sleeps here instead of the palace; the pilots in the canteen talk about the "
          "war and the navy. 7 Courier hangar: outside only, for later.\n"
          "Map: the city map gets the forge, the runnel, the arsenal, the hostel and the courier ship; the three new "

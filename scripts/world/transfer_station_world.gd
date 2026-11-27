@@ -391,7 +391,7 @@ func location_title() -> String:
 
 func story_status_text() -> String:
 	if has_flag("escaped"):
-		return "Off Krpa with %d children. The next chapter is not built yet." % (CHILDREN - lost_count())
+		return "Off Krpa with %d children. Talk to Veki at the Lasta to fly them home to Phoenix." % (CHILDREN - lost_count())
 	if has_flag("dvornik_dead"):
 		return "Get the children to the west airlock and the Lasta. If the dome tears, Opto can hold the hole with his shield (2, then use the plug spot)."
 	if has_flag("sokoli_fled"):
@@ -793,7 +793,9 @@ func arrival_scene() -> void:
 
 func talk_to_veki() -> void:
 	if has_flag("escaped"):
-		_tell("Veki", "Everyone's aboard. I'm not landing on that rock again.")
+		_scene([["Veki", "Everyone's aboard. I'm not landing on that rock again."],
+			["Veki", "Phoenix, then. The kids have been asking for beds since we took off."]], func() -> void:
+			story_travel_requested.emit("phoenix"))
 	elif has_flag("bombard"):
 		_tell("Veki", "Get them here! I can't hold this berth much longer!")
 	else:

@@ -767,7 +767,15 @@ func is_comboing() -> bool:
 ## Evade (Glitching I). Returns false and does nothing if the MC has not learned
 ## it, has too little glitch, or is already phasing.
 func glitch_evade() -> bool:
-	if not GameState.knows_glitch_move("evade") or is_phasing() or KizaruSeal.stops(self) or not _spend_glitch(float(GameData.GLITCH.evade_cost)):
+	if not GameState.knows_glitch_move("evade") or is_phasing() or KizaruSeal.stops(self):
+		return false
+	# Bojko's planted Heavy Lance holds everyone in its ring, Evade included.
+	if HeavyLance.holds(self):
+		if _glitch_short_notice <= 0.0:
+			_glitch_short_notice = 1.0
+			GameState.notify("The Heavy Lance holds you: you cannot Evade inside its ring.")
+		return false
+	if not _spend_glitch(float(GameData.GLITCH.evade_cost)):
 		return false
 	_evade_left = float(GameData.GLITCH.evade_seconds)
 	_layer_before_evade = collision_layer

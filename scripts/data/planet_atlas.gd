@@ -1,17 +1,17 @@
 extends RefCounted
 
 # Brudet's library gives these political totals; the unnamed worlds stay unidentified here.
-# Entries with "census": false (R-7 and Smokva) are not worlds in that census. Bavarin is
-# one of the New Republic's worlds and Ambar and Skamp are the two independent ones.
-# Phoenix is one of Breece's.
+# Entries with "census": false (R-7, Smokva, Rock 77 and Krpa) are not worlds in that
+# census. Bavarin is one of the New Republic's worlds and Ambar and Skamp are the two
+# independent ones. Phoenix, Ledomat and Skrapa are three of Breece's.
 const WORLD_COUNTS := {"New Republic": 24, "Breece": 7, "Engineeria": 5, "Cauliflower Confederation": 6, "Saint Confederation": 5, "Independent": 2}
 ## The Sea of Propuh lies south of Engineeria. Its planets and space rocks
 ## ("region": "sea") are placed inside SEA_RECT, in chart coordinates, with
 ## narrower buttons so five fit in a row; Skamp is on its western edge.
 const SEA_RECT := Rect2(1, 119, 209, 66)
 const SEA_BUTTON_WIDTH := 41.0
-## Breecia's planets ("region": "breecia") are placed inside BREECIA_RECT,
-## east of the Sea of Propuh.
+## Breecia's planets and rocks ("region": "breecia") are placed inside
+## BREECIA_RECT, east of the Sea of Propuh, with the same narrow buttons as the sea.
 const BREECIA_RECT := Rect2(219, 119, 206, 66)
 ## The unknown worlds' grid lies below the Sea of Propuh.
 const UNKNOWN_TOP := 210
@@ -33,7 +33,11 @@ const PLANETS := [
 	{"id": "ambar", "name": "Ambar", "faction": "Independent", "region": "sea", "position": Vector2(63, 159), "terrain": "Mushroom forest / city", "description": "An independent planet of giant mushrooms and amber in the Sea of Propuh. Its city, Pajser, has a Mayor, and everyone knows the Mayor answers to Julius."},
 	{"id": "bavarin", "name": "Bavarin", "faction": "New Republic", "region": "sea", "position": Vector2(105, 159), "terrain": "Desert / Republic base", "description": "A desert planet in the Sea of Propuh with a Republic base and an oasis village. Martin, the Admin, keeps his base here."},
 	{"id": "smokva", "name": "Smokva", "faction": "Unclaimed space rock", "region": "sea", "position": Vector2(146, 159), "terrain": "Space rock / bar", "census": false, "description": "A small space rock in the Sea of Propuh with Krešo's bar on it. Ships land free on its pad; the drinks are not free."},
-	{"id": "phoenix", "name": "Phoenix", "faction": "Breece", "region": "breecia", "position": Vector2(262, 152), "terrain": "Volcano / capital city", "description": "Breecia's capital, built of red stone and obsidian below a volcano. Lava runs through it in channels; President Gregorio rules from the palace."},
+	{"id": "phoenix", "name": "Phoenix", "faction": "Breece", "region": "breecia", "position": Vector2(240, 159), "terrain": "Volcano / capital city", "description": "Breecia's capital, built of red stone and obsidian below a volcano. Lava runs through it in channels; President Gregorio rules from the palace."},
+	{"id": "ledomat", "name": "Ledomat", "faction": "Breece", "region": "breecia", "position": Vector2(281, 159), "terrain": "Ice / harbour town", "description": "A harbour town on one of Breecia's ice planets: red houses, a stone quay and a frozen harbour."},
+	{"id": "skrapa", "name": "Skrapa", "faction": "Breece", "region": "breecia", "position": Vector2(322, 159), "terrain": "Granite plateau / old school", "description": "The old KinderYouth school on a bare grey plateau by the sea, with tall rock stacks standing in the water. It is closed and guarded."},
+	{"id": "rock77", "name": "Rock 77", "faction": "Unclaimed space rock", "region": "breecia", "position": Vector2(363, 159), "terrain": "Dead rock / meeting ground", "census": false, "description": "A dead rock a few hours from Phoenix, much smaller than a planet. There is no wind, so the survey flag on its meeting ground just hangs there."},
+	{"id": "transfer_station", "name": "Krpa", "faction": "Independent dock", "region": "breecia", "position": Vector2(404, 159), "terrain": "Rock / patched dome and dock", "census": false, "description": "A cheap independent dock on a small rock, under a dome patched with whatever was cheap."},
 	{"id": "rock", "name": "R-7", "faction": "Unclaimed space rock", "region": "sea", "position": Vector2(188, 159), "terrain": "Space rock / cave", "census": false, "description": "A space rock far off the old survey lanes, much smaller than a planet. Old Republic scaffolding stands over its cave."},
 ]
 

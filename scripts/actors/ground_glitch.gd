@@ -29,7 +29,7 @@ enum Kind { TRAP, WAVE, WALL }
 const BLUE := Color("4a8cff")
 const YELLOW := Color("ffd23c")
 ## Classes whose trap ends after trap_boss_seconds: the bosses and Admins.
-const BOSS_CLASSES := ["Dvornik", "CenaBoss", "PjeskersBoss", "MartinBoss", "FlastaBoss", "KizaruAdmin", "NikolaBoss"]
+const BOSS_CLASSES := ["Dvornik", "CenaBoss", "PjeskersBoss", "MartinBoss", "FlastaBoss", "KizaruAdmin", "NikolaBoss", "KudFighter"]
 ## How far past the line's half width a body's middle may be and still be hit.
 const BODY_RADIUS := 6.0
 const CRUMBLE_SECONDS := 0.4
@@ -179,20 +179,17 @@ func head_position() -> Vector2:
 ## Raises a wall GLITCH.wall_cells tiles long across `facing`, centred on the
 ## tile `GLITCH.wall_distance` pixels in front of `from_point`. `loader` is the
 ## world's TiledLoader, or null where there is none (the arena).
-static func wall(parent: Node, from_point: Vector2, facing: Vector2, loader: TiledLoader, from: Node2D) -> GroundGlitch:
+static func wall(parent: Node, from_point: Vector2, facing: Vector2, loader: TiledLoader, from: Node2D, seconds: float = -1.0, cell_count: int = -1) -> GroundGlitch:
 	var fx := GroundGlitch.new()
 	fx.kind = Kind.WALL
 	fx.by = from
 	fx._loader = loader
-	fx._left = float(GameData.GLITCH.wall_seconds)
+	fx._left = float(GameData.GLITCH.wall_seconds) if seconds < 0.0 else seconds
 	fx.name = "GroundWall"
 	if loader != null:
 		fx._tile = Vector2(loader.tile_size)
-	var center := Vector2i(((from_point + facing.normalized() * float(GameData.GLITCH.wall_distance)) / fx._tile).floor())
-	var across := Vector2i(roundi(absf(facing.y)), roundi(absf(facing.x)))
-	var count := int(GameData.GLITCH.wall_cells)
-	for k in count:
-		fx.cells.append(center + across * (k - count / 2))
+	var count := int(GameData.GLITCH.wall_cells) if cell_count < 0 else cell_count
+	fx.cells = wall_cells_at(from_point, facing, fx._tile, count)
 	var top_left := Vector2(fx.cells[0]) * fx._tile
 	fx._rect = Rect2(top_left, Vector2(fx.cells[count - 1] - fx.cells[0] + Vector2i.ONE) * fx._tile)
 	parent.add_child(fx)
@@ -200,6 +197,17 @@ static func wall(parent: Node, from_point: Vector2, facing: Vector2, loader: Til
 	fx.add_to_group("ground_wall")
 	fx._raise(facing.normalized())
 	return fx
+
+## The tiles a wall of `count` tiles raised from `from_point` across `facing`
+## stands on (the middle one wall_distance ahead of the point). Malko's red
+## warning line (KudMalko) is drawn on the same tiles.
+static func wall_cells_at(from_point: Vector2, facing: Vector2, tile: Vector2, count: int) -> Array[Vector2i]:
+	var list: Array[Vector2i] = []
+	var center := Vector2i(((from_point + facing.normalized() * float(GameData.GLITCH.wall_distance)) / tile).floor())
+	var across := Vector2i(roundi(absf(facing.y)), roundi(absf(facing.x)))
+	for k in count:
+		list.append(center + across * (k - count / 2))
+	return list
 
 ## The rectangle a wall covers, in global coordinates.
 func wall_rect() -> Rect2:
@@ -330,6 +338,8 @@ func _step_wave(delta: float) -> void:
 		if absf(offset.dot(direction.orthogonal())) > half:
 			continue
 		_hit[id] = true
+		if node.has_method("knocked_by_ground"):
+			node.knocked_by_ground()
 		# The blow comes from under the body, a little behind it on the line.
 		Player.land_blow(node, damage, node.global_position - direction * 8.0, false)
 	queue_redraw()
@@ -361,6 +371,8 @@ func _step_snake(delta: float) -> void:
 		if Geometry2D.get_closest_point_to_segment(local, from, _head_at).distance_to(local) > half:
 			continue
 		_hit[id] = true
+		if node.has_method("knocked_by_ground"):
+			node.knocked_by_ground()
 		Player.land_blow(node, damage, node.global_position - direction * 8.0, false)
 	queue_redraw()
 	if _head >= length or _off_ground(head_position()):
@@ -403,6 +415,8 @@ func _raise(facing: Vector2) -> void:
 		if candidate is CharacterBody2D and candidate != by and is_instance_valid(candidate):
 			var node := candidate as CharacterBody2D
 			if _rect.grow(5.0).has_point(node.global_position):
+				if node.has_method("knocked_by_ground"):
+					node.knocked_by_ground()
 				var past := _rect.get_center() + facing * (absf(facing.x) * _rect.size.x + absf(facing.y) * _rect.size.y) * 0.5 + facing * 9.0
 				node.global_position = node.global_position * Vector2(absf(facing.y), absf(facing.x)) + past * Vector2(absf(facing.x), absf(facing.y))
 	if _loader != null and is_instance_valid(_loader):

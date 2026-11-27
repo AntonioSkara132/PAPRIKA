@@ -11,14 +11,14 @@ PREVIEW = ROOT / "art/concepts/planet_sprite_sheet.png"
 INK = (28, 23, 48)
 GOLD = (245, 195, 76)
 CREAM = (247, 241, 221)
-NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Unknown"]
+NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Ledomat", "Skrapa", "Rock 77", "Krpa", "Unknown"]
 COLUMNS = 4
 ROWS = (len(NAMES) + COLUMNS - 1) // COLUMNS
 
 
 def key_of(name):
     """File and game id of a symbol: R-7 is the "rock" world in the game."""
-    return "rock" if name == "R-7" else name.lower()
+    return {"R-7": "rock", "Rock 77": "rock77", "Krpa": "transfer_station"}.get(name, name.lower())
 
 
 def world(top, side):
@@ -276,7 +276,100 @@ def phoenix():
     return image
 
 
+def ledomat():
+    """Ledomat: one of Breecia's ice planets. White snow, a harbour frozen pale blue with a dark
+    open channel, a row of red houses along the quay and the red icebreaker in the channel."""
+    image = world((226, 234, 242), (112, 140, 172))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        d.rectangle((3, 18, 28, 26), fill=(176, 206, 228))                   # the harbour ice
+        d.line([(16, 21), (28, 20)], fill=(40, 58, 92), width=2)              # the open channel
+        d.line((3, 17, 28, 17), fill=(120, 116, 126))                         # the quay
+        for x, y in ((8, 22), (12, 24)):                                      # fishing huts
+            d.point((x, y), fill=(160, 60, 50))
+    terrain(image, ground)
+    for x, colour in ((7, (176, 52, 44)), (11, (214, 196, 160)), (15, (150, 40, 40)), (19, (176, 52, 44))):
+        draw.rectangle((x - 1, 13, x + 2, 16), fill=INK)
+        draw.rectangle((x, 14, x + 1, 16), fill=colour)
+        draw.polygon([(x - 2, 13), (x + 0.5, 10), (x + 3, 13)], fill=INK)
+        draw.line((x - 1, 12, x + 2, 12), fill=(240, 244, 248))
+        draw.point((x, 15), fill=(255, 214, 96))
+    draw.rectangle((22, 19, 26, 20), fill=(200, 40, 40))                      # the icebreaker
+    draw.point((24, 18), fill=INK)
+    return image
+
+
+def skrapa():
+    """Skrapa: a bare grey granite plateau above a sea cliff, with the old school's long hall,
+    its red flag and a drill yard fence on it."""
+    image = world((126, 130, 138), (84, 86, 98))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        d.rectangle((3, 10, 28, 14), fill=(104, 122, 144))                   # the sea beyond the cliff edge
+        d.line((3, 15, 28, 15), fill=(72, 74, 88))                            # the cliff edge
+        d.rectangle((9, 20, 24, 25), fill=(150, 152, 150))                    # the drill yard
+        for x, y in ((6, 19), (26, 21), (7, 25)):
+            d.point((x, y), fill=(140, 80, 140))                              # heather
+        d.point((5, 22), fill=(150, 168, 110))
+    terrain(image, ground)
+    draw.rectangle((8, 14, 20, 19), fill=INK)                                 # the hall
+    draw.rectangle((9, 15, 19, 18), fill=(158, 160, 170))
+    draw.polygon([(7, 14), (14, 10), (21, 14)], fill=INK)
+    draw.polygon([(9, 14), (14, 11), (19, 14)], fill=(70, 60, 72))
+    draw.line((14, 10, 14, 6), fill=INK)
+    draw.rectangle((15, 6, 18, 8), fill=(196, 40, 44))                        # the phoenix flag
+    draw.point((12, 16), fill=(255, 188, 96))
+    draw.point((16, 16), fill=(255, 188, 96))
+    draw.line((9, 22, 24, 22), fill=(120, 84, 60))                            # the yard fence
+    return image
+
+
+def rock77():
+    """Rock 77: a dead grey rock a few hours from Phoenix, with a white survey flag on the
+    meeting ground."""
+    image = rock().copy()
+    draw = ImageDraw.Draw(image)
+    draw.polygon([(15, 12), (21, 12), (21, 20), (15, 20)], fill=(116, 112, 124))   # no scaffolding here
+    draw.line((14, 11, 23, 11), fill=(116, 112, 124))
+    draw.line((14, 11, 14, 16), fill=(116, 112, 124))
+    draw.line((22, 11, 22, 16), fill=(116, 112, 124))
+    draw.ellipse((15, 14, 20, 18), fill=(84, 80, 94))
+    draw.line((18, 6, 18, 15), fill=INK)                                      # the survey flag
+    draw.rectangle((19, 6, 22, 8), fill=(240, 240, 236))
+    draw.point((22, 9), fill=INK)
+    return image
+
+
+def krpa():
+    """Krpa: a cheap independent dock on a small rock, under a dome patched with odd panels,
+    with one crooked quay sticking out."""
+    image = rock().copy()
+    draw = ImageDraw.Draw(image)
+    draw.polygon([(15, 12), (21, 12), (21, 20), (15, 20)], fill=(116, 112, 124))
+    for line in ((14, 11, 23, 11), (14, 11, 14, 16), (22, 11, 22, 16)):
+        draw.line(line, fill=(116, 112, 124))
+    draw.pieslice((7, 6, 25, 24), 180, 360, fill=INK)                         # the dome
+    draw.pieslice((8, 7, 24, 23), 180, 360, fill=(150, 196, 210))
+    for box, colour in (((11, 10, 13, 12), (184, 140, 70)), ((18, 9, 20, 11), (170, 80, 60)), ((15, 12, 17, 14), (120, 140, 90))):
+        draw.rectangle(box, fill=colour)                                      # the patches
+    draw.line((8, 15, 24, 15), fill=INK)
+    draw.rectangle((11, 13, 13, 14), fill=(200, 120, 60))                     # containers under it
+    draw.rectangle((17, 13, 20, 14), fill=(80, 120, 150))
+    draw.line((24, 17, 29, 19), fill=(140, 110, 80), width=2)                 # the crooked quay
+    return image
+
+
 def planet(key):
+    if key == "ledomat":
+        return ledomat()
+    if key == "skrapa":
+        return skrapa()
+    if key == "rock77":
+        return rock77()
+    if key == "transfer_station":
+        return krpa()
     if key == "rock":
         return rock()
     if key == "smokva":

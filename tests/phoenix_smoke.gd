@@ -123,10 +123,11 @@ func _run() -> void:
 	_check(GameState.save_game(), "saving in the parade")
 	_check(GameState.load_game(), "loading the parade save")
 	world.apply_loaded_state()
+	# Two frames for the scene check; Malko may already have taken a step or two.
 	await _frames(2)
-	_check(world.parade_on() and world.malko.index == 6 and world.malko.global_position == world.marker("parade_6"), "a load picks up the parade near the player")
+	_check(world.parade_on() and world.malko.index == 6 and world.malko.global_position.distance_to(world.marker("parade_6")) < 3.0, "a load picks up the parade near the player")
 	_check(not ui.scene_playing(), "and does not greet the party again")
-	_check(world.malko.global_position == world.marker("parade_6"), "an older save without the bridge greeting goes on with the parade")
+	_check(world.malko.global_position.distance_to(world.marker("parade_6")) < 3.0, "an older save without the bridge greeting goes on with the parade")
 	world.set_flag("greeted")
 
 	# The parade from the start: the player stays close behind Malko.
@@ -170,7 +171,20 @@ func _run() -> void:
 	_check(world.story_status_text().contains("banquet hall"), "the status points to the dinner")
 
 	# Every link leads to open ground in the area of its far end.
+	# The family's shack in the ghetto opens in step 4 after Krpa (PhoenixGhetto); until then
+	# its door is shut and the link is tried from the inside.
+	world.move_player(world.marker("shack_entrance"))
+	world._on_spot("shack_entrance")
+	_check(world.player.global_position == world.marker("shack_entrance") and _scene_texts().contains("tied shut"), "the family's shack is shut before step 4")
+	ui._end_scene(Callable())
+	# The old quarry adit is boarded shut until the storm on the school (PhoenixStorm);
+	# its link is tried from the inside.
+	world.move_player(world.marker("quarry_adit"))
+	world._on_spot("quarry_adit")
+	_check(world.player.global_position == world.marker("quarry_adit"), "the old quarry adit is boarded shut before the storm")
 	for id: String in world.LINKS:
+		if id in ["shack_entrance", "quarry_adit"]:
+			continue
 		world.move_player(world.marker(id))
 		world._on_spot(id)
 		var far := world.marker(String(world.LINKS[id]))
@@ -187,8 +201,8 @@ func _run() -> void:
 	world.talk_to_veki()
 	_check(_scene_texts().contains("fork"), "Veki is at the dinner")
 	ui._end_scene(Callable())
-	world.walkers["lenovian_old_man"].interact(world.player)
-	_check(_scene_texts().contains("There is no Lenovija"), "a Lenovian in the ghetto")
+	world.walkers["lenovijan_old_man"].interact(world.player)
+	_check(_scene_texts().contains("There is no Lenovija"), "a Lenovijan in the ghetto")
 	ui._end_scene(Callable())
 
 	# The President's Library, through the great hall's east door.

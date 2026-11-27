@@ -147,10 +147,12 @@ func _ensure_battle_layer() -> void:
 ## Opens a ship battle (scripts/ship_battle/ship_battle.gd) against `enemy_id`
 ## from GameData.SHIPS, over the world, with the player flying `player_id`.
 ## `on_finished` gets the result: "won", "lost", "harpooned" or "boarded".
-func open_ship_battle(enemy_id: String, lines: Dictionary, crew: Array, on_finished: Callable, player_id: String = "lasta") -> ShipBattle:
+## `battle` is a ShipBattle subclass to open instead of a plain ShipBattle, such
+## as the Needle's escape from Skrapa (NeedleEscape).
+func open_ship_battle(enemy_id: String, lines: Dictionary, crew: Array, on_finished: Callable, player_id: String = "lasta", battle: ShipBattle = null) -> ShipBattle:
 	close_ship_battle()
 	_ensure_battle_layer()
-	ship_battle = ShipBattle.new()
+	ship_battle = battle if battle != null else ShipBattle.new()
 	ship_battle.name = "ShipBattle"
 	ship_battle.enemy_id = enemy_id
 	ship_battle.player_id = player_id

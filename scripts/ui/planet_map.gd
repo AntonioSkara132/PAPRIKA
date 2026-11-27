@@ -91,7 +91,7 @@ func _add_planet(entry: Dictionary) -> void:
 	var button := Button.new()
 	button.name = String(entry["id"])
 	var unknown_size := Vector2(Atlas.UNKNOWN_SIZE, Atlas.UNKNOWN_SIZE)
-	var width := Atlas.SEA_BUTTON_WIDTH if entry.get("region", "") == "sea" else 64.0
+	var width := Atlas.SEA_BUTTON_WIDTH if entry.get("region", "") in ["sea", "breecia"] else 64.0
 	button.size = Vector2(width, 52) if known else unknown_size
 	button.position = CHART_ORIGIN + entry["position"] - button.size * 0.5
 	button.tooltip_text = "%s — %s" % [entry["name"], entry["terrain"]]

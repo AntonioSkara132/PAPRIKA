@@ -25,11 +25,11 @@ func _run() -> void:
 	_check(InputMap.has_action("planet_map"), "map action is registered")
 	var binding := InputMap.action_get_events("planet_map")[0] as InputEventKey
 	_check(binding != null and binding.physical_keycode == KEY_M, "M is the map shortcut")
-	_check(Atlas.world_count() == 49 and Atlas.unknown_count() == 34, "atlas follows the library's political census")
-	_check(view.buttons.size() == 51, "all fifteen named worlds, R-7, Smokva and 34 unknown worlds are clickable")
+	_check(Atlas.world_count() == 49 and Atlas.unknown_count() == 32, "atlas follows the library's political census")
+	_check(view.buttons.size() == 53, "sixteen named worlds, R-7, Smokva, Rock 77, Krpa and 33 unknown worlds are clickable")
 	var entries := Atlas.entries()
 	var ids := {}
-	var counts := {"Engineeria": 0, "Cauliflower Confederation": 0, "Unidentified world": 0, "New Republic": 0, "Independent": 0, "Unclaimed space rock": 0, "Breece": 0}
+	var counts := {"Engineeria": 0, "Cauliflower Confederation": 0, "Unidentified world": 0, "New Republic": 0, "Independent": 0, "Unclaimed space rock": 0, "Breece": 0, "Independent dock": 0}
 	for entry: Dictionary in entries:
 		var id: String = entry["id"]
 		_check(not ids.has(id), "unique atlas entry " + id)
@@ -42,15 +42,15 @@ func _run() -> void:
 			var half := Vector2(Atlas.SEA_BUTTON_WIDTH, 52) * 0.5
 			_check(Atlas.SEA_RECT.encloses(Rect2(position - half, half * 2)) and position.x < MapView.CHART_SIZE.x / 2, id + " is in the Sea of Propuh, south of Engineeria")
 		elif entry.get("region", "") == "breecia":
-			var half := Vector2(64, 52) * 0.5
-			_check(Atlas.BREECIA_RECT.encloses(Rect2(position - half, half * 2)) and entry["faction"] == "Breece", id + " is in Breecia, east of the Sea of Propuh")
+			var half := Vector2(Atlas.SEA_BUTTON_WIDTH, 52) * 0.5
+			_check(Atlas.BREECIA_RECT.encloses(Rect2(position - half, half * 2)) and entry["faction"] in ["Breece", "Unclaimed space rock", "Independent dock"], id + " is in Breecia, east of the Sea of Propuh")
 		elif entry["faction"] == "Engineeria":
 			_check(position.x < MapView.CHART_SIZE.x / 2 and position.y < MapView.CHART_SIZE.y / 2, id + " is northwest")
 		elif entry["faction"] == "Cauliflower Confederation":
 			_check(position.x > MapView.CHART_SIZE.x / 2 and position.y < MapView.CHART_SIZE.y / 2, id + " is northeast")
 		else:
 			_check(entry["name"] == "UNKNOWN" and not entry["known"] and position.y > 135, "unidentified worlds stay anonymous and south of known labels")
-	_check(counts == {"Engineeria": 5, "Cauliflower Confederation": 6, "Unidentified world": 34, "New Republic": 1, "Independent": 2, "Unclaimed space rock": 2, "Breece": 1}, "faction membership matches the libraries")
+	_check(counts == {"Engineeria": 5, "Cauliflower Confederation": 6, "Unidentified world": 32, "New Republic": 1, "Independent": 2, "Unclaimed space rock": 3, "Breece": 3, "Independent dock": 1}, "faction membership matches the libraries")
 	_check(view.entries_by_id["skamp"]["position"].x < view.entries_by_id["ambar"]["position"].x and view.entries_by_id["skamp"]["position"].x < view.entries_by_id["bavarin"]["position"].x, "Skamp is on the western edge of the Sea of Propuh")
 	for id in ["elektrika", "cichvarda"]:
 		_check(view.entries_by_id[id]["terrain"] == "Terrain unknown", id + " has no invented landscape")

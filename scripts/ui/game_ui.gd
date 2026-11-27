@@ -734,8 +734,13 @@ func _refresh_status() -> void:
 		var body_hp := "DOWN" if bool(body[3]) else "HP %d/%d" % [int(body[1]), int(body[2])]
 		status_label.text = "%s %s    GOLD %d" % [String(body[0]).to_upper(), body_hp, GameState.gold]
 		# The gear line belongs to the player's own body, which is not the one
-		# fighting, so it gives that body's health instead.
-		equipment_label.text = "YOUR OWN BODY: HP %d/%d%s" % [GameState.health, GameState.max_health, potion]
+		# fighting, so it gives that body's health instead. A world where the
+		# player's own body is not on the planet at all gives its own line.
+		var world := get_tree().get_first_node_in_group("game_world")
+		if world != null and world.has_method("own_body_line"):
+			equipment_label.text = String(world.own_body_line())
+		else:
+			equipment_label.text = "YOUR OWN BODY: HP %d/%d%s" % [GameState.health, GameState.max_health, potion]
 		return
 	var weapon_id := String(GameState.equipment.get("weapon", ""))
 	var weapon: String = GameData.item(weapon_id).get("name", "Unarmed") if not weapon_id.is_empty() else "Unarmed"

@@ -170,11 +170,51 @@
     ]
   },
   {
+    "id": "ledomat",
+    "image": "ledomat.png",
+    "region": [
+      32,
+      128,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "skrapa",
+    "image": "skrapa.png",
+    "region": [
+      64,
+      128,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "rock77",
+    "image": "rock77.png",
+    "region": [
+      96,
+      128,
+      32,
+      32
+    ]
+  },
+  {
+    "id": "transfer_station",
+    "image": "transfer_station.png",
+    "region": [
+      0,
+      160,
+      32,
+      32
+    ]
+  },
+  {
     "id": "unknown",
     "image": "unknown.png",
     "region": [
       32,
-      128,
+      160,
       32,
       32
     ]

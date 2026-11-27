@@ -1428,10 +1428,7 @@ func _draw_hud() -> void:
 	_text(Vector2(14, 21), hull_label)
 	_bar(Rect2(bar_x, 13, 66, 7), float(player.hull) / player.max_hull, GREEN)
 	_text(Vector2(14, 36), "CREW %d" % crew.size())
-	_text(Vector2(14, 52), "LEFT")
-	_bar(Rect2(42, 46, 40, 6), player.loaded_share("left"), GOLD if player.ready_to_fire("left") else RED)
-	_text(Vector2(88, 52), "RIGHT")
-	_bar(Rect2(126, 46, bar_x - 60.0, 6), player.loaded_share("right"), GOLD if player.ready_to_fire("right") else RED)
+	_draw_weapon_row(bar_x)
 	var enemy_colour := _enemy_colour()
 	# While escorts fight, the panel shows the nearest one and how many are left.
 	var shown := target()
@@ -1442,15 +1439,7 @@ func _draw_hud() -> void:
 		title = "%s  %d LEFT" % [title, live_escorts().size() + escort_waves.reduce(func(sum: int, count: int) -> int: return sum + count, 0)]
 	_text(Vector2(478, 21), ("WRECKED" if state == "boarded" else "ENGINE DEAD") if enemy_disabled else title, shown_colour)
 	_bar(Rect2(478, 26, 148, 6), float(shown.hull) / shown.max_hull, shown_colour.darkened(0.25))
-	if player_hook:
-		_panel(Rect2(8, 334, 300, 18), GOLD)
-		_text(Vector2(14, 347), "Q fire left   E fire right   R hook")
-		var hook_ready := hook_wait <= 0.0 and player_harpoon.is_empty() and hold_left <= 0.0
-		_text(Vector2(206, 347), "HOOK", GOLD if hook_ready else MUTED)
-		_bar(Rect2(240, 342, 60, 6), 1.0 - hook_wait / HOOK_COOLDOWN, GOLD if hook_ready else RED)
-	else:
-		_panel(Rect2(8, 334, 252, 18), GOLD)
-		_text(Vector2(14, 347), "Q fire left   E fire right   SHOT: TNT")
+	_draw_controls()
 	if player.turbo_installed:
 		var turbo_text := "SHIFT TURBO" if player.turbo_wait <= 0.0 else ("TURBO ON" if player.turbo_left > 0.0 else "TURBO %.1fs" % player.turbo_wait)
 		_text(Vector2(330, 347), turbo_text, GOLD)
@@ -1475,3 +1464,22 @@ func _draw_hud() -> void:
 	if paused:
 		draw_rect(Rect2(Vector2.ZERO, VIEW), Color(INK, 0.6))
 		_text(Vector2(0, 176), "Paused. Esc to go on.", CREAM, 16, HORIZONTAL_ALIGNMENT_CENTER, VIEW.x)
+
+## The reload bars under the hull bar: one for each side's TNT.
+func _draw_weapon_row(bar_x: float) -> void:
+	_text(Vector2(14, 52), "LEFT")
+	_bar(Rect2(42, 46, 40, 6), player.loaded_share("left"), GOLD if player.ready_to_fire("left") else RED)
+	_text(Vector2(88, 52), "RIGHT")
+	_bar(Rect2(126, 46, bar_x - 60.0, 6), player.loaded_share("right"), GOLD if player.ready_to_fire("right") else RED)
+
+## The panel at the bottom left with the keys.
+func _draw_controls() -> void:
+	if player_hook:
+		_panel(Rect2(8, 334, 300, 18), GOLD)
+		_text(Vector2(14, 347), "Q fire left   E fire right   R hook")
+		var hook_ready := hook_wait <= 0.0 and player_harpoon.is_empty() and hold_left <= 0.0
+		_text(Vector2(206, 347), "HOOK", GOLD if hook_ready else MUTED)
+		_bar(Rect2(240, 342, 60, 6), 1.0 - hook_wait / HOOK_COOLDOWN, GOLD if hook_ready else RED)
+	else:
+		_panel(Rect2(8, 334, 252, 18), GOLD)
+		_text(Vector2(14, 347), "Q fire left   E fire right   SHOT: TNT")

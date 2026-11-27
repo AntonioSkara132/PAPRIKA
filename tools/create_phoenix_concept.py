@@ -3,7 +3,7 @@
 
 Phoenix is built of red stone and black obsidian quarried on the volcano above it. The ground is
 ash, the lava runs through the city in channels crossed by stone bridges, and the black lava
-field east of the city ends in the Lenovian ghetto, where the ash from the volcano falls.
+field east of the city ends in the Lenovijan ghetto, where the ash from the volcano falls.
 
 Layout, by part of the map:
 - south-west: the spaceport, where the Lasta lands next to the Breecian warship that escorted
@@ -14,7 +14,7 @@ Layout, by part of the map:
 - north: Gregorio's palace on a basalt hill, with the eternal flame on the square in front;
 - north-west: the Sport Arena, built into an old extinct crater;
 - north-east: the volcano and the obsidian quarry on its west slope;
-- east: the black lava field; at its far south end, past the checkpoint bridge, the Lenovian
+- east: the black lava field; at its far south end, past the checkpoint bridge, the Lenovijan
   ghetto under the falling ash;
 - south: the lower town between the lava channels.
 
@@ -81,7 +81,7 @@ STEEL_DARK = (100, 104, 116)
 RUST = (138, 82, 52)
 TARP = [(120, 128, 110), (140, 120, 90), (104, 112, 128), (150, 140, 120), (96, 104, 92)]
 SCRAP = [(118, 112, 108), (138, 92, 64), (100, 100, 110), (128, 120, 100)]
-LENOV = (70, 120, 90)    # the faded green of the old Lenovian flag
+LENOV = (70, 120, 90)    # the faded green of the old Lenovijan flag
 GOLD = (236, 192, 56)    # labels and markers only; nothing in Breecia is gold
 ROUTE = (226, 56, 48)
 CREAM = (238, 228, 204)
@@ -450,7 +450,7 @@ def warship():
 # ---------- the ghetto ----------
 
 def shack(seed):
-    """A Lenovian refugee shack: scrap sheets and a patched tarp roof, a stovepipe, ash on top."""
+    """A Lenovijan refugee shack: scrap sheets and a patched tarp roof, a stovepipe, ash on top."""
     r = random.Random(seed)
     w = r.choice((22, 26, 30, 34))
     h = r.choice((18, 20, 24))
@@ -475,7 +475,7 @@ def shack(seed):
         px = r.randint(x0 + 12, x1 - 4)
         d.rectangle((px, top - 16, px + 2, top - 6), fill=STEEL_DARK, outline=INK)
         img.info["chimney"] = (px + 1, top - 17)
-    if r.random() < .3:  # an old Lenovian flag, faded green and white
+    if r.random() < .3:  # an old Lenovijan flag, faded green and white
         d.line((x1, top - 2, x1, top - 14), fill=INK)
         d.rectangle((x1 + 1, top - 14, x1 + 4, top - 8), fill=LENOV)
         d.line((x1 + 1, top - 11, x1 + 4, top - 11), fill=WHITE_D)
@@ -1229,7 +1229,7 @@ def labels(img):
                        ("TRADE CENTER: THE BAZAAR", 734, 640), ("TRADE CENTER: THE EXCHANGE", 1060, 576),
                        ("PALACE of Gregorio", 900, 64), ("PALACE SQUARE (eternal flame)", 900, 462),
                        ("SPORT ARENA (old crater)", 330, 140), ("OBSIDIAN QUARRY", 1300, 176), ("VOLCANO", 1610, 18), ("LAVA FIELD", 1520, 460),
-                       ("LENOVIAN GHETTO (under the ash)", 1520, 1250), ("CHECKPOINT BRIDGE", 1200, 1030),
+                       ("LENOVIJAN GHETTO (under the ash)", 1520, 1250), ("CHECKPOINT BRIDGE", 1200, 1030),
                        ("LOWER TOWN", 950, 1000), ("OLD TOWN", 420, 820)):
         sign(img, x, y, text, bg=GOLD, fg=INK)
     sign(img, 60, 10, "PHOENIX", bg=INK)
@@ -1470,16 +1470,18 @@ def bazaar_ground():
 
 def bazaar_gallery():
     img, d = room(150, 60, "wood")
-    d.rectangle((20, 22, 126, 44), fill=(54, 40, 40), outline=INK)    # the open well over the stalls
-    for x in range(22, 126, 6):
-        d.line((x, 22, x, 44), fill=WHITE_D)
-    for x in range(26, 124, 16):                                     # the stall roofs seen from above
-        d.rectangle((x, 28, x + 10, 38), fill=FLAG if x % 32 else WHITE, outline=INK)
+    # The open well over the stalls stops 14 px short of the stairs, so there is room to walk
+    # from the stairs up to the cloth bales (the walk grid needs more than 8 px between them).
+    d.rectangle((20, 26, 116, 44), fill=(54, 40, 40), outline=INK)
+    for x in range(22, 116, 6):
+        d.line((x, 26, x, 44), fill=WHITE_D)
+    for x in range(26, 114, 16):                                     # the stall roofs seen from above
+        d.rectangle((x, 30, x + 10, 40), fill=FLAG if x % 32 else WHITE, outline=INK)
     tbl(d, 8, 48, 10, 6)                                             # a tea room on the gallery
     tbl(d, 32, 48, 10, 6)
-    d.rectangle((60, 10, 100, 16), fill=WOOD_DARK, outline=INK)      # bales of cloth
+    d.rectangle((60, 9, 100, 14), fill=WOOD_DARK, outline=INK)       # bales of cloth
     for x in range(62, 100, 6):
-        d.rectangle((x, 11, x + 4, 15), fill=(FLAG, WHITE_D, (120, 150, 100))[x % 3])
+        d.rectangle((x, 10, x + 4, 13), fill=(FLAG, WHITE_D, (120, 150, 100))[x % 3])
     stairs(d, (132, 10, 146, 30), down=True)
     return img, [(139, 22, 9)], "BAZAAR: UPPER GALLERY"
 
@@ -1634,7 +1636,7 @@ def levels_sheet(concept):
     # bottom left: the ghetto at 2x, and under the arena
     panel(concept.crop((1160, 1000, 1460, 1150)), 20, 905, "A STREET, CLOSER: the checkpoint bridge and the ghetto (2x)", (),
           "Two soldiers hold the only bridge over the lava into the ghetto. Shacks of scrap sheet and tarps,\n"
-          "tents in the gaps, old green-white Lenovian flags, ash on every roof.")
+          "tents in the gaps, old green-white Lenovijan flags, ash on every roof.")
     img, marks, title = under_arena()
     panel(img, 640, 905, title, marks,
           "The tunnel (2) from the street runs under the\nstands past the changing rooms and the kit store\nto the ramp (8) up onto the field.")
@@ -1670,7 +1672,7 @@ def main():
     d.text((12, H + 8),
            "Phoenix, capital of Breecia, on a volcanic planet: red stone and black obsidian from the quarry on the volcano. South-west: the spaceport, the Lasta lands beside the warship and Malko waits.\n"
            "Red line: the parade, over the Great Bridge, through the trade square between the two Trade Centers, up the Grand Avenue to the palace square, Gregorio on the balcony. North-west: the Arena in an old crater.\n"
-           "East: the lava field; past the checkpoint bridge at its south end, the Lenovian ghetto under the falling ash. Numbers: doors to separate areas (levels sheet).",
+           "East: the lava field; past the checkpoint bridge at its south end, the Lenovijan ghetto under the falling ash. Numbers: doors to separate areas (levels sheet).",
            font=FONT, fill=CREAM, spacing=4)
     sheet.convert("RGB").save(OUT)
     levels_sheet(plain).convert("RGB").save(LEVELS_OUT)

@@ -50,6 +50,10 @@ const STARTING_MAX_HEALTH := 20
 ## it. A hacker who knows Glitching III outclasses ordinary fighters, so these
 ## are the MC's strongest moves, but each costs about half the meter and the
 ## cooldowns stop him from holding an enemy in one trap after another.
+## The KUD council members (Malko, Bojko, Stipki, Olgra) use their own glitching
+## moves in the council-room fight; see scripts/actors/kud_*.gd and
+## scripts/world/phoenix_confrontation.gd. Malko's Glitch Wall reuses the Ground
+## Wall rendering (GroundGlitch.wall); there is no separate sprite for it.
 const GLITCH := {
 	"meter_max": 100.0,
 	"refill_per_second": 16.0,
@@ -155,6 +159,12 @@ const ITEMS := {
 	"julius_ledger": {"name": "Julius's Ledger", "kind": "key", "buy": 0, "sell": 0,
 		"picture": "res://assets/art/ambar/ledger_pages.png",
 		"read": "Julius's account book, in wine-red leather. Pages 14 and 15: dates, counts and sums under the heading BREECIA / KinderYouth."},
+	# From the records room of the old KinderYouth school on Skrapa. The children's letters
+	# home were stamped HELD and never posted; the closing order says where the children went.
+	"ky_letters": {"name": "Unsent Letters", "kind": "key", "buy": 0, "sell": 0,
+		"read": "A bundle of the children's letters home, each folded, stamped HELD in red and never posted. Dear Mama, I am well. We march in the mornings. I have not got your letters; please write again. One is from LUKA, to the ghetto on Phoenix: Dear Mama, I am learning the spear. They say I must not write in our words so I am writing in theirs. Is it still raining at home? Tell my brother I am not crying."},
+	"ky_transfer_list": {"name": "Closing Order", "kind": "key", "buy": 0, "sell": 0,
+		"read": "A sheet under the president's red seal, dated a month ago. SCHOOL AT SKRAPA CLOSED. The pupils taken from it by raiders have been returned to Phoenix. They are not to come back here. They go to the new KinderYouth school under the volcano. Twenty-three names follow; the ninth is LUKA, 9, LENOVIJAN."},
 	"board_credentials": {"name": "Engineering Board Credentials", "kind": "key", "buy": 0, "sell": 0},
 	"embassy_letters": {"name": "Sealed Embassy Letters", "kind": "key", "buy": 0, "sell": 0},
 	# The spare gear for the Rudnik mine lift's winch, carried from the maintenance shed.
@@ -371,6 +381,10 @@ const ENEMIES := {
 	"flasta": {"name": "Flasta", "level": 14, "max_health": 760, "damage": 30, "speed": 62.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
 	"nikola": {"name": "Nikola", "level": 16, "max_health": 1200, "damage": 30, "speed": 70.0, "reach": 20.0, "armor": 6, "attack_cooldown": 1.5, "event": "hacker_defeated", "reward": 0},
 	"cena": {"name": "Cena", "level": 13, "max_health": 380, "damage": 50, "speed": 66.0, "reach": 24.0, "armor": 2, "attack_cooldown": 2.0, "event": "hacker_defeated", "reward": 0},
+	"ledomat_bailiff": {"name": "The Bailiff", "level": 11, "max_health": 520, "damage": 22, "speed": 58.0, "reach": 24.0, "armor": 4, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
+	"ledomat_two_tone": {"name": "Two-Tone", "level": 10, "max_health": 420, "damage": 18, "speed": 64.0, "reach": 22.0, "armor": 2, "attack_cooldown": 1.0, "event": "hacker_defeated", "reward": 0},
+	"ledomat_two_tone_copy": {"name": "Two-Tone", "level": 10, "max_health": 420, "damage": 8, "speed": 64.0, "reach": 22.0, "armor": 0, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"ledomat_sleeper": {"name": "The Sleeper", "level": 12, "max_health": 600, "damage": 30, "speed": 42.0, "reach": 26.0, "armor": 5, "attack_cooldown": 1.7, "event": "hacker_defeated", "reward": 0},
 	"donat_duel": {"name": "Donat", "level": 12, "max_health": 600, "damage": 28, "speed": 62.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	# The Bordeu Kiwis in the raid on Skamp (scripts/actors/skamp_kiwi.gd). Levels rank the hackers
 	# against each other. They never die: at 0 health a Kiwi is beaten, pays its reward and runs to the
@@ -400,11 +414,27 @@ const ENEMIES := {
 	"republic_swordsman": {"name": "Republic Swordsman", "level": 4, "max_health": 38, "damage": 8, "speed": 48.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.0, "event": "republic_soldier_defeated", "reward": 8},
 	"collector": {"name": "Debt Collector", "level": 3, "max_health": 40, "damage": 7, "speed": 50.0, "reach": 24.0, "armor": 1, "attack_cooldown": 1.0, "event": "bandit_defeated", "reward": 10},
 	"republic_guardsman": {"name": "Republic Guardsman", "level": 6, "max_health": 60, "damage": 8, "speed": 42.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 15},
+	# The KinderYouth school's guard in the drill yard inside Phoenix's volcano (PhoenixStorm).
+	"ky_guard": {"name": "KinderYouth Guard", "level": 4, "max_health": 40, "damage": 7, "speed": 46.0, "reach": 40.0, "armor": 1, "attack_cooldown": 1.15, "event": "breecian_soldier_defeated", "reward": 9},
+	"breecian_swordsman": {"name": "Breecian Swordsman", "level": 4, "max_health": 42, "damage": 8, "speed": 50.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.0, "event": "breecian_soldier_defeated", "reward": 9},
+	"breecian_archer": {"name": "Breecian Archer", "level": 3, "max_health": 30, "damage": 5, "speed": 42.0, "reach": 140.0, "ranged": true, "armor": 1, "attack_cooldown": 1.6, "event": "breecian_soldier_defeated", "reward": 8},
+	"ky_sergeant": {"name": "KinderYouth Sergeant", "level": 5, "max_health": 75, "damage": 10, "speed": 46.0, "reach": 30.0, "armor": 2, "attack_cooldown": 1.05, "event": "breecian_soldier_defeated", "reward": 20},
 	# Martin's men at Bavarin in Tvrdium armor, and Martin himself (scripts/actors/martin_boss.gd).
 	# "tvrdium": true marks a wearer of Tvrdium armor, which sends a quarter of
 	# every melee hit back to the attacker (Enemy.take_damage).
 	"republic_tvrdium_guard": {"name": "Tvrdium Guard", "level": 7, "max_health": 70, "damage": 14, "speed": 46.0, "reach": 34.0, "armor": 5, "tvrdium": true, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 30},
 	"martin_admin": {"name": "Martin", "level": 11, "max_health": 700, "damage": 24, "sword_damage": 22, "arrow_damage": 18, "jump_damage": 24, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	# The KUD in the council room (scripts/actors/kud_fighter.gd and its four subclasses), the fight after
+	# the MC refuses Gregorio. Malko, Bojko and Štipki are Admins with no hacker powers; Olgra is not an
+	# Admin. "weapon" and "weapon_damage" are the weapon's own stat as in the encyclopedia (Broadsword 52,
+	# Lance 46, Sword 48, Bow 34); "damage" is what an ordinary blow of theirs does to the MC, about two
+	# fifths of it, since the MC has 80 health at most. The named damages (caber_damage, ...) are each
+	# special's hit on the MC. They are not killed: KudFighter keeps health at floor_share of
+	# max_health, and they go on fighting from there (the story ends the fight with the MC's knockout).
+	"kud_malko": {"name": "Malko", "level": 16, "max_health": 820, "damage": 22, "caber_damage": 26, "jump_damage": 28, "weapon": "Broadsword", "weapon_damage": 52, "speed": 56.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
+	"kud_bojko": {"name": "Bojko", "level": 16, "max_health": 860, "damage": 19, "charge_damage": 24, "weapon": "Lance", "weapon_damage": 46, "speed": 54.0, "reach": 42.0, "armor": 7, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
+	"kud_stipki": {"name": "Štipki", "level": 14, "max_health": 560, "damage": 14, "pin_damage": 10, "weapon": "Bow", "weapon_damage": 34, "speed": 58.0, "reach": 150.0, "armor": 3, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
+	"kud_olgra": {"name": "Olgra", "level": 15, "max_health": 720, "damage": 19, "weapon": "Sword", "weapon_damage": 48, "speed": 70.0, "reach": 30.0, "armor": 6, "attack_cooldown": 0.9, "floor_share": 0.1, "event": "", "reward": 0},
 	# Dvornik's two Admins on the bridge of his Kizaru ship (scripts/actors/kizaru_admin.gd),
 	# each at Martin's level. club_damage is one of Zvonko's thrown clubs.
 	"admin_zvonko": {"name": "Zvonko", "level": 11, "max_health": 700, "damage": 24, "club_damage": 20, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
@@ -454,6 +484,13 @@ const SHIPS := {
 	"sevina_ship": {"name": "Sevina", "art": "res://assets/art/ship_battle/kizaru_ship.png", "hull": 220, "max_speed": 72.0, "accel": 46.0, "turn_rate": 1.2, "radius": 26.0, "colour": "e8c35a", "board_on_hook": true, "beaten_text": "HOOK CAUGHT — BOARDING"},
 	"lasta": {"name": "Lasta", "art": "res://assets/art/ship_battle/lasta.png", "hull": 100, "max_speed": 70.0, "accel": 40.0, "turn_rate": 1.5, "radius": 17.0,
 		"launchers": 3, "tnt_damage": 9, "reload": 3.6, "lost_text": "THE LASTA CAN'T TAKE MORE"},
+	# Veki's Needle, in the escape from Skrapa (scripts/ship_battle/needle_escape.gd): faster and
+	# quicker to turn than the Lasta, with a lighter hull. It has no side launchers. Its
+	# "nose_cannons" fire straight ahead ("cannon_damage" a shell, every "cannon_reload" seconds,
+	# out to "cannon_range"), and it can sidestep every "dodge_cooldown" seconds.
+	"needle": {"name": "Needle", "art": "res://assets/art/ship_battle/needle.png", "hull": 90, "max_speed": 86.0, "accel": 52.0, "turn_rate": 2.0, "radius": 11.0,
+		"nose_cannons": 2, "cannon_damage": 6, "cannon_reload": 1.4, "cannon_range": 240.0, "dodge_cooldown": 1.8,
+		"lost_text": "THE NEEDLE CAN'T TAKE MORE"},
 	"diplomatic_ship": {"name": "Council Ship", "art": "res://assets/art/ship_battle/diplomatic_ship.png", "hull": 90, "max_speed": 62.0, "accel": 34.0, "turn_rate": 1.3, "radius": 18.0,
 		"launchers": 2, "tnt_damage": 8, "reload": 4.0, "lost_text": "THEY'RE COMING ALONGSIDE"},
 	"parrot_ship": {"name": "Purple Parrots", "art": "res://assets/art/ship_battle/parrot_ship.png", "hull": 120, "max_speed": 76.0, "accel": 50.0, "turn_rate": 2.1, "radius": 15.0,

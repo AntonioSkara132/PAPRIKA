@@ -5,15 +5,13 @@ user approved on 2026-11-25).
 Sheet 1, art/concepts/phoenix_victory_concept.png: the victory speech on the palace square.
 Gregorio speaks from the balcony over the portal with two Admins and General the dog; the
 Lastans and the eight Krpa kids stand on the palace steps; the crowd fills the square, with
-guards at the portal. A Lenovian in the crowd tries to kill Gregorio (red dashed line). The
+guards at the portal. A Lenovijan in the crowd tries to kill Gregorio (red dashed line). The
 right side shows three candidates for the assassin and three ways the attempt can fail.
 
 Sheet 2, art/concepts/phoenix_ship_offer_concept.png: Malko shows Veki a Breecian courier ship
 in a spaceport hangar. The right side shows three candidates for the ship.
 
-The Phoenix tools and sprites are uncommitted work in the main checkout (~/ws/PAPRIKA), so this
-script imports them from there and reads the sprites from there. It writes into the checkout it
-lives in. Deterministic. Run with /usr/bin/python3.
+It uses the Phoenix concept tools and sprites. Deterministic. Run with /usr/bin/python3.
 """
 
 from pathlib import Path
@@ -24,7 +22,7 @@ import sys
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent.parent
-MAIN = Path.home() / "ws/PAPRIKA"
+MAIN = HERE
 sys.path.insert(0, str(MAIN / "tools"))
 
 from create_otpornik_concept import INK, canvas
@@ -87,7 +85,8 @@ def text_block(d, x, y, lines, width_px=None):
 # ---------- the assassin candidates (16x24, recoloured plain body) ----------
 
 def assassin_student():
-    """A: a young Lenovian in a worn green jacket, a cap, a scarf over the mouth, a pistol."""
+    """A: a young Lenovijan in a worn green jacket, a cap, a scarf over the mouth, a short bow
+    (user, 2026-11-25: there are no guns in the game)."""
     def extra(d):
         d.rectangle((4, 1, 11, 3), fill=(60, 64, 56))           # flat cap
         d.line((4, 4, 12, 4), fill=(46, 48, 42))                 # its peak
@@ -96,13 +95,16 @@ def assassin_student():
         for y in (11, 13, 15):                                   # patched jacket
             d.point((6, y), fill=shade(LENOV, -20))
         d.rectangle((8, 12, 9, 13), fill=(120, 100, 80))         # a patch
-        d.rectangle((12, 13, 14, 14), fill=DARK)                 # pistol in the right hand
-        d.point((14, 12), fill=DARK)
+        bow = (120, 84, 48)                                      # short bow in the left hand
+        d.line((14, 9, 15, 11), fill=bow)
+        d.line((15, 11, 15, 15), fill=bow)
+        d.line((15, 15, 14, 17), fill=bow)
+        d.line((13, 10, 13, 16), fill=(210, 204, 190))           # its string
     return person((60, 40, 30), LENOV, (70, 66, 60), extra)
 
 
 def assassin_widow():
-    """B: an old Lenovian woman in a dark shawl with flowers for the President; the pistol is
+    """B: an old Lenovijan woman in a dark shawl with flowers for the President; the pistol is
     in the bouquet."""
     def extra(d):
         shawl = (54, 50, 66)
@@ -139,8 +141,8 @@ def assassin_worker():
 
 ASSASSINS = (
     (assassin_student, "A", "The student",
-     ["Young, from the ghetto. Faded green jacket", "(the old Lenovian flag), scarf over his face.",
-      "Fires a pistol at the balcony.",
+     ["Young, from the ghetto. Faded green jacket", "(the old Lenovijan flag), scarf over his face.",
+      "Draws a short bow on the balcony.",
       "Could be the link to the ghetto movement", "that later helps Donat."]),
     (assassin_widow, "B", "The widow",
      ["An old woman lets through the guards with", "flowers for the President. The pistol is in",
@@ -160,7 +162,7 @@ FAILS = (
       "the final fight against the KUD."]),
     ("3", "Olgra heard the plot",
      ["Olgra heard it through a wall the night before;", "the guards are waiting and take the assassin.",
-      "She is Lenovian too, which hurts more later."]),
+      "She is Lenovijan too, which hurts more later."]),
 )
 
 
@@ -229,7 +231,7 @@ def sheet_speech():
     d = ImageDraw.Draw(img)
     d.text((24, 14), "PHOENIX: THE VICTORY SPEECH AND THE ATTEMPT ON GREGORIO", font=font(22), fill=WHITE)
     d.text((24, 44), "Steps 1-2 after Krpa: the kids come home, Gregorio thanks the Lastans as friends of Breecia, "
-                     "and a Lenovian in the crowd tries to kill him. It fails.", font=font(14), fill=WHITE_D)
+                     "and a Lenovijan in the crowd tries to kill him. It fails.", font=font(14), fill=WHITE_D)
     ox, oy = 24, 76
     big = scene.resize((scene.width * S, scene.height * S), Image.NEAREST)
     img.alpha_composite(big, (ox, oy))
@@ -251,7 +253,7 @@ def sheet_speech():
         ("   the Lastans are friends of Breecia, the KinderYouth are home, Julius is beaten.", CREAM, 14),
         ("3. In the middle of the speech the assassin acts (red line). The square panics.", CREAM, 14),
         ("4. The guards drag the assassin off through the portal. Gregorio carries on:", CREAM, 14),
-        ("   \"You see what the Lenovians are. This is why Breecia must stay strong.\" The crowd cheers;", CREAM, 14),
+        ("   \"You see what the Lenovijans are. This is why Breecia must stay strong.\" The crowd cheers;", CREAM, 14),
         ("   the refugees in the crowd go quiet, and the MC notices. This leads to the ghetto visit (step 4).", CREAM, 14),
     ])
     # right column: the candidates
@@ -315,8 +317,8 @@ def ship_mule():
     return img
 
 
-def ship_lenovian():
-    """C: an older Lenovian ship that Breecia took in the war and repainted; faded green shows
+def ship_lenovijan():
+    """C: an older Lenovijan ship that Breecia took in the war and repainted; faded green shows
     where the new red paint has chipped."""
     img, d = canvas(150, 64)
     hull = [(6, 36), (24, 20), (110, 18), (146, 34), (112, 50), (24, 50)]
@@ -333,7 +335,7 @@ def ship_lenovian():
     for y in (24, 40):
         d.rectangle((0, y, 14, y + 8), fill=STEEL_DARK, outline=INK)
         d.ellipse((-3, y + 1, 5, y + 7), fill=LAVA)
-    d.rectangle((60, 38, 74, 44), fill=CREAM, outline=INK)                         # old Lenovian name plate
+    d.rectangle((60, 38, 74, 44), fill=CREAM, outline=INK)                         # old Lenovijan name plate
     return img
 
 
@@ -344,8 +346,8 @@ SHIPS = (
     (ship_mule, "B", "The runner",
      ["A short blockade runner with a big hold and", "oversized engines. Slow to turn, hard to catch.",
       "Built to beat the Republic's patrols."]),
-    (ship_lenovian, "C", "The prize",
-     ["An older Lenovian ship taken in the war and", "repainted red. Faded green shows through.",
+    (ship_lenovijan, "C", "The prize",
+     ["An older Lenovijan ship taken in the war and", "repainted red. Faded green shows through.",
       "A small first hint about Lenovija for Veki."]),
 )
 

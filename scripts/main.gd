@@ -21,6 +21,8 @@ const WORLD_SCRIPTS := {
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
+	"ledomat": "res://scripts/world/ledomat_world.gd",
+	"skrapa": "res://scripts/world/skrapa_world.gd",
 }
 const DEBUG_GOLD_AMOUNT := 100_000
 
@@ -155,6 +157,9 @@ func _load_saved_game() -> bool:
 # The MC has one life: defeat reloads the last save. Without a save the
 # player keeps the old wake-up-safely respawn.
 func _on_player_defeated() -> void:
+	# The KUD fight ends in the story's own knockout, never in a reload.
+	if world != null and world.has_method("fight_blocks_reload") and world.fight_blocks_reload():
+		return
 	if FileAccess.file_exists(GameState.SAVE_PATH) and _load_saved_game():
 		GameState.notify("You were defeated. The game was loaded from your last save.")
 
@@ -199,6 +204,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",
+		"ledomat": "LedomatWorld",
+		"skrapa": "SkrapaWorld",
 	}[location]
 	add_child(next_world)
 	var loader := next_world.get("tiled_loader") as TiledLoader

@@ -38,6 +38,8 @@ const ICON_PATHS := {
 	"banishing_arrow": "res://assets/art/items/banishing_arrow.png",
 	"martin_letter": "res://assets/art/items/martin_letter.png",
 	"julius_ledger": "res://assets/art/items/julius_ledger.png",
+	"ky_letters": "res://assets/art/items/ky_letters.png",
+	"ky_transfer_list": "res://assets/art/items/ky_transfer_list.png",
 	"board_credentials": "res://assets/art/items/board_credentials.png",
 	"embassy_letters": "res://assets/art/items/embassy_letters.png",
 	"winch_gear": "res://assets/art/items/winch_gear.png",

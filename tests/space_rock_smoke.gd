@@ -123,6 +123,8 @@ func _run() -> void:
 	legacy["planet_positions"].erase("ambar")
 	legacy["planet_positions"].erase("phoenix")
 	legacy["planet_positions"].erase("rock77")
+	legacy["planet_positions"].erase("ledomat")
+	legacy["planet_positions"].erase("skrapa")
 	legacy["planet_positions"].erase("transfer_station")
 	_check(GameState._valid_save(legacy), "schema 16 saves stay valid")
 	_check(game._load_saved_game(), "loading the R-7 save")

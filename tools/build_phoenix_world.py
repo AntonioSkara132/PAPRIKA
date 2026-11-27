@@ -7,7 +7,7 @@ south-west where the Lasta lands beside the Breecian warship, the Grand Avenue o
 Great Bridge, through the trade square between the Bazaar and the Exchange and up to the
 palace square; Gregorio's palace in the north, the Sport Arena in its old crater in the
 north-west, the volcano and the obsidian quarry in the north-east, the lava field in the
-east and the Lenovian ghetto at its south end, behind the checkpoint bridge. The ground
+east and the Lenovijan ghetto at its south end, behind the checkpoint bridge. The ground
 (ash, paving, the squares, the lava channels and the bridges over them, the lava field,
 the arena) is one backdrop image, with the glow of the lava and the falling ash drawn into
 it. Every house, shack, special building and prop is a separate "phoenix_scenery" sprite,
@@ -34,9 +34,12 @@ the other end's "<name>_at" marker (PhoenixWorld.LINKS):
  6 hall_stairs / upper_stairs, 8 arena_ramp / field_ramp, 9 bazaar_stairs /
  gallery_stairs, 10 exchange_stairs / ring_stairs, 11 hold_ladder / bridge_ladder,
  12 hall_library / library_door,
+ 13 shack_entrance / shack_door,
  dinner 1 hall_dinner / corridor_hall, dinner 2 corridor_banquet / banquet_door, dinner 3
  banquet_kitchen / kitchen_banquet, dinner 4 kitchen_pantry / pantry_door, dinner 5 kitchen_yard /
  yard_kitchen.
+- the family's shack in the ghetto (create_phoenix_ghetto_concept.py, step 4 after Krpa),
+  through the door of the last shack at the ghetto's far east end.
 Connection 7 (the balcony door) is an open doorway inside the first floor's picture.
 The arena's field is on the outside map but walled in by the stands, so it is its own
 walkable region, reached only by the ramp from under the arena.
@@ -50,7 +53,13 @@ Changes from the concept for play:
   picture, so the rooms get the same light; the lava's glow is drawn into the ground;
 - the Exchange's ring gallery has a smaller open well than on the sheet, so there is a
   ring of floor to walk round it;
-- streets are walkable at least 16 px wide.
+- streets are walkable at least 24 px wide on the mask: a cell is open only if its centre
+  and the points 2 px around it are, so a 16 px line leaves some 8 px necks where the
+  8 px wide body cannot pass;
+- for step 4 after Krpa (the ghetto sheet): a path along the west bank of the lava channel
+  south of the checkpoint bridge, the cells of the ridge the MC raises across the channel
+  (open here, blocked by the world script until it is raised), and the wall of names, the
+  tent school and the family's shack on ground cleared of other shacks.
 
 Walking is an 8-pixel grid in the "Walls" tile layer (1 = blocked). The build fails if a
 point is more than 40 px from open ground, if a place to use is out of reach of where
@@ -58,7 +67,7 @@ the player stands, or if an area is not one walkable piece (unless --debug is gi
 
 Also writes the people's sprites to assets/art/phoenix/: Malko, Gregorio and the two
 soldier outfits from create_breecia_admins_concept.py (the whole 24 x 36 frame), and
-Breecian citizens, Lenovian refugees and a quarry worker (16 x 24).
+Breecian citizens, Lenovijan refugees and a quarry worker (16 x 24).
 
 Writes assets/art/phoenix/ and maps/phoenix*. With --debug it also writes the walk grid
 over the map to /dev/shm/phoenix_walk.png and each room to /dev/shm/phoenix_<area>.png.
@@ -78,6 +87,8 @@ import create_breecia_admins_concept as admins
 import create_phoenix_dinner_cast_concept as cast
 import create_phoenix_dinner_concept as dn
 import create_phoenix_concept as c
+import create_phoenix_ghetto_concept as gc
+import create_phoenix_ky_rooms as ky
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/art/phoenix"
@@ -91,6 +102,8 @@ MAP_W = OUT_W
 MAP_H = OUT_H + ROWS * SLOT_H
 W, H = MAP_W // CELL, MAP_H // CELL
 RING = 6
+# The narrowest a street is on the walk mask, in px (see the note on streets above).
+STREET_OPEN = 24
 
 PALACE_X, PALACE_BOTTOM = c.PALACE_AT
 WARSHIP_X, WARSHIP_BOTTOM = 320, 1176
@@ -101,6 +114,19 @@ FIELD = (c.ARENA[0], c.ARENA[1], c.ARENA[2] - 40, c.ARENA[3] - 36)
 # The Lasta on the first pad (the Bavarin drawing, 165 x 84, the Otpornik one at 0.75).
 LASTA_TOP_LEFT = (118, 1057)
 LASTA_BLOCK = (136, 1126, 266, 1140)
+# Step 4 after Krpa (create_phoenix_ghetto_concept.py, picks of 2026-11-25). The path along
+# the west bank of the lava channel from the checkpoint bridge south to the crossing, and
+# the ridge the MC raises across the channel there. Both are open on the walk grid; the
+# world script blocks the ridge's cells until the MC has raised it (PhoenixGhetto.RIDGE_CELLS).
+BANK_PATH = [(1158, 1076), (1164, 1160), (1170, 1240)]
+RIDGE = [(1172, 1240), (1220, 1240)]
+BANK_EDGE = 1150
+# Ground cleared of shacks in the ghetto for the wall of names, the tent school and the
+# family's shack: (x0, y0, x1, y1). The new buildings: (x, bottom).
+CLEARINGS = [(1244, 1108, 1372, 1196), (1552, 1172, 1628, 1236), (1612, 1030, 1764, 1112), (1700, 1196, 1792, 1272), (1630, 1240, 1792, 1272)]
+WALL_OF_NAMES = (1258, 1158)
+TENT_SCHOOL = (1628, 1104)
+FAMILY_SHACK = (1726, 1236)
 
 # Points outside, in map pixels. Each connection has the place you use ("x") and the
 # place you arrive at from the other end ("x_at").
@@ -118,7 +144,7 @@ OUTSIDE_POINTS = {
     "warship_ramp": (WARSHIP_X + 124, WARSHIP_BOTTOM + 2), "warship_ramp_at": (WARSHIP_X + 124, WARSHIP_BOTTOM + 14),
     # places to look at
     "eternal_flame": (900, 420), "statue_w": (780, 418), "statue_e": (1020, 418),
-    "great_bridge": (745, 884), "volcano": (1440, 300), "quarry": (1250, 330), "lava_pool": (1530, 600),
+    "great_bridge": (745, 884), "volcano": (1440, 300), "quarry": (1250, 330), "quarry_adit": (1300, 318), "quarry_adit_at": (1300, 330), "lava_pool": (1530, 600),
     "lava_channel": (560, 870), "warship": (WARSHIP_X + 200, WARSHIP_BOTTOM + 4), "soup_kitchen": (1486, 1204),
     "checkpoint": (1226, 1092), "tower": (226, 1020),
     # the parade: the route from the pad to the palace square, in order (PhoenixWorld.PARADE)
@@ -134,6 +160,10 @@ OUTSIDE_POINTS = {
     "walk_lower_e": (1050, 1060), "walk_lower_s": (1000, 960), "walk_port_w": (120, 1240), "walk_port_e": (560, 1250),
     "walk_quarry": (1240, 380), "walk_palace_lane": (1060, 472),
     "walk_ghetto_w": (1330, 1096), "walk_ghetto_m": (1480, 1110), "walk_ghetto_e": (1700, 1124), "walk_ghetto_s": (1440, 1240),
+    # step 4: the crossing, the wall of names, the tent school, the family's shack
+    "ridge_west": (1166, 1240), "ridge_east": (1226, 1240), "bank_path": (1160, 1120),
+    "wall_of_names": (1306, 1170), "tent_school": (1688, 1118),
+    "shack_entrance": (FAMILY_SHACK[0] + 10, FAMILY_SHACK[1] + 4), "shack_entrance_at": (FAMILY_SHACK[0] + 10, FAMILY_SHACK[1] + 16),
 }
 # The arena's field: its own region (the first point starts its flood).
 FIELD_POINTS = {
@@ -144,10 +174,10 @@ FIELD_POINTS = {
 # Points that are places to stand, and so are moved to the nearest open cell.
 # Points where the world script puts people (seats, the stage, the doors): kept where they
 # are drawn, without a check that they are in reach of open ground.
-PEOPLE_PREFIXES = ("seat_", "musician_", "banquet_guard_", "servant_", "dinner_", "kitchen_cook", "kitchen_servant")
+PEOPLE_PREFIXES = ("family_", "seat_", "musician_", "banquet_guard_", "servant_", "dinner_", "kitchen_cook", "kitchen_servant")
 STAND_PREFIXES = ("walk_", "arrival", "respawn", "veki_post", "malko_post", "party_pad", "parade_", "square_",
                   "crowd_", "honour_guard_", "checkpoint_", "hall_", "upper_", "field_centre", "keeper_",
-                  "bridge_party", "bridge_malko", "bridge_crew_")
+                  "bridge_party", "bridge_malko", "bridge_crew_", "ridge_", "bank_path", "ghetto_")
 
 
 def boxes(*b):
@@ -350,6 +380,18 @@ def service_yard():
     return img, [], "PALACE: SERVICE YARD"
 
 
+def family_shack_room():
+    """The student's family's shack from the ghetto sheet, without the people (the world
+    places the mother and the sister)."""
+    real = gc.put
+    gc.put = lambda *_a, **_k: None
+    try:
+        img = gc.family_shack()
+    finally:
+        gc.put = real
+    return img, [], "GHETTO: THE FAMILY'S SHACK"
+
+
 # The separate areas: what draws each (at 1x), its slot (column, row) below the outside,
 # the open floor (x0, y0, x1, y1), what blocks it, and its points, all at 1x from the
 # area's top left. The first point is where the area's flood starts.
@@ -358,7 +400,7 @@ AREAS = {
                        blocked=[(x - 3, y - 3, x + 3, y + 3) for y in (22, 44, 66) for x in (40, 110)]
                        + [(62, 8, 88, 16), (9, 44, 15, 50), (135, 44, 141, 50), (4, 50, 26, 80)],
                        points={"hall_door_at": (75, 78), "hall_door": (75, 87), "hall_stairs": (15, 66), "hall_stairs_at": (32, 66),
-                               "hall_gregorio": (75, 22), "hall_malko": (54, 40), "hall_party": (75, 54), "throne": (75, 18),
+                               "hall_gregorio": (75, 22), "hall_malko": (54, 40), "hall_olgra": (96, 40), "hall_party": (75, 54), "throne": (75, 18),
                                "hall_library": (143, 66), "hall_library_at": (128, 66),
                                "hall_dinner": (143, 22), "hall_dinner_at": (128, 22)}),
     "palace_upper": dict(draw=c.palace_upper, slot=(1, 0), walk=[(3, 9, 146, 86)],
@@ -366,19 +408,21 @@ AREAS = {
                                   (38, 68, 67, 72), (83, 68, 112, 72), (38, 72, 40, 88), (110, 72, 112, 88),
                                   (10, 20, 44, 40), (6, 46, 42, 54), (104, 20, 132, 30), (134, 10, 144, 40), (120, 52, 134, 62), (4, 64, 26, 86)],
                          points={"upper_stairs_at": (34, 76), "upper_stairs": (15, 76), "balcony": (75, 84), "council_table": (28, 44),
-                                 "front_map": (26, 64), "study_desk": (118, 34), "strongbox": (127, 66), "upper_gregorio": (75, 30)}),
+                                 "front_map": (26, 64), "study_desk": (118, 34), "strongbox": (127, 66), "upper_gregorio": (75, 30),
+                                "upper_malko": (59, 33), "upper_bojko": (46, 36), "upper_olgra": (91, 33),
+                                "upper_stipki": (104, 36), "upper_mc": (75, 60)}),
     "under_arena": dict(draw=c.under_arena, slot=(0, 1), walk=[(3, 9, 146, 66)],
                         blocked=[b for x0 in (6, 52, 98) for b in ((x0, 8, x0 + 1, 26), (x0 + 39, 8, x0 + 40, 26), (x0, 24, x0 + 15, 26),
                                                                     (x0 + 27, 24, x0 + 40, 26), (x0 + 3, 9, x0 + 38, 14))]
                         + [(10, 18, 42, 21), (56, 18, 88, 21), (120, 48, 146, 66)],
                         points={"tunnel_door_at": (14, 36), "tunnel_door": (5, 36), "arena_ramp": (133, 57), "arena_ramp_at": (112, 56),
-                                "lockers": (26, 16), "kit_store": (118, 18)}),
+                                "lockers": (26, 16), "kit_store": (118, 18), "cell_mc": (118, 19)}),
     "bazaar_ground": dict(draw=c.bazaar_ground, slot=(1, 1), walk=[(3, 9, 146, 56)],
                           blocked=[(x, y - 3, x + 14, y + 8) for y in (14, 34) for x in range(8, 112, 20)] + [(132, 10, 146, 30)],
                           points={"bazaar_door_at": (60, 50), "bazaar_door": (60, 57), "bazaar_stairs": (139, 20), "bazaar_stairs_at": (139, 38),
                                   "keeper_food": (34, 27), "keeper_cloth": (94, 27), "bazaar_stalls": (54, 18)}),
     "bazaar_gallery": dict(draw=c.bazaar_gallery, slot=(0, 2), walk=[(3, 9, 146, 56)],
-                           blocked=[(20, 22, 126, 44), (60, 10, 100, 16), (132, 10, 146, 30)] + tbl_boxes(8, 48, 10, 6) + tbl_boxes(32, 48, 10, 6),
+                           blocked=[(20, 26, 116, 44), (60, 9, 100, 14), (132, 10, 146, 30)] + tbl_boxes(8, 48, 10, 6) + tbl_boxes(32, 48, 10, 6),
                            points={"gallery_stairs_at": (139, 38), "gallery_stairs": (139, 20), "gallery_rail": (72, 46), "cloth_bales": (80, 18)}),
     "exchange_floor": dict(draw=c.exchange_floor, slot=(1, 2), walk=[(3, 9, 116, 86)],
                            blocked=[(10, 8, 110, 14), (4, 60, 16, 84)]
@@ -391,7 +435,7 @@ AREAS = {
                           points={"ring_stairs_at": (22, 70), "ring_stairs": (10, 72), "ring_rail": (60, 84)}),
     "warship_hold": dict(draw=c.warship_hold, slot=(1, 3), walk=[(3, 9, 156, 56)],
                          blocked=[(10, 12, 88, 36), (100, 12, 141, 40), (145, 10, 152, 50)],
-                         points={"hold_ramp_at": (78, 44), "hold_ramp": (78, 55), "hold_ladder": (149, 30), "hold_ladder_at": (138, 48),
+                         points={"hold_ramp_at": (78, 44), "hold_ramp": (78, 55), "hold_ladder": (149, 44), "hold_ladder_at": (138, 48),
                                  "landing_craft": (118, 44), "crates": (48, 40)}),
     "warship_bridge": dict(draw=c.warship_bridge, slot=(0, 4), walk=[(3, 9, 156, 56)],
                            blocked=[(10, 9, 150, 18), (70, 34, 90, 50), (145, 30, 152, 54)] + [(x, 22, x + 14, 28) for x in range(20, 140, 24)],
@@ -442,6 +486,37 @@ AREAS = {
                          blocked=[(13, 11, 43, 33), (49, 21, 67, 39)],
                          points={"yard_kitchen_at": (8, 25), "yard_kitchen": (1, 25), "yard_cart": (28, 30),
                                  "yard_crates": (56, 30), "yard_gate": (37, 47)}),
+    "family_shack": dict(draw=family_shack_room, slot=(2, 0), walk=[(4, 16, 196, 106)],
+                         blocked=[(8, 58, 62, 82), (88, 78, 132, 98), (148, 16, 188, 42), (38, 28, 62, 42)],
+                         points={"shack_door_at": (106, 102), "shack_door": (106, 107), "shack_cot": (110, 100),
+                                 "shack_drawing": (100, 44), "shack_stove": (168, 46),
+                                 "family_mother": (66, 56), "family_sister": (82, 58)}),
+    # The KinderYouth school under the volcano (create_phoenix_ky_volcano_concept.py, approved
+    # 2026-11-27): the quarry adit, the lava tube, the drill yard, the dormitories, the hall and
+    # Opto's room, in the third column.
+    "volcano_adit": dict(draw=ky.volcano_adit, slot=(2, 1), walk=[(3, 14, 216, 48)],
+                         blocked=[(92, 12, 112, 26), (40, 12, 54, 21), (150, 40, 162, 48)]
+                         + [b for x in range(10, 216, 26) for b in ((x, 16, x + 3, 21), (x, 45, x + 3, 48))],
+                         points={"adit_out_at": (14, 34), "adit_out": (3, 34), "adit_tube": (217, 34), "adit_tube_at": (204, 34),
+                                 "adit_cart": (102, 28), "adit_picks": (47, 24)}),
+    "lava_tube": dict(draw=ky.lava_tube, slot=(2, 2), walk=[(3, 10, 236, 52), (3, 86, 236, 130), (208, 50, 224, 88)],
+                      blocked=[(x - 7, y - 6, x + 7, y + 6) for x, y in ((44, 100), (98, 112), (150, 98), (176, 118), (60, 24), (120, 34), (172, 22))],
+                      points={"tube_adit_at": (12, 112), "tube_adit": (3, 112), "tube_store": (3, 26), "tube_store_at": (14, 26),
+                              "tube_bridge": (216, 70)}),
+    "ky_yard": dict(draw=ky.ky_yard, slot=(2, 3), walk=[(5, 11, 235, 143)],
+                    blocked=[(114, 66, 126, 78), (30, 14, 50, 28), (186, 14, 206, 28)],
+                    points={"kyard_store_at": (226, 126), "kyard_store": (237, 126), "kyard_dorms": (3, 48), "kyard_dorms_at": (14, 48),
+                            "kyard_hall": (120, 11), "kyard_hall_at": (120, 22), "kyard_gate": (75, 144), "kyard_flag": (120, 80)}),
+    "ky_dorms": dict(draw=ky.ky_dorms, slot=(2, 4), walk=[(3, 24, 216, 76)],
+                     blocked=[(90, 56, 130, 62)],
+                     points={"kdorm_yard_at": (14, 52), "kdorm_yard": (3, 52), "kdorm_a": (40, 25), "kdorm_b": (110, 25), "kdorm_c": (180, 25)}),
+    "ky_hall": dict(draw=ky.ky_hall, slot=(2, 5), walk=[(3, 11, 196, 106)],
+                    blocked=[(60, 28, 140, 36)] + [(x0, y, x0 + 70, y + 4) for y in range(46, 92, 12) for x0 in (20, 110)],
+                    points={"kyh_yard_at": (100, 100), "kyh_yard": (100, 107), "kyh_opto": (197, 42), "kyh_opto_at": (186, 42),
+                            "kyh_portrait": (100, 30)}),
+    "ky_opto": dict(draw=ky.ky_opto, slot=(2, 6), walk=[(3, 13, 86, 56)],
+                    blocked=[(60, 14, 84, 30), (10, 14, 28, 24)],
+                    points={"opto_room_door_at": (12, 42), "opto_room_door": (3, 42), "opto_room_bed": (72, 32), "opto_room_desk": (19, 26)}),
 }
 
 
@@ -463,6 +538,8 @@ def footprint(kind, x, bottom, img):
         return (x + 2, bottom - min(h - 8, 26), x + w - 3, bottom)
     if kind == "flat":
         return None
+    if kind == "wall":  # a free-standing wall: only its foot
+        return (x, bottom - 8, x + w, bottom)
     return (x + 1, bottom - min(h * 0.5, 8), x + w - 1, bottom)
 
 
@@ -474,9 +551,19 @@ def scenery():
         sprites.append((bottom, sprite, int(x), kind))
 
     for hs in c.city_houses():
-        put(c.house(hs), hs["x"] - c.M, hs["bottom"], ("house", hs))
+        img = c.house(hs)
+        x = hs["x"] - c.M
+        # The houses that back onto the bank path are left out: the game puts a collision
+        # box under every scenery sprite, and theirs would cut the path.
+        if x + img.width > BANK_EDGE and BANK_PATH[0][1] < hs["bottom"] < BANK_PATH[-1][1] + 16:
+            continue
+        put(img, x, hs["bottom"], ("house", hs))
     for x, bottom, sp in c.ghetto_shacks():
-        put(sp, x, bottom, "shack")
+        if not any(x < x1 and x + sp.width > x0 and bottom - 20 < y1 and bottom > y0 for x0, y0, x1, y1 in CLEARINGS):
+            put(sp, x, bottom, "shack")
+    put(gc.wall_of_names(96, 44), *WALL_OF_NAMES, "wall")
+    put(gc.tent_school(), *TENT_SCHOOL, "special")
+    put(c.shack(4242), *FAMILY_SHACK, "shack")
     put(c.palace(), PALACE_X, PALACE_BOTTOM, "palace")
     put(c.bazaar(), BAZAAR_X, BAZAAR_BOTTOM, "special")
     put(c.exchange(), EXCHANGE_X, EXCHANGE_BOTTOM, "special")
@@ -540,15 +627,17 @@ def walk_mask(sprites):
         if rect:
             md.rectangle(rect, fill=0)
     for pts, width, _ in c.STREETS:
-        md.line(pts, fill=255, width=max(width, 16), joint="curve")
+        md.line(pts, fill=255, width=max(width, STREET_OPEN), joint="curve")
         for p in pts[1:-1]:
-            r = max(width, 16) / 2
+            r = max(width, STREET_OPEN) / 2
             md.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=255)
     # Props that stand on a street are walked round all the same, and the parapets of the
     # Great Bridge and the others stay walls: only the deck is open.
     for bottom, sprite, x, kind in sprites:
         if kind in ("special", "palace", "warship"):
             md.rectangle(footprint(kind, x, bottom, sprite), fill=0)
+    md.line(BANK_PATH, fill=255, width=16, joint="curve")
+    md.line(RIDGE, fill=255, width=16)
     fx, fy, frx, fry = FIELD
     md.ellipse((fx - frx + 4, fy - fry + 4, fx + frx - 4, fy + fry - 4), fill=255)
     return mask
@@ -589,7 +678,9 @@ def slot_origin(area):
     cx = SLOT_W * col + SLOT_W / 2
     cy = OUT_H + SLOT_H * row + SLOT_H / 2
     k = info.get("scale", SCALE)
-    return (int(cx - img.width * k / 2) // CELL * CELL, int(cy - img.height * k / 2) // CELL * CELL)
+    # A third column only partly fits on the map: its rooms keep a cell clear of the east edge.
+    x = min(int(cx - img.width * k / 2), MAP_W - CELL - img.width * k)
+    return (x // CELL * CELL, int(cy - img.height * k / 2) // CELL * CELL)
 
 
 def area_mask(info):
