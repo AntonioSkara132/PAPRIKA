@@ -457,7 +457,7 @@ func _hold_fight(on: bool) -> void:
 ## fight and its wave.
 func _end_fight(all: bool = true) -> void:
 	for node in actors_root.get_children():
-		if node is Enemy or node is Projectile or node is OptoFighter.OptoShield or node is SlashArc:
+		if node is Enemy or node is Projectile or node is OptoFighter.OptoShield or node is SlashArc or node.is_in_group(FlagshipAdmin.FX_GROUP):
 			node.queue_free()
 	foes.clear()
 	allies.clear()

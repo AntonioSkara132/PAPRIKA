@@ -26,7 +26,7 @@ Figures and their references (names are placeholders):
    shield with a gold sun boss and a boarding axe (the naval boarding axe; a shieldwall).
 
 The user approved all six (2026-12-20): faces of 3, 5 and 6 redrawn, 2 on the approved head,
-one woman (6), no white gloves (those are Dvornik's own). Writes art/concepts/sevina_admins_concept.png. Deterministic. Run with /usr/bin/python3.
+one woman (6), no white gloves (those are Dvornik's own). Writes art/concepts/sevina_admins_concept.png and each Admin's game sprite in assets/art/flagship/admins/. Deterministic. Run with /usr/bin/python3.
 """
 
 from pathlib import Path
@@ -367,6 +367,11 @@ FIGURES = (
     (axe_shield, "6", "Axe & Shield", "melee"),
 )
 
+# The game sprites (assets/art/flagship/admins/<id>.png), by figure.
+SPRITES = ROOT / "assets/art/flagship/admins"
+SPRITE_IDS = {"shuriken": "samurai", "knives": "bosun", "balls": "gunner", "twin_blades": "fencer",
+              "net_trident": "warden", "axe_shield": "shieldmaiden"}
+
 BG = (36, 40, 54)
 FLOOR = (58, 64, 84)
 FLOOR_D = (44, 48, 66)
@@ -409,6 +414,11 @@ def main():
     OUT.parent.mkdir(parents=True, exist_ok=True)
     img.save(OUT)
     print(OUT.relative_to(ROOT))
+    # Each Admin as a game sprite (24 x 36) for FlagshipWorld.
+    SPRITES.mkdir(parents=True, exist_ok=True)
+    for build, num, name, kind in FIGURES:
+        build().save(SPRITES / f"{SPRITE_IDS[build.__name__]}.png")
+    print(SPRITES.relative_to(ROOT))
 
 
 if __name__ == "__main__":

@@ -419,6 +419,10 @@ const ENEMIES := {
 	"flagship_rifleman": {"name": "Flagship Rifleman", "level": 10, "max_health": 160, "damage": 14, "speed": 42.0, "reach": 150.0, "ranged": true, "armor": 2, "attack_cooldown": 1.6, "event": "republic_soldier_defeated", "reward": 18},
 	"flagship_sergeant": {"name": "Flagship Sergeant", "level": 12, "max_health": 380, "damage": 22, "speed": 46.0, "reach": 30.0, "armor": 6, "attack_cooldown": 1.05, "event": "republic_soldier_defeated", "reward": 40},
 	"flagship_deckhand": {"name": "Hangar Deckhand", "level": 8, "max_health": 120, "damage": 10, "speed": 52.0, "reach": 24.0, "armor": 1, "attack_cooldown": 1.0, "event": "republic_soldier_defeated", "reward": 10},
+	# Sevina's new Admins on the flagship (scripts/actors/flagship_admin.gd), at Zvonko's and Mladen's level.
+	# They leave the fight at a third of their health; "power" is their own special.
+	"admin_gunner": {"name": "Gunner", "level": 12, "max_health": 700, "damage": 22, "ball_damage": 30, "bounce_damage": 18, "power": "ball", "speed": 44.0, "reach": 28.0, "armor": 5, "attack_cooldown": 1.2, "event": "", "reward": 0},
+	"admin_samurai": {"name": "Samurai", "level": 12, "max_health": 650, "damage": 24, "star_damage": 12, "power": "stars", "speed": 58.0, "reach": 30.0, "armor": 4, "attack_cooldown": 0.9, "event": "", "reward": 0},
 	# The Breecians who board with the party, on its side: soldiers of Bojko's warship, and Dvornik, who
 	# left the Republic after Sevina abandoned him on Krpa (in his plain coat, without his Elite Armor).
 	"flagship_breecian": {"name": "Breecian Soldier", "level": 10, "max_health": 220, "damage": 16, "speed": 50.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
