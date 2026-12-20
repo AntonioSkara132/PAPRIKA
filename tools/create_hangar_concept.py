@@ -3,7 +3,7 @@
 
 In the game's 3/4 view and palette, built round the game's own sprites: the Republic's
 soldiers (artichoke/objects/republic_soldier*.png, republic_guardsman.png), its battery
-crews as the hangar crew, Misko's clerk sprite for the officers, the Republic escort
+crews as the hangar crew, guardsmen as its officers (Misko is an Admin, not an officer), the Republic escort
 ship (republic_warship_escort.png) for the hangar's 4 spare escorts (the wiki: "Its
 hangar holds 4 spare escorts"), munitions crates, explosives and banners.
 
@@ -60,7 +60,6 @@ ESCORT = load("republic_warship_escort.png")
 CRATE = load("republic_munitions_crate.png")
 TNT = load("republic_tnt_pile.png")
 BANNER = load("republic_banner.png")
-OFFICER = Image.open(ROOT / "assets" / "art" / "republic" / "clerk_admin.png").convert("RGBA")
 
 
 def back_wall(img, d):
@@ -237,8 +236,8 @@ def build():
     # Crews at work round the ships, officers with them.
     for x, y in ((60, 186), (196, 184), (96, 296), (430, 186), (520, 296), (404, 296), (220, 300)):
         place(CREW[rnd.randrange(7)], x, y)
-    place(OFFICER, 330, 132)
-    place(OFFICER, 200, 112)
+    place(GUARD, 330, 132)                                   # officers (not Admins)
+    place(GUARD, 200, 112)
     for foot_y, x, sprite in sorted(things, key=lambda t: t[0]):
         d.ellipse((x + 2, foot_y - 2, x + sprite.width - 2, foot_y + 1), fill=SEAM)
         img.alpha_composite(sprite, (x, foot_y - sprite.height))
