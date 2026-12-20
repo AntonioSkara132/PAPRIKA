@@ -22,6 +22,18 @@ extends SokolEnemy
 ##   for STARS_WARN seconds; each star flies STAR_SPEED up to STAR_RANGE and
 ##   hits the first body it meets for "star_damage". Moving across the fan
 ##   dodges it.
+## - "knives" (the Bosun): every KNIVES_EVERY seconds a volley of KNIVES
+##   knives at the nearest of the other team, after a short KNIVES_WARN; each
+##   hits the first body it meets for "knife_damage". Every BANISH_EVERY-th
+##   throw is instead his Banishing knife: a violet line shows its way for
+##   BANISH_WARN seconds, aimed at a hacker companion if one is in reach, and
+##   the knife flies slower. What it does to whom it hits (try_banish):
+##   * the MC: nothing, he is a Brine (the words "Nothing happens");
+##   * anyone wearing the Kizaru (Elite) Armor: the armor holds, a knife's hit;
+##   * a hacker glitching as it lands (DonatFighter.glitching): it passes through;
+##   * any other hacker of the party (a RaidSoldier companion): banished, out of
+##     the rest of the fight (the world's banish());
+##   * anyone else (the KUD and soldiers are no hackers): a knife's hit.
 ## Their shots and rings pause with the fight: they move only while the Admin
 ## who made them is processing (the world's _hold_fight stops him).
 
@@ -44,6 +56,16 @@ const STARS_SPREAD := 0.55
 const STAR_SPEED := 220.0
 const STAR_RANGE := 170.0
 const STAR_HIT := 8.0
+const KNIVES_EVERY := 3.0
+const KNIVES_WARN := 0.3
+const KNIVES := 3
+const KNIVES_SPREAD := 0.24
+const KNIFE_SPEED := 240.0
+const KNIFE_RANGE := 190.0
+const BANISH_EVERY := 3
+const BANISH_WARN := 0.8
+const BANISH_SPEED := 170.0
+const VIOLET := Color(0.72, 0.45, 1.0)
 ## The power reaches this far: beyond it he walks in first.
 const POWER_REACH := 180.0
 ## How long he takes to run off before he is gone, at most.
@@ -60,6 +82,8 @@ var _warn_nodes: Array[Node2D] = []
 var _aim := Vector2.ZERO
 var _run_time := 0.0
 var _gone := false
+var _throws := 0
+var _banish_throw := false
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
@@ -114,6 +138,24 @@ func _begin_power(target: Node2D) -> void:
 			_power_cooldown = STARS_EVERY
 			var fan := Fan.new(global_position + Vector2(0, -12), (_aim - global_position).angle(), self)
 			_warn_nodes.append(_fx(fan))
+		"knives":
+			_throws += 1
+			_power_cooldown = KNIVES_EVERY
+			_banish_throw = _throws % BANISH_EVERY == 0
+			if _banish_throw:
+				var hacker := _hacker_in_reach()
+				if hacker != null:
+					_aim = hacker.global_position
+				_warn_left = BANISH_WARN
+				var way := Line2D.new()
+				way.width = 3.0
+				way.default_color = Color(VIOLET, 0.5)
+				way.points = PackedVector2Array([global_position + Vector2(0, -12), global_position + Vector2(0, -12) + (_aim - global_position).normalized() * KNIFE_RANGE])
+				way.z_index = 899
+				_warn_nodes.append(_fx(way))
+				shout("This one's special.")
+			else:
+				_warn_left = KNIVES_WARN
 
 func _release() -> void:
 	_clear_warning()
@@ -126,6 +168,14 @@ func _release() -> void:
 			for i in STARS:
 				var angle := base + STARS_SPREAD * (float(i) / (STARS - 1) - 0.5)
 				_fx(Shuriken.new(self, global_position + Vector2(0, -12), Vector2.from_angle(angle)))
+		"knives":
+			var base := (_aim - global_position).angle()
+			if _banish_throw:
+				_fx(Knife.new(self, global_position + Vector2(0, -12), Vector2.from_angle(base), true))
+				return
+			for i in KNIVES:
+				var angle := base + KNIVES_SPREAD * (float(i) / (KNIVES - 1) - 0.5)
+				_fx(Knife.new(self, global_position + Vector2(0, -12), Vector2.from_angle(angle), false))
 
 func _clear_warning() -> void:
 	for node in _warn_nodes:
@@ -143,6 +193,58 @@ func hit_around(at: Vector2, radius: float, amount: int) -> void:
 	for node in _hostiles():
 		if node.global_position.distance_to(at) <= radius:
 			node.take_damage(amount, at)
+
+## A hacker of the other team within reach, the nearest: what the Banishing knife goes for.
+func _hacker_in_reach() -> Node2D:
+	var best: Node2D = null
+	var best_distance := POWER_REACH
+	for node in _hostiles():
+		if node is RaidSoldier and not node.has_meta("elite_armor"):
+			var distance := global_position.distance_to(node.global_position)
+			if distance < best_distance:
+				best = node
+				best_distance = distance
+	return best
+
+## The Banishing knife lands on `body`.
+func try_banish(body: Node2D) -> void:
+	var damage := int(definition.get("knife_damage", 14))
+	if body is Player:
+		_words(body, "Nothing happens")
+		body.take_damage(damage, global_position)
+		return
+	if body.has_meta("elite_armor"):
+		_words(body, "The armor holds")
+		body.take_damage(damage, global_position)
+		return
+	if body.has_method("glitching") and body.glitching():
+		_words(body, "Glitched through")
+		return
+	var world := get_tree().get_first_node_in_group("game_world")
+	if body is RaidSoldier and world != null and world.has_method("banish"):
+		world.banish(body)
+		return
+	body.take_damage(damage, global_position)
+
+## Violet words over `body` that float up and fade.
+func _words(body: Node2D, text: String) -> void:
+	var label := Label.new()
+	label.text = text
+	label.size = Vector2(120, 14)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_color_override("font_color", VIOLET)
+	label.add_theme_color_override("font_shadow_color", Color("1c1730"))
+	label.add_theme_constant_override("shadow_offset_x", 1)
+	label.add_theme_constant_override("shadow_offset_y", 1)
+	label.z_index = 980
+	label.add_to_group(FX_GROUP)
+	get_parent().add_child(label)
+	label.global_position = body.global_position + Vector2(-60, -44)
+	var tween := label.create_tween()
+	tween.tween_property(label, "position:y", label.position.y - 10, 1.2)
+	tween.parallel().tween_property(label, "modulate:a", 0.0, 1.2).set_delay(0.5)
+	tween.tween_callback(label.queue_free)
 
 # ---------- running off ----------
 
@@ -297,3 +399,44 @@ class Shuriken extends Node2D:
 			var a := spin + i * PI / 2.0
 			draw_line(Vector2.ZERO, Vector2.from_angle(a) * 3.5, Color("d8dce8"), 1.5)
 		draw_circle(Vector2.ZERO, 1.0, Color("1c1730"))
+
+## One of the Bosun's knives; a Banishing knife is violet and slower.
+class Knife extends Node2D:
+	var admin: FlagshipAdmin
+	var direction := Vector2.RIGHT
+	var travelled := 0.0
+	var banishing := false
+
+	func _init(by: FlagshipAdmin, start: Vector2, dir: Vector2, banish: bool) -> void:
+		admin = by
+		position = start
+		direction = dir
+		banishing = banish
+		rotation = dir.angle()
+		z_index = 900
+
+	func _physics_process(delta: float) -> void:
+		if not is_instance_valid(admin) or not admin.is_physics_processing():
+			if not is_instance_valid(admin):
+				queue_free()
+			return
+		var step := (FlagshipAdmin.BANISH_SPEED if banishing else FlagshipAdmin.KNIFE_SPEED) * delta
+		position += direction * step
+		travelled += step
+		for node in admin._hostiles():
+			if (node.global_position + Vector2(0, -10)).distance_to(position) <= FlagshipAdmin.STAR_HIT + 2.0:
+				if banishing:
+					admin.try_banish(node)
+				else:
+					node.take_damage(int(admin.definition.get("knife_damage", 14)), position)
+				queue_free()
+				return
+		if travelled >= FlagshipAdmin.KNIFE_RANGE:
+			queue_free()
+
+	func _draw() -> void:
+		var blade := FlagshipAdmin.VIOLET if banishing else Color("d8dce8")
+		draw_line(Vector2(-4, 0), Vector2(4, 0), blade, 1.5)
+		draw_line(Vector2(-6, 0), Vector2(-4, 0), Color("6a4a32"), 2.0)
+		if banishing:
+			draw_circle(Vector2(4, 0), 1.5, Color(FlagshipAdmin.VIOLET, 0.6))

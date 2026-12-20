@@ -51,6 +51,7 @@ func _run() -> void:
 	world._join_team(world.player)
 	await _gunner()
 	await _samurai()
+	await _bosun()
 	_finish()
 
 func _admin(kind: String, art: String, at: Vector2) -> FlagshipAdmin:
@@ -127,6 +128,49 @@ func _samurai() -> void:
 	samurai.take_damage(samurai.max_health)
 	await _seconds(FlagshipAdmin.RUN_OFF_SECONDS + 1.0)
 	_check(not is_instance_valid(samurai), "the Samurai runs off too")
+
+func _bosun() -> void:
+	var spot := world._walkable(world.marker("hangar_w1b_at"))
+	world.move_player(spot + Vector2(-60, 0))
+	GameState.health = GameState.max_health
+	var donat := world.party_donat
+	donat.visible = true
+	donat.set_physics_process(false)
+	donat.global_position = world._walkable(spot + Vector2(40, 0))
+	donat.add_to_group("party_target")
+	world._join_team(donat)
+	var bosun := _admin("admin_bosun", "bosun", world._walkable(spot + Vector2(40, -110)))
+	_check(bosun.power == "knives" and bool(bosun.definition.get("banishing", false)), "the Bosun throws knives and carries Banishing")
+	# The next throw is the Banishing knife: it goes for Donat, a hacker.
+	bosun._throws = FlagshipAdmin.BANISH_EVERY - 1
+	bosun._power_cooldown = 0.0
+	var saw_line := false
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		for node in get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP):
+			saw_line = saw_line or node is Line2D
+		if world.banished.has(donat):
+			break
+	_check(saw_line, "a violet line shows the Banishing knife's way first")
+	_check(world.banished.has(donat) and not donat.visible and donat.down, "the Banishing knife takes Donat out of the fight")
+	world._unbanish()
+	_check(donat.visible and not donat.down and world.banished.is_empty(), "the fight's end brings him back")
+	bosun.set_physics_process(false)
+	# Who else it lands on.
+	var before := GameState.health
+	bosun.try_banish(world.player)
+	_check(GameState.health < before and not world.banished.has(world.player), "on the MC (a Brine) it is only a knife")
+	donat.set_meta("elite_armor", true)
+	bosun.try_banish(donat)
+	_check(not world.banished.has(donat), "the Kizaru armor holds against it")
+	donat.remove_meta("elite_armor")
+	donat.set_physics_process(true)
+	donat.glitch_meter = 100.0
+	var evading := donat.glitch_evade()
+	bosun.try_banish(donat)
+	_check(evading and not world.banished.has(donat), "a glitching hacker lets it pass through")
+	world._unbanish()
+	bosun.queue_free()
 
 func _until_ring(admin: FlagshipAdmin) -> FlagshipAdmin.Ring:
 	for i in 60 * 4:

@@ -2,9 +2,9 @@
   "type": "tileset",
   "version": "1.10",
   "name": "flagship_objects",
-  "tilewidth": 664,
-  "tileheight": 432,
-  "tilecount": 14,
+  "tilewidth": 704,
+  "tileheight": 752,
+  "tilecount": 15,
   "columns": 0,
   "tiles": [
     {
@@ -90,6 +90,12 @@
       "image": "../assets/art/flagship/hangar_prop_12.png",
       "imagewidth": 96,
       "imageheight": 56
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/flagship/area_gun_gallery.png",
+      "imagewidth": 640,
+      "imageheight": 260
     }
   ]
 }

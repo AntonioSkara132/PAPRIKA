@@ -432,7 +432,8 @@ def snap(image):
     return len(set(table.values()))
 
 
-def main():
+def build():
+    """Draws the room (once) and returns it; tools/build_flagship_world.py uses it as the area."""
     deck()
     wear()
     hull()
@@ -444,6 +445,11 @@ def main():
     cart(381)
     sill()
     print(f'{snap(img)} distinct colours')
+    return img
+
+
+def main():
+    build()
     img.save(OUT / 'gun_gallery_gpt_concept.png')
     img.resize((2*W, 2*H), Image.Resampling.NEAREST).save(OUT / 'gun_gallery_gpt_concept_x2.png')
 

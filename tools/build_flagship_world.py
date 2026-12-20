@@ -30,6 +30,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import create_gun_gallery_gpt_concept as gg
 import create_hangar_concept as hc
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -75,7 +76,33 @@ def hangar() -> Area:
     return Area(img, walk, points, scenery)
 
 
-AREAS = {"hangar": hangar}
+def gun_gallery() -> Area:
+    """The gun deck (tools/create_gun_gallery_gpt_concept.py, approved): the hull wall and
+    its five cannons along the top, doors at both ends, the shell cart's rail across the
+    floor, a railing and the sill along the bottom."""
+    img = gg.build().convert("RGBA")
+    walk = Image.new("L", img.size, 0)
+    wd = ImageDraw.Draw(walk)
+    wd.rectangle((20, 70, gg.W - 21, 226), fill=255)                 # the deck
+    wd.rectangle((0, 150, gg.W - 1, 183), fill=255)                  # through both doors
+    for x in gg.GUNS:                                                 # the guns and their runners
+        wd.rectangle((x - 40, 66, x + 40, 84), fill=0)
+        for dx in (-25, 25):
+            wd.rectangle((x + dx - 3, 84, x + dx + 3, 120), fill=0)
+    for box in ((147, 152, 205, 174),                                  # sandbags
+                (456, 135, 489, 158), (433, 143, 464, 166),            # crates
+                (33, 205, 92, 226), (571, 219, 602, 226),
+                (349, 186, 413, 226)):                                 # the shell cart
+        wd.rectangle(box, fill=0)
+    points = {
+        "gg_mc_at": (44, 166), "gg_donat_at": (60, 150), "gg_opto_at": (60, 182),
+        "gg_gunner_at": (470, 104), "gg_samurai_at": (390, 150), "gg_bosun_at": (540, 196),
+        "gg_w1_at": (300, 104), "gg_w2_at": (560, 150), "gg_exit_at": (626, 166),
+    }
+    return Area(img, walk, points, [])
+
+
+AREAS = {"hangar": hangar, "gun_gallery": gun_gallery}
 
 
 def main():

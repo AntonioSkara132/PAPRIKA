@@ -40,7 +40,7 @@ const HOOKED_FLAG := "flagship_hooked"
 const HANGAR_FLAG := "flagship_hangar_won"
 ## Set when the boarding is over and the story goes back to Phoenix (not yet built).
 const DONE_FLAG := "flagship_done"
-const AREAS := {"hangar": "FLAGSHIP · HANGAR"}
+const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK"}
 const SOLDIER_ART := "res://assets/art/artichoke/objects/"
 ## The flagship's crew (GameData "flagship_*") and the art each wears.
 const FOE_ART := {
@@ -125,6 +125,8 @@ var allies: Dictionary = {}
 var _fight_held := false
 var _fight_ending := false
 var _saved_bodies: Dictionary = {}
+## Companions banished in the fight on (FlagshipAdmin's Banishing knife): out until it ends.
+var banished: Array[RaidSoldier] = []
 var _spawned := 0
 ## The party's place in Phoenix (at the Lasta's door), kept for saves made aboard.
 var _phoenix_position := Vector2.ZERO
@@ -452,6 +454,28 @@ func _hold_fight(on: bool) -> void:
 			if node is CharacterBody2D:
 				(node as CharacterBody2D).velocity = Vector2.ZERO
 
+## The Banishing knife landed on a hacker of the party: out of the rest of this
+## fight (down, unseen, still). The fight's end or a new try brings them back.
+func banish(body: RaidSoldier) -> void:
+	if banished.has(body) or not is_instance_valid(body):
+		return
+	banished.append(body)
+	body.knock_down()
+	body.visible = false
+	body.set_physics_process(false)
+	body.remove_from_group("party_target")
+	if party != null and party.controlled_actor() == body:
+		party.select(0)
+	GameState.notify("%s is banished: out of this fight." % ("Donat" if body == party_donat else "Opto"))
+
+func _unbanish() -> void:
+	for body in banished:
+		if is_instance_valid(body):
+			body.visible = true
+			body.set_physics_process(true)
+			body.revive(body.max_health)
+	banished.clear()
+
 ## Takes both teams' fighters off the map (the allies come back with the next
 ## try), puts the party's bodies back as they were; `all` also forgets the
 ## fight and its wave.
@@ -461,6 +485,7 @@ func _end_fight(all: bool = true) -> void:
 			node.queue_free()
 	foes.clear()
 	allies.clear()
+	_unbanish()
 	if is_instance_valid(party_opto):
 		party_opto.cancel_cast()
 	teams.clear()
