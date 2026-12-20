@@ -25,7 +25,14 @@ extends GameWorld
 ## The rooms, in order (the approved flow, tools/create_flagship_interior_concept.py):
 ##  1. hooked: the hook scene, then the hangar.
 ##  2. hangar: three waves of the flagship's crew, everyone together
-##     (HANGAR_FLAG). The rooms after it are not built yet.
+##     (HANGAR_FLAG).
+## Planned (the user's split, 2026-12-20): after the hangar the squad splits.
+##  - The gun deck (the cannon room): the Lastans (the MC, Donat and Opto)
+##    against the Gunner (cannonballs) and the Samurai (shuriken).
+##  - The armoury: the KUD (Malko, Štipki, Bojko, with Dvornik) against the
+##    Shieldmaiden and the Net & Trident warden; the player may go and help,
+##    or leave it to them and they win on their own.
+##  Then the Brain and the bridge (Sevina). Not built yet.
 
 const FLAGSHIP_MAP := "res://maps/flagship.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
