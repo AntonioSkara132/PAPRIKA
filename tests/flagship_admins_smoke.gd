@@ -31,7 +31,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	ui = game.game_ui
 	load("res://tests/fleet_story_smoke.gd").set_fleet_launched_flags()
-	for flag: String in ["phoenix_fleet_home", "phoenix_fleet_battle_won", "phoenix_flagship_hooked", "phoenix_flagship_hangar_won"]:
+	for flag: String in ["phoenix_fleet_home", "phoenix_fleet_battle_won", "phoenix_flagship_hooked", "phoenix_flagship_hangar_won", "phoenix_flagship_gun_deck_won"]:
 		GameState.defeated_persistent_enemies.append(flag)
 	game._switch_world("phoenix", false, Vector2.ZERO, "flagship")
 	await _frames(10)
@@ -41,7 +41,7 @@ func _run() -> void:
 		_check(false, "the flagship opens")
 		_finish()
 		return
-	_check(world.fight == "", "the hangar is already won: no fight")
+	_check(world.fight == "", "the hangar and the gun deck are already won: no fight")
 	# The party on team 0, by hand; Donat and Opto stay out of it.
 	for companion in [world.party_donat, world.party_opto]:
 		companion.visible = false
