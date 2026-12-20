@@ -9,8 +9,12 @@ extends Node
 ##  - a beaten wave brings the next one with its lines;
 ##  - a knockout never reloads: the fight starts again from the same wave;
 ##  - a load during the fight opens the flagship again and starts the hangar;
-##  - the third wave beaten sets phoenix_flagship_hangar_won and saves, and a
-##    load after it opens the flagship with no fight.
+##  - the third wave beaten sets phoenix_flagship_hangar_won and saves; the
+##    squad splits and the Lastans go up to the gun deck alone;
+##  - the gun deck: the gun crew, then the Gunner, the Samurai and the Bosun,
+##    who run for the far door at a third of their health; a load mid-fight
+##    starts it again; with the Admins gone the deck is won and saved, and a
+##    load after it opens the gun deck with no fight.
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
 
 var game: Node
@@ -100,19 +104,63 @@ func _hangar(world: FlagshipWorld) -> void:
 	await _frames(2)
 	await _end_scenes()
 	_check(world.fight == "hangar" and world.wave == 0, "after a load the hangar starts again")
-	# All three waves.
+	# All three waves: the hangar is won, saved, and the squad splits.
 	for i in 3:
 		await _beat_foes(world)
 		await _frames(6)
-		await _end_scenes()
+		if i < 2:
+			await _end_scenes()
 	await _frames(4)
 	_check(world.has_flag(FlagshipWorld.HANGAR_FLAG) and _saved("phoenix_flagship_hangar_won"), "the third wave beaten sets phoenix_flagship_hangar_won and saves")
-	_check(world.fight == "" and world.foes.is_empty() and world.allies.is_empty(), "the fight is over")
-	_check(world.story_status_text().contains("not built yet"), "the status says what comes next: %s" % world.story_status_text())
+	_check(ui.scene_playing() and _said() == FlagshipWorld.WON_LINES + FlagshipWorld.SPLIT_LINES, "the hangar's end and the split play")
+	ui._end_scene(Callable())
+	await _frames(4)
+	_check(ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_INTRO and world.area() == "gun_gallery", "the Lastans are on the gun deck, with its scene")
+	_check(world.allies.is_empty(), "the Breecians did not come: they went to the armoury")
+	await _end_scenes()
+	await _frames(2)
+	await _end_scenes()
+	await _gun_deck(world)
+	# A load after the gun deck: the flagship, no fight.
 	await _load()
 	world = game.world as FlagshipWorld
 	await _frames(4)
-	_check(world != null and world.fight == "" and not ui.scene_playing(), "a load after the hangar opens the flagship with no fight")
+	_check(world != null and world.fight == "" and not ui.scene_playing() and world.area() == "gun_gallery", "a load after the gun deck opens it with no fight")
+
+func _gun_deck(world: FlagshipWorld) -> void:
+	_check(world.fight == "gun_deck" and world.wave == 0 and world.foes.size() == 6, "the gun deck fight starts with the gun crew")
+	_check(world.teams.team_of(world.party_donat) == 0 and world.allies.is_empty(), "only the Lastans fight it")
+	await _beat_foes(world)
+	await _frames(6)
+	_check(world.wave == 1 and ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_WAVE_LINES[1], "the three Admins step out with their lines")
+	var admins := world.foes.filter(func(f: Enemy) -> bool: return f is FlagshipAdmin)
+	_check(admins.size() == 3 and admins.all(func(a: FlagshipAdmin) -> bool: return a.exit_point.distance_to(world.marker("gg_exit_at")) < 20.0),
+		"the Gunner, the Samurai and the Bosun, each with the far door to run to")
+	await _end_scenes()
+	# A load mid-fight comes back to the gun deck, from its start.
+	world.capture_player_position()
+	GameState.save_game(false)
+	await _load()
+	world = game.world as FlagshipWorld
+	await _end_scenes()
+	await _frames(2)
+	await _end_scenes()
+	_check(world.fight == "gun_deck" and world.wave == 0 and world.area() == "gun_gallery", "a load during the gun deck starts it again on the gun deck")
+	await _beat_foes(world)
+	await _frames(6)
+	await _end_scenes()
+	# The Admins run off; the deck is won once they are gone and the crew is down.
+	await _beat_foes(world)
+	_check(not world.has_flag(FlagshipWorld.GUN_DECK_FLAG), "not won while the Admins are still running for the door")
+	for i in 60 * 6:
+		await get_tree().physics_frame
+		if world.has_flag(FlagshipWorld.GUN_DECK_FLAG):
+			break
+	await _frames(4)
+	_check(world.has_flag(FlagshipWorld.GUN_DECK_FLAG) and _saved("phoenix_flagship_gun_deck_won"), "with the Admins gone the deck is won and saved")
+	_check(ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_WON_LINES, "the gun deck's end plays")
+	await _end_scenes()
+	_check(world.fight == "" and world.story_status_text().contains("Brain"), "the status points to the Brain: %s" % world.story_status_text())
 
 func _check_teams(world: FlagshipWorld, wave: int) -> void:
 	var expected: Array = FlagshipWorld.FIGHTS["hangar"]["waves"][wave]

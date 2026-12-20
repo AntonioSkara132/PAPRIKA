@@ -25,19 +25,34 @@ extends GameWorld
 ## The rooms, in order (the approved flow, tools/create_flagship_interior_concept.py):
 ##  1. hooked: the hook scene, then the hangar.
 ##  2. hangar: three waves of the flagship's crew, everyone together
-##     (HANGAR_FLAG).
-## Planned (the user's split, 2026-12-20): after the hangar the squad splits.
-##  - The gun deck (the cannon room): the Lastans (the MC, Donat and Opto)
-##    against the Gunner (cannonballs) and the Samurai (shuriken).
+##     (HANGAR_FLAG). Then the squad splits (SPLIT_LINES) and the party goes
+##     up to the gun deck; the game is saved.
+##  3. gun_deck: the Lastans alone: a wave of the crew, then the Gunner, the
+##     Samurai and the Bosun (FlagshipAdmin) with two more. Each Admin runs
+##     out of the far door at a third of his health; once they are all gone and
+##     the crew is down the deck is won (GUN_DECK_FLAG) and saved. The KUD's
+##     armoury is not built yet: they take it on their own.
+## Planned (the user's design, 2026-12-20):
 ##  - The armoury: the KUD (Malko, Štipki, Bojko, with Dvornik) against the
-##    Shieldmaiden and the Net & Trident warden; the player may go and help,
-##    or leave it to them and they win on their own.
-##  Then the Brain and the bridge (Sevina). Not built yet.
+##    Shieldmaiden, the Net & Trident warden and the Fencing Master; the player
+##    may go and help, or leave it to them and they win on their own.
+##  - The Brain: Sevina ambushes both groups there with all her Admins, those
+##    who ran off before among them.
+##  - The bridge: after the Brain the MC chases Sevina up to it alone, for a
+##    fight one on one; at a third of her health she flees in the escape pod.
 
 const FLAGSHIP_MAP := "res://maps/flagship.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
 const HOOKED_FLAG := "flagship_hooked"
 const HANGAR_FLAG := "flagship_hangar_won"
+const GUN_DECK_FLAG := "flagship_gun_deck_won"
+const ADMIN_ART := "res://assets/art/flagship/admins/%s.png"
+## The Admins' sprites and what each shouts as he runs off.
+const ADMINS := {
+	"admin_gunner": ["gunner", "Out of shot! I'll reload at the Brain!"],
+	"admin_samurai": ["samurai", "This is not defeat. It is a withdrawal."],
+	"admin_bosun": ["bosun", "Keep your knives close, Lastans. I'll want them back."],
+}
 ## Set when the boarding is over and the story goes back to Phoenix (not yet built).
 const DONE_FLAG := "flagship_done"
 const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK"}
@@ -53,7 +68,13 @@ const FOE_ART := {
 const RANGED := ["flagship_rifleman"]
 ## Each fight: its flag, and its waves of [enemy id, marker].
 const FIGHTS := {
-	"hangar": {"flag": HANGAR_FLAG, "area": "hangar", "waves": [
+	"gun_deck": {"flag": GUN_DECK_FLAG, "area": "gun_gallery", "prefix": "gg_", "allies": false, "waves": [
+		[["flagship_marine", "gg_w1_at"], ["flagship_marine", "gg_w1_at"], ["flagship_lancer", "gg_w2_at"],
+			["flagship_lancer", "gg_w2_at"], ["flagship_rifleman", "gg_w2_at"], ["flagship_deckhand", "gg_w1_at"]],
+		[["admin_gunner", "gg_gunner_at"], ["admin_samurai", "gg_samurai_at"], ["admin_bosun", "gg_bosun_at"],
+			["flagship_marine", "gg_w2_at"], ["flagship_rifleman", "gg_w1_at"]],
+	]},
+	"hangar": {"flag": HANGAR_FLAG, "area": "hangar", "prefix": "hangar_", "allies": true, "waves": [
 		[["flagship_marine", "hangar_w1_at"], ["flagship_marine", "hangar_w1_at"], ["flagship_lancer", "hangar_w1_at"],
 			["flagship_lancer", "hangar_w1_at"], ["flagship_deckhand", "hangar_w1b_at"], ["flagship_deckhand", "hangar_w1b_at"],
 			["flagship_deckhand", "hangar_w1b_at"], ["flagship_rifleman", "hangar_w2b_at"], ["flagship_rifleman", "hangar_w2b_at"]],
@@ -105,6 +126,31 @@ const WON_LINES := [
 	["Malko", "Hangar's ours. Breecia, hold this deck."],
 	["Dvornik", "The gun deck is above us. Sevina will have heard the hooks. She'll be waiting on the bridge, and she won't be alone."],
 	["Donat", "Then let's not keep her waiting."],
+]
+## After the hangar: the squad splits.
+const SPLIT_LINES := [
+	["Malko", "Two ways up from here: the armoury and the gun deck. The KUD takes the armoury."],
+	["Bojko", "Dvornik, with us. You know where they keep the good locks."],
+	["Malko", "Lastans, the gun deck. Clear it and we meet at the Brain. Don't be late."],
+	["", "The Lastans climb the ladder behind the escorts to the gun deck."],
+]
+const GUN_DECK_INTRO := [
+	["", "The gun deck: five cannons at their ports, the battle flashing outside. Crew turn from the guns as the Lastans climb in."],
+	["Donat", "Gunners. They'll have someone better than gunners up here."],
+]
+const GUN_DECK_WAVE_LINES := [
+	[],
+	[["", "A bell rings along the deck. Three Admins in navy coats step out between the cannons."],
+		["Gunner", "(Hefting a cannonball.) Boarders on my deck? I'll load you myself."],
+		["Samurai", "Three of them. One each, then."],
+		["Bosun", "(Turning a violet knife in his fingers.) Hackers, two of them. I brought something for hackers."],
+		["Opto", "That knife's wrong. Keep away from the purple one!"]],
+]
+const GUN_DECK_WON_LINES := [
+	["", "The last of the gun crew goes down. The three Admins are gone through the far door, towards the heart of the ship."],
+	["Donat", "They ran. Admins don't run unless someone tells them to."],
+	["Opto", "(On the radio.) Malko says the armoury's theirs. He says the Brain is next, and that it's very quiet."],
+	["Donat", "Quiet. Lovely."],
 ]
 const LOST_LINES := [
 	["", "A rifle butt catches you on the jaw and the hangar spins round you."],
@@ -226,11 +272,12 @@ func _companions() -> Array[RaidSoldier]:
 			out.append(companion)
 	return out
 
-## Puts the party back at the Lasta's breach, on its feet.
-func _place_party() -> void:
+## Puts the party where a room's fight starts (`prefix` + mc_at, donat_at,
+## opto_at), on its feet.
+func _place_party(prefix: String = "hangar_") -> void:
 	party.select(0)
-	move_player(_walkable(marker("hangar_mc_at")))
-	for pair: Array in [[party_donat, "hangar_donat_at"], [party_opto, "hangar_opto_at"]]:
+	move_player(_walkable(marker(prefix + "mc_at")))
+	for pair: Array in [[party_donat, prefix + "donat_at"], [party_opto, prefix + "opto_at"]]:
 		var companion := pair[0] as RaidSoldier
 		if is_instance_valid(companion):
 			companion.revive(companion.max_health)
@@ -309,8 +356,12 @@ func location_title() -> String:
 func story_status_text() -> String:
 	if fight == "hangar":
 		return "Boarding Sevina's flagship. Clear the hangar with the Breecians: wave %d of %d." % [wave + 1, (FIGHTS["hangar"]["waves"] as Array).size()]
+	if fight == "gun_deck":
+		return "The gun deck, the Lastans alone. Watch the Gunner's red rings, and keep Donat and Opto away from the Bosun's violet knife." if wave > 0 else "The gun deck, the Lastans alone. Clear the gun crew."
+	if has_flag(GUN_DECK_FLAG):
+		return "The gun deck is clear and the KUD have the armoury. The Brain is next; it is not built yet."
 	if has_flag(HANGAR_FLAG):
-		return "The hangar is taken. The next part of the boarding is not built yet."
+		return "The hangar is taken. Up to the gun deck."
 	return "Boarding Sevina's flagship."
 
 ## Saves made aboard keep the party's place in Phoenix; the flags say where the boarding is.
@@ -337,6 +388,10 @@ func _open() -> void:
 			_hold_party(false)
 			start_fight("hangar"))
 		return
+	if not has_flag(GUN_DECK_FLAG):
+		_to_gun_deck()
+		return
+	_place_party("gg_")
 	_refresh_status()
 	GameState.notify(story_status_text())
 
@@ -366,16 +421,18 @@ func start_fight(id: String) -> void:
 		companion.revive(companion.max_health)
 		_join_team(companion)
 		companion.set_order("attack")
+	var info: Dictionary = FIGHTS[id]
 	if again:
-		_place_party()
+		_place_party(String(info["prefix"]))
 		for companion in _companions():
 			companion.set_order("attack")
-	_spawn_allies()
+	if bool(info.get("allies", false)):
+		_spawn_allies()
 	_spawn_wave()
 	_hold_fight(true)
-	var lines := [_line("", "Back on your feet. The hangar is still theirs.")] if again else [_line("", "Wave %d. The marines come on." % (wave + 1))]
-	if not again and wave > 0 and wave < WAVE_LINES.size():
-		lines = _lines(WAVE_LINES[wave])
+	var lines := [_line("", "Back on your feet. The fight goes on.")] if again else [_line("", "Wave %d. The marines come on." % (wave + 1))]
+	if not again and wave > 0 and wave < _wave_lines(id).size():
+		lines = _lines(_wave_lines(id)[wave])
 	_scene(lines, func() -> void:
 		_hold_fight(false)
 		_refresh_status())
@@ -423,6 +480,12 @@ func _spawn_wave() -> void:
 
 func _make_foe(enemy_id: String, at: Vector2) -> Enemy:
 	_spawned += 1
+	if ADMINS.has(enemy_id):
+		var admin := FlagshipAdmin.new()
+		admin.configure(enemy_id, ADMIN_ART % ADMINS[enemy_id][0], at, "story_flagship_%s_%d" % [enemy_id, _spawned])
+		admin.escape_line = String(ADMINS[enemy_id][1])
+		admin.exit_point = _walkable(marker(String(FIGHTS[fight]["prefix"]) + "exit_at"))
+		return admin
 	var foe := Enemy.new()
 	foe.configure(enemy_id, String(FOE_ART[enemy_id]), at, "story_flagship_%s_%d" % [enemy_id, _spawned])
 	foe.relentless = true
@@ -531,7 +594,7 @@ func _check_wave() -> void:
 				foe.queue_free()
 		_spawn_wave()
 		_hold_fight(true)
-		_scene(_lines(WAVE_LINES[wave]), func() -> void:
+		_scene(_lines(_wave_lines(fight)[wave]), func() -> void:
 			_hold_fight(false)
 			_refresh_status())
 		return
@@ -543,10 +606,28 @@ func _fight_won(id: String) -> void:
 	_hold_fight(true)
 	capture_player_position()
 	GameState.save_game(false)
-	_scene(_lines(WON_LINES), func() -> void:
+	if id == "hangar":
+		_scene(_lines(WON_LINES + SPLIT_LINES), func() -> void:
+			_end_fight()
+			_to_gun_deck())
+		return
+	_scene(_lines(GUN_DECK_WON_LINES), func() -> void:
 		_end_fight()
 		_refresh_status()
 		GameState.notify(story_status_text()))
+
+func _wave_lines(id: String) -> Array:
+	return GUN_DECK_WAVE_LINES if id == "gun_deck" else WAVE_LINES
+
+## Up to the gun deck: the party at its near door, the scene, the fight.
+func _to_gun_deck() -> void:
+	_place_party("gg_")
+	player.respawn_position = marker("gg_mc_at")
+	player.respawn_location_name = "the gun deck"
+	_hold_party(true)
+	_scene(_lines(GUN_DECK_INTRO), func() -> void:
+		_hold_party(false)
+		start_fight("gun_deck"))
 
 func _on_health_changed(health: int, max_health: int) -> void:
 	if fight == "" or _fight_ending or health > 0:
@@ -614,6 +695,9 @@ func _line(speaker: String, text: String) -> Dictionary:
 			for id: String in ALLIES:
 				if ALLIES[id][0] == speaker and allies.has(id) and is_instance_valid(allies[id]):
 					focus = allies[id]
+			for foe in foes:
+				if is_instance_valid(foe) and String(foe.definition.get("name", "")) == speaker:
+					focus = foe
 	return {"speaker": speaker, "text": text, "focus": focus}
 
 func _lines(pairs: Array) -> Array:
