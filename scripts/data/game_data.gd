@@ -412,6 +412,17 @@ const ENEMIES := {
 	"republic_archer": {"name": "Republic Archer", "level": 4, "max_health": 30, "damage": 5, "speed": 40.0, "reach": 140.0, "ranged": true, "armor": 1, "attack_cooldown": 1.7, "event": "republic_soldier_defeated", "reward": 8},
 	"republic_spearman": {"name": "Republic Spearman", "level": 4, "max_health": 36, "damage": 7, "speed": 44.0, "reach": 40.0, "armor": 1, "attack_cooldown": 1.2, "event": "republic_soldier_defeated", "reward": 8},
 	"republic_swordsman": {"name": "Republic Swordsman", "level": 4, "max_health": 38, "damage": 8, "speed": 48.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.0, "event": "republic_soldier_defeated", "reward": 8},
+	# The crew of Sevina's flagship, boarded after the fleet battle (FlagshipWorld). They fight a party
+	# with the KUD and the Breecians beside it, so they are far above the level-4 soldiers of earlier.
+	"flagship_marine": {"name": "Flagship Marine", "level": 11, "max_health": 220, "damage": 18, "speed": 50.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.0, "event": "republic_soldier_defeated", "reward": 20},
+	"flagship_lancer": {"name": "Flagship Lancer", "level": 11, "max_health": 200, "damage": 20, "speed": 46.0, "reach": 42.0, "armor": 3, "attack_cooldown": 1.2, "event": "republic_soldier_defeated", "reward": 20},
+	"flagship_rifleman": {"name": "Flagship Rifleman", "level": 10, "max_health": 160, "damage": 14, "speed": 42.0, "reach": 150.0, "ranged": true, "armor": 2, "attack_cooldown": 1.6, "event": "republic_soldier_defeated", "reward": 18},
+	"flagship_sergeant": {"name": "Flagship Sergeant", "level": 12, "max_health": 380, "damage": 22, "speed": 46.0, "reach": 30.0, "armor": 6, "attack_cooldown": 1.05, "event": "republic_soldier_defeated", "reward": 40},
+	"flagship_deckhand": {"name": "Hangar Deckhand", "level": 8, "max_health": 120, "damage": 10, "speed": 52.0, "reach": 24.0, "armor": 1, "attack_cooldown": 1.0, "event": "republic_soldier_defeated", "reward": 10},
+	# The Breecians who board with the party, on its side: soldiers of Bojko's warship, and Dvornik, who
+	# left the Republic after Sevina abandoned him on Krpa (in his plain coat, without his Elite Armor).
+	"flagship_breecian": {"name": "Breecian Soldier", "level": 10, "max_health": 220, "damage": 16, "speed": 50.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"flagship_dvornik": {"name": "Dvornik", "level": 12, "max_health": 600, "damage": 26, "speed": 52.0, "reach": 30.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"collector": {"name": "Debt Collector", "level": 3, "max_health": 40, "damage": 7, "speed": 50.0, "reach": 24.0, "armor": 1, "attack_cooldown": 1.0, "event": "bandit_defeated", "reward": 10},
 	"republic_guardsman": {"name": "Republic Guardsman", "level": 6, "max_health": 60, "damage": 8, "speed": 42.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.1, "event": "republic_soldier_defeated", "reward": 15},
 	# The KinderYouth school's guard in the drill yard inside Phoenix's volcano (PhoenixStorm).

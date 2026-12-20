@@ -62,6 +62,11 @@ TNT = load("republic_tnt_pile.png")
 BANNER = load("republic_banner.png")
 
 
+PADS = [(24, 92, 230, 182), (370, 92, 576, 182), (24, 204, 230, 294), (370, 204, 576, 294)]
+# The two breaches the boarders come in by, at the bottom edge: (centre x, who).
+BREACHES = {"lasta": 150, "breecia": 450}
+
+
 def back_wall(img, d):
     d.rectangle((0, 0, W, WALL_H), fill=NAVY_D)
     for x in range(0, W, 40):                                        # ribs
@@ -133,11 +138,17 @@ def aisle(d):
         d.line((300, y, 310, y + 8), fill=GOLD_D, width=3)
 
 
+def breach_hole(cx):
+    """The outline of the hole a boarding ship's hooks tore in the bottom edge."""
+    y = H - 1
+    return [(cx - 54, y), (cx - 46, y - 18), (cx - 36, y - 13), (cx - 26, y - 30), (cx - 10, y - 22),
+            (cx + 2, y - 36), (cx + 16, y - 21), (cx + 30, y - 29), (cx + 42, y - 12), (cx + 54, y)]
+
+
 def breach(d, cx, label_colour):
     """The hull torn open at the bottom edge by a boarding ship's hooks, a gangway in."""
     y = H - 1
-    pts = [(cx - 54, y), (cx - 46, y - 18), (cx - 36, y - 13), (cx - 26, y - 30), (cx - 10, y - 22),
-           (cx + 2, y - 36), (cx + 16, y - 21), (cx + 30, y - 29), (cx + 42, y - 12), (cx + 54, y)]
+    pts = breach_hole(cx)
     d.polygon([(x, yy - 3) for x, yy in pts], fill=RED_D)                         # scorched rim
     d.polygon([(x, yy - 1) for x, yy in pts], fill=ORANGE)                        # hot torn edge
     d.polygon([(x, yy + 2) for x, yy in pts], fill=SPACE, outline=OUTLINE)
@@ -185,7 +196,8 @@ def cart(d, x, y):
         d.ellipse((wx - 3, y - 4, wx + 3, y + 2), fill=OUTLINE)
 
 
-def build():
+def backdrop():
+    """The hangar without anyone or anything standing in it: floor, walls, pads, breaches."""
     img = Image.new("RGBA", (W, H), NAVY)
     d = ImageDraw.Draw(img)
     floor(d)
@@ -195,33 +207,61 @@ def build():
     for x0 in (0, W - 6):
         d.rectangle((x0, WALL_H, x0 + 5, H), fill=NAVY_D)
         d.line((x0 + (5 if x0 == 0 else 0), WALL_H, x0 + (5 if x0 == 0 else 0), H), fill=GOLD_D)
-    pads = [(24, 92, 230, 182), (370, 92, 576, 182), (24, 204, 230, 294), (370, 204, 576, 294)]
-    for p in pads:
+    for p in PADS:
         pad(d, *p)
     aisle(d)
     # The crane's cable and hook down to the first escort.
     d.line((104, 8, 104, 96), fill=OUTLINE, width=1)
     d.arc((99, 94, 109, 104), 0, 200, fill=STEEL, width=2)
-    breach(d, 150, NAVY_L)          # the Lasta's hooks
-    breach(d, 450, RED)             # the Breecian warship's hooks
+    breach(d, BREACHES["lasta"], NAVY_L)       # the Lasta's hooks
+    breach(d, BREACHES["breecia"], RED)        # the Breecian warship's hooks
     hose(d, [(8, 150), (30, 160), (52, 152), (70, 140)])
     hose(d, [(592, 260), (570, 250), (556, 262), (540, 252)])
 
-    # Everything with feet, sorted by where its feet are.
+    barrels(d, 8, 200)
+    barrels(d, 562, 120)
+    ladder(d, 196, 168)
+    ladder(d, 540, 280)
+    cart(d, 236, 172)
+    cart(d, 340, 300)
+    return img
+
+
+# The hangar's flat things that block the way (the walk mask in build_flagship_world.py):
+# the barrels, ladders and carts drawn into the backdrop. Boxes are (x0, y0, x1, y1).
+FLAT_BLOCKS = [(8, 186, 36, 200), (562, 106, 590, 120), (196, 146, 210, 168), (540, 258, 554, 280),
+               (236, 158, 258, 172), (340, 286, 362, 300)]
+
+
+def props():
+    """The upright things standing in the hangar, each (foot_y, x_left, sprite, block): the
+    escorts on their pads, the crate stacks and the explosives. `block` is the box of
+    floor under it that nobody can walk through."""
+    out = []
+
+    def place(sprite, x, foot_y, block_h):
+        left = x - sprite.width // 2
+        out.append((foot_y, left, sprite, (left + 4, foot_y - block_h, left + sprite.width - 4, foot_y)))
+
+    for (x0, y0, x1, y1) in PADS:
+        place(ESCORT, (x0 + x1) // 2, (y0 + y1) // 2 + 30, 22)
+    for x, y in ((40, 120), (560, 230)):
+        place(CRATE, x, y, 12)
+    for x, y in ((250, 108), (350, 108), (250, 198)):
+        place(CRATE, x, y, 12)
+        place(CRATE, x + 6, y + 10, 12)
+    place(TNT, 352, 210, 12)
+    return out
+
+
+def people():
+    """The Republic's people as the concept shows them: (foot_y, x_left, sprite)."""
     rnd = random.Random(7)
-    things = []                      # (foot_y, x_left, sprite)
+    out = []
 
     def place(sprite, x, foot_y):
-        things.append((foot_y, x - sprite.width // 2, sprite))
+        out.append((foot_y, x - sprite.width // 2, sprite))
 
-    for (x0, y0, x1, y1) in pads:   # the escorts on their pads
-        place(ESCORT, (x0 + x1) // 2, (y0 + y1) // 2 + 30)
-    for x, y in ((40, 120), (560, 230)):
-        place(CRATE, x, y)
-    for x, y in ((250, 108), (350, 108), (250, 198)):
-        place(CRATE, x, y)
-        place(CRATE, x + 6, y + 10)
-    place(TNT, 352, 210)
     # Soldiers: two blocks formed up in the aisle facing the breaches, and pickets.
     for row in range(3):
         for col in range(4):
@@ -233,21 +273,22 @@ def build():
     place(GUARD, 286, 148)
     for x, y in ((120, 312), (178, 314), (420, 312), (482, 314), (84, 206), (520, 198)):
         place(SOLDIERS[rnd.randrange(7)], x, y)
-    # Crews at work round the ships, officers with them.
+    # Crews at work round the ships, and officers (guardsmen; Misko is an Admin, not an officer).
     for x, y in ((60, 186), (196, 184), (96, 296), (430, 186), (520, 296), (404, 296), (220, 300)):
         place(CREW[rnd.randrange(7)], x, y)
-    place(GUARD, 330, 132)                                   # officers (not Admins)
+    place(GUARD, 330, 132)
     place(GUARD, 200, 112)
+    return out
+
+
+def build():
+    """The concept picture: the backdrop with the props and the people on it."""
+    img = backdrop()
+    d = ImageDraw.Draw(img)
+    things = [(f, x, s) for f, x, s, _ in props()] + people()
     for foot_y, x, sprite in sorted(things, key=lambda t: t[0]):
         d.ellipse((x + 2, foot_y - 2, x + sprite.width - 2, foot_y + 1), fill=SEAM)
         img.alpha_composite(sprite, (x, foot_y - sprite.height))
-    d = ImageDraw.Draw(img)
-    barrels(d, 8, 200)
-    barrels(d, 562, 120)
-    ladder(d, 196, 168)
-    ladder(d, 540, 280)
-    cart(d, 236, 172)
-    cart(d, 340, 300)
     return img.convert("RGB")
 
 

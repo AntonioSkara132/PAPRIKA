@@ -1,0 +1,95 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "flagship_objects",
+  "tilewidth": 664,
+  "tileheight": 432,
+  "tilecount": 14,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/flagship/area_hangar.png",
+      "imagewidth": 600,
+      "imageheight": 340
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/flagship/hangar_prop_00.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/flagship/hangar_prop_01.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/flagship/hangar_prop_02.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/flagship/hangar_prop_03.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/flagship/hangar_prop_04.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/flagship/hangar_prop_05.png",
+      "imagewidth": 96,
+      "imageheight": 56
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/flagship/hangar_prop_06.png",
+      "imagewidth": 96,
+      "imageheight": 56
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/flagship/hangar_prop_07.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/flagship/hangar_prop_08.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/flagship/hangar_prop_09.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/flagship/hangar_prop_10.png",
+      "imagewidth": 32,
+      "imageheight": 32
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/flagship/hangar_prop_11.png",
+      "imagewidth": 96,
+      "imageheight": 56
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/flagship/hangar_prop_12.png",
+      "imagewidth": 96,
+      "imageheight": 56
+    }
+  ]
+}

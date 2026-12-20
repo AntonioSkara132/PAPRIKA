@@ -106,7 +106,7 @@ func scene_on() -> bool:
 
 func status() -> String:
 	if world.has_flag(WON_FLAG):
-		return "Sevina's flagship is down and the Republic's fleet has turned back from Phoenix. The next part is not built yet."
+		return "Sevina's flagship is crippled. The Lasta and Bojko's warship are hooking her: board her and take Sevina."
 	if world.has_flag(HOME_FLAG):
 		return "Sevina's fleet has come to Phoenix. Sink her flagship; the Lasta sails on the left of Breecia's line."
 	return "The fleet is back in Phoenix's harbour, and Sevina's fleet is coming."
@@ -188,17 +188,31 @@ func arrival_scene() -> void:
 
 ## The lines the battle plays: its defaults, with the opening radio and the
 ## story's own lines for some events.
+## The battle's last radio lines: the flagship is crippled, not sunk.
+const WON_RADIO := [
+	["Republic", "Engines gone! Guns gone! All ships, close round the flagship!"],
+	["Admiral", "She's dead in the water. Lasta, Bojko: hook her and take her!"],
+]
+## After the battle, before the boarding (PhoenixWorld's scene).
+const HOOK_LINES := [
+	["", "Sevina's flagship drifts out of the line with her engines dark and her guns silent. Her escorts scatter round her."],
+	["Veki", "(On the radio.) She's dead in the water. Bojko's coming in on her other side. Hooks out!"],
+	["Donat", "Swords, everyone. We're going aboard."],
+]
+
 func battle_lines() -> Dictionary:
 	var lines: Dictionary = FleetBattle.DEFAULT_LINES.duplicate()
 	lines["start"] = RADIO_START
 	for event: String in RADIO_EVENTS:
 		lines[event] = RADIO_EVENTS[event]
+	lines["won"] = WON_RADIO
 	return lines
 
 func open_battle() -> FleetBattle:
 	var battle := world.open_fleet_battle(battle_lines(), ["You", "Veki", "Donat"], _battle_finished)
 	battle.speaker_sides = SIDES.duplicate()
 	battle.flagship_names = FLAGSHIP_NAMES.duplicate()
+	battle.won_banner = "THEIR FLAGSHIP IS CRIPPLED · HOOKS OUT"
 	var ui := world._ui()
 	if ui != null:
 		ui.refresh_location()
@@ -217,7 +231,15 @@ func _battle_finished(result: String) -> void:
 	world._sync_story()
 	world.capture_player_position()
 	GameState.save_game(false)
-	GameState.notify(status())
 	var ui := world._ui()
 	if ui != null:
 		ui.refresh_location()
+	world._scene(world._lines(HOOK_LINES), board_flagship)
+
+## The flagship is hooked: the flag, a save, and Main opens FlagshipWorld,
+## which plays the breach and the hangar fight.
+func board_flagship() -> void:
+	world.set_flag(FlagshipWorld.HOOKED_FLAG)
+	world.capture_player_position()
+	GameState.save_game(false)
+	world.flagship_requested.emit()

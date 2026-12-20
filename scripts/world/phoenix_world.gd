@@ -532,6 +532,8 @@ const LOOKS := {
 const WARSHIP_WAY := ["bridge_ladder", "hold_ladder", "hold_ramp", "warship_ramp"]
 ## Boarding the Lasta for Kalafat: Main opens her control room (LastaFlightWorld).
 signal lasta_flight_requested
+## The fleet battle is won and the flagship hooked: Main opens FlagshipWorld.
+signal flagship_requested
 const ART := "res://assets/art/phoenix/"
 const FLAG_PREFIX := "phoenix_"
 ## The parade route, from the pad by the Lasta to the palace square.

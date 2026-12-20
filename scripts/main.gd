@@ -19,6 +19,7 @@ const WORLD_SCRIPTS := {
 	"ambar": "res://scripts/world/ambar_world.gd",
 	"flashback": "res://scripts/world/flashback_world.gd",
 	"lasta_flight": "res://scripts/world/lasta_flight_world.gd",
+	"flagship": "res://scripts/world/flagship_world.gd",
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
@@ -124,6 +125,13 @@ func _on_lasta_flight() -> void:
 	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "lasta") and game_ui != null:
 		game_ui.refresh_location()
 
+func _on_flagship() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "flagship") and game_ui != null:
+		game_ui.refresh_location()
+
 ## The world a save of `planet` and `area` opens in. A Phoenix save made
 ## aboard the Lasta on the flight to Kalafat ("phoenix_kalafat_flight" without
 ## "phoenix_icevanillas_beaten" or "kalafat_arrived") opens in her control
@@ -133,6 +141,9 @@ func world_area(planet: String, area: String) -> String:
 		var flags := GameState.defeated_persistent_enemies
 		if flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixCouncil.FLIGHT_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixCouncil.ICEVANILLAS_FLAG) and not flags.has(PhoenixCouncil.KALAFAT_ARRIVED):
 			return "lasta"
+		# Won the fleet battle, the boarding not over: Sevina's flagship.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixFleetHome.WON_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + FlagshipWorld.DONE_FLAG):
+			return "flagship"
 	return area
 
 func _on_station_area_requested(area: String) -> void:
@@ -195,6 +206,9 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	# The Lasta's control room on the flight from Phoenix to Kalafat or back.
 	if area == "lasta":
 		location = "lasta_flight"
+	# Sevina's flagship, boarded after the fleet battle over Phoenix.
+	if area == "flagship":
+		location = "flagship"
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -229,6 +243,7 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"ambar": "AmbarWorld",
 		"flashback": "FlashbackWorld",
 		"lasta_flight": "LastaFlightWorld",
+		"flagship": "FlagshipWorld",
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",
@@ -269,6 +284,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		world.connect("dream_requested", _on_dream)
 	if world.has_signal("lasta_flight_requested"):
 		world.connect("lasta_flight_requested", _on_lasta_flight)
+	if world.has_signal("flagship_requested"):
+		world.connect("flagship_requested", _on_flagship)
 	# The new player reports its own prompt on its first update; drop the old world's.
 	if game_ui != null and game_ui.has_method("set_interaction_prompt"):
 		game_ui.set_interaction_prompt("")

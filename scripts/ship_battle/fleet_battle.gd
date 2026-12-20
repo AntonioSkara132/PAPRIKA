@@ -1216,6 +1216,9 @@ func _end(result: String, reason: String) -> void:
 	else:
 		_say("flagship_lost" if reason == "flagship" else ("boarded" if reason == "boarded" else "lost"))
 
+## The banner over a win; Phoenix's battle ends with the flagship crippled and hooked, not sunk.
+var won_banner := "THEIR FLAGSHIP IS DOWN"
+
 func _finish() -> void:
 	var result := state
 	state = "over"
@@ -1224,7 +1227,7 @@ func _finish() -> void:
 
 func end_banner() -> String:
 	if state == "won":
-		return "THEIR FLAGSHIP IS DOWN"
+		return won_banner
 	if lost_reason == "flagship":
 		return "OUR FLAGSHIP IS DOWN"
 	if lost_reason == "boarded":

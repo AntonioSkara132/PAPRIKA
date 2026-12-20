@@ -1,0 +1,219 @@
+"""Builds the map of Sevina's flagship, boarded after the fleet battle over Phoenix
+(FlagshipWorld): maps/flagship.tmj, flagship_terrain.tsj, flagship_objects.tsj and the art
+in assets/art/flagship/.
+
+The flagship is its own world (Main routes "phoenix" there while the boarding is on), so
+its rooms are areas laid out on their own map, each drawn at game size (scale 1) by its
+approved concept script and made walkable from the same shapes:
+- hangar: tools/create_hangar_concept.py. The backdrop is its floor, walls, pads and
+  breaches; the escorts, crates and explosives stand on it as scenery sprites that sort
+  with the actors ("flagship_scenery"), and the people are actors the world spawns.
+
+Markers ("<name>" points, read by FlagshipWorld) are given in the area's own pixels:
+- hangar_mc_at, hangar_donat_at, hangar_opto_at: the party, in the Lasta's breach.
+- hangar_malko_at, hangar_stipki_at, hangar_bojko_at, hangar_dvornik_at and
+  hangar_breecian_1..4_at: the Breecians, in their warship's breach.
+- hangar_w1_at, hangar_w1b_at, hangar_w2_at, hangar_w2b_at, hangar_w3_at, hangar_w3b_at:
+  where each wave of the Republic's soldiers comes from.
+- hangar_rect_origin / hangar_rect_end: the area (the camera stays in it).
+Every "_at" marker must be on open ground, and the area must be one connected piece; the
+build fails otherwise. Run with --debug to write /dev/shm/flagship_hangar.png showing
+the blocked cells and the markers.
+"""
+from __future__ import annotations
+
+from collections import deque
+import json
+import math
+import sys
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+import create_hangar_concept as hc
+
+ROOT = Path(__file__).resolve().parent.parent
+ASSETS = ROOT / "assets/art/flagship"
+MAPS = ROOT / "maps"
+CELL = 8
+MARGIN = 32
+
+
+class Area:
+    def __init__(self, img, walk, points, scenery):
+        self.img = img
+        self.walk = walk          # "L" image, 255 = open
+        self.points = points      # marker -> (x, y) in the area's pixels
+        self.scenery = scenery    # [(foot_y, x_left, sprite)]
+
+
+def hangar() -> Area:
+    img = hc.backdrop()
+    walk = Image.new("L", img.size, 0)
+    wd = ImageDraw.Draw(walk)
+    wd.rectangle((8, hc.WALL_H + 2, hc.W - 9, hc.H - 1), fill=255)
+    for box in hc.FLAT_BLOCKS:
+        wd.rectangle(box, fill=0)
+    scenery = []
+    for foot_y, x, sprite, block in hc.props():
+        wd.rectangle(block, fill=0)
+        scenery.append((foot_y, x, sprite))
+    for cx in hc.BREACHES.values():          # the torn hull is shut but for the gangway
+        wd.polygon([(x, y - 4) for x, y in hc.breach_hole(cx)], fill=0)
+        wd.rectangle((cx - 10, hc.H - 40, cx + 10, hc.H - 1), fill=255)
+    lasta, breecia = hc.BREACHES["lasta"], hc.BREACHES["breecia"]
+    points = {
+        "hangar_mc_at": (lasta, 294), "hangar_donat_at": (lasta - 26, 288), "hangar_opto_at": (lasta + 26, 288),
+        "hangar_malko_at": (breecia, 294), "hangar_stipki_at": (breecia - 26, 288), "hangar_bojko_at": (breecia + 26, 288),
+        "hangar_dvornik_at": (breecia + 66, 304),
+        "hangar_breecian_1_at": (breecia - 66, 304), "hangar_breecian_2_at": (breecia - 46, 280),
+        "hangar_breecian_3_at": (breecia + 46, 280), "hangar_breecian_4_at": (breecia + 86, 316),
+        "hangar_w1_at": (300, 120), "hangar_w1b_at": (300, 196),
+        "hangar_w2_at": (128, 194), "hangar_w2b_at": (300, 100),
+        "hangar_w3_at": (472, 194), "hangar_w3b_at": (300, 100),
+    }
+    return Area(img, walk, points, scenery)
+
+
+AREAS = {"hangar": hangar}
+
+
+def main():
+    debug = "--debug" in sys.argv
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    for old in ASSETS.glob("*.png"):
+        old.unlink()
+    areas = {name: make() for name, make in AREAS.items()}
+    origins, y = {}, MARGIN
+    for name, a in areas.items():                 # one under another, cell-aligned
+        origins[name] = (MARGIN, y)
+        y += (a.img.height + MARGIN * 2) // CELL * CELL
+    map_w = (max(MARGIN + a.img.width for a in areas.values()) + MARGIN + CELL - 1) // CELL * CELL
+    map_h = (y + CELL - 1) // CELL * CELL
+    assert map_h < 3990, "actors' depth is z_index 100 + y and stops at 4096"
+    W, H = map_w // CELL, map_h // CELL
+
+    walk = [[False] * W for _ in range(H)]
+    owner = {}
+    for row in range(H):
+        for col in range(W):
+            x, y = col * CELL + CELL // 2, row * CELL + CELL // 2
+            for name, a in areas.items():
+                ox, oy = origins[name]
+                sx, sy = x - ox, y - oy
+                if 0 <= sx < a.img.width and 0 <= sy < a.img.height:
+                    owner[(col, row)] = name
+                    walk[row][col] = all(0 <= sx + dx < a.img.width and 0 <= sy + dy < a.img.height
+                                         and a.walk.getpixel((sx + dx, sy + dy))
+                                         for dx, dy in ((0, 0), (-2, 0), (2, 0), (0, -2), (0, 2)))
+    # A body's 8 x 6 box catches on a one-cell passage: keep only cells in an open 2 x 2.
+    wide = [[False] * W for _ in range(H)]
+    for row in range(H - 1):
+        for col in range(W - 1):
+            if walk[row][col] and walk[row][col + 1] and walk[row + 1][col] and walk[row + 1][col + 1]:
+                wide[row][col] = wide[row][col + 1] = wide[row + 1][col] = wide[row + 1][col + 1] = True
+    walk = wide
+
+    def flood(start):
+        seen, todo = {start}, deque([start])
+        while todo:
+            cx, cy = todo.popleft()
+            for n in ((cx - 1, cy), (cx + 1, cy), (cx, cy - 1), (cx, cy + 1)):
+                if n not in seen and 0 <= n[0] < W and 0 <= n[1] < H and walk[n[1]][n[0]]:
+                    seen.add(n)
+                    todo.append(n)
+        return seen
+
+    markers, problems = [], []
+
+    def marker(name, x, y):
+        markers.append(dict(id=0, name=name, type="marker", point=True, x=x, y=y, width=0, height=0, visible=True))
+
+    for name, a in areas.items():
+        ox, oy = origins[name]
+        cells = [c for c, o in owner.items() if o == name and walk[c[1]][c[0]]]
+        first = next(iter(a.points.values()))
+        start = min(cells, key=lambda q: (q[0] * CELL + 4 - ox - first[0]) ** 2 + (q[1] * CELL + 4 - oy - first[1]) ** 2)
+        reached = flood(start)
+        dropped = [c for c in cells if c not in reached]
+        if len(dropped) > 6:
+            problems.append(f"{name}: {len(dropped)} open cells are cut off from the rest")
+        for c in dropped:
+            walk[c[1]][c[0]] = False
+        for pname, (px, py) in a.points.items():
+            x, y = ox + px, oy + py
+            best = min(reached, key=lambda q: (q[0] * CELL + 4 - x) ** 2 + (q[1] * CELL + 4 - y) ** 2)
+            bx, by = best[0] * CELL + 4, best[1] * CELL + 4
+            if math.hypot(bx - x, by - y) > 24:
+                problems.append(f"{pname} is {math.hypot(bx - x, by - y):.0f}px from open ground")
+            marker(pname, bx, by + 2)              # the body's box wholly inside the cell
+        marker(f"{name}_rect_origin", ox, oy)
+        marker(f"{name}_rect_end", ox + a.img.width, oy + a.img.height)
+    if problems and not debug:
+        raise AssertionError("\n".join(problems))
+    for p in problems:
+        print("WARNING", p)
+
+    objects, tiles, images = [], [], {}
+
+    def gid(image_name, img):
+        if image_name not in images:
+            images[image_name] = len(images) + 100
+            img.save(ASSETS / image_name)
+            tiles.append(dict(id=len(images) - 1, image=f"../assets/art/flagship/{image_name}",
+                              imagewidth=img.width, imageheight=img.height))
+        return images[image_name]
+
+    def obj(name, image_name, img, x, bottom):
+        objects.append(dict(id=0, name=name, gid=gid(image_name, img), x=x, y=bottom, width=img.width,
+                            height=img.height, rotation=0, visible=True))
+
+    for name, a in areas.items():
+        ox, oy = origins[name]
+        obj("ground_backdrop", f"area_{name}.png", a.img, ox, oy + a.img.height)
+        for index, (foot_y, x, sprite) in enumerate(sorted(a.scenery, key=lambda t: t[0])):
+            obj("flagship_scenery", f"{name}_prop_{index:02d}.png", sprite, ox + x, oy + foot_y)
+
+    blockers = [0 if walk[r][c] else 1 for r in range(H) for c in range(W)]
+    Image.new("RGBA", (CELL, CELL)).save(ASSETS / "collision.png")
+    layers = [dict(id=1, name="Background", type="objectgroup", objects=[o for o in objects if o["name"] == "ground_backdrop"], visible=True, opacity=1),
+              dict(id=2, name="Walls", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=blockers),
+              dict(id=3, name="Town", type="objectgroup", objects=[o for o in objects if o["name"] != "ground_backdrop"], visible=True, opacity=1, draworder="topdown"),
+              dict(id=4, name="Markers", type="objectgroup", objects=markers, visible=True, opacity=1)]
+    everything = [o for layer in layers if layer["type"] == "objectgroup" for o in layer["objects"]]
+    for i, item in enumerate(everything, 1):
+        item["id"] = i
+    terrain = dict(type="tileset", version="1.10", name="flagship_terrain", tilewidth=CELL, tileheight=CELL, tilecount=1, columns=1,
+                   image="../assets/art/flagship/collision.png", imagewidth=CELL, imageheight=CELL, margin=0, spacing=0)
+    objectset = dict(type="tileset", version="1.10", name="flagship_objects", tilewidth=map_w, tileheight=map_h,
+                     tilecount=len(tiles), columns=0, tiles=tiles)
+    world = dict(type="map", version="1.10", tiledversion="1.11.0", orientation="orthogonal", renderorder="right-down",
+                 infinite=False, width=W, height=H, tilewidth=CELL, tileheight=CELL, nextlayerid=5, nextobjectid=len(everything) + 1,
+                 layers=layers, tilesets=[dict(firstgid=1, source="flagship_terrain.tsj"), dict(firstgid=100, source="flagship_objects.tsj")])
+    for name, data in (("flagship.tmj", world), ("flagship_terrain.tsj", terrain), ("flagship_objects.tsj", objectset)):
+        (MAPS / name).write_text(json.dumps(data, indent=2) + "\n")
+    print(f"Flagship: {W}x{H} tiles of {CELL} px, {len(objects)} objects, {sum(blockers)} blocked cells, {len(markers)} markers")
+
+    if debug:
+        view = Image.new("RGBA", (map_w, map_h), (0, 0, 0, 255))
+        for name, a in areas.items():
+            ox, oy = origins[name]
+            view.alpha_composite(a.img, (ox, oy))
+            for foot_y, x, sprite in sorted(a.scenery, key=lambda t: t[0]):
+                view.alpha_composite(sprite, (ox + x, oy + foot_y - sprite.height))
+        layer = Image.new("RGBA", view.size, (0, 0, 0, 0))
+        ld = ImageDraw.Draw(layer)
+        for row in range(H):
+            for col in range(W):
+                if not walk[row][col]:
+                    ld.rectangle((col * CELL, row * CELL, col * CELL + CELL - 1, row * CELL + CELL - 1), fill=(255, 0, 0, 80))
+        for m in markers:
+            ld.ellipse((m["x"] - 2, m["y"] - 2, m["x"] + 2, m["y"] + 2), fill=(0, 255, 0, 255))
+            if not m["name"].endswith(("_rect_origin", "_rect_end")):
+                ld.text((m["x"] + 3, m["y"] - 4), m["name"].replace("hangar_", ""), fill=(255, 255, 255, 255))
+        view.alpha_composite(layer)
+        view.convert("RGB").resize((map_w * 2, map_h * 2), Image.NEAREST).save("/dev/shm/flagship_hangar.png")
+
+
+if __name__ == "__main__":
+    main()
