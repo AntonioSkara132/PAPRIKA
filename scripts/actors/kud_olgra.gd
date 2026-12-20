@@ -1,7 +1,7 @@
 class_name KudOlgra
 extends KudFighter
 
-## Olgra, Level 15, in the council-room fight: Sword 48, Armor 6, 720 health.
+## Olgra, Level 16, in the council-room fight: Sword 48, Armor 6, 720 health.
 ## She is not an Admin and has no hacker powers except Glitching: she listens
 ## through the walls (OlgraHearing, shared with OlgraFighter, her side of the
 ## party). Her moves:
@@ -125,7 +125,7 @@ func _evade() -> void:
 	_evade_wait = EVADE_EVERY
 	_evade_left = EVADE_SECONDS
 	untouchable = true
-	GlitchFx.phase(self, _sprite, EVADE_SECONDS)
+	GlitchFx.phase(self, _sprite, EVADE_SECONDS, GlitchFx.BREECIA)
 
 ## A short hop away from `from`.
 func hop_back(from: Vector2) -> void:

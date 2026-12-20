@@ -69,6 +69,12 @@ Also writes the people's sprites to assets/art/phoenix/: Malko, Gregorio and the
 soldier outfits from create_breecia_admins_concept.py (the whole 24 x 36 frame), and
 Breecian citizens, Lenovijan refugees and a quarry worker (16 x 24).
 
+The top of the volcano (create_phoenix_ky_summit.py) stands east of the school's rooms: the Oath
+Terrace and the Robing Room under it, with the Oath Stair's foot drawn into the Phoenix Chapel. For
+the fight on it (scripts/world/ky_summit.gd) it also writes maps/phoenix_summit.json (the terrace's
+heights, the cells the lava takes at stages 2 and 3, the fallen mast's cells, the throat, the bell's
+roll) and the stage overlays and props as assets/art/phoenix/summit_*.png.
+
 Writes assets/art/phoenix/ and maps/phoenix*. With --debug it also writes the walk grid
 over the map to /dev/shm/phoenix_walk.png and each room to /dev/shm/phoenix_<area>.png.
 """
@@ -81,14 +87,22 @@ import random
 import sys
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 import create_breecia_admins_concept as admins
+import create_gregorio_leader_concept as leader
 import create_phoenix_dinner_cast_concept as cast
 import create_phoenix_dinner_concept as dn
 import create_phoenix_concept as c
+import create_phoenix_council_concept as council
 import create_phoenix_ghetto_concept as gc
+import create_phoenix_ky_floors as kyf
+import create_phoenix_ky_great_hall as kygh
 import create_phoenix_ky_rooms as ky
+import create_phoenix_ky_teachers as kyt
+import create_phoenix_ky_dorms as kyd
+import create_phoenix_ky_summit as kys
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/art/phoenix"
@@ -98,8 +112,31 @@ SCALE = 2
 OUT_W, OUT_H = c.W, c.H
 SLOT_W, SLOT_H = 640, 400
 ROWS = 8
-MAP_W = OUT_W
-MAP_H = OUT_H + ROWS * SLOT_H
+# A fourth column east of the city's width holds rooms that would otherwise sit
+# in rows 6 and 7: an actor's depth is z_index 100 + y, and Godot's z_index
+# stops at 4096, so nobody can stand below y 3996.
+# East of that column stand the three floors of the KinderYouth school round the
+# crater (create_phoenix_ky_floors.py), each bigger than a slot, one above another.
+# The teachers' floor is a hall and ten rooms, each its own area (create_phoenix_ky_teachers.py):
+# the hall stands in the second floor's place, the rooms in two columns east of the floors.
+# The great hall floor is a hall and ten rooms too (create_phoenix_ky_great_hall.py): the hall stands
+# in the top floor's place, its rooms beside it and in a row below it (_great_hall_floor).
+# The dormitory floor is a hall and ten rooms too (create_phoenix_ky_dorms.py): the hall stands in
+# the bottom floor's place, its rooms beside it and in rows below it (_dorms_floor).
+FLOORS_X = OUT_W + SLOT_W + 32
+FLOOR_STEP = kyf.FLOOR_H * SCALE + 64
+ROOMS_X = FLOORS_X + kyf.FLOOR_W * SCALE + 64
+ROOM_COL = max(w for w, _h in kyt.SIZES.values()) * SCALE + 64
+ROOM_ROW = max(h for _w, h in kyt.SIZES.values()) * SCALE + 64
+# The school's rooms end here; the great hall floor's and the dormitory floor's rows of rooms wrap at it.
+ROOMS_END = ROOMS_X + 2 * ROOM_COL
+# East of the rooms, the top of the volcano (create_phoenix_ky_summit.py): the Oath Terrace, and the
+# Robing Room below it (_summit). Both stand well above y 3996.
+SUMMIT = kys.places()
+SUMMIT_X = ROOMS_END + 64
+SUMMIT_Y = 32
+MAP_W = SUMMIT_X + max(p.img.width for p in SUMMIT.values()) * SCALE + 32
+MAP_H = max(OUT_H + ROWS * SLOT_H, 32 + 3 * FLOOR_STEP)
 W, H = MAP_W // CELL, MAP_H // CELL
 RING = 6
 # The narrowest a street is on the walk mask, in px (see the note on streets above).
@@ -174,8 +211,13 @@ FIELD_POINTS = {
 # Points that are places to stand, and so are moved to the nearest open cell.
 # Points where the world script puts people (seats, the stage, the doors): kept where they
 # are drawn, without a check that they are in reach of open ground.
-PEOPLE_PREFIXES = ("family_", "seat_", "musician_", "banquet_guard_", "servant_", "dinner_", "kitchen_cook", "kitchen_servant")
-STAND_PREFIXES = ("walk_", "arrival", "respawn", "veki_post", "malko_post", "party_pad", "parade_", "square_",
+# The summit's anchors (props, the ship, the pulpit, the throat; create_phoenix_ky_summit.py WIRING) are
+# among them: they stand off the walk mask on purpose.
+PEOPLE_PREFIXES = ("family_", "seat_", "musician_", "banquet_guard_", "servant_", "dinner_", "kitchen_cook", "kitchen_servant",
+                   "ks_throat", "ks_ship", "ks_pulpit", "ks_gregorio", "ks_fire", "ks_bell", "ks_mast_", "ks_stone_",
+                   "ks_notch", "ksh_robing", "ksr_robing", "ksr_up", "ks_hatch", "ks_stair", "cn_seat_", "cn_zuckrov")
+STAND_PREFIXES = ("ks_party_", "ks_malko", "ks_bojko", "ks_stipki", "ks_kids_knoll", "ks_ramp", "ks_ladder_",
+                  "ks_olgra", "ks_wait_", "ks_aside_", "ks_notch_land", "ks_crown_", "ks_ring_", "ksr_kids", "ksr_guard_", "walk_", "arrival", "respawn", "veki_post", "malko_post", "party_pad", "parade_", "square_",
                   "crowd_", "honour_guard_", "checkpoint_", "hall_", "upper_", "field_centre", "keeper_",
                   "bridge_party", "bridge_malko", "bridge_crew_", "ridge_", "bank_path", "ghetto_")
 
@@ -507,17 +549,159 @@ AREAS = {
                     blocked=[(114, 66, 126, 78), (30, 14, 50, 28), (186, 14, 206, 28)],
                     points={"kyard_store_at": (226, 126), "kyard_store": (237, 126), "kyard_dorms": (3, 48), "kyard_dorms_at": (14, 48),
                             "kyard_hall": (120, 11), "kyard_hall_at": (120, 22), "kyard_gate": (75, 144), "kyard_flag": (120, 80)}),
-    "ky_dorms": dict(draw=ky.ky_dorms, slot=(2, 4), walk=[(3, 24, 216, 76)],
-                     blocked=[(90, 56, 130, 62)],
-                     points={"kdorm_yard_at": (14, 52), "kdorm_yard": (3, 52), "kdorm_a": (40, 25), "kdorm_b": (110, 25), "kdorm_c": (180, 25)}),
-    "ky_hall": dict(draw=ky.ky_hall, slot=(2, 5), walk=[(3, 11, 196, 106)],
-                    blocked=[(60, 28, 140, 36)] + [(x0, y, x0 + 70, y + 4) for y in range(46, 92, 12) for x0 in (20, 110)],
-                    points={"kyh_yard_at": (100, 100), "kyh_yard": (100, 107), "kyh_opto": (197, 42), "kyh_opto_at": (186, 42),
-                            "kyh_portrait": (100, 30)}),
-    "ky_opto": dict(draw=ky.ky_opto, slot=(2, 6), walk=[(3, 13, 86, 56)],
-                    blocked=[(60, 14, 84, 30), (10, 14, 28, 24)],
-                    points={"opto_room_door_at": (12, 42), "opto_room_door": (3, 42), "opto_room_bed": (72, 32), "opto_room_desk": (19, 26)}),
 }
+
+
+def _teachers_floor():
+    """The teachers' hall in the second floor's place and its ten rooms east of the floors, two to a row."""
+    places = kyt.places()
+    out = {}
+    for k, (name, place) in enumerate(places.items()):
+        if name == "ky_classes":
+            at = (FLOORS_X, 32 + FLOOR_STEP)
+        else:
+            col, row = (k - 1) % 2, (k - 1) // 2
+            at = (ROOMS_X + col * ROOM_COL, 32 + FLOOR_STEP + row * ROOM_ROW)
+        out[name] = dict(draw=lambda place=place: (place.img, [], place.title), at=at, walk_mask=place.mask,
+                         walk=[], blocked=[], points=place.points)
+    return out
+
+
+AREAS.update(_teachers_floor())
+
+
+def _great_hall_floor():
+    """The great hall in the top floor's place; its rooms (Opto's room among them) beside it in rows
+    as wide as the map, then in a row below it, all above the teachers' floor's row."""
+    places = kygh.places()
+    hall = places["ky_hall"]
+    hall_at = (FLOORS_X, 32)
+    hall_bottom = hall_at[1] + hall.img.height * SCALE
+    out = {"ky_hall": dict(draw=lambda: (hall.img, [], hall.title), at=hall_at, walk_mask=hall.mask,
+                           walk=[], blocked=[], points=hall.points)}
+    beside_x = FLOORS_X + hall.img.width * SCALE + 64
+    x, y, row_h, beside = beside_x, hall_at[1], 0, True
+    for name, place in places.items():
+        if name == "ky_hall":
+            continue
+        if name == "ky_gh_chapel":
+            kys.oath_stair(place)           # the flight up to the summit (create_phoenix_ky_summit.py)
+        w, h = place.img.width * SCALE, place.img.height * SCALE
+        if x + w > ROOMS_END:
+            x, y, row_h = beside_x if beside else FLOORS_X, y + row_h + 64, 0
+        if beside and y + h > hall_bottom:
+            beside = False
+            x, y, row_h = FLOORS_X, max(hall_bottom, y) + 64, 0
+        assert y + h <= 32 + FLOOR_STEP - 64, f"{name} would reach the teachers' floor's row"
+        out[name] = dict(draw=lambda place=place: (place.img, [], place.title), at=(x, y), walk_mask=place.mask,
+                         walk=[], blocked=[], points=place.points)
+        x += w + 64
+        row_h = max(row_h, h)
+    return out
+
+
+AREAS.update(_great_hall_floor())
+
+
+def _dorms_floor():
+    """The dormitory hall in the bottom floor's place; its rooms beside it, as far as the teachers' rooms'
+    columns, then in rows below it, as wide as the map. Nobody may stand below y 3996 (see above)."""
+    places = kyd.places()
+    hall = places["ky_dorms"]
+    hall_at = (FLOORS_X, 32 + 2 * FLOOR_STEP)
+    hall_bottom = hall_at[1] + hall.img.height * SCALE
+    out = {"ky_dorms": dict(draw=lambda: (hall.img, [], hall.title), at=hall_at, walk_mask=hall.mask,
+                            walk=[], blocked=[], points=hall.points)}
+    beside_x = FLOORS_X + hall.img.width * SCALE + 64
+    x, y, row_h, beside = beside_x, hall_at[1], 0, True
+    for name, place in places.items():
+        if name == "ky_dorms":
+            continue
+        w, h = place.img.width * SCALE, place.img.height * SCALE
+        if beside and (x + w > ROOMS_X - 64 or y + h > hall_bottom):
+            beside = False
+            x, y, row_h = FLOORS_X, max(hall_bottom, y) + 64, 0
+        if not beside and x + w > ROOMS_END:
+            x, y, row_h = FLOORS_X, y + row_h + 64, 0
+        assert y + h < 3996, f"{name} would stand below y 3996"
+        out[name] = dict(draw=lambda place=place: (place.img, [], place.title), at=(x, y), walk_mask=place.mask,
+                         walk=[], blocked=[], points=place.points)
+        if beside:
+            y += h + 64
+        else:
+            x += w + 64
+            row_h = max(row_h, h)
+    return out
+
+
+AREAS.update(_dorms_floor())
+
+
+def _summit():
+    """The Oath Terrace east of the school's rooms, the Robing Room below it. The terrace's map mask is
+    stage 1's with the fallen mast's bridge added: KySummit shuts the mast's cells until the mast falls,
+    and the lava's cells at stages 2 and 3 (summit_data). Its walk mask has three patches joined only
+    by links (the terrace, the knoll's top by the hatch, the Quarry Ledge by the ladder), so each is
+    flooded from its own point ("starts")."""
+    terrace, robing = SUMMIT["ky_summit"], SUMMIT["ky_summit_robing"]
+    mask = Image.fromarray(np.maximum(np.asarray(terrace.mask), np.asarray(terrace.props["mast_fallen"].walk)))
+    top = (SUMMIT_X, SUMMIT_Y)
+    below = (SUMMIT_X, SUMMIT_Y + terrace.img.height * SCALE + 64)
+    return {
+        "ky_summit": dict(draw=lambda: (terrace.img, [], terrace.title), at=top, walk_mask=mask, walk=[], blocked=[],
+                          points=terrace.points, starts=["ks_hatch_at", "ks_kids_knoll", "ks_ladder_low"]),
+        "ky_summit_robing": dict(draw=lambda: (robing.img, [], robing.title), at=below, walk_mask=robing.mask,
+                                 walk=[], blocked=[], points=robing.points),
+    }
+
+
+AREAS.update(_summit())
+
+
+def _council_chamber():
+    """The council chamber of the council sheet (create_phoenix_council_concept.py, approved
+    2026-12-13): the main chamber and its bays, the 13-place table, Gregorio's empty chair, the
+    map of Breecia, the Kizaru armour and the stairs down to the great hall. Drawn at game size
+    and shown at 1x. The world places the people at the "cn_seat_<id>" points."""
+    img, _seats = council.build_room(None, people=False)
+    mask = council.room_mask()
+    d = ImageDraw.Draw(mask)
+    for box in COUNCIL_BLOCKED:
+        d.rectangle(box, fill=0)
+    return img, mask
+
+
+# What blocks the council chamber's floor: the table (its north edge left open for the people on
+# the north side), Gregorio's chair, the map table and the map, the armour, the candle shelf and the
+# cold brazier, the side table, the pot plants and the stairs themselves.
+COUNCIL_BLOCKED = [(80, 87, 234, 110), (64, 86, 82, 100), (10, 82, 36, 116), (4, 58, 42, 86), (53, 14, 79, 50),
+                   (270, 76, 287, 126), (251, 92, 262, 108), (78, 148, 114, 170), (184, 160, 224, 196)]
+COUNCIL_BLOCKED += [(x - 4, y - 3, x + 4, y + 5) for x, y in ((50, 60), (252, 60), (50, 140), (234, 146), (124, 50), (194, 50))]
+COUNCIL_IMG, COUNCIL_MASK = _council_chamber()
+AREAS["council_chamber"] = dict(
+    draw=lambda: (COUNCIL_IMG, [], "PALACE: THE COUNCIL CHAMBER"), slot=(2, 4), scale=1, walk_mask=COUNCIL_MASK,
+    walk=[], blocked=[],
+    points={"cn_stairs_at": (204, 146), "cn_stairs": (204, 160),
+            **{"cn_seat_" + name.lower(): (x, y) for name, (x, y, _n) in council.seat_layout().items()},
+            "cn_zuckrov": council.ZUCK, "cn_map": (24, 90), "cn_armour": (66, 52), "cn_empty_chair": (74, 101),
+            "cn_food": (96, 172), "cn_brazier": (253, 110), "cn_balcony": (158, 18)})
+
+
+def summit_data(walk):
+    """Writes what KySummit reads: maps/phoenix_summit.json (create_phoenix_ky_summit.runtime_data) and
+    the stage overlays and props as pictures (1x; the game draws them at SCALE)."""
+    terrace = SUMMIT["ky_summit"]
+    info = AREAS["ky_summit"]
+    data = kys.runtime_data(terrace, info["origin"], SCALE, CELL, lambda col, row: 0 <= row < H and 0 <= col < W and walk[row][col])
+    data["origin"] = list(info["origin"])
+    data["scale"] = SCALE
+    for stage, st in terrace.stages.items():
+        st.overlay.save(ASSETS / f"summit_stage{stage}.png")
+    data["props"] = {}
+    for name, prop in terrace.props.items():
+        prop.img.save(ASSETS / f"summit_{name}.png")
+        data["props"][name] = {"art": f"summit_{name}.png", "foot": list(prop.foot)}
+    (MAPS / "phoenix_summit.json").write_text(json.dumps(data, separators=(",", ":")) + "\n")
 
 
 def footprint(kind, x, bottom, img):
@@ -675,15 +859,19 @@ def slot_origin(area):
     info = AREAS[area]
     img = info["image"]
     col, row = info["slot"]
-    cx = SLOT_W * col + SLOT_W / 2
+    cx = SLOT_W * col + SLOT_W / 2 if col < 3 else OUT_W + SLOT_W / 2
     cy = OUT_H + SLOT_H * row + SLOT_H / 2
     k = info.get("scale", SCALE)
-    # A third column only partly fits on the map: its rooms keep a cell clear of the east edge.
-    x = min(int(cx - img.width * k / 2), MAP_W - CELL - img.width * k)
+    # The third column only partly fits under the city: its rooms keep a cell clear of the city's east edge.
+    x = int(cx - img.width * k / 2)
+    if col < 3:
+        x = min(x, OUT_W - CELL - img.width * k)
     return (x // CELL * CELL, int(cy - img.height * k / 2) // CELL * CELL)
 
 
 def area_mask(info):
+    if "walk_mask" in info:
+        return info["walk_mask"]
     img = info["image"]
     mask = Image.new("L", img.size, 0)
     d = ImageDraw.Draw(mask)
@@ -696,7 +884,7 @@ def area_mask(info):
 
 def people():
     """The people's sprites: (name, image)."""
-    out = [("malko", admins.highlander()), ("gregorio", admins.gregorio()),
+    out = [("malko", admins.highlander()), ("gregorio", leader.president()),
            ("soldier_cossack", admins.cossack()), ("soldier_chokha", admins.chokha()), ("worker", c.worker(0))]
     out += [(f"citizen_{k}", c.citizen(1000 + k * 37)) for k in range(8)]
     out += [(f"refugee_{k}", c.refugee(k * 11)) for k in range(6)]
@@ -707,7 +895,65 @@ def people():
             ("dancer_woman", cast.dancer_woman()), ("dancer_man", cast.dancer_man()), ("musician", cast.musician()),
             ("servant", dn.servant()), ("servant_jug", dn.servant(tray=False, jug=True)), ("cook", dn.cook()),
             ("courier", dn.soldier()), ("general", dn.dog())]
+    # the KY hackers on the galleries round the crater (create_ky_crater_concept.py)
+    import create_ky_crater_concept as crater
+    out += [("ky_hutsul", crater.hutsul()), ("ky_kapa", crater.montenegrin()), ("ky_ie", crater.romanian()),
+            ("ky_csikos", crater.csikos()), ("ky_valach", crater.janosik()), ("ky_sukman", crater.bulgarian())]
+    # Opto's night walk on the great hall floor (create_ky_great_hall_people.py)
+    import create_ky_great_hall_people as ghp
+    out += [("ky_cucha", ghp.cucha()), ("ky_night_cook", ghp.night_cook())]
+    # the teachers' floor at night (create_ky_teachers_people.py)
+    import create_ky_teachers_people as ktp
+    out += [("ky_jecerma", ktp.jecerma()), ("ky_opanak", ktp.opanak()), ("ky_librarian", ktp.librarian()),
+            ("ky_drill_instructor", ktp.drill_instructor()), ("ky_stairs_sergeant", ktp.stairs_sergeant())]
+    # the council after Gregorio's death (create_phoenix_council_concept.py): Zuckrov and the two
+    # officials, padded to the plain player sprite's 16 x 24 with the feet on the bottom row
+    def padded(img):
+        out_img = Image.new("RGBA", (16, 24), (0, 0, 0, 0))
+        out_img.alpha_composite(img, ((16 - img.width) // 2, 24 - img.height))
+        return out_img
+    out += [("council_zuckrov", padded(council.zuckrov())), ("council_guard_head", padded(council.guard_head())),
+            ("council_harbour_head", padded(council.harbour_head())),
+            ("council_old_man", padded(council.person((200, 196, 190), council.WHITE, (50, 44, 52))))]
+    # The armour niche with the stand empty, laid over the room once Bojko has taken the armour.
+    empty, _ = council.build_room(None, people=False, armour=False)
+    ax, ay = council.ARMOUR_AT
+    out.append(("council_empty_stand", empty.crop((ax, ay, ax + 22, ay + 34))))
     return out
+
+
+def widen_summit_steps(walk, owner):
+    """The MC's body is 8 px wide, one cell, so he steps from a cell to the one below (or above)
+    only when the column beside the step on his left or on his right is open in both rows; with
+    neither, the body would have to stand exactly on the cell's column, which collision never lets
+    it do, though the walk grid joins the two cells. On the summit's terrace, where such steps
+    join the tiers, the shut cell beside the step whose centre pixel is on the walk mask (a cell
+    shut only by a neighbouring pixel) is opened, so the step is two cells wide."""
+    info = AREAS["ky_summit"]
+    x0, y0 = info["rect"][0], info["rect"][1]
+    k, m = info["scale"], info["mask"]
+
+    def on_mask(col, row):
+        sx, sy = (col * CELL + CELL // 2 - x0) // k, (row * CELL + CELL // 2 - y0) // k
+        return 0 <= sx < m.width and 0 <= sy < m.height and m.getpixel((sx, sy)) > 0
+
+    def open_(col, row):
+        return 0 <= row < H and 0 <= col < W and walk[row][col]
+
+    widened = 0
+    for (col, row), name in list(owner.items()):
+        if name != "ky_summit" or not (open_(col, row) and open_(col, row + 1)):
+            continue
+        sides = [(side, [r for r in (row, row + 1) if not open_(col + side, r)]) for side in (1, -1)]
+        if any(not shut for _side, shut in sides):
+            continue
+        for side, shut in sorted(sides, key=lambda s: len(s[1])):
+            if all(owner.get((col + side, r)) == "ky_summit" and on_mask(col + side, r) for r in shut):
+                for r in shut:
+                    walk[r][col + side] = True
+                widened += 1
+                break
+    print(f"summit: {widened} steps between cells widened to two cells")
 
 
 def main():
@@ -726,7 +972,7 @@ def main():
     for name, info in AREAS.items():
         info["image"] = info["draw"]()[0]
         info["mask"] = area_mask(info)
-        info["origin"] = slot_origin(name)
+        info["origin"] = info["at"] if "at" in info else slot_origin(name)
         x, y = info["origin"]
         k = info.setdefault("scale", SCALE)
         info["rect"] = (x, y, x + info["image"].width * k, y + info["image"].height * k)
@@ -742,12 +988,14 @@ def main():
     for row in range(H):
         for col in range(W):
             x, y = col * CELL + CELL // 2, row * CELL + CELL // 2
-            if y < OUT_H:
+            if y < OUT_H and x < OUT_W:
                 in_field = ((x - fx) / (frx + 8)) ** 2 + ((y - fy) / (fry + 8)) ** 2 < 1
                 owner[(col, row)] = "field" if in_field else "outside"
                 walk[row][col] = 0 < col < W - 1 and 0 < row < OUT_H // CELL - 1 and open_out(x, y)
                 continue
-            walk[row][col] = True
+            # Cells no area owns are open but unreachable, and need no collision; a column of
+            # them along the city's east edge is shut so the city cannot open onto them.
+            walk[row][col] = not (col == OUT_W // CELL and y < OUT_H + CELL)
             for name, info in AREAS.items():
                 x0, y0, x1, y1 = info["rect"]
                 if x0 - RING * CELL <= x < x1 + RING * CELL and y0 - RING * CELL <= y < y1 + RING * CELL:
@@ -757,6 +1005,7 @@ def main():
                     walk[row][col] = x0 <= x < x1 and y0 <= y < y1 and all(
                         0 <= sx + dx < m.width and 0 <= sy + dy < m.height and m.getpixel((sx + dx, sy + dy))
                         for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)))
+    widen_summit_steps(walk, owner)
 
     def flood(start):
         seen = {start}
@@ -779,13 +1028,20 @@ def main():
     def marker(name, x, y):
         markers.append(dict(id=0, name=name, type="marker", point=True, x=x, y=y, width=0, height=0, visible=True))
 
-    def region(name, points, origin, scale):
+    def region(name, points, origin, scale, starts=()):
         first = next(iter(points.values()))
         start = cell_of((origin[0] + first[0] * scale, origin[1] + first[1] * scale))
         if not walk[start[1]][start[0]]:
             problems.append(f"{name}: the first point {first} is blocked")
             return set()
         reached = flood(start)
+        for other in starts:            # patches joined to the rest only by links
+            px, py = points[other]
+            cell = cell_of((origin[0] + px * scale, origin[1] + py * scale))
+            if not walk[cell[1]][cell[0]]:
+                problems.append(f"{name}: the start {other} is blocked")
+            elif cell not in reached:
+                reached |= flood(cell)
         for cell, who in owner.items():
             if who == name and cell not in reached:
                 walk[cell[1]][cell[0]] = False
@@ -831,7 +1087,7 @@ def main():
                 marker(pname, best[0] * CELL + 4, best[1] * CELL + 4)
     counts["field"] = len(region("field", FIELD_POINTS, (0, 0), 1))
     for name, info in AREAS.items():
-        counts[name] = len(region(name, info["points"], info["origin"], info["scale"]))
+        counts[name] = len(region(name, info["points"], info["origin"], info["scale"], info.get("starts", ())))
         marker(f"{name}_rect_origin", *info["origin"])
         marker(f"{name}_rect_end", *info["rect"][2:])
     marker("lasta_at", *LASTA_TOP_LEFT)
@@ -846,6 +1102,7 @@ def main():
         raise AssertionError("\n".join(problems))
     for p in problems:
         print("WARNING", p)
+    summit_data(walk)
 
     objects, tiles, images = [], [], {}
 

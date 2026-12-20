@@ -238,7 +238,10 @@ func _end() -> void:
 	var olgra := world.guests["olgra"] as Node2D
 	_check(olgra.visible and world.area(olgra.global_position) == "family_shack", "Olgra waits in the shack")
 	world.talk_to_olgra()
-	_check(ui.scene_playing() and _texts().contains("two short and one long") and _texts().contains("adit"), "after the telling, talking to her brings in the fighters and the plan (PhoenixStorm)")
+	_check(ui.scene_playing() and _texts().contains("two short and one long"), "after the telling, talking to her starts the storm with a knock (PhoenixStorm)")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(ui.scene_playing() and _texts().contains("adit") and world.storm._shack_fighters[0].visible, "then the fighters are in the shack and Olgra lays out the plan")
 
 func _saves() -> void:
 	_check(GameState.save_game() and game._load_saved_game(), "save and load after the escape")

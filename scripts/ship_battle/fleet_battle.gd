@@ -129,6 +129,9 @@ const LAUNCH_SECONDS := 6.0
 const HOME_SHARE := 0.35
 const WRECK_SECONDS := 9.0
 const RADIO_SECONDS := 3.5
+## A long radio line stays up one second for this many characters, but never
+## less than RADIO_SECONDS.
+const RADIO_CHARS_PER_SECOND := 20.0
 const END_SECONDS := 3.0
 const LOW_SHARE := 0.35
 ## How close to the Breecian flagship's hangar bay the Lasta must be to be
@@ -173,6 +176,9 @@ var lines: Dictionary = DEFAULT_LINES
 var crew: Array = ["You", "Veki", "Donat"]
 ## Speakers from the fleets, and the colour of their lines.
 var speaker_sides: Dictionary = {"Admiral": BREECIA, "Republic": REPUBLIC}
+## A name drawn over each fleet's flagship (Breecia, then the Republic); ""
+## draws none.
+var flagship_names: Array = ["", ""]
 var player_id := "lasta"
 ## When true the Lasta is flown by the same rules as a Breecian battleship;
 ## for tests that play the battle out.
@@ -1240,7 +1246,7 @@ func _tick_radio(delta: float) -> void:
 		radio_line = []
 		if not _radio_queue.is_empty():
 			radio_line = _radio_queue.pop_front()
-			radio_time = RADIO_SECONDS
+			radio_time = maxf(RADIO_SECONDS, String(radio_line[1]).length() / RADIO_CHARS_PER_SECOND)
 
 func _follow_camera() -> void:
 	camera = (player.ship.position - VIEW / 2.0).clamp(ARENA.position, ARENA.end - VIEW)
@@ -1323,6 +1329,9 @@ func _draw_unit(unit: Unit) -> void:
 		draw_set_transform(turret_position(unit, turret) - camera, ship.heading + float(turret["angle"]), Vector2.ONE)
 		draw_texture(texture, -Vector2(10, 10), tint)
 		draw_set_transform(Vector2.ZERO)
+	if unit.alive() and unit.kind == "flagship" and String(flagship_names[unit.team]) != "":
+		var name_at := ship.position - camera - Vector2(60, unit.half.x * 0.6 + 12.0)
+		_text(name_at, String(flagship_names[unit.team]), TEAM_COLOURS[unit.team], 9, HORIZONTAL_ALIGNMENT_CENTER, 120)
 	if unit.alive() and unit.big() and not unit.is_player and ship.hull < ship.max_hull:
 		# A small hull bar over every damaged big ship.
 		var at := ship.position - camera - Vector2(unit.half.x * 0.5, unit.half.x * 0.6 + 6.0)
@@ -1478,8 +1487,15 @@ func _draw_hud() -> void:
 		var colour := CREAM
 		if speaker_sides.has(speaker):
 			colour = TEAM_COLOURS[int(speaker_sides[speaker])]
-		_panel(Rect2(70, 300, 500, 24), GOLD if colour == CREAM else colour)
-		_text(Vector2(70, 316), line, colour, 11, HORIZONTAL_ALIGNMENT_CENTER, 500)
+		var font := get_theme_default_font()
+		if font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, 11).x <= 490.0:
+			_panel(Rect2(70, 300, 500, 24), GOLD if colour == CREAM else colour)
+			_text(Vector2(70, 316), line, colour, 11, HORIZONTAL_ALIGNMENT_CENTER, 500)
+		else:
+			# A long line wraps onto more rows in a taller box that ends where the short one does.
+			var high := font.get_multiline_string_size(line, HORIZONTAL_ALIGNMENT_CENTER, 490, 11).y
+			_panel(Rect2(70, 324 - high - 8, 500, high + 8), GOLD if colour == CREAM else colour)
+			draw_multiline_string(font, Vector2(75, 324 - high - 4 + font.get_ascent(11)), line, HORIZONTAL_ALIGNMENT_CENTER, 490, 11, -1, colour)
 
 func _draw_minimap(rect: Rect2) -> void:
 	_panel(rect, CREAM)

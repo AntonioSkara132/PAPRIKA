@@ -7,10 +7,10 @@ user on 2026-11-27 with the three ways in joined into one route).
 - lava_tube: a lava river in a tube, with a bank on each side joined by a crust bridge at the east
   end, rock pillars to hide behind and vents that spit;
 - ky_yard: the drill yard in a cavern, with the flag, the doors to the tube storeroom, the
-  dormitories, the hall and the front gate;
-- ky_dorms: the dormitory corridor, three doors;
-- ky_hall: the school hall, benches facing Gregorio's portrait, the door to Opto's room;
-- ky_opto: Opto's room.
+  dormitories, the hall and the front gate.
+
+The three floors round the crater (the dormitories, the teachers' floor and the great hall
+floor) are drawn by create_phoenix_ky_floors.py.
 
 Each function returns (image, [], title) like the other rooms. Deterministic.
 """
@@ -132,54 +132,3 @@ def ky_yard():
     for x in (14, 226):
         torch(d, x, 60)
     return img, [], "THE DRILL YARD"
-
-
-def ky_dorms():
-    w, h = 220, 80
-    img, d = c.room(w, h, "wood")
-    d.rectangle((0, 0, w, 24), fill=shade(REDS[3], -40))
-    for k, x in enumerate((40, 110, 180)):
-        d.rectangle((x - 14, 4, x + 14, 22), fill=shade(REDS[3], -20), outline=INK)
-        d.rectangle((x - 5, 12, x + 5, 24), fill=DOOR, outline=INK)
-        d.rectangle((x - 2, 6, x + 2, 9), fill=GLOW)
-        d.text((x - 3, -1), "ABC"[k], fill=WHITE_D)
-    d.rectangle((0, 44, 3, 60), fill=DOOR)                     # back down to the yard
-    d.rectangle((90, 56, 130, 62), fill=WOOD_DARK, outline=INK)  # a bench with boots under it
-    for x in range(92, 128, 6):
-        d.rectangle((x, 64, x + 3, 67), fill=BASALT_DARK)
-    torch(d, 75, 26)
-    torch(d, 145, 26)
-    return img, [], "THE DORMITORIES"
-
-
-def ky_hall():
-    w, h = 200, 110
-    img, d = c.room(w, h, "obsidian")
-    d.rectangle((0, 0, w, 10), fill=FLAG_D)
-    d.rectangle((80, 2, 120, 26), fill=WOOD_DARK, outline=INK)   # Gregorio's portrait
-    d.rectangle((84, 5, 116, 23), fill=(150, 60, 50))
-    d.ellipse((94, 8, 106, 18), fill=(222, 170, 130))
-    d.rectangle((92, 17, 108, 23), fill=FLAG)
-    d.rectangle((60, 28, 140, 36), fill=REDS[2], outline=INK)     # the stage
-    for y in range(46, 92, 12):                                    # benches
-        for x0 in (20, 110):
-            d.rectangle((x0, y, x0 + 70, y + 4), fill=WOOD, outline=INK)
-    d.rectangle((w - 4, 34, w, 50), fill=DOOR)                     # Opto's room (east)
-    d.rectangle((90, h - 4, 110, h), fill=DOOR)                    # down to the yard (south)
-    for x in (12, 188):
-        d.rectangle((x - 3, 12, x + 3, 40), fill=FLAG, outline=INK)   # banners
-    return img, [], "THE SCHOOL HALL"
-
-
-def ky_opto():
-    w, h = 90, 60
-    img, d = c.room(w, h, "wood")
-    d.rectangle((0, 0, w, 12), fill=shade(REDS[3], -30))
-    d.rectangle((60, 14, 84, 30), fill=(200, 196, 210), outline=INK)   # the bed
-    d.rectangle((60, 14, 84, 19), fill=WHITE)
-    d.rectangle((10, 14, 28, 24), fill=WOOD, outline=INK)               # desk, a book open on it
-    d.rectangle((14, 16, 22, 20), fill=WHITE_D)
-    d.rectangle((36, 2, 50, 10), fill=(60, 52, 80), outline=INK)        # a slot of a window: lava glow
-    d.rectangle((38, 4, 48, 8), fill=LAVA_DEEP)
-    d.rectangle((0, 34, 3, 50), fill=DOOR)
-    return img, [], "OPTO'S ROOM"

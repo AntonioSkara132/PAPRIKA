@@ -18,11 +18,13 @@ const WORLD_SCRIPTS := {
 	"skamp": "res://scripts/world/skamp_world.gd",
 	"ambar": "res://scripts/world/ambar_world.gd",
 	"flashback": "res://scripts/world/flashback_world.gd",
+	"lasta_flight": "res://scripts/world/lasta_flight_world.gd",
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
 	"ledomat": "res://scripts/world/ledomat_world.gd",
 	"skrapa": "res://scripts/world/skrapa_world.gd",
+	"kalafat": "res://scripts/world/kalafat_world.gd",
 }
 const DEBUG_GOLD_AMOUNT := 100_000
 
@@ -112,6 +114,27 @@ func _on_dream() -> void:
 	if _switch_world("ambar", false, Vector2.ZERO, "dream") and game_ui != null:
 		game_ui.refresh_location()
 
+## Boarding the Lasta for a story flight: into her control room
+## (LastaFlightWorld). GameState.current_planet stays the planet she leaves:
+## "phoenix" on the flight to Kalafat, "kalafat" on the flight back.
+func _on_lasta_flight() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "lasta") and game_ui != null:
+		game_ui.refresh_location()
+
+## The world a save of `planet` and `area` opens in. A Phoenix save made
+## aboard the Lasta on the flight to Kalafat ("phoenix_kalafat_flight" without
+## "phoenix_icevanillas_beaten" or "kalafat_arrived") opens in her control
+## room, "lasta"; GameState itself only knows "exterior".
+func world_area(planet: String, area: String) -> String:
+	if planet == "phoenix" and area == "exterior":
+		var flags := GameState.defeated_persistent_enemies
+		if flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixCouncil.FLIGHT_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixCouncil.ICEVANILLAS_FLAG) and not flags.has(PhoenixCouncil.KALAFAT_ARRIVED):
+			return "lasta"
+	return area
+
 func _on_station_area_requested(area: String) -> void:
 	if GameState.current_planet != "station" or area == GameState.current_area or area not in ["exterior", "barracks"]:
 		return
@@ -146,8 +169,9 @@ func _load_saved_game() -> bool:
 		return false
 	_close_ui()
 	_cancel_scene()
-	if _world_planet != GameState.current_planet or _world_area != GameState.current_area:
-		_switch_world(GameState.current_planet, false, Vector2.ZERO, GameState.current_area)
+	var area := world_area(GameState.current_planet, GameState.current_area)
+	if _world_planet != GameState.current_planet or _world_area != area:
+		_switch_world(GameState.current_planet, false, Vector2.ZERO, area)
 	elif world != null and world.has_method("apply_loaded_state"):
 		world.apply_loaded_state()
 	if game_ui != null:
@@ -168,6 +192,9 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	# The Bjelko flashback is a dream on Ambar: the planet stays, the world is Smokva of long ago.
 	if area == "dream":
 		location = "flashback"
+	# The Lasta's control room on the flight from Phoenix to Kalafat or back.
+	if area == "lasta":
+		location = "lasta_flight"
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -201,11 +228,13 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"skamp": "SkampWorld",
 		"ambar": "AmbarWorld",
 		"flashback": "FlashbackWorld",
+		"lasta_flight": "LastaFlightWorld",
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",
 		"ledomat": "LedomatWorld",
 		"skrapa": "SkrapaWorld",
+		"kalafat": "KalafatWorld",
 	}[location]
 	add_child(next_world)
 	var loader := next_world.get("tiled_loader") as TiledLoader
@@ -238,6 +267,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		world.connect("story_travel_requested", _on_story_travel_requested)
 	if world.has_signal("dream_requested"):
 		world.connect("dream_requested", _on_dream)
+	if world.has_signal("lasta_flight_requested"):
+		world.connect("lasta_flight_requested", _on_lasta_flight)
 	# The new player reports its own prompt on its first update; drop the old world's.
 	if game_ui != null and game_ui.has_method("set_interaction_prompt"):
 		game_ui.set_interaction_prompt("")

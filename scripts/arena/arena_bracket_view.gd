@@ -124,7 +124,7 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.86))
 	_centered(font, 18, "TOURNAMENT", 15, GOLD)
-	_centered(font, 30, "%s  ·  best of %d, final best of %d  ·  MC: %s, %s loadout" % ["pairs, two on two" if tournament.is_pairs() else "one on one",
+	_centered(font, 30, "%s  ·  best of %d, final best of %d  ·  MC: %s, %s loadout" % [tournament.kind_name(),
 		tournament.best_of, tournament.final_best_of, tournament.mc_weapon_name(), tournament.mc_level], 8, MUTED)
 	var next := tournament.next_match()
 	var centres := _centres()
@@ -155,7 +155,7 @@ func _draw() -> void:
 		else:
 			line = "Champion: %s" % ArenaTournament.entrant_name(tournament.champion())
 	_centered(font, 338, line, 8, CREAM)
-	var other := "P one on one" if tournament.is_pairs() else "P pairs"
+	var other: String = ["P pairs", "P three on three", "P one on one"][tournament.team_size() - 1]
 	var keys := "Enter play next match   S simulate the rest   C champion   N new run   %s   Esc picker" % other
 	if not tournament.started():
 		keys = "Enter play next   S simulate the rest   L MC loadout: %s   N new run   %s   Esc picker" % [tournament.mc_level, other]

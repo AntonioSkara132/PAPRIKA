@@ -45,6 +45,11 @@ var _brine_eye: ColorRect
 ## Glitching (see GameData.GLITCH). The meter starts full and refills over time;
 ## Evade and Combo spend it. It is not saved.
 var glitch_meter: float = float(GameData.GLITCH.meter_max)
+## The share of GLITCH.refill_per_second the meter refills at, and the seconds
+## left until it is back to 1. Gregorio's Brine Cutter lowers it
+## (slow_glitch_refill); the HUD shows the meter in red meanwhile.
+var _refill_share := 1.0
+var _refill_slow_left := 0.0
 ## Seconds of Evade left. While it runs no hit lands and other bodies pass
 ## through the MC (his collision layer is 0); walls still block him.
 var _evade_left := 0.0
@@ -158,7 +163,12 @@ func _build(texture_path: String) -> void:
 
 func _physics_process(delta: float) -> void:
 	_attack_cooldown = maxf(0.0, _attack_cooldown - delta)
-	glitch_meter = minf(glitch_meter_max(), glitch_meter + float(GameData.GLITCH.refill_per_second) * delta)
+	glitch_meter = minf(glitch_meter_max(), glitch_meter + glitch_refill_per_second() * delta)
+	if _refill_slow_left > 0.0:
+		_refill_slow_left -= delta
+		if _refill_slow_left <= 0.0:
+			_refill_slow_left = 0.0
+			_refill_share = 1.0
 	_glitch_short_notice = maxf(0.0, _glitch_short_notice - delta)
 	if _evade_left > 0.0:
 		_evade_left -= delta
@@ -398,12 +408,16 @@ func _glitch_key(move: String, active: CharacterBody2D) -> void:
 			glitch_ground(String(GROUND_KEYS[move]))
 		return
 	if move in ["glitch_repeat", "glitch_phase"]:
-		# Glitching II is the MC's own; in a companion's body these do nothing.
+		# Glitching II is the MC's own. A companion's body with a move of that
+		# name (Olgra's Chat Overflow and Ear to the wall) gets the key; the
+		# other companions have none (Opto reads G and Z in his own _input).
 		if active == self:
 			if move == "glitch_repeat":
 				glitch_repeat()
 			else:
 				glitch_phase_strike()
+		elif active != null and active.has_method(move):
+			active.call(move)
 		return
 	if active == self:
 		# Dash is Donat's own move; in the MC's body it does nothing.
@@ -757,6 +771,29 @@ func _end_phase_strike() -> void:
 func glitch_meter_max() -> float:
 	return float(GameData.GLITCH.meter_max)
 
+## Takes up to `amount` from the glitch meter (never below 0) and returns what
+## it took. Gregorio's Brine Cutter uses it.
+func drain_glitch(amount: float) -> float:
+	var taken := clampf(amount, 0.0, glitch_meter)
+	glitch_meter -= taken
+	return taken
+
+## For `seconds` the meter refills at `share` of its usual rate. A new call
+## replaces the old one, so a second hit restarts the time.
+func slow_glitch_refill(share: float, seconds: float) -> void:
+	_refill_share = clampf(share, 0.0, 1.0)
+	_refill_slow_left = maxf(0.0, seconds)
+	if _refill_slow_left <= 0.0:
+		_refill_share = 1.0
+
+## True while the meter refills more slowly than usual (slow_glitch_refill).
+func glitch_refill_slowed() -> bool:
+	return _refill_slow_left > 0.0
+
+## How much the meter refills each second now.
+func glitch_refill_per_second() -> float:
+	return float(GameData.GLITCH.refill_per_second) * _refill_share
+
 ## True while Evade runs: hits do not land and bodies pass through.
 func is_phasing() -> bool:
 	return _evade_left > 0.0
@@ -899,6 +936,7 @@ func take_damage(raw_damage: int, source_position: Vector2 = Vector2.ZERO, bypas
 	var applied := GameState.damage_player(roundi(raw_damage * damage_scale), bypass_armor)
 	if applied <= 0:
 		return
+	GameState.note_hit(self, source_position)
 	_invulnerability = 0.65
 	if _sprite != null:
 		_sprite.modulate = Color(1.0, 0.45, 0.45)
@@ -928,6 +966,7 @@ func _respawn() -> void:
 	_last_blow = {}
 	_repeat_window_left = 0.0
 	glitch_meter = glitch_meter_max()
+	slow_glitch_refill(1.0, 0.0)
 	GameState.lose_potion_health()
 	global_position = respawn_position
 	GameState.player_position = global_position

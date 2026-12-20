@@ -111,9 +111,42 @@ const AREAS := {
 	"volcano_adit": "THE QUARRY ADIT",
 	"lava_tube": "THE LAVA TUBE",
 	"ky_yard": "THE DRILL YARD",
-	"ky_dorms": "THE DORMITORIES",
-	"ky_hall": "THE SCHOOL HALL",
+	"ky_dorms": "THE DORMITORY HALL",
+	"ky_dm_dorm_a": "DORMITORY A",
+	"ky_dm_dorm_b": "DORMITORY B",
+	"ky_dm_far_stairs": "THE FAR STAIRS",
+	"ky_dm_dorm_c": "DORMITORY C",
+	"ky_dm_wash": "THE WASH ROOM",
+	"ky_dm_matron": "THE MATRON'S ROOM",
+	"ky_dm_near_stairs": "THE NEAR STAIRS",
+	"ky_dm_cooler": "THE COOLER",
+	"ky_dm_boots": "THE BOOT ROOM",
+	"ky_dm_linen": "THE LINEN STORE",
+	"ky_classes": "THE TEACHERS' HALL",
+	"ky_cl_class1": "CLASSROOM 1",
+	"ky_cl_study": "TEACHERS' STUDY",
+	"ky_cl_records": "RECORDS",
+	"ky_cl_far_stairs": "THE FAR STAIRS",
+	"ky_cl_maps": "THE MAP ROOM",
+	"ky_cl_class2": "CLASSROOM 2",
+	"ky_cl_library": "SCHOOL LIBRARY",
+	"ky_cl_near_stairs": "THE NEAR STAIRS",
+	"ky_cl_store": "THE STORE",
+	"ky_cl_instructors": "INSTRUCTORS' ROOM",
+	"ky_hall": "THE GREAT HALL FLOOR",
+	"ky_gh_great": "THE GREAT HALL",
+	"ky_gh_headmaster": "THE HEADMASTER'S OFFICE",
+	"ky_gh_trophies": "THE TROPHY ROOM",
+	"ky_gh_seniors": "THE SENIORS' CORRIDOR",
+	"ky_gh_near_stairs": "THE NEAR STAIRS",
+	"ky_gh_far_stairs": "THE FAR STAIRS",
+	"ky_gh_chapel": "THE PHOENIX CHAPEL",
+	"ky_gh_kitchen": "THE KITCHEN",
+	"ky_gh_dining": "THE DINING HALL",
 	"ky_opto": "OPTO'S ROOM",
+	"ky_summit": "THE OATH TERRACE",
+	"ky_summit_robing": "THE ROBING ROOM",
+	"council_chamber": "COUNCIL CHAMBER",
 }
 const LINKS := {
 	"palace_door": "hall_door_at", "hall_door": "palace_door_at",
@@ -138,8 +171,63 @@ const LINKS := {
 	"adit_tube": "tube_adit_at", "tube_adit": "adit_tube_at",
 	"tube_store": "kyard_store_at", "kyard_store": "tube_store_at",
 	"kyard_dorms": "kdorm_yard_at", "kdorm_yard": "kyard_dorms_at",
-	"kyard_hall": "kyh_yard_at", "kyh_yard": "kyard_hall_at",
+	"kdorm_up_w": "kcl_down_w_at", "kcl_down_w": "kdorm_up_w_at",
+	"kdorm_up_e": "kcl_down_e_at", "kcl_down_e": "kdorm_up_e_at",
+	"kcl_up_w": "kyh_down_w_at", "kyh_down_w": "kcl_up_w_at",
+	"kcl_up_e": "kyh_down_e_at", "kyh_down_e": "kcl_up_e_at",
 	"kyh_opto": "opto_room_door_at", "opto_room_door": "kyh_opto_at",
+	# the teachers' hall and its rooms (PhoenixCrater)
+	"kclh_class1": "kclr_class1_at", "kclr_class1": "kclh_class1_at",
+	"kclh_study": "kclr_study_at", "kclr_study": "kclh_study_at",
+	"kclh_records": "kclr_records_at", "kclr_records": "kclh_records_at",
+	"kclh_far_stairs": "kclr_far_stairs_at", "kclr_far_stairs": "kclh_far_stairs_at",
+	"kclh_maps": "kclr_maps_at", "kclr_maps": "kclh_maps_at",
+	"kclh_class2": "kclr_class2_at", "kclr_class2": "kclh_class2_at",
+	"kclh_library": "kclr_library_at", "kclr_library": "kclh_library_at",
+	"kclh_near_stairs": "kclr_near_stairs_at", "kclr_near_stairs": "kclh_near_stairs_at",
+	"kclh_store": "kclr_store_at", "kclr_store": "kclh_store_at",
+	"kclh_instructors": "kclr_instructors_at", "kclr_instructors": "kclh_instructors_at",
+	# The way round to the far stairs (KyTeachersNight): library, classroom 2, map room, far stairs room.
+	"kcld_library_class2": "kcld_class2_library_at", "kcld_class2_library": "kcld_library_class2_at",
+	"kcld_class2_maps": "kcld_maps_class2_at", "kcld_maps_class2": "kcld_class2_maps_at",
+	"kcld_maps_far_stairs": "kcld_far_stairs_maps_at", "kcld_far_stairs_maps": "kcld_maps_far_stairs_at",
+	# the dormitory hall and its rooms (PhoenixCrater; the dormitory doors open in PhoenixStorm,
+	# the bolted doors in PhoenixCrater.AREA_BOLTS)
+	"kdorm_a": "kdmr_dorm_a_at", "kdmr_dorm_a": "kdorm_a_at",
+	"kdorm_b": "kdmr_dorm_b_at", "kdmr_dorm_b": "kdorm_b_at",
+	"kdorm_c": "kdmr_dorm_c_at", "kdmr_dorm_c": "kdorm_c_at",
+	"kdmh_far_stairs": "kdmr_far_stairs_at", "kdmr_far_stairs": "kdmh_far_stairs_at",
+	"kdmh_wash": "kdmr_wash_at", "kdmr_wash": "kdmh_wash_at",
+	"kdmh_matron": "kdmr_matron_at", "kdmr_matron": "kdmh_matron_at",
+	"kdmh_near_stairs": "kdmr_near_stairs_at", "kdmr_near_stairs": "kdmh_near_stairs_at",
+	"kdmh_cooler": "kdmr_cooler_at", "kdmr_cooler": "kdmh_cooler_at",
+	"kdm_far_stairs_boots": "kdm_boots_far_stairs_at", "kdm_boots_far_stairs": "kdm_far_stairs_boots_at",
+	"kdm_near_stairs_linen": "kdm_linen_near_stairs_at", "kdm_linen_near_stairs": "kdm_near_stairs_linen_at",
+	"kdm_linen_cooler": "kdm_cooler_linen_at", "kdm_cooler_linen": "kdm_linen_cooler_at",
+	"kdm_wash_matron": "kdm_matron_wash_at", "kdm_matron_wash": "kdm_wash_matron_at",
+	"kdm_matron_near_stairs": "kdm_near_stairs_matron_at", "kdm_near_stairs_matron": "kdm_matron_near_stairs_at",
+	# the great hall floor and its rooms (PhoenixCrater; the bolted doors in PhoenixCrater.AREA_BOLTS)
+	"kghh_great": "kghr_great_at", "kghr_great": "kghh_great_at",
+	"kghh_headmaster": "kghr_headmaster_at", "kghr_headmaster": "kghh_headmaster_at",
+	"kghh_seniors": "kghr_seniors_at", "kghr_seniors": "kghh_seniors_at",
+	"kghh_far_stairs": "kghr_far_stairs_at", "kghr_far_stairs": "kghh_far_stairs_at",
+	"kghh_dining": "kghr_dining_at", "kghr_dining": "kghh_dining_at",
+	"kghh_kitchen": "kghr_kitchen_at", "kghr_kitchen": "kghh_kitchen_at",
+	"kghh_chapel": "kghr_chapel_at", "kghr_chapel": "kghh_chapel_at",
+	"kghh_near_stairs": "kghr_near_stairs_at", "kghr_near_stairs": "kghh_near_stairs_at",
+	"kghd_headmaster_great": "kghd_great_headmaster_at", "kghd_great_headmaster": "kghd_headmaster_great_at",
+	"kghd_headmaster_trophies": "kghd_trophies_headmaster_at", "kghd_trophies_headmaster": "kghd_headmaster_trophies_at",
+	"kghd_trophies_near_stairs": "kghd_near_stairs_trophies_at", "kghd_near_stairs_trophies": "kghd_trophies_near_stairs_at",
+	"kghd_near_stairs_chapel": "kghd_chapel_near_stairs_at", "kghd_chapel_near_stairs": "kghd_near_stairs_chapel_at",
+	"kghd_chapel_kitchen": "kghd_kitchen_chapel_at", "kghd_kitchen_chapel": "kghd_chapel_kitchen_at",
+	"kghd_kitchen_dining": "kghd_dining_kitchen_at", "kghd_dining_kitchen": "kghd_kitchen_dining_at",
+	"kghd_dining_far_stairs": "kghd_far_stairs_dining_at", "kghd_far_stairs_dining": "kghd_dining_far_stairs_at",
+	# The top of the volcano (KySummit): the Oath Stair up from the chapel, the Robing Room
+	# and its back stair to the hatch on the knoll, the ladder down to the Quarry Ledge.
+	"kghr_oath_stair": "ks_stair_at", "ks_stair": "kghr_oath_stair_at",
+	"ksh_robing": "ksr_robing_at", "ksr_robing": "ksh_robing_at",
+	"ksr_up": "ks_hatch_at", "ks_hatch": "ksr_up_at",
+	"ks_ladder_top": "ks_ladder_low", "ks_ladder_low": "ks_ladder_top",
 }
 const SPOTS := {
 	"palace_door": "Go into the palace",
@@ -153,6 +241,15 @@ const SPOTS := {
 	"warship_ramp": "Walk up the ramp into the warship",
 	"hold_ramp": "Walk down the ramp to the spaceport",
 	"hall_stairs": "Go up the grand stairs",
+	# the council chamber after Gregorio's death (PhoenixCouncil)
+	"cn_stairs": "Go down to the great hall",
+	"cn_seat_mc": "Sit down at your place",
+	"cn_map": "Look at the map of Breecia",
+	"cn_armour": "Look at the armour",
+	"cn_empty_chair": "Look at the empty chair",
+	"cn_food": "Look at the side table",
+	"cn_brazier": "Look at the brazier",
+	"cn_balcony": "Look out of the balcony door",
 	"upper_stairs": "Go down to the great hall",
 	"arena_ramp": "Walk up the ramp onto the field",
 	"field_ramp": "Go down under the stands",
@@ -242,20 +339,134 @@ const SPOTS := {
 	"tube_store": "Go up into the storeroom",
 	"tube_bridge": "Look at the crust bridge",
 	"kyard_store": "Go down into the lava tube",
-	"kyard_dorms": "Go to the dormitories",
-	"kyard_hall": "Go into the school hall",
+	"kyard_dorms": "Climb to the dormitory floor",
+	"kyard_hall": "Look into the guard room",
 	"kyard_gate": "Look at the gate",
 	"kyard_flag": "Look at the flag",
-	"kdorm_yard": "Go out to the yard",
+	"kdorm_yard": "Go down to the drill yard",
+	"kdorm_up_w": "Climb the near stairs",
+	"kdorm_up_e": "Climb the far stairs",
+	"kdorm_wash": "Look into the washroom",
+	"kdorm_matron": "Look into the matron's room",
+	"kdorm_linen": "Look at the shelves",
+	"kdorm_cell": "Look into the cell",
+	"kdorm_boots": "Look at the boots",
+	"kdmh_far_stairs": "Go to the far stairs",
+	"kdmh_wash": "Go into the wash room",
+	"kdmh_matron": "Knock on the matron's door",
+	"kdmh_near_stairs": "Go to the near stairs",
+	"kdmh_cooler": "Try the cooler's door",
+	"kdmr_dorm_a": "Go out to the hall",
+	"kdmr_dorm_b": "Go out to the hall",
+	"kdmr_far_stairs": "Go out to the hall",
+	"kdmr_dorm_c": "Go out to the hall",
+	"kdmr_wash": "Go out to the hall",
+	"kdmr_matron": "Go out to the hall",
+	"kdmr_near_stairs": "Go out to the hall",
+	"kdmr_cooler": "Try the door to the hall",
+	"kdm_far_stairs_boots": "Go into the boot room",
+	"kdm_boots_far_stairs": "Go out to the far stairs",
+	"kdm_near_stairs_linen": "Go into the linen store",
+	"kdm_linen_near_stairs": "Go out to the near stairs",
+	"kdm_linen_cooler": "Try the door to the cooler",
+	"kdm_cooler_linen": "Try the door to the linen store",
+	"kdm_wash_matron": "Go into the matron's room",
+	"kdm_matron_wash": "Go into the wash room",
+	"kdm_matron_near_stairs": "Try the door to the stairs",
+	"kdm_near_stairs_matron": "Try the door to the matron's room",
+	"kcl_down_w": "Go down the near stairs",
+	"kcl_up_w": "Climb the near stairs",
+	"kcl_down_e": "Go down the far stairs",
+	"kcl_up_e": "Climb the far stairs",
+	"kcl_classroom": "Look at the board",
+	"kcl_classroom_2": "Look at the board",
+	"kcl_teachers": "Look at the table",
+	"kcl_teachers_2": "Look at the table",
+	"kcl_maps": "Look at the map",
+	"kcl_library": "Look at the books",
+	"kcl_store": "Look into the store",
+	"kcl_records": "Look at the files",
+	"kclh_class1": "Go into classroom 1",
+	"kclh_study": "Go into the teachers' study",
+	"kclh_records": "Go into the records room",
+	"kclh_far_stairs": "Go to the far stairs",
+	"kclh_maps": "Go into the map room",
+	"kclh_class2": "Go into classroom 2",
+	"kclh_library": "Go into the library",
+	"kclh_near_stairs": "Go to the near stairs",
+	"kclh_store": "Go into the store",
+	"kclh_instructors": "Go into the instructors' room",
+	"kclr_class1": "Go out to the hall",
+	"kclr_study": "Go out to the hall",
+	"kclr_records": "Go out to the hall",
+	"kclr_far_stairs": "Go out to the hall",
+	"kclr_maps": "Go out to the hall",
+	"kclr_class2": "Go out to the hall",
+	"kclr_library": "Go out to the hall",
+	"kclr_near_stairs": "Go out to the hall",
+	"kclr_store": "Go out to the hall",
+	"kclr_instructors": "Go out to the hall",
+	"kcld_library_class2": "Go into classroom 2",
+	"kcld_class2_library": "Go into the library",
+	"kcld_class2_maps": "Go into the map room",
+	"kcld_maps_class2": "Go into classroom 2",
+	"kcld_maps_far_stairs": "Go into the far stairs room",
+	"kcld_far_stairs_maps": "Go into the map room",
+	"kyh_down_w": "Go down the near stairs",
+	"kyh_down_e": "Go down the far stairs",
 	"kdorm_a": "Open dormitory A",
 	"kdorm_b": "Open dormitory B",
 	"kdorm_c": "Open dormitory C",
-	"kyh_yard": "Go out to the yard",
-	"kyh_opto": "Open the door behind the stage",
+	"kyh_opto": "Open Opto's door",
 	"kyh_portrait": "Look at the portrait",
-	"opto_room_door": "Go out to the hall",
+	"kyh_dining": "Look at the tables",
+	"kyh_kitchen": "Look at the range",
+	"kyh_chapel": "Look at the fire",
+	"kyh_headmaster": "Look at the desk",
+	"kyh_trophies": "Look at the trophies",
+	"opto_room_door": "Go out to the gallery",
 	"opto_room_bed": "Look at the bed",
 	"opto_room_desk": "Look at the desk",
+	"kghh_great": "Go into the great hall",
+	"kghh_headmaster": "Go into the headmaster's office",
+	"kghh_seniors": "Go into the seniors' corridor",
+	"kghh_far_stairs": "Go to the far stairs",
+	"kghh_dining": "Go into the dining hall",
+	"kghh_kitchen": "Try the kitchen door",
+	"kghh_chapel": "Go into the chapel",
+	"kghh_near_stairs": "Go to the near stairs",
+	"kghr_great": "Go out to the gallery",
+	"kghr_headmaster": "Go out to the gallery",
+	"kghr_seniors": "Go out to the gallery",
+	"kghr_far_stairs": "Go out to the gallery",
+	"kghr_dining": "Go out to the gallery",
+	"kghr_kitchen": "Try the door to the gallery",
+	"kghr_chapel": "Go out to the gallery",
+	"kghr_near_stairs": "Go out to the gallery",
+	"kghd_headmaster_great": "Go into the great hall",
+	"kghd_great_headmaster": "Go into the headmaster's office",
+	"kghd_headmaster_trophies": "Go into the trophy room",
+	"kghd_trophies_headmaster": "Go into the headmaster's office",
+	"kghd_trophies_near_stairs": "Try the door to the stairs",
+	"kghd_near_stairs_trophies": "Try the door to the trophy room",
+	"kghd_near_stairs_chapel": "Go into the chapel",
+	"kghd_chapel_near_stairs": "Go out to the near stairs",
+	"kghd_chapel_kitchen": "Try the door to the kitchen",
+	"kghr_oath_stair": "Climb the Oath Stair",
+	"ks_stair": "Go down the Oath Stair",
+	"ksh_robing": "Go into the Robing Room",
+	"ksr_robing": "Go out onto the terrace",
+	"ksr_up": "Go up the back stair",
+	"ks_hatch": "Go down through the hatch",
+	"ks_ladder_top": "Climb down the ladder",
+	"ks_ladder_low": "Climb up the ladder",
+	"ks_bell": "Cut the bell loose",
+	"ks_fire": "Tip the Phoenix Fire over",
+	"kghd_kitchen_chapel": "Go into the chapel",
+	"kghd_kitchen_dining": "Go into the dining hall",
+	"kghd_dining_kitchen": "Go into the kitchen",
+	"kghd_dining_far_stairs": "Go out to the far stairs",
+	"kghd_far_stairs_dining": "Try the door to the dining hall",
 }
 const LOOKS := {
 	"eternal_flame": "A fire in an obsidian bowl, fed from the lava below the square. It has burned since Breecia was founded, the plaque says, and a guard stands by it day and night.",
@@ -282,6 +493,20 @@ const LOOKS := {
 	"bazaar_stalls": "Spices, dried fish, obsidian knives and pots of every size. The Bazaar keepers shout their prices over each other.",
 	"gallery_rail": "Below, the Bazaar is all noise and colour. From up here you can see who is stealing from whom.",
 	"cloth_bales": "Bales of red and white cloth, enough to dress a whole army. One bale is labelled FOR THE PARADE.",
+	# the rooms round the KinderYouth school's crater
+	"kdorm_matron": "The matron's room: a narrow bed, a cabinet of brown bottles with a red cross on the door, and a ledger. Names, temperatures, and a column headed CRIED AT NIGHT, with ticks in it.",
+	"kdorm_linen": "Grey blankets and sheets, each folded to the same size. A card on the shelf: ONE BLANKET PER PUPIL. NO EXCEPTIONS.",
+	"kdorm_cell": "A cell no bigger than a cupboard: a plank to sleep on, a bucket, and days scratched into the wall in fives. Somebody stopped at twenty-three.",
+	"kdorm_boots": "Boots in pairs under a bench, polished, the laces tucked in. Each pair has a number painted on the heel instead of a name.",
+	"kcl_maps": "A map of the front, with LENOVIJA painted over in red. Little paper flags mark where each year's seniors were sent.",
+	"kcl_library": "The same red seal on every spine: the President's speeches, the history of Breecia, drill manuals. On the last shelf, a book of fairy tales with every story about a king cut out.",
+	"kcl_store": "Chalk, slates, spare uniforms in three sizes, and a crate of wooden practice swords with the edges worn round.",
+	"kcl_records": "Steel cabinets of files, one for each pupil: a photograph, a home town, and a mark from one to five for LOYALTY. The drawer for Opto's year is open, and his folder is empty.",
+	"kyh_dining": "Long tables laid for the morning: tin bowls upside down, a spoon beside each, all in straight lines.",
+	"kyh_kitchen": "The range is still warm. A pot of porridge the size of a bathtub, and a list on the wall of how much each age is allowed.",
+	"kyh_chapel": "A small hall round a bowl of lava, the phoenix's fire. The benches face it, and a line painted on the wall reads: FROM THE ASHES, THE STATE.",
+	"kyh_headmaster": "A letter on the desk, half written: \"...the President's young guest is still not suitable. I recommend the arena.\" The rest is not written yet.",
+	"kyh_trophies": "Cups and shields from the school's tournaments. The names on the oldest are the names of the hackers on the galleries below.",
 	"price_boards": "Boards of prices in chalk, rubbed out and written over all day: obsidian, sulphur, grain, ship parts. The grain price is underlined twice.",
 	"seal": "Breecia's seal set into the floor in red and white stone: a phoenix over a volcano.",
 	"ring_rail": "From the ring you see the whole Exchange floor below, the traders shouting at the boards.",
@@ -305,6 +530,8 @@ const LOOKS := {
 }
 ## The links open between the bridge greeting and the pad (warship_way_out).
 const WARSHIP_WAY := ["bridge_ladder", "hold_ladder", "hold_ramp", "warship_ramp"]
+## Boarding the Lasta for Kalafat: Main opens her control room (LastaFlightWorld).
+signal lasta_flight_requested
 const ART := "res://assets/art/phoenix/"
 const FLAG_PREFIX := "phoenix_"
 ## The parade route, from the pad by the Lasta to the palace square.
@@ -390,6 +617,7 @@ const GUESTS := {
 		"Olgra. (She looks past you at Opto.) You're the one from Skamp. The one who made a shield in the middle of a fight.",
 		"I'm not an Admin. I came up through the KinderYouth. The President likes telling people that; you'll hear it before the soup.",
 		"Don't stare at the Admins. They're people. Mostly.",
+		"Malko kept my seat. He always does. If he offers you the plum brandy, say no; he makes it himself.",
 	]},
 	"treasury": {"name": "Treasury minister", "art": "minister_treasury", "lines": [
 		"Thirty-one roasts, nine barrels, two hundred candles. I count. Someone has to.",
@@ -452,6 +680,9 @@ var opto_leaves: PhoenixOptoLeaves
 var confrontation: PhoenixConfrontation
 var escape: PhoenixEscape
 var storm: PhoenixStorm
+var council: PhoenixCouncil
+## The fleet's return from Kalafat and the battle with Sevina's fleet.
+var fleet_home: PhoenixFleetHome
 ## Test hook: an ArenaMcAi that drives the player's body (phoenix_confrontation_smoke).
 var fight_ai: ArenaMcAi
 var party_olgra: OlgraFighter
@@ -483,6 +714,7 @@ var _hop_time := 0.0
 var _wave_tween: Tween
 var _look_tween: Tween
 var _camera_area := ""
+var _room_frame: RoomFrame
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -554,6 +786,12 @@ func _ready() -> void:
 	storm = PhoenixStorm.new(self)
 	storm.name = "Storm"
 	add_child(storm)
+	council = PhoenixCouncil.new(self)
+	council.name = "Council"
+	add_child(council)
+	fleet_home = PhoenixFleetHome.new(self)
+	fleet_home.name = "FleetHome"
+	add_child(fleet_home)
 	apply_loaded_state()
 
 func marker(id: String) -> Vector2:
@@ -587,6 +825,48 @@ func refresh_camera() -> void:
 	_camera.limit_top = int(rect.position.y - grow.y)
 	_camera.limit_bottom = int(rect.end.y + grow.y)
 	_camera.reset_smoothing()
+	_frame_room(area(), rect)
+
+## The school's rooms lie close together on the map and most are smaller than
+## the view, so the camera would show the rooms round them, people included.
+## Inside the school (every "ky_" area but the yard) everything outside the
+## room is painted black.
+func _frame_room(id: String, rect: Rect2) -> void:
+	var framed := id.begins_with("ky_") and id != "ky_yard"
+	if _room_frame == null:
+		if not framed:
+			return
+		_room_frame = RoomFrame.new()
+		add_child(_room_frame)
+	_room_frame.show_room(rect if framed else Rect2())
+
+## A canvas layer over the world and under the UI that moves with the camera
+## and paints black round one rect, in world coordinates.
+class RoomFrame extends CanvasLayer:
+	const REACH := 4000.0
+	var _paint := Node2D.new()
+	var _rect := Rect2()
+
+	func _init() -> void:
+		layer = 1
+		follow_viewport_enabled = true
+		add_child(_paint)
+		_paint.draw.connect(_draw_frame)
+
+	func show_room(rect: Rect2) -> void:
+		_rect = rect
+		visible = rect.has_area()
+		_paint.queue_redraw()
+
+	func _draw_frame() -> void:
+		if not _rect.has_area():
+			return
+		var outer := _rect.grow(REACH)
+		var black := Color.BLACK
+		_paint.draw_rect(Rect2(outer.position, Vector2(outer.size.x, _rect.position.y - outer.position.y)), black)
+		_paint.draw_rect(Rect2(Vector2(outer.position.x, _rect.end.y), Vector2(outer.size.x, outer.end.y - _rect.end.y)), black)
+		_paint.draw_rect(Rect2(Vector2(outer.position.x, _rect.position.y), Vector2(_rect.position.x - outer.position.x, _rect.size.y)), black)
+		_paint.draw_rect(Rect2(Vector2(_rect.end.x, _rect.position.y), Vector2(outer.end.x - _rect.end.x, _rect.size.y)), black)
 
 func location_title() -> String:
 	var id := area()
@@ -608,6 +888,10 @@ func story_status_text() -> String:
 		return "Dinner with Gregorio and the KUD in the banquet hall: through the great hall's east door and the portrait corridor. Sit at your place to start. You are in %s." % body
 	if not back_from_rock77():
 		return "Gregorio is taking you to Rock 77 to meet the Sokoli. You are in %s." % body
+	if fleet_home.started():
+		return fleet_home.status() + " You are in %s." % body
+	if council.chamber_open():
+		return council.status() + " You are in %s." % body
 	if confrontation.active() and has_flag("veki_left"):
 		return confrontation.status() + " You are in %s." % body
 	if homecoming.active():
@@ -654,6 +938,8 @@ func capture_player_position() -> void:
 
 func apply_loaded_state() -> void:
 	preparation.stop_training()
+	council.stop_flight()
+	fleet_home.stop()
 	opto_leaves.stop()
 	player.global_position = _safe_loaded_position(GameState.player_position)
 	player.velocity = Vector2.ZERO
@@ -668,7 +954,11 @@ func apply_loaded_state() -> void:
 	_look_back()
 	_sync_story()
 	refresh_camera()
-	if not has_flag("greeted") and not has_flag("arrived"):
+	if fleet_home.active():
+		fleet_home.resume.call_deferred()
+	elif council.in_flight():
+		council.resume_flight.call_deferred()
+	elif not has_flag("greeted") and not has_flag("arrived"):
 		bridge_scene.call_deferred()
 	elif not has_flag("arrived"):
 		if area() == "city":
@@ -677,6 +967,8 @@ func apply_loaded_state() -> void:
 		meeting_scene.call_deferred()
 	elif back_from_rock77() and not has_flag("kids_asked"):
 		study_scene.call_deferred()
+	elif council.active():
+		council.resume.call_deferred()
 	elif confrontation.active():
 		confrontation.resume.call_deferred()
 	elif opto_leaves.active():
@@ -726,14 +1018,21 @@ class PhoenixSpot extends Node2D:
 
 func _spawn_spots() -> void:
 	for id: String in SPOTS:
-		var spot := PhoenixSpot.new()
-		spot.name = "Spot_" + id
-		spot.spot_id = id
-		spot.text = SPOTS[id]
-		spot.global_position = marker(id)
-		actors_root.add_child(spot)
-		spot.used.connect(_on_spot)
-		_spots[id] = spot
+		_add_spot(id, SPOTS[id])
+	# The bolted doors on the KinderYouth school's floors (PhoenixCrater.try_door).
+	for id: String in markers:
+		if (id.begins_with("kbolt_") or id.begins_with("kshut_")) and not id.ends_with("_side"):
+			_add_spot(id, "Try the door")
+
+func _add_spot(id: String, text: String) -> void:
+	var spot := PhoenixSpot.new()
+	spot.name = "Spot_" + id
+	spot.spot_id = id
+	spot.text = text
+	spot.global_position = marker(id)
+	actors_root.add_child(spot)
+	spot.used.connect(_on_spot)
+	_spots[id] = spot
 
 func move_player(to: Vector2) -> void:
 	if party != null:
@@ -759,6 +1058,13 @@ func move_player(to: Vector2) -> void:
 ## Uses spot `id`: through a door, up or down stairs, a ramp or a ladder to
 ## the other end of its link, the library's books, or a look at something.
 func _on_spot(id: String) -> void:
+	if id.begins_with("kbolt_") or id.begins_with("kshut_"):
+		storm.crater.try_door(id)
+		return
+	if fleet_home.use_spot(id):
+		return
+	if council.use_spot(id):
+		return
 	if ghetto.use_spot(id):
 		return
 	if storm.use_spot(id):
@@ -812,6 +1118,12 @@ func _ui() -> GameUI:
 
 func _line(speaker: String, text: String) -> Dictionary:
 	var focus: Node2D = null
+	# At the fleet's return the speakers stand at the spaceport, wherever else
+	# the story has them.
+	if fleet_home != null and fleet_home.scene_on():
+		focus = fleet_home.focus(speaker)
+		if focus != null:
+			return {"speaker": speaker, "text": text, "focus": focus}
 	match speaker:
 		"Veki": focus = veki
 		"Malko": focus = malko if malko.visible else null
@@ -830,6 +1142,8 @@ func _line(speaker: String, text: String) -> Dictionary:
 			focus = guests[id]
 	if speaker == "Soldier" and courier != null and courier.visible:
 		focus = courier
+	if focus == null and council != null:
+		focus = council.focus(speaker)
 	if focus == null and ghetto != null:
 		focus = ghetto.focus(speaker)
 	if focus == null and opto_leaves != null:
@@ -1135,6 +1449,10 @@ func _sync_story() -> void:
 	confrontation.sync()
 	escape.sync()
 	storm.sync()
+	if council != null:
+		council.sync()
+	if fleet_home != null:
+		fleet_home.sync()
 
 ## The parade point where Malko picks up the parade on a load: the one
 ## nearest the player, so a save halfway up the avenue goes on from there.
@@ -1193,6 +1511,7 @@ func talk_to_malko() -> void:
 		_tell("Malko", next_line("malko_dinner", [
 			"Your place is at the head table, next to the President. Do you know how many ministers would give a hand for that chair?",
 			"Eat! The pig was running about this morning. Well, walking.",
+			"Olgra's the only one in the KUD who tells me when I'm wrong. I hate it. Don't tell her.",
 		]))
 		return
 	_tell("Malko", next_line("malko", [
@@ -1223,6 +1542,8 @@ func talk_to_gregorio() -> void:
 	]))
 
 func talk_to_donat() -> void:
+	if council.talk_companion("donat"):
+		return
 	if storm.talk_donat():
 		return
 	if parade_on():
@@ -1250,6 +1571,8 @@ func talk_to_donat() -> void:
 	]))
 
 func talk_to_opto() -> void:
+	if council.talk_companion("opto"):
+		return
 	if storm.talk_opto():
 		return
 	if homecoming.talk_opto():
@@ -1509,6 +1832,8 @@ func study_scene() -> void:
 
 ## The camera back on the body the player is in, after the look up at the balcony.
 func talk_to_olgra() -> void:
+	if council.talk_companion("olgra"):
+		return
 	if storm.talk_olgra():
 		return
 	if escape.talk_olgra():
@@ -1569,6 +1894,7 @@ func _sync_party() -> void:
 		party_donat.armor = 3
 		party_donat.speed = 92.0
 		party_donat.strike_damage = int(GameData.enemy("donat_duel").get("damage", 28))
+		party_donat.apply_ledomat_reward()
 		party_donat.strike_cooldown = 1.1
 		actors_root.add_child(party_donat)
 		party_donat._refresh_health_bar()

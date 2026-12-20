@@ -5,7 +5,9 @@ extends Node
 ## following fighters, a careful bot that walks it), the diversion at the gate,
 ## the adit, the lava tube (cones, vents, being
 ## caught, a careful bot that walks it), the real fight in the drill yard, the
-## dormitories, Opto, the end, and saves and loads at each step.
+## crater floors (PhoenixCrater; the hackers are beaten outright here, and
+## fought for real in phoenix_crater_smoke), Opto's part, the dormitories, the
+## end, and saves and loads at each step.
 
 const Confrontation := preload("res://tests/phoenix_confrontation_smoke.gd")
 ## The bot's way through the tube, in the room's own pixels.
@@ -31,6 +33,13 @@ func _run() -> void:
 	await get_tree().process_frame
 	ui = game.game_ui
 	set_story_flags()
+	# STORM_FROM=teachers starts at the teachers' floor, from the flags of Olgra's
+	# floor clear, so that part can be run while the floors before it change.
+	var from_teachers := OS.get_environment("STORM_FROM") == "teachers"
+	if from_teachers:
+		for flag: String in ["storm_planned", "storm_dusk", "storm_in_adit", "storm_tube_done", "storm_yard_won", "storm_split", "storm_floor_dorms", KyDormsNight.OLGRA_DONE]:
+			GameState.defeated_persistent_enemies.append("phoenix_" + flag)
+		GameState.remember_player_position(Vector2.ZERO)
 	game._on_story_travel_requested("phoenix")
 	await _frames(4)
 	world = game.world as PhoenixWorld
@@ -38,11 +47,13 @@ func _run() -> void:
 	if world == null:
 		_finish()
 		return
+	if from_teachers:
+		await _from_teachers()
+		_finish()
+		return
 	await _plan()
 	await _dusk_walk()
 	await _gate()
-	_finish()
-	return
 	await _adit()
 	await _tube_rules()
 	await _tube_walk()
@@ -55,6 +66,11 @@ func _run() -> void:
 ## The flags at the end of the escape: the MC in the shack with Olgra and Donat.
 static func set_story_flags() -> void:
 	Confrontation.set_story_flags()
+	# Opto's Skamp-flight training (Small Ring, Golden Armor) and Gregorio's
+	# training session (+20% to his attacks) both come before the storm.
+	for flag: String in [OptoFighter.TRAINED_FLAG, GameState.PHOENIX_TRAINING_REWARD_FLAG]:
+		if not GameState.defeated_persistent_enemies.has(flag):
+			GameState.defeated_persistent_enemies.append(flag)
 	for flag: String in ["skrapa_arrived", "skrapa_flown"]:
 		GameState.defeated_persistent_enemies.append(flag)
 	for flag: String in ["jailed", "cell_open", "shack_inside", "donat_at_shack", "mc_out"]:
@@ -131,8 +147,17 @@ func _dusk_walk() -> void:
 	await _frames(2)
 	# The careful bot: it walks the shortest way and stops whenever a soldier would see it soon.
 	var mc := world.player
-	var goal := PhoenixOptoLeaves.GATE_STOP
+	# North of the Great Bridge the shortest path squeezes between a lamp and a wall, closer
+	# than the player's body fits; a person goes round the lamp's east side, and so does the bot.
+	var route := [Vector2(904, 790), PhoenixOptoLeaves.GATE_STOP]
+	var goal: Vector2 = route[0]
 	var farthest := 0.0
+	# A person who walks into a corner steps aside; the bot does the same when it has
+	# not moved for a third of a second while pressing on.
+	var last_at := mc.global_position
+	var still := 0
+	var aside := Vector2.ZERO
+	var aside_left := 0
 	frames = 0
 	while frames < 60 * 240 and not storm._cutscene:
 		frames += 1
@@ -141,14 +166,14 @@ func _dusk_walk() -> void:
 			_press(Vector2.ZERO)
 			if _texts().contains("This is where we part"):
 				break
-			print("dusk bot caught at ", mc.global_position, " frame ", frames)
+			print("dusk bot caught at ", mc.global_position)
 			ui._end_scene(Callable())
 			continue
-		if frames % 600 == 0:
-			print("  dusk bot t=%d at %s point %d" % [frames / 60, mc.global_position, storm._dusk_point])
 		if frames % 30 == 0:
 			for fighter in storm._shack_fighters:
 				farthest = maxf(farthest, fighter.global_position.distance_to(mc.global_position))
+		if goal != route[-1] and mc.global_position.distance_to(goal) < 16.0:
+			goal = route[1]
 		var to := goal - mc.global_position
 		for point in world.tiled_loader.get_walk_path(mc.global_position, goal):
 			if point.distance_to(mc.global_position) > 10.0:
@@ -158,12 +183,26 @@ func _dusk_walk() -> void:
 		var safe := true
 		for seer in storm.dusk_guards:
 			var facing := seer.facing
-			for later in [0.0, 0.3, 0.6, 0.9, 1.2]:
+			for later in [0.0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1]:
 				seer.facing = seer.facing_at(seer._clock + later)
 				if world.escape.guard_sees(seer, ahead + PhoenixEscape.EYE) or world.escape.guard_sees(seer, mc.global_position + PhoenixEscape.EYE):
 					safe = false
 			seer.facing = facing
-		_press(to.normalized() if safe else Vector2.ZERO)
+		if not safe:
+			_press(Vector2.ZERO)
+			still = 0
+			continue
+		if aside_left > 0:
+			aside_left -= 1
+			_press(aside)
+			continue
+		still = still + 1 if mc.global_position.distance_to(last_at) < 0.3 else 0
+		last_at = mc.global_position
+		if still >= 20:
+			still = 0
+			aside = to.normalized().orthogonal() * (1.0 if randf() < 0.5 else -1.0)
+			aside_left = 12
+		_press(to.normalized())
 	_press(Vector2.ZERO)
 	print("dusk bot: reached the gate in %.1f s, caught %d, fighters at most %.0f px behind" % [frames / 60.0, storm.times_caught, farthest])
 	_check(ui.scene_playing() and _texts().contains("This is where we part"), "the careful bot walks from the shack to the quarry gate (%.0f s)" % (frames / 60.0))
@@ -237,6 +276,7 @@ func _tube_rules() -> void:
 	_check(GameState.health < before, "a spitting vent burns the MC (%d -> %d)" % [before, GameState.health])
 	GameState.restore_health()
 	# Seen for SPOT_SECONDS: caught, back to the start of the tube.
+	storm.times_caught = 0
 	var guard: PhoenixEscape.EscapeGuard = storm.tube_guards[0]
 	guard.reset()
 	world.move_player(world._walkable(guard.eye() + guard.facing * 40.0))
@@ -383,47 +423,542 @@ func _yard() -> void:
 	ui._end_scene(Callable())
 	await _frames(3)
 	_check(storm._yard_fighters[0].visible and world.area(storm._yard_fighters[0].global_position) == "ky_yard", "the fighters hold the yard")
-	_check(world.story_status_text().contains("0 of 3"), "the status counts the dormitories")
 
 func _inside() -> void:
 	var storm := world.storm
+	var crater := storm.crater
+	var party := world.party
+	_check(world.story_status_text().contains("west stairs"), "the status sends the party up the west stairs")
 	world._on_spot("kyard_dorms")
 	await _frames(3)
-	_check(world.area() == "ky_dorms", "the yard leads to the dormitories")
-	for id: String in ["kdorm_a", "kdorm_b", "kdorm_c"]:
-		world._on_spot(id)
-		_check(ui.scene_playing(), "%s opens" % id)
-		if id == "kdorm_c":
-			_check(_texts().contains("Luka: Are you from Mama?"), "Luka is behind door C")
-		ui._end_scene(Callable())
-		await _frames(2)
-		_check(world.has_flag("storm_dorm_" + id.right(1)) and _saved("phoenix_storm_dorm_" + id.right(1)), "%s is open, saved" % id)
-		_check((storm._children[id][0] as Node2D).visible, "children stand outside %s" % id)
-	_check(storm._luka.visible, "Luka is out")
-	_check(not world.has_flag("storm_done"), "the storm is not over without Opto")
-	world._on_spot("kdorm_yard")
+	_check(world.area() == "ky_dm_near_stairs" and not ui.scene_playing(), "the yard's west stairs lead to the dormitory floor's near stairwell")
+	var dorms := crater.dorms
+	await _cooler_route(dorms)
+	await _split(dorms)
+	await _hall_fight(dorms)
+	_check(ui.scene_playing() and _texts().contains("Now the matron"), "Olgra says the matron next")
+	ui._end_scene(Callable())
 	await _frames(2)
-	world._on_spot("kyard_hall")
+	world._on_spot("kdorm_a")
+	_check(ui.scene_playing() and _texts().contains("The matron first") and not world.has_flag("storm_dorm_a"), "the dormitories stay locked until Olgra has been to the matron")
+	ui._end_scene(Callable())
 	await _frames(2)
-	_check(world.area() == "ky_hall", "the yard leads to the school hall")
-	world._on_spot("kyh_opto")
-	await _frames(4)
-	_check(world.area() == "ky_opto", "the door behind the stage leads to Opto's room")
-	_check(ui.scene_playing() and _texts().contains("You came") and _texts().contains("arena"), "Opto is glad to see the MC")
-	_check(storm._opto_figure.visible and ui._scene_lines[1].get("focus") == storm._opto_figure, "Opto is in his room while he talks")
-	var sat := storm._opto_figure.global_position
+	await _matron_keys(dorms)
+	world._on_spot("kdmh_cooler")
+	await _frames(2)
+	_check(world.area() == "ky_dorms" and ui.scene_playing() and _texts().contains("barred again"), "the cooler's door stays barred behind them")
+	ui._end_scene(Callable())
+	await _frames(2)
+	# The barricade, pulled away from the hall side.
+	world._on_spot("kdmh_near_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_dorms" and ui.scene_playing() and _texts().contains("bunk") and world.has_flag("storm_dorms_barricade") and _saved("phoenix_storm_dorms_barricade"), "from the hall Olgra pulls the bunks off the stairs door, saved")
+	ui._end_scene(Callable())
+	await _frames(2)
+	_check(dorms._barricades.all(func(pile: Node2D) -> bool: return not pile.visible), "the bunks are gone from the doorway")
+	world._on_spot("kdmh_near_stairs")
+	await _frames(3)
+	_check(world.area() == "ky_dm_near_stairs", "back into the near stairwell")
+	world._on_spot("kdorm_up_w")
+	await _frames(3)
+	_check(world.area() == "ky_dm_near_stairs" and ui.scene_playing() and _texts().contains("This floor first"), "Olgra does not go up the stairs: this floor first")
+	ui._end_scene(Callable())
+	await _frames(2)
+	world._on_spot("kdmr_near_stairs")
+	await _frames(3)
+	await _olgra_dorms(dorms)
+	_check(world.area() == "ky_cl_near_stairs" and world.controlled_actor() == world.player and not ui.scene_playing(), "the player is the MC again, at the top of the near stairs")
+	world._on_spot("kclr_near_stairs")
+	await _frames(3)
+	_check(world.area() == "ky_classes", "its door leads into the teachers' hall")
+	await _frames(2)
+	_check(ui.scene_playing() and _texts().contains("Ie") and _texts().contains("Kapa") and _texts().contains("Leave those to me"), "Ie, Kapa and the squad at the far stairs door; Donat says to leave them to him")
 	ui._end_scene(Callable())
 	await _frames(3)
-	_check(world.has_flag("storm_opto") and is_instance_valid(world.party_opto) and world.party.companions.has(world.party_opto), "Opto comes with the party")
-	_check(not storm._opto_figure.visible and world.party_opto.global_position.distance_to(sat) < 4.0, "he gets up from where he sat")
-	_check(ui.scene_playing() and _texts().contains("all of them, and Opto"), "once all are out Olgra says to go")
+	await _teachers_floor()
+	_check(ui.scene_playing() and _texts().contains("a ball"), "a crash on the far side: Opto breaks out")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag("storm_opto_out") and _saved("phoenix_storm_opto_out"), "'storm_opto_out' is set and saved")
+	await _opto_part()
+	# After Štipki no fight: the MC and Donat go down to Opto, Olgra and the children.
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+		await _frames(2)
+	_check(not crater.fighting() and KyHackers.standing(get_tree()).is_empty(), "after Štipki, no Valach and Sukman")
+	_check(world.controlled_actor() == world.player and crater.solo == "mc", "the player is the MC again, with Donat")
+	_check(world.story_status_text().contains("Opto waits"), "the status sends the MC to Opto")
+	world._on_spot("kcl_down_w")
+	await _frames(3)
+	_check(world.area() == "ky_dm_near_stairs", "down the near stairs to the dormitory floor's near stairwell")
+	world._on_spot("kdmr_near_stairs")
+	await _frames(3)
+	_check(world.area() == "ky_dorms", "and out into the dormitory hall")
+	_check(storm._opto_figure.visible and world.area(storm._opto_figure.global_position) == "ky_dorms", "Opto waits on the dormitory bridge")
+	var sat := storm._opto_figure.global_position
+	world.move_player(world._walkable(sat + Vector2(-40, 0)))
+	await _frames(3)
+	_check(ui.scene_playing() and _texts().contains("You came") and _texts().contains("Luka") and _texts().contains("mine to get out"), "the reunion: the MC and Donat come down, Opto comes off the bridge to the children and Olgra")
+	_check(KyHackers.standing(get_tree()).is_empty() and not crater.fighting(), "the reunion has no fight")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag("storm_opto") and is_instance_valid(world.party_opto) and party.companions.has(world.party_opto), "Opto comes with the party")
+	_check(not storm._opto_figure.visible and world.party_opto.global_position.distance_to(sat) < 16.0, "he joins from where he stood")
+	_check(crater.solo == "" and party.playable(world.party_olgra) and party.playable(world.party_donat) and world.party_olgra.order == "follow", "everyone is playable and following again")
+	_check(ui.scene_playing() and _texts().contains("all of them, and Opto"), "with all of them out Olgra says to go")
 	ui._end_scene(Callable())
 	await _frames(3)
 	_check(world.has_flag("storm_done") and _saved("phoenix_storm_done"), "'storm_done' is set and saved")
-	_check(world.story_status_text().contains("not built yet"), "the status says what comes next is not built yet")
+	_check(world.story_status_text().contains("Oath Stair"), "the status points up the Oath Stair to the summit")
 	world.talk_to_opto()
 	_check(ui.scene_playing() and _texts().contains("Opto"), "Opto talks")
 	ui._end_scene(Callable())
+
+## The barricaded stairwell door, the linen store, Tibi in the cooler and his wire.
+func _cooler_route(dorms: KyDormsNight) -> void:
+	world._on_spot("kdmr_near_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_dm_near_stairs" and ui.scene_playing() and _texts().contains("piled the bunks") and _texts().contains("another way"), "the stairwell's door to the hall is barricaded: Donat tries it, Olgra says to find another way")
+	_check(dorms._barricades.all(func(pile: Node2D) -> bool: return pile.visible), "the bunks show in the doorway and against the door in the hall")
+	_check(KyHackers.standing(get_tree()).is_empty(), "no fight starts in the stairwell")
+	ui._end_scene(Callable())
+	await _frames(2)
+	world._on_spot("kdm_near_stairs_linen")
+	await _frames(3)
+	_check(world.area() == "ky_dm_linen", "up the steps into the linen store")
+	world._on_spot("kdm_linen_cooler")
+	await _frames(4)
+	_check(world.area() == "ky_dm_cooler" and world.has_flag("kbolt_dorms_2_open"), "the linen store's door into the cooler opens from the linen side")
+	_check(ui.scene_playing() and _texts().contains("Tibi") and _texts().contains("wire") and _texts().contains("every dormitory door"), "Tibi is locked in the cooler; scared, then he tells them about the bar and the door guards")
+	_check(world.has_flag("storm_cooler_boy") and dorms.tibi.visible and world.area(dorms.tibi.global_position) == "ky_dm_cooler", "'storm_cooler_boy' is set, Tibi stands in the cooler")
+	ui._end_scene(Callable())
+	await _frames(2)
+	world._on_spot("kdmr_cooler")
+	await _frames(3)
+	_check(world.area() == "ky_dorms" and world.has_flag("storm_cooler_out") and _saved("phoenix_storm_cooler_out"), "the wire lifts the bar, the party comes out into the hall, saved")
+	_check(ui.scene_playing() and _texts().contains("torch") and _texts().contains("lantern"), "the hall is dark, with torches, and a guard with a lantern at each dormitory door")
+	_check(dorms._dark.visible and dorms._dark.z_index < 40 and dorms._lights.size() == KyDormsNight.LIGHTS.size() + 1 and dorms._lights.all(func(n: Node2D) -> bool: return n.visible),
+		"the dark lies under the hackers' warning lines, with the torches, the stairs lamps and the crater's glow lit (%d)" % dorms._lights.size())
+	var kinds: Array = []
+	for i: int in dorms.guards:
+		var guard: Enemy = dorms.guards[i]
+		if guard.visible and guard.process_mode == Node.PROCESS_MODE_DISABLED and world.area(guard.global_position) == "ky_dorms" \
+				and guard.global_position.distance_to(world.marker(String(KyDormsNight.GUARDS[i]["door"]))) < 40.0:
+			kinds.append(guard.enemy_id)
+	var wanted := KyDormsNight.GUARDS.map(func(g: Dictionary) -> String: return String(g["kind"]))
+	_check(kinds == wanted and kinds.slice(0, 3) == ["breecian_swordsman", "ky_guard", "breecian_archer"], "a sword, a spear and a bow stand at dormitories A, B and C, with the rest of the hall guards (%s)" % [kinds])
+	var lanterns := world.get_children().filter(func(n: Node) -> bool: return n is KyDormsNight.Lantern)
+	_check(lanterns.size() == KyDormsNight.GUARDS.size(), "each carries a lantern's light (%d)" % lanterns.size())
+	ui._end_scene(Callable())
+	await _frames(3)
+
+## Coming out of the cooler: Hutsul and Csikós, and the three door guards with them.
+func _hall_fight(dorms: KyDormsNight) -> void:
+	var crater := world.storm.crater
+	_check(ui.scene_playing() and _texts().contains("out of the cooler") and _texts().contains("Hutsul") and _texts().contains("Csikós"), "the guards shout and the pair turn round as soon as the party is in the hall")
+	var waiting := KyHackers.standing(get_tree())
+	_check(waiting.size() == 2 and waiting.all(func(foe: Enemy) -> bool: return foe.visible and foe.process_mode == Node.PROCESS_MODE_DISABLED), "the two stand still while the scene plays")
+	_check(dorms.guards_left() == KyDormsNight.GUARDS.size() and dorms.guards.values().all(func(e: Enemy) -> bool: return e.process_mode == Node.PROCESS_MODE_DISABLED), "the door guards wait for the scene too (%d)" % dorms.guards_left())
+	_check(world.story_status_text().contains("dormitory doors"), "the status tells of the door guards")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(crater.fighting() and crater.fight_floor == "ky_dorms", "the fight on the dormitory floor starts")
+	_check(dorms.alerted.all(func(e: Enemy) -> bool: return e.process_mode != Node.PROCESS_MODE_DISABLED and e.relentless), "the door guards come at the party once the scene ends")
+	world._on_spot("kdmh_near_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_dorms", "the hall's doors are shut during the fight")
+	world._on_spot("kdmh_matron")
+	await _frames(2)
+	_check(world.area() == "ky_dorms" and not world.has_flag("storm_matron_keys") and not world.has_flag("storm_matron_screamed"), "no knocking on the matron's door mid-fight")
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+		await _frames(2)
+	await _beat_hackers()
+	_check(not world.has_flag("storm_floor_dorms") and crater.fighting(), "with the pair down the fight goes on while the door guards stand")
+	for enemy in dorms.alerted.duplicate():
+		if is_instance_valid(enemy) and enemy.health > 0:
+			enemy.take_damage(99999, enemy.global_position)
+	await _frames(4)
+	_check(world.has_flag("storm_floor_dorms") and _saved("phoenix_storm_floor_dorms"), "'storm_floor_dorms' is set and saved")
+	var last := KyDormsNight.GUARDS.size() - 1
+	_check(range(KyDormsNight.GUARDS.size()).all(func(i: int) -> bool: return world.has_flag("storm_dorms_guard_%d_down" % i)) and _saved("phoenix_storm_dorms_guard_%d_down" % last), "each door guard is down, saved")
+
+## At the cooler's door the squad splits: the player is Olgra, alone on the
+## dormitory floor; the MC and Donat wait at the top of the near stairs.
+func _split(dorms: KyDormsNight) -> void:
+	var crater := world.storm.crater
+	var party := world.party
+	_check(ui.scene_playing() and _texts().contains("I'll take this floor, the children are mine to get out"), "at the cooler's door Olgra takes the floor alone")
+	ui._end_scene(Callable())
+	await _frames(2)
+	_check(world.has_flag("storm_split") and _saved("phoenix_storm_split"), "'storm_split' is set and saved")
+	var olgra := world.party_olgra
+	_check(world.controlled_actor() == olgra and crater.solo == "olgra" and world.area() == "ky_dorms", "the player is Olgra, in the hall")
+	_check(olgra.max_health == OlgraFighter.FULL_HEALTH / 2 and olgra.health == olgra.max_health, "with the player in her body she has half her health, all of it (%d of %d)" % [olgra.health, olgra.max_health])
+	_check(world.area(world.player.global_position) == "ky_cl_near_stairs" and world.area(world.party_donat.global_position) == "ky_cl_near_stairs", "the MC and Donat wait at the top of the near stairs")
+	party.select(0)
+	party.select(party.companions.find(world.party_donat) + 1)
+	_check(world.controlled_actor() == olgra and world.party_donat.order == "hold", "the MC and Donat cannot be taken over, and hold")
+	_check(dorms.olgra_part() and world.story_status_text().contains("You are Olgra"), "the status says the player is Olgra")
+
+## Olgra opens A, B and C; the children wait with her in the hall, and the
+## player is the MC again at the top of the near stairs.
+func _olgra_dorms(dorms: KyDormsNight) -> void:
+	var storm := world.storm
+	_check(world.area() == "ky_dorms" and world.story_status_text().contains("0 of 3"), "the status counts the dormitories")
+	for id: String in ["kdorm_a", "kdorm_b", "kdorm_c"]:
+		world._on_spot(id)
+		if id == "kdorm_c":
+			await _bojko_duel(dorms)
+		_check(ui.scene_playing(), "%s opens" % id)
+		if id == "kdorm_c":
+			_check(_texts().contains("Luka: Are you from Mama?"), "Luka is behind door C")
+		_check(_texts().contains("matron's ring") and not _texts().contains("Donat"), "%s opens with the matron's keys, Olgra alone" % id)
+		ui._end_scene(Callable())
+		await _frames(2)
+		_check(world.has_flag("storm_dorm_" + id.right(1)) and _saved("phoenix_storm_dorm_" + id.right(1)), "%s is open, saved" % id)
+		_check((storm._children[id][0] as Node2D).visible and world.area((storm._children[id][0] as Node2D).global_position) == "ky_dorms", "children stand outside %s" % id)
+		if id == "kdorm_a":
+			# An open dormitory's door leads into it, and its own door back out.
+			world._on_spot(id)
+			await _frames(2)
+			_check(world.area() == "ky_dm_dorm_a" and not ui.scene_playing(), "the open door leads into dormitory A")
+			world._on_spot("kdmr_dorm_a")
+			await _frames(2)
+			_check(world.area() == "ky_dorms", "and its door back out to the hall")
+	_check(storm._luka.visible, "Luka is out")
+	_check(ui.scene_playing() and _texts().contains("We wait here, together"), "with all three open the children wait with Olgra")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag(KyDormsNight.OLGRA_DONE) and _saved("phoenix_" + KyDormsNight.OLGRA_DONE), "'%s' is set and saved" % KyDormsNight.OLGRA_DONE)
+	var olgra := world.party_olgra
+	_check(world.area(olgra.global_position) == "ky_dorms" and olgra.order == "hold" and not world.party.playable(olgra), "Olgra holds in the hall with the children; she cannot be taken over")
+	_check(world.party_donat.order == "follow" and not world.party.playable(world.party_donat), "Donat follows the MC")
+
+## At C's lock Bojko comes down the far stairs; the duel saves first, and
+## driven down to half his health he escapes on the Hussar Wings. Ends with
+## C's scene playing.
+func _bojko_duel(dorms: KyDormsNight) -> void:
+	_check(ui.scene_playing() and _texts().contains("I know that walk") and _texts().contains("Bojko") and not world.has_flag("storm_dorm_c"), "at C's lock Olgra hears Bojko on the far stairs")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag(KyDormsNight.BOJKO_MET) and _saved("phoenix_" + KyDormsNight.BOJKO_MET), "'%s' is set and saved before the duel" % KyDormsNight.BOJKO_MET)
+	var him := dorms.bojko
+	_check(dorms.dueling() and him.floor_health() == int(him.max_health * 0.5) and world.story_status_text().contains("Bojko"), "the duel is on; he stops at half his health")
+	world._on_spot("kdmh_wash")
+	await _frames(2)
+	_check(world.area() == "ky_dorms" and ui.scene_playing() and _texts().contains("Bojko at my back"), "the hall's doors stay shut during the duel")
+	ui._end_scene(Callable())
+	await _frames(2)
+	him.take_damage(99999, him.global_position)
+	await _frames(3)
+	_check(him.escaping() and not him.can_be_hit(), "at half his health he spreads the wings and is out of reach")
+	for i in 600:
+		await _frames(1)
+		if ui.scene_playing():
+			break
+	_check(not dorms.dueling() and ui.scene_playing() and _texts().contains("top of the mountain"), "he glides across the crater to the far stairs and is gone")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag(KyDormsNight.BOJKO_FLED) and _saved("phoenix_" + KyDormsNight.BOJKO_FLED), "'%s' is set and saved" % KyDormsNight.BOJKO_FLED)
+
+## Olgra knocks the guards' knock; she slips in quietly and the matron gives up the keys.
+func _matron_keys(dorms: KyDormsNight) -> void:
+	world._on_spot("kdmh_matron")
+	await _frames(2)
+	_check(ui.scene_playing() and _texts().contains("two slow") and ui._scene_choices.size() == 2, "Olgra knocks the guards' knock; the matron opens a crack")
+	ui._end_scene(ui._scene_choices[0]["action"])
+	await _frames(2)
+	_check(world.area() == "ky_dm_matron" and world.has_flag("storm_matron_keys") and _saved("phoenix_storm_matron_keys") and not world.has_flag("storm_matron_screamed"), "in quietly: the matron hands over the keys, saved")
+	_check(ui.scene_playing() and _texts().contains("Two hundred and six"), "she knows Olgra")
+	ui._end_scene(Callable())
+	await _frames(2)
+	_check(dorms.alerted.is_empty() or dorms.guards_left() == 0, "nobody is called")
+	world._on_spot("kdmr_matron")
+	await _frames(2)
+	_check(world.area() == "ky_dorms", "her door, now unbolted, leads back to the hall")
+
+## Opto's part: down the far side as him, Štipki on the bridge, and back to the MC.
+func _opto_part() -> void:
+	var party := world.party
+	var crater := world.storm.crater
+	var opto := world.party_opto
+	_check(is_instance_valid(opto) and world.controlled_actor() == opto, "the player is Opto")
+	_check(world.area() == "ky_opto", "he starts in his room")
+	_check(opto.health == opto.max_health and opto.max_health == OptoFighter.full_health(), "with his whole health")
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+		await _frames(2)
+	_check(not party.select(0) and not party.select(party.companions.find(world.party_donat) + 1), "the MC and Donat cannot be taken over")
+	_check(world.area(world.player.global_position) == "ky_classes", "the MC waits on the teachers' floor")
+	var mc_at := world.player.global_position
+	world._on_spot("opto_room_door")
+	await _frames(2)
+	_check(world.area() == "ky_hall" and world.player.global_position.distance_to(mc_at) < 4.0, "only Opto goes through the door")
+	_check(ui.scene_playing() and _texts().contains("Back in your room") and _texts().contains("whole floor comes running"), "on the gallery the far stairs door's guards shout at Opto, and he sees they are too many")
+	ui._end_scene(Callable())
+	await _frames(2)
+	world._on_spot("kghh_near_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_hall" and ui.scene_playing() and _texts().contains("far side"), "Opto keeps off the near stairs")
+	ui._end_scene(Callable())
+	await _frames(2)
+	await _great_hall_night(opto)
+	world._on_spot("kyh_down_e")
+	await _frames(2)
+	_check(world.area() == "ky_cl_far_stairs", "down the far stairs to the teachers' floor")
+	world._on_spot("kclr_far_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_classes", "and through their door into the hall")
+	opto.place(world._walkable(crater._room_world("ky_classes", PhoenixCrater.bridge_far_end() + Vector2(10, 0))))
+	await _frames(3)
+	_check(ui.scene_playing() and _texts().contains("Štipki"), "Štipki waits on the bridge")
+	ui._end_scene(Callable())
+	await _frames(3)
+	var stipki := crater.stipki
+	_check(is_instance_valid(stipki) and stipki.enemy_id == "storm_stipki" and stipki.focus_target == opto, "Štipki fights Opto")
+	world._on_spot("kcl_down_e")
+	await _frames(2)
+	_check(world.area() == "ky_classes", "Opto cannot slip down while Štipki stands")
+	while is_instance_valid(stipki) and stipki.health > stipki.floor_health():
+		stipki.take_damage(400, stipki.global_position)
+		await _frames(1)
+	await _frames(3)
+	_check(ui.scene_playing() and _texts().contains("goat"), "Štipki leaps away like a goat")
+	ui._end_scene(Callable())
+	await _frames(4)
+	_check(world.has_flag("storm_stipki") and _saved("phoenix_storm_stipki"), "'storm_stipki' is set and saved")
+	_check(world.controlled_actor() == world.player and party.player_playable and party.playable(world.party_donat), "back in the MC's body")
+	_check(not is_instance_valid(world.party_opto) or world.party_opto.is_queued_for_deletion(), "Opto has gone on down")
+
+## Opto's night walk on the great hall floor (KyGreatHallNight): the guarded far
+## stairs door, Cucha in the seniors' corridor, the dining hall's fight and its
+## cook, the bar on the dining hall's door, the door guards coming at Opto when
+## he comes near, and the reset when his part starts again. Ends with Opto in the
+## far stairs room.
+func _great_hall_night(opto: OptoFighter) -> void:
+	var crater := world.storm.crater
+	var night := crater.night
+	world._on_spot("kghh_far_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_hall" and ui.scene_playing() and _texts().contains("raise every floor"), "two guards hold the far stairs door, and Opto will not take them on there")
+	ui._end_scene(Callable())
+	await _frames(2)
+	_check(KyGreatHallNight._standing(night.door_guards).size() == 2 and not night.bell_rung, "the door's guards stay at the door while Opto keeps his distance")
+	world._on_spot("kghh_seniors")
+	await _frames(2)
+	_check(world.area() == "ky_gh_seniors", "into the seniors' corridor")
+	await _frames(30)
+	_check(not night.cucha_awake() and not ui.scene_playing(), "walking quietly, Opto leaves Cucha asleep")
+	opto.ring_cooldown = 0.0
+	opto.ring_attack()
+	await _frames(3)
+	_check(ui.scene_playing() and _texts().contains("yawning") and night.cucha_awake(), "Opto's ring in the corridor wakes Cucha")
+	ui._end_scene(Callable())
+	await _frames(2)
+	var cucha := night.cucha
+	_check(cucha.is_physics_processing() and cucha.focus_target == opto and world.area(cucha.global_position) == "ky_gh_seniors", "Cucha comes out of his door and fights Opto")
+	cucha.take_damage(99999, cucha.global_position)
+	await _frames(3)
+	_check(world.has_flag(KyGreatHallNight.CUCHA_FLAG) and not night.cucha_awake(), "Cucha is beaten, and stays beaten")
+	world._on_spot("kghr_seniors")
+	await _frames(2)
+	_check(world.area() == "ky_hall", "back out into the hall")
+	# The dining hall: the guards get up as he comes in, and what he says to the cook counts.
+	var sitting := KyGreatHallNight._standing(night.dining_fighters)
+	_check(sitting.size() == KyGreatHallNight.DINING_GUARDS.size() and sitting.all(func(g: Enemy) -> bool: return not g.is_physics_processing() and world.area(g.global_position) == "ky_gh_dining") and night.cook.visible and world.area(night.cook.global_position) == "ky_gh_dining", "four soldiers over their soup and the night cook at her pot")
+	world._on_spot("kghh_dining")
+	await _frames(3)
+	_check(world.area() == "ky_gh_dining" and ui.scene_playing() and _texts().contains("Sergeant") and ui._scene_choices.size() == 3, "as Opto comes in the guards get up, and he has three answers for the cook")
+	ui._end_scene((ui._scene_choices[0] as Dictionary)["action"] if ui._scene_choices.size() == 3 else Callable())
+	await _frames(2)
+	var fighters := KyGreatHallNight._standing(night.dining_fighters)
+	var scalded := fighters.filter(func(g: Enemy) -> bool: return g.health < g.max_health)
+	_check(night.cook_choice == "pot" and scalded.size() == 1 and fighters.all(func(g: Enemy) -> bool: return g.is_physics_processing() and g.focus_target == opto), "asked kindly, the cook throws her pot of soup at one guard, and the guards come at Opto")
+	world._on_spot("kghd_dining_far_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_gh_dining", "no lifting the bar with the guards on him")
+	for guard: Enemy in fighters:
+		guard.take_damage(99999, guard.global_position)
+	await _frames(int(60 * KyGreatHallNight.KITCHEN_DELAY) + 4)
+	_check(night.sergeant_out and KyGreatHallNight._standing(night.dining_fighters).size() == 1, "the sergeant comes out of the kitchen")
+	for guard: Enemy in KyGreatHallNight._standing(night.dining_fighters):
+		guard.take_damage(99999, guard.global_position)
+	await _frames(3)
+	_check(night.cook.is_in_group("interactable"), "with the guards down, the cook can be talked to")
+	night.talk_cook()
+	await _frames(1)
+	_check(ui.scene_playing() and _texts().contains("I never saw you"), "and she lets him go")
+	ui._end_scene(Callable())
+	await _frames(2)
+	world._on_spot("kghd_dining_far_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_gh_far_stairs" and world.has_flag("kbolt_great_hall_3_open"), "Opto lifts the bar and goes through into the far stairs room")
+	# A fight at the door rings the bell; a new start puts everyone back.
+	(night.door_guards[0] as Enemy).take_damage(1, opto.global_position)
+	await _frames(2)
+	_check(night.bell_rung and night.door_blocked(), "a blow at the door's guards rings the bell")
+	await _frames(int(60 * KyGreatHallNight.BELL_DELAY) + 4)
+	_check(KyGreatHallNight._standing(night.bell_guards).size() == KyGreatHallNight.BELL_GUARDS.size(), "and more guards come")
+	crater._start_opto_part()
+	await _frames(2)
+	_check(world.area() == "ky_opto" and not night.bell_rung and KyGreatHallNight._standing(night.door_guards).size() == 2 and night.bell_guards.is_empty() and not night.dining_alarm and night.cook_choice == "" and KyGreatHallNight._standing(night.dining_fighters).size() == KyGreatHallNight.DINING_GUARDS.size() and not night.cucha_awake(), "his part starting again puts the guards back and leaves the beaten Cucha down")
+	world._on_spot("opto_room_door")
+	await _frames(3)
+	_check(not ui.scene_playing(), "the door guards' shout is not played again")
+	# Coming near the door guards brings them, and the bell.
+	crater._move_opto(world._walkable(crater._room_world("ky_hall", KyGreatHallNight.DOOR_GUARDS[0]) + Vector2(-KyGreatHallNight.DOOR_REACH + 8.0, 0)))
+	await _frames(2)
+	_check(night.bell_rung and (night.door_guards[0] as Enemy).is_physics_processing(), "walking up to the door guards, they come at Opto and the bell rings")
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+		await _frames(2)
+	crater._start_opto_part()
+	await _frames(2)
+	world._on_spot("opto_room_door")
+	await _frames(2)
+	world._on_spot("kghh_dining")
+	await _frames(3)
+	_check(ui.scene_playing() and ui._scene_choices.size() == 3, "the dining hall's guards are back at their soup and get up again")
+	ui._end_scene((ui._scene_choices[1] as Dictionary)["action"] if ui._scene_choices.size() == 3 else Callable())
+	await _frames(2)
+	_check(night.cook_choice == "door" and night.cook.global_position.distance_to(world.marker("kghd_dining_kitchen_at")) < 24.0, "threatened, the cook runs and holds the kitchen door")
+	for guard: Enemy in KyGreatHallNight._standing(night.dining_fighters):
+		guard.take_damage(99999, guard.global_position)
+	await _frames(int(60 * KyGreatHallNight.KITCHEN_DELAY) + 4)
+	_check(not night.sergeant_out and KyGreatHallNight._standing(night.dining_fighters).is_empty(), "and the sergeant stays shut in the kitchen")
+	world._on_spot("kghd_dining_far_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_gh_far_stairs", "the bar stays lifted")
+
+## STORM_FROM=teachers: the MC and Donat on the near stairs of the teachers'
+## floor, out into the hall, the floor, and Opto's crash.
+func _from_teachers() -> void:
+	for i in 8:
+		if ui.scene_playing():
+			ui._end_scene(Callable())
+		await _frames(2)
+	var stairs := world._walkable(world.marker("kclr_near_stairs_at") + Vector2(0, -16))
+	world.move_player(stairs)
+	world.party_donat.place(world._walkable(stairs + Vector2(-14, 6)))
+	await _frames(3)
+	_check(world.area() == "ky_cl_near_stairs" and world.storm.crater.teachers_night.running(), "from the teachers' floor: the MC on its near stairs, the floor's night on")
+	world._on_spot("kclr_near_stairs")
+	await _frames(3)
+	_check(world.area() == "ky_classes", "its door leads into the teachers' hall")
+	await _frames(2)
+	_check(ui.scene_playing() and _texts().contains("Ie") and _texts().contains("Kapa") and _texts().contains("Leave those to me"), "Ie, Kapa and the squad at the far stairs door; Donat says to leave them to him")
+	ui._end_scene(Callable())
+	await _frames(3)
+	await _teachers_floor()
+	_check(ui.scene_playing() and _texts().contains("a ball"), "a crash on the far side: Opto breaks out")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag("storm_opto_out") and _saved("phoenix_storm_opto_out"), "'storm_opto_out' is set and saved")
+
+## The teachers' floor at night (KyTeachersNight), every step in order, the fights
+## beaten outright: Donat alone at the far stairs, then the MC alone round
+## through the rooms (the guide, the password, the librarian, Ječerma, the map
+## room) to the far stairs door, where the two meet.
+func _teachers_floor() -> void:
+	var crater := world.storm.crater
+	var floor := crater.teachers_night
+	var party := world.party
+	_check(world.has_flag("storm_cl_arrive") and _saved("phoenix_storm_cl_arrive"), "'storm_cl_arrive' is set and saved")
+	_check(crater.fight_floor == "ky_classes" and world.controlled_actor() == world.party_donat and not party.player_playable, "the fight at the far stairs starts with the player in Donat's body, and only his")
+	_check(world.area(world.player.global_position) == "ky_cl_near_stairs", "the MC waits on the near stairs")
+	_check(KyTeachersNight._standing(floor.far_hackers).size() == 2 and KyTeachersNight._standing(floor.squad).size() == KyTeachersNight.SQUAD.size() and floor.squad.all(func(g: Node) -> bool: return g.process_mode != Node.PROCESS_MODE_DISABLED), "Ie, Kapa and the whole squad, all of them fighting")
+	world._on_spot("kclh_records")
+	await _frames(2)
+	_check(world.area() == "ky_classes", "no door in the middle of the fight")
+	for foe in KyTeachersNight._standing(floor.far_hackers):
+		foe.take_damage(99999, foe.global_position)
+	await _frames(4)
+	_check(crater.fight_floor == "ky_classes" and not world.has_flag("storm_floor_classes"), "with Ie and Kapa down the fight goes on while the squad stands")
+	for guard in KyTeachersNight._standing(floor.squad):
+		guard.take_damage(99999, guard.global_position)
+	await _frames(4)
+	_check(world.has_flag("storm_floor_classes") and _saved("phoenix_storm_floor_classes"), "'storm_floor_classes' is set and saved when the squad is down too")
+	_check(ui.scene_playing() and _texts().contains("Barred") and _texts().contains("hostage"), "the far stairs door is barred; the Junior Teacher begs to come along")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag("storm_cl_guide") and _saved("phoenix_storm_cl_guide") and floor.guide.visible, "'storm_cl_guide' is set and saved, and the Junior Teacher comes along")
+	var donat_post := world._walkable(crater._room_world("ky_classes", KyTeachersNight.DONAT_WAITS))
+	_check(world.controlled_actor() == world.player and not party.playable(world.party_donat) and world.party_donat.global_position.distance_to(donat_post) < 24.0, "back in the MC's body, alone; Donat keeps the far stairs door")
+	world._on_spot("kclh_far_stairs")
+	await _frames(2)
+	_check(world.area() == "ky_classes" and ui.scene_playing() and _texts().contains("Barred"), "the far stairs door does not open from the hall")
+	ui._end_scene(Callable())
+	world._on_spot("kclh_library")
+	await _frames(3)
+	_check(world.area() == "ky_cl_library" and world.party_donat.global_position.distance_to(donat_post) < 24.0, "the MC goes into the library alone")
+	world._on_spot("kcld_library_class2")
+	await _frames(2)
+	_check(world.area() == "ky_cl_library" and ui.scene_playing() and _texts().contains("Locked"), "the library's back door to classroom 2 is locked")
+	ui._end_scene(Callable())
+	floor.talk_librarian()
+	await _frames(2)
+	_check(ui.scene_playing() and _texts().contains("night password") and not world.has_flag("storm_cl_library"), "without the password the librarian lets nobody through")
+	ui._end_scene(Callable())
+	world._on_spot("kclr_library")
+	await _frames(3)
+	world._on_spot("kclh_records")
+	await _frames(3)
+	world._on_spot("kcl_records")
+	await _frames(2)
+	_check(world.area() == "ky_cl_records" and ui.scene_playing() and _texts().contains("THE FLAME NEVER SLEEPS"), "the password is pinned inside a cabinet in the records room")
+	ui._end_scene(Callable())
+	await _frames(2)
+	_check(world.has_flag("storm_cl_password") and _saved("phoenix_storm_cl_password"), "'storm_cl_password' is set and saved")
+	world._on_spot("kclr_records")
+	await _frames(3)
+	world._on_spot("kclh_library")
+	await _frames(3)
+	floor.talk_librarian()
+	await _frames(2)
+	_check(ui.scene_playing() and _texts().contains("The flame never sleeps"), "the MC gives the librarian the password")
+	ui._end_scene(Callable())
+	await _frames(2)
+	_check(world.has_flag("storm_cl_library") and _saved("phoenix_storm_cl_library"), "'storm_cl_library' is set and saved")
+	_check(ui.scene_playing() and _texts().contains("Ječerma"), "the Junior Teacher turns on the MC: he is Ječerma")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(floor.jecerma_fight() and not floor.guide.visible and not KyHackers.standing(get_tree()).has(floor.jecerma), "the fight with Ječerma starts, outside the crater's own hacker count")
+	world._on_spot("kclr_library")
+	await _frames(2)
+	_check(world.area() == "ky_cl_library", "no way out of the library while Ječerma stands")
+	floor.jecerma.take_damage(99999, floor.jecerma.global_position)
+	await _frames(4)
+	_check(world.has_flag("storm_cl_jecerma") and _saved("phoenix_storm_cl_jecerma"), "'storm_cl_jecerma' is set and saved")
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+	world._on_spot("kcld_library_class2")
+	await _frames(3)
+	_check(world.area() == "ky_cl_class2", "through the back stacks into classroom 2")
+	world._on_spot("kcld_class2_maps")
+	await _frames(3)
+	_check(world.area() == "ky_cl_maps" and floor.opanak != null and floor.opanak.in_wall and is_instance_valid(floor.shimmer), "on into the map room, where Opanak waits in the wall")
+	world._on_spot("kcld_maps_far_stairs")
+	await _frames(3)
+	_check(world.area() == "ky_cl_far_stairs", "on into the far stairs room")
+	world._on_spot("kcl_up_e")
+	await _frames(2)
+	_check(world.area() == "ky_cl_far_stairs", "not up the stairs while Donat waits at the door")
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+	world._on_spot("kclr_far_stairs")
+	await _frames(3)
+	_check(world.area() == "ky_classes" and ui.scene_playing() and _texts().contains("You took your time"), "out of the far stairs door to Donat")
+	ui._end_scene(Callable())
+	await _frames(3)
+	_check(world.has_flag("storm_cl_met") and _saved("phoenix_storm_cl_met"), "'storm_cl_met' is set and saved")
+	_check(world.controlled_actor() == world.player and crater.solo == "mc" and world.party_donat.order == "follow", "the MC with Donat following again (KyDormsNight.mc_with_donat)")
+
+## Beats the hackers standing now outright (the crater test fights them for real).
+func _beat_hackers() -> void:
+	for foe in KyHackers.standing(get_tree()):
+		foe.take_damage(99999, foe.global_position)
+	await _frames(4)
 
 func _saves() -> void:
 	_check(GameState.save_game() and game._load_saved_game(), "save and load at the end")
@@ -431,8 +966,32 @@ func _saves() -> void:
 	world = game.world as PhoenixWorld
 	_check(world.has_flag("storm_done") and not ui.scene_playing(), "the load keeps the end, with no scene")
 	_check(is_instance_valid(world.party_opto) and is_instance_valid(world.party_olgra) and is_instance_valid(world.party_donat), "Opto, Olgra and Donat are still in the party")
+	# A load in Olgra's part, before the hall fight is won: the player is Olgra
+	# again at the cooler's door, and the whole fight starts again.
+	for key: String in GameState.defeated_persistent_enemies.duplicate():
+		var flag := key.trim_prefix("phoenix_")
+		if flag in ["storm_done", "storm_opto", "storm_dorm_a", "storm_dorm_b", "storm_dorm_c", "storm_cl_valach", "storm_stipki", "storm_opto_out", "storm_floor_classes",
+				"storm_floor_dorms", KyDormsNight.OLGRA_DONE, "storm_matron_keys", "storm_matron_screamed", "kbolt_dorms_1_open"] or flag.begins_with("storm_cl_") or flag.begins_with("storm_dorms_guard_") or flag.begins_with("storm_bojko_"):
+			GameState.defeated_persistent_enemies.erase(key)
+	GameState.remember_player_position(world.marker(KyDormsNight.MC_WAITS))
+	_check(GameState.save_game() and game._load_saved_game(), "save and load in Olgra's part")
+	await _frames(8)
+	world = game.world as PhoenixWorld
+	var dorms := world.storm.crater.dorms
+	_check(world.controlled_actor() == world.party_olgra and world.storm.crater.solo == "olgra" and world.area() == "ky_dorms", "the load puts the player in Olgra, in the dormitory hall")
+	_check(world.area(world.player.global_position) == "ky_cl_near_stairs" and world.area(world.party_donat.global_position) == "ky_cl_near_stairs", "the MC and Donat wait at the top of the near stairs after the load")
+	_check(world.storm.crater.fighting() and dorms.guards_left() == KyDormsNight.GUARDS.size(), "the hall fight starts again with every door guard (%d)" % dorms.guards_left())
+	if ui.scene_playing():
+		ui._end_scene(Callable())
+		await _frames(2)
 	# A load between the storeroom and the end of the fight starts the fight again.
-	for flag: String in ["storm_done", "storm_opto", "storm_dorm_a", "storm_dorm_b", "storm_dorm_c", "storm_yard_won"]:
+	for flag: String in ["storm_done", "storm_opto", "storm_dorm_a", "storm_dorm_b", "storm_dorm_c", "storm_cl_valach", "storm_stipki", "storm_opto_out", "storm_floor_classes", "storm_floor_dorms", "storm_yard_won",
+			"storm_cooler_boy", "storm_cooler_out", "storm_split", "storm_dorms_barricade",
+			"storm_cl_arrive", "storm_cl_guide", "storm_cl_password", "storm_cl_library", "storm_cl_jecerma", "storm_cl_met", "storm_cl_opanak", "storm_cl_instructor", "storm_cl_wire_records", "storm_cl_wire_store", "storm_dorms_guard_0_down", "storm_dorms_guard_1_down", "storm_dorms_guard_2_down", "storm_matron_keys"]:
+		GameState.defeated_persistent_enemies.erase("phoenix_" + flag)
+	for i in KyDormsNight.GUARDS.size():
+		GameState.defeated_persistent_enemies.erase("phoenix_storm_dorms_guard_%d_down" % i)
+	for flag: String in [KyDormsNight.BOJKO_MET, KyDormsNight.BOJKO_FLED, KyDormsNight.OLGRA_DONE]:
 		GameState.defeated_persistent_enemies.erase("phoenix_" + flag)
 	GameState.remember_player_position(world.marker("kyard_store_at"))
 	_check(GameState.save_game() and game._load_saved_game(), "save and load before the yard is won")
@@ -466,7 +1025,7 @@ func _saves() -> void:
 	_check(ui.scene_playing() and _texts().contains("Dusk"), "the load plays dusk again")
 
 func _no_guns() -> void:
-	for path in ["res://scripts/world/phoenix_storm.gd", "res://tools/create_phoenix_ky_rooms.py"]:
+	for path in ["res://scripts/world/phoenix_storm.gd", "res://scripts/world/phoenix_crater.gd", "res://scripts/world/ky_dorms_night.gd", "res://scripts/world/ky_teachers_night.gd", "res://scripts/world/ky_great_hall_night.gd", "res://scripts/actors/ky_hackers.gd", "res://tools/create_phoenix_ky_rooms.py"]:
 		var text := FileAccess.get_file_as_string(path).to_lower()
 		_check(not text.contains("gun"), "no guns in " + path)
 

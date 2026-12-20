@@ -894,6 +894,16 @@ func _check_ballroom_fight() -> void:
 		if world.party_opto.global_position.distance_to(foe_near_donat.global_position) > world.party_donat.global_position.distance_to(foe_near_donat.global_position):
 			behind += 1
 	_check(behind >= 8, "Opto keeps behind Donat, away from the Sokoli (%d of 12 looks)" % behind)
+	# On "attack" (T) he goes for the Sokoli himself.
+	world.party.give_order("attack")
+	var closest := INF
+	for i in 30:
+		await _frames(6)
+		var foe := world.nearest_hostile(world.party_opto.global_position, 400.0)
+		if foe != null and not world.party_opto.down:
+			closest = minf(closest, world.party_opto.global_position.distance_to(foe.global_position))
+	_check(closest < OptoFighter.SUPPORT_CLOSE, "on T Opto goes in to the Sokoli himself (closest %.0f px)" % closest)
+	world.party.give_order("follow")
 	world.party_donat.revive(world.party_donat.max_health)
 	world.party_opto.revive(world.party_opto.max_health)
 	# Pumpoo's ice goes towards the body the player is in, not the MC's far off.

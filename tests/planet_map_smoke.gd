@@ -25,8 +25,8 @@ func _run() -> void:
 	_check(InputMap.has_action("planet_map"), "map action is registered")
 	var binding := InputMap.action_get_events("planet_map")[0] as InputEventKey
 	_check(binding != null and binding.physical_keycode == KEY_M, "M is the map shortcut")
-	_check(Atlas.world_count() == 49 and Atlas.unknown_count() == 32, "atlas follows the library's political census")
-	_check(view.buttons.size() == 53, "sixteen named worlds, R-7, Smokva, Rock 77, Krpa and 33 unknown worlds are clickable")
+	_check(Atlas.world_count() == 49 and Atlas.unknown_count() == 31, "atlas follows the library's political census")
+	_check(view.buttons.size() == 53, "the named worlds, R-7, Smokva, Rock 77, Krpa and 31 unknown worlds are clickable")
 	var entries := Atlas.entries()
 	var ids := {}
 	var counts := {"Engineeria": 0, "Cauliflower Confederation": 0, "Unidentified world": 0, "New Republic": 0, "Independent": 0, "Unclaimed space rock": 0, "Breece": 0, "Independent dock": 0}
@@ -50,7 +50,7 @@ func _run() -> void:
 			_check(position.x > MapView.CHART_SIZE.x / 2 and position.y < MapView.CHART_SIZE.y / 2, id + " is northeast")
 		else:
 			_check(entry["name"] == "UNKNOWN" and not entry["known"] and position.y > 135, "unidentified worlds stay anonymous and south of known labels")
-	_check(counts == {"Engineeria": 5, "Cauliflower Confederation": 6, "Unidentified world": 32, "New Republic": 1, "Independent": 2, "Unclaimed space rock": 3, "Breece": 3, "Independent dock": 1}, "faction membership matches the libraries")
+	_check(counts == {"Engineeria": 5, "Cauliflower Confederation": 6, "Unidentified world": 31, "New Republic": 1, "Independent": 2, "Unclaimed space rock": 3, "Breece": 4, "Independent dock": 1}, "faction membership matches the libraries")
 	_check(view.entries_by_id["skamp"]["position"].x < view.entries_by_id["ambar"]["position"].x and view.entries_by_id["skamp"]["position"].x < view.entries_by_id["bavarin"]["position"].x, "Skamp is on the western edge of the Sea of Propuh")
 	for id in ["elektrika", "cichvarda"]:
 		_check(view.entries_by_id[id]["terrain"] == "Terrain unknown", id + " has no invented landscape")

@@ -410,6 +410,24 @@ func _step_squad_ai(actor: CharacterBody2D, member_id: String, delta: float) -> 
 		actor.velocity = Vector2.ZERO
 	_squad_ai[member_id] = state
 
+## Fighters who are not an Enemy but whom the party's AI goes for, such as
+## Gregorio on the volcano top (KySummit). Only nearest_foe reads it.
+const PARTY_FOE := "party_foe"
+
+## The nearest foe the party's AI goes for: nearest_hostile, or a closer body in
+## PARTY_FOE that can be hit (in "damageable" and visible). While nobody is in
+## PARTY_FOE it is nearest_hostile.
+func nearest_foe(origin: Vector2, radius: float) -> Node2D:
+	var nearest: Node2D = nearest_hostile(origin, radius)
+	var best := origin.distance_to(nearest.global_position) if nearest != null else radius
+	for node in get_tree().get_nodes_in_group(PARTY_FOE):
+		if node is Node2D and (node as Node2D).visible and node.is_in_group("damageable") and not node.is_queued_for_deletion():
+			var distance := origin.distance_to((node as Node2D).global_position)
+			if distance < best:
+				nearest = node as Node2D
+				best = distance
+	return nearest
+
 func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
 	var nearest: Enemy
 	var best := radius

@@ -3,7 +3,7 @@ extends RefCounted
 # Brudet's library gives these political totals; the unnamed worlds stay unidentified here.
 # Entries with "census": false (R-7, Smokva, Rock 77 and Krpa) are not worlds in that
 # census. Bavarin is one of the New Republic's worlds and Ambar and Skamp are the two
-# independent ones. Phoenix, Ledomat and Skrapa are three of Breece's.
+# independent ones. Phoenix, Ledomat, Skrapa and Kalafat are four of Breece's.
 const WORLD_COUNTS := {"New Republic": 24, "Breece": 7, "Engineeria": 5, "Cauliflower Confederation": 6, "Saint Confederation": 5, "Independent": 2}
 ## The Sea of Propuh lies south of Engineeria. Its planets and space rocks
 ## ("region": "sea") are placed inside SEA_RECT, in chart coordinates, with
@@ -12,11 +12,15 @@ const SEA_RECT := Rect2(1, 119, 209, 66)
 const SEA_BUTTON_WIDTH := 41.0
 ## Breecia's planets and rocks ("region": "breecia") are placed inside
 ## BREECIA_RECT, east of the Sea of Propuh, with the same narrow buttons as the sea.
-const BREECIA_RECT := Rect2(219, 119, 206, 66)
-## The unknown worlds' grid lies below the Sea of Propuh.
-const UNKNOWN_TOP := 210
+## It has two rows of three, wider apart than the sea's so the names don't run together:
+## the first at y 159, level with the sea, the second at y 213.
+const BREECIA_RECT := Rect2(219, 119, 206, 122)
+## The unknown worlds' grid lies below the Sea of Propuh, west of Breecia's second row.
+const UNKNOWN_TOP := 206
 const UNKNOWN_SIZE := 16
-const UNKNOWN_COLUMNS := 12
+const UNKNOWN_COLUMNS := 11
+const UNKNOWN_LEFT := 12.0
+const UNKNOWN_STEP := 19.0
 const PLANETS := [
 	{"id": "otpornik", "name": "Otpornik", "faction": "Engineeria", "position": Vector2(40, 28), "terrain": "Port town / university", "description": "Its engineering school sheltered engineers from Blockovia after the Destruction of Block. Their rebuilding work helped found Engineeria."},
 	{"id": "elektrika", "name": "Elektrika", "faction": "Engineeria", "position": Vector2(108, 28), "terrain": "Terrain unknown", "description": "One of Engineeria's first three planets. Elektrika joined while facing shortages and threats from hackers and the Republic."},
@@ -33,11 +37,12 @@ const PLANETS := [
 	{"id": "ambar", "name": "Ambar", "faction": "Independent", "region": "sea", "position": Vector2(63, 159), "terrain": "Mushroom forest / city", "description": "An independent planet of giant mushrooms and amber in the Sea of Propuh. Its city, Pajser, has a Mayor, and everyone knows the Mayor answers to Julius."},
 	{"id": "bavarin", "name": "Bavarin", "faction": "New Republic", "region": "sea", "position": Vector2(105, 159), "terrain": "Desert / Republic base", "description": "A desert planet in the Sea of Propuh with a Republic base and an oasis village. Martin, the Admin, keeps his base here."},
 	{"id": "smokva", "name": "Smokva", "faction": "Unclaimed space rock", "region": "sea", "position": Vector2(146, 159), "terrain": "Space rock / bar", "census": false, "description": "A small space rock in the Sea of Propuh with Krešo's bar on it. Ships land free on its pad; the drinks are not free."},
-	{"id": "phoenix", "name": "Phoenix", "faction": "Breece", "region": "breecia", "position": Vector2(240, 159), "terrain": "Volcano / capital city", "description": "Breecia's capital, built of red stone and obsidian below a volcano. Lava runs through it in channels; President Gregorio rules from the palace."},
-	{"id": "ledomat", "name": "Ledomat", "faction": "Breece", "region": "breecia", "position": Vector2(281, 159), "terrain": "Ice / harbour town", "description": "A harbour town on one of Breecia's ice planets: red houses, a stone quay and a frozen harbour."},
-	{"id": "skrapa", "name": "Skrapa", "faction": "Breece", "region": "breecia", "position": Vector2(322, 159), "terrain": "Granite plateau / old school", "description": "The old KinderYouth school on a bare grey plateau by the sea, with tall rock stacks standing in the water. It is closed and guarded."},
-	{"id": "rock77", "name": "Rock 77", "faction": "Unclaimed space rock", "region": "breecia", "position": Vector2(363, 159), "terrain": "Dead rock / meeting ground", "census": false, "description": "A dead rock a few hours from Phoenix, much smaller than a planet. There is no wind, so the survey flag on its meeting ground just hangs there."},
-	{"id": "transfer_station", "name": "Krpa", "faction": "Independent dock", "region": "breecia", "position": Vector2(404, 159), "terrain": "Rock / patched dome and dock", "census": false, "description": "A cheap independent dock on a small rock, under a dome patched with whatever was cheap."},
+	{"id": "phoenix", "name": "Phoenix", "faction": "Breece", "region": "breecia", "position": Vector2(250, 159), "terrain": "Volcano / capital city", "description": "Breecia's capital, built of red stone and obsidian below a volcano. Lava runs through it in channels; President Gregorio rules from the palace."},
+	{"id": "ledomat", "name": "Ledomat", "faction": "Breece", "region": "breecia", "position": Vector2(322, 159), "terrain": "Ice / harbour town", "description": "A harbour town on one of Breecia's ice planets: red houses, a stone quay and a frozen harbour."},
+	{"id": "skrapa", "name": "Skrapa", "faction": "Breece", "region": "breecia", "position": Vector2(394, 159), "terrain": "Granite plateau / old school", "description": "The old KinderYouth school on a bare grey plateau by the sea, with tall rock stacks standing in the water. It is closed and guarded."},
+	{"id": "rock77", "name": "Rock 77", "faction": "Unclaimed space rock", "region": "breecia", "position": Vector2(322, 213), "terrain": "Dead rock / meeting ground", "census": false, "description": "A dead rock a few hours from Phoenix, much smaller than a planet. There is no wind, so the survey flag on its meeting ground just hangs there."},
+	{"id": "transfer_station", "name": "Krpa", "faction": "Independent dock", "region": "breecia", "position": Vector2(394, 213), "terrain": "Rock / patched dome and dock", "census": false, "description": "A cheap independent dock on a small rock, under a dome patched with whatever was cheap."},
+	{"id": "kalafat", "name": "Kalafat", "faction": "Breece", "region": "breecia", "position": Vector2(250, 213), "terrain": "Coast / shipyard", "description": "Breecia's main shipyard and the flagship's home port: red stone quays, an emerald square and a civil harbour."},
 	{"id": "rock", "name": "R-7", "faction": "Unclaimed space rock", "region": "sea", "position": Vector2(188, 159), "terrain": "Space rock / cave", "census": false, "description": "A space rock far off the old survey lanes, much smaller than a planet. Old Republic scaffolding stands over its cave."},
 ]
 
@@ -54,7 +59,7 @@ static func entries() -> Array[Dictionary]:
 		for column in UNKNOWN_COLUMNS:
 			if index >= unknown_count():
 				break
-			result.append({"id": "unknown_%02d" % index, "name": "UNKNOWN", "faction": "Unidentified world", "position": Vector2(24 + column * 34 + (17 if row % 2 == 1 else 0), UNKNOWN_TOP + row * 14), "terrain": "No terrain record", "description": "No named record is available. This marker represents one of the library's other worlds. Its identity and terrain remain unknown.", "image": "res://assets/art/planet_map/unknown.png", "known": false})
+			result.append({"id": "unknown_%02d" % index, "name": "UNKNOWN", "faction": "Unidentified world", "position": Vector2(UNKNOWN_LEFT + column * UNKNOWN_STEP, UNKNOWN_TOP + row * UNKNOWN_SIZE), "terrain": "No terrain record", "description": "No named record is available. This marker represents one of the library's other worlds. Its identity and terrain remain unknown.", "image": "res://assets/art/planet_map/unknown.png", "known": false})
 			index += 1
 	return result
 

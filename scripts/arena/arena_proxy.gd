@@ -2,7 +2,7 @@ class_name ArenaProxy
 extends Enemy
 
 ## An invisible stand-in that lets the party's fighters (the MC, Donat, Davor,
-## Opto) be attacked by other party fighters in the arena.
+## Opto, Olgra) be attacked by other party fighters in the arena.
 ##
 ## The companions find whom to hit through GameWorld.nearest_hostile, which
 ## returns only an Enemy, and Donat's slash looks only at Enemy nodes. So a

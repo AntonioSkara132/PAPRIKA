@@ -1,16 +1,24 @@
 class_name KudMalko
 extends KudFighter
 
-## Malko, Level 16, in the council-room fight: Broadsword 52, Armor 5, 820
+## Malko, Level 15, in the council-room fight: Broadsword 52, Armor 5, 902
 ## health. An Admin with no hacker powers except Glitching. His moves:
 ##
 ## - Broadsword: the ordinary red half circle (KudFighter.start_melee).
 ## - War Pipes: he stops and plays for PIPES_SECONDS (4 s). While they play
 ##   every fighter is PIPES_TEMPO (1.5) times as fast: warnings shorter,
 ##   waits shorter, walking quicker. A hit on Malko cuts the tune off.
-## - Caber: he heaves a tree trunk. A red band the width of the trunk shows its
-##   path for CABER_WARN seconds, then it rolls the length of the room at
-##   CABER_SPEED and hits everyone it passes once.
+## - Tree Throw (his Glitching, user 2026-11-29):
+##   every TREE_EVERY seconds, at any range up to TREE_REACH, the floor beside
+##   him glitches red and white for TREE_GROW seconds and two caber trunks grow
+##   out of it. He lifts the first while a red ring shows on the target for
+##   TREE_WARN_FIRST seconds, then throws it in an arc like Dvornik's barrel
+##   (TREE_FLIGHT); everyone in the ring is hit for tree_damage. As soon as it
+##   lands he throws the second at a new ring where the target is then
+##   (TREE_WARN_SECOND).
+## - Fake Jump (KudFighter, "fake_jump" in his stats): his hitbox glitches up
+##   into the air for 1 s, so blows from beside him do nothing, while his body
+##   goes on fighting.
 ## - Jump: he crouches, a red ring marks where he lands, and he comes down with
 ##   the broadsword overhead; everyone in the ring is hit. He cannot be hit in
 ##   the air.
@@ -24,10 +32,16 @@ extends KudFighter
 const ART := "res://assets/art/phoenix/"
 const PIPES_SECONDS := 4.0
 const PIPES_EVERY := 14.0
-const CABER_WARN := 0.9
-const CABER_SPEED := 210.0
-const CABER_HALF_WIDTH := 12.0
-const CABER_EVERY := 8.0
+const TREE_EVERY := 8.0
+const TREE_REACH := 220.0
+const TREE_GROW := 0.5
+const TREE_WARN_FIRST := 0.9
+const TREE_WARN_SECOND := 0.7
+const TREE_FLIGHT := 0.45
+const TREE_ARC := 40.0
+const TREE_RADIUS := 26.0
+## Where the trees grow, beside him.
+const TREE_SIDE := 16.0
 const JUMP_EVERY := 7.0
 const JUMP_FROM := 90.0
 const WALL_WARN := 0.6
@@ -38,14 +52,18 @@ const WALL_FROM := 44.0
 const WALL_TO := 170.0
 
 var _pipes_wait := 6.0
-var _caber_wait := 4.0
+var _tree_wait := 4.0
 var _jump_wait := 7.0
 var _wall_wait := 3.0
 var _pipes_sprite: Sprite2D
-var _caber_sprite: Sprite2D
-var _caber_from := Vector2.ZERO
-var _caber_to := Vector2.ZERO
-var _caber_hit := {}
+## The trunks grown and not thrown yet.
+var trees: Array[Sprite2D] = []
+var _tree_patch: Node2D
+var _flying: Sprite2D
+var _flying_from := Vector2.ZERO
+var _first_spot := Vector2.INF
+## How many trunks he has thrown, for tests and traces.
+var trees_thrown := 0
 var _wall_spot := Vector2.ZERO
 var _wall_face := Vector2.DOWN
 ## The wall Malko raised last, for tests and for the cooldown.
@@ -71,7 +89,7 @@ func tempo_for_special() -> float:
 func _tick(delta: float) -> void:
 	var rate := delta * tempo()
 	_pipes_wait = maxf(0.0, _pipes_wait - rate)
-	_caber_wait = maxf(0.0, _caber_wait - rate)
+	_tree_wait = maxf(0.0, _tree_wait - rate)
 	_jump_wait = maxf(0.0, _jump_wait - rate)
 	_wall_wait = maxf(0.0, _wall_wait - rate)
 
@@ -82,8 +100,8 @@ func _choose(target: Node2D, offset: Vector2) -> bool:
 			start_wall(target.global_position)
 			return true
 		_wall_wait = 1.5
-	if _caber_wait <= 0.0 and distance >= 70.0 and distance <= 260.0:
-		start_caber(target.global_position)
+	if _tree_wait <= 0.0 and distance <= TREE_REACH:
+		start_trees(target.global_position)
 		return true
 	if _jump_wait <= 0.0 and distance >= JUMP_FROM:
 		start_jump(aim_spot(target.global_position))
@@ -124,8 +142,8 @@ func _step_special(delta: float) -> void:
 	match special:
 		"air":
 			_step_air()
-		"roll":
-			_step_caber(delta)
+		"tree_fly":
+			_step_flight()
 		"pipes":
 			if _pipes_sprite != null:
 				_pipes_sprite.rotation = sin(special_left * 9.0) * 0.12
@@ -146,91 +164,135 @@ func _stop_pipes() -> void:
 		_pipes_sprite.queue_free()
 	_pipes_sprite = null
 
-# ---------- Caber ----------
+# ---------- Tree Throw ----------
 
-## A red band along the room towards `at`, then the trunk rolls along it.
-func start_caber(at: Vector2) -> void:
-	var spot := aim_spot(at)
-	var offset := spot - global_position
-	var direction := Vector2(signf(offset.x), 0.0) if absf(offset.x) >= absf(offset.y) else Vector2(0.0, signf(offset.y))
-	if direction == Vector2.ZERO:
-		direction = Vector2.RIGHT
-	_begin("caber", CABER_WARN, direction)
-	_caber_wait = CABER_EVERY
-	_caber_from = global_position + Vector2(0, -4)
-	_caber_to = _room_edge(_caber_from, direction)
-	_show_warning(_band(_caber_from, _caber_to, CABER_HALF_WIDTH * 2.0), Vector2.ZERO)
+## The floor beside him glitches and two trunks grow out of it; the throws follow.
+func start_trees(at: Vector2) -> void:
+	# The first ring goes where he aimed now, which takes Olgra's call.
+	_first_spot = aim_spot(at)
+	var side := signf(_first_spot.x - global_position.x)
+	if side == 0.0:
+		side = 1.0
+	_begin("grow", TREE_GROW, Vector2(side, 0.0))
+	_tree_wait = TREE_EVERY
+	_remove_trees()
+	var base := global_position + Vector2(side * TREE_SIDE, 0.0)
+	_tree_patch = Polygon2D.new()
+	(_tree_patch as Polygon2D).polygon = _ellipse(14.0)
+	(_tree_patch as Polygon2D).color = Color(GlitchFx.RED, 0.5)
+	_tree_patch.z_index = 55
+	get_parent().add_child(_tree_patch)
+	_tree_patch.global_position = base
+	var flicker := _tree_patch.create_tween().set_loops()
+	flicker.tween_property(_tree_patch, "modulate", Color(1.6, 1.6, 1.6), 0.08)
+	flicker.tween_property(_tree_patch, "modulate", Color.WHITE, 0.08)
+	for i in 2:
+		var tree := Sprite2D.new()
+		tree.texture = load(ART + "caber.png") as Texture2D
+		tree.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		tree.rotation = PI * 0.5
+		tree.z_index = 100 + int(base.y)
+		get_parent().add_child(tree)
+		var half_long := tree.texture.get_width() * 0.5
+		tree.global_position = base + Vector2((i * 2 - 1) * 6.0, -half_long)
+		tree.scale = Vector2(0.1, 1.0)
+		tree.modulate = Color(1.3, 0.7, 0.65)
+		var grow := tree.create_tween()
+		grow.tween_property(tree, "scale", Vector2.ONE, TREE_GROW)
+		grow.tween_property(tree, "modulate", Color.WHITE, 0.15)
+		trees.append(tree)
 
-## Where a line from `from` along `direction` leaves the room Malko is in.
-func _room_edge(from: Vector2, direction: Vector2) -> Vector2:
-	var world := get_parent().get_parent()
-	var rects: Dictionary = world.get("area_rects") if world != null else {}
-	for id: String in rects:
-		var rect: Rect2 = rects[id]
-		if rect.has_point(from):
-			if direction.x != 0.0:
-				return Vector2(rect.end.x - 8.0 if direction.x > 0.0 else rect.position.x + 8.0, from.y)
-			return Vector2(from.x, rect.end.y - 8.0 if direction.y > 0.0 else rect.position.y + 8.0)
-	return from + direction * 300.0
+## A red ring where the target is now; the front trunk goes up over his head.
+func _aim_tree(seconds: float) -> void:
+	var target := _nearest_target()
+	var spot := _first_spot
+	_first_spot = Vector2.INF
+	if not spot.is_finite():
+		spot = aim_spot(target.global_position) if target != null else global_position + aim * 60.0
+	_begin("tree_aim", seconds, spot - global_position)
+	aim_point = spot
+	var ring := Polygon2D.new()
+	ring.polygon = _ellipse(TREE_RADIUS)
+	ring.color = WARN_COLOR
+	_show_warning(ring, spot)
+	if not trees.is_empty():
+		var tree := trees[0]
+		tree.rotation = 0.0
+		tree.scale = Vector2.ONE
+		tree.global_position = global_position + Vector2(0, -36)
+		tree.z_index = 950
 
-func _in_band(point: Vector2, from: Vector2, to: Vector2, half: float) -> bool:
-	var closest := Geometry2D.get_closest_point_to_segment(point + Vector2(0, -4), from, to)
-	return closest.distance_to(point + Vector2(0, -4)) <= half
+func _step_flight() -> void:
+	if _flying == null:
+		return
+	var t := clampf(1.0 - special_left / TREE_FLIGHT, 0.0, 1.0)
+	_flying.global_position = _flying_from.lerp(aim_point + Vector2(0, -4), t) + Vector2(0, -sin(PI * t) * TREE_ARC)
+	_flying.rotation = t * PI
+
+func _land_tree() -> void:
+	for node in _targets():
+		if _in_ring((node as Node2D).global_position, aim_point, TREE_RADIUS):
+			node.take_damage(_stat("tree_damage", 40), aim_point)
+	if is_instance_valid(_flying):
+		_flying.queue_free()
+	_flying = null
+	_clear_warning()
+	var parent := get_parent()
+	for i in 6:
+		var bit := Polygon2D.new()
+		bit.polygon = PackedVector2Array([Vector2(0, 0), Vector2(4, 0), Vector2(4, 1), Vector2(0, 1)])
+		bit.color = Color(0.45, 0.31, 0.2)
+		bit.position = aim_point + Vector2(0, -4)
+		bit.rotation = i
+		bit.z_index = 950
+		parent.add_child(bit)
+		var tween := bit.create_tween()
+		tween.tween_property(bit, "position", aim_point + Vector2.from_angle(TAU * i / 6.0) * 16.0, 0.25)
+		tween.tween_property(bit, "modulate:a", 0.0, 0.5)
+		tween.tween_callback(bit.queue_free)
+	var world := parent.get_parent()
+	if world != null and world.has_method("shake_camera"):
+		world.shake_camera(0.15, 2.0)
 
 func special_hits(point: Vector2) -> bool:
 	match special:
-		"caber", "roll":
-			return _in_band(point, _caber_from, _caber_to, CABER_HALF_WIDTH)
-		"wall", "pipes":
-			return false
+		"tree_aim", "tree_fly":
+			return _in_ring(point, aim_point, TREE_RADIUS)
 	return super.special_hits(point)
 
 func _hit_time(target: Node2D) -> float:
-	if special == "roll":
-		if not special_hits(target.global_position) or _caber_sprite == null:
-			return INF
-		var along := (target.global_position - _caber_sprite.global_position).dot(aim)
-		return maxf(0.0, along) / CABER_SPEED if along >= -CABER_HALF_WIDTH else INF
-	if special == "caber":
-		if not special_hits(target.global_position):
-			return INF
-		return special_left + _caber_from.distance_to(target.global_position) / CABER_SPEED
+	match special:
+		"tree_aim":
+			return special_left + TREE_FLIGHT if special_hits(target.global_position) else INF
+		"tree_fly":
+			return special_left if special_hits(target.global_position) else INF
 	return super._hit_time(target)
-
-func _step_caber(delta: float) -> void:
-	if _caber_sprite == null:
-		return
-	var before := _caber_sprite.global_position
-	var step := minf(CABER_SPEED * delta, before.distance_to(_caber_to))
-	_caber_sprite.global_position = before + aim * step
-	_caber_sprite.rotation = 0.0 if aim.x != 0.0 else PI * 0.5
-	_caber_sprite.offset.y = sin(_caber_sprite.global_position.length() * 0.5) * 1.5
-	for node in _targets():
-		if _caber_hit.has(node.get_instance_id()):
-			continue
-		var body := (node as Node2D).global_position + Vector2(0, -4)
-		if Geometry2D.get_closest_point_to_segment(body, before, _caber_sprite.global_position).distance_to(body) <= CABER_HALF_WIDTH:
-			_caber_hit[node.get_instance_id()] = true
-			node.take_damage(_stat("caber_damage", 26), _caber_sprite.global_position)
-	if _caber_sprite.global_position.distance_to(_caber_to) < 1.0:
-		special_left = 0.0
 
 func _release_kind(kind: String) -> bool:
 	match kind:
-		"caber":
-			_caber_hit.clear()
-			_caber_sprite = Sprite2D.new()
-			_caber_sprite.texture = load(ART + "caber.png") as Texture2D
-			_caber_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-			_caber_sprite.z_index = 900
-			get_parent().add_child(_caber_sprite)
-			_caber_sprite.global_position = _caber_from
-			special = "roll"
-			special_left = _caber_from.distance_to(_caber_to) / CABER_SPEED + 0.1
+		"grow":
+			if is_instance_valid(_tree_patch):
+				_tree_patch.queue_free()
+			_tree_patch = null
+			_aim_tree(TREE_WARN_FIRST)
 			return false
-		"roll":
-			_remove_caber()
-			return true
+		"tree_aim":
+			if trees.is_empty():
+				return true
+			_flying = trees.pop_front()
+			_flying_from = _flying.global_position
+			var ring := _warning
+			special = "tree_fly"
+			special_left = TREE_FLIGHT
+			_warning = ring
+			return false
+		"tree_fly":
+			_land_tree()
+			trees_thrown += 1
+			if trees.is_empty():
+				return true
+			_aim_tree(TREE_WARN_SECOND)
+			return false
 		"wall":
 			_raise_wall()
 			return true
@@ -239,10 +301,17 @@ func _release_kind(kind: String) -> bool:
 			return true
 	return true
 
-func _remove_caber() -> void:
-	if is_instance_valid(_caber_sprite):
-		_caber_sprite.queue_free()
-	_caber_sprite = null
+func _remove_trees() -> void:
+	for tree in trees:
+		if is_instance_valid(tree):
+			tree.queue_free()
+	trees.clear()
+	if is_instance_valid(_flying):
+		_flying.queue_free()
+	_flying = null
+	if is_instance_valid(_tree_patch):
+		_tree_patch.queue_free()
+	_tree_patch = null
 
 # ---------- Glitch Wall ----------
 
@@ -312,4 +381,4 @@ func _raise_wall() -> void:
 
 func _on_cancelled() -> void:
 	_stop_pipes()
-	_remove_caber()
+	_remove_trees()

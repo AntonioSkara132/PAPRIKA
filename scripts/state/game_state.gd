@@ -15,7 +15,8 @@ signal player_defeated
 
 const SAVE_PATH := "user://paprika_save.json"
 const SAVE_BACKUP_PATH := "user://paprika_save.backup.json"
-const SAVE_SCHEMA := 26
+const SAVE_SCHEMA := 27
+const KALAFAT_SAVE_SCHEMA := 27
 const SKRAPA_SAVE_SCHEMA := 26
 const LEDOMAT_SAVE_SCHEMA := 25
 const TRANSFER_SAVE_SCHEMA := 24
@@ -44,7 +45,8 @@ const PAPRIKA_OLD_SOUTH_Y := 352.0
 const PAPRIKA_OLD_SOUTH_ROW := 22
 const PAPRIKA_LAYOUT_SHIFT := 768.0
 const PAPRIKA_FIELD_ROW_SHIFT := 48
-const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77", "transfer_station", "ledomat", "skrapa"]
+const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77", "transfer_station", "ledomat", "skrapa", "kalafat"]
+const SKRAPA_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77", "transfer_station", "ledomat", "skrapa"]
 const LEDOMAT_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77", "transfer_station", "ledomat"]
 const TRANSFER_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77", "transfer_station"]
 const ROCK77_PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77"]
@@ -127,6 +129,7 @@ const LEDOMAT_UNLOCK_FLAG := "phoenix_veki_left"
 ## Veki goes to Skrapa, the old KinderYouth school, once the MC is jailed under the arena.
 const SKRAPA_ARRIVAL := Vector2(780, 646)
 const SKRAPA_UNLOCK_FLAG := "phoenix_jailed"
+const KALAFAT_ARRIVAL := Vector2(60, 180)
 ## Set when the MC merges with the Voice in the Dark on R-7 and becomes a Brine.
 const BRINE_FLAG := "brine_merged"
 const BRINE_MAX_HEALTH_BONUS := 52
@@ -197,7 +200,7 @@ var completed_unique_jobs: Array[String] = []
 var camp_unlocked: bool = false
 var player_position := Vector2(320, 220)
 var current_planet := "paprika"
-var planet_positions: Dictionary = {"paprika": [320.0, 220.0], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y], "ambar": [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y], "phoenix": [PHOENIX_ARRIVAL.x, PHOENIX_ARRIVAL.y], "rock77": [ROCK77_ARRIVAL.x, ROCK77_ARRIVAL.y], "transfer_station": [TRANSFER_ARRIVAL.x, TRANSFER_ARRIVAL.y], "ledomat": [LEDOMAT_ARRIVAL.x, LEDOMAT_ARRIVAL.y], "skrapa": [SKRAPA_ARRIVAL.x, SKRAPA_ARRIVAL.y]}
+var planet_positions: Dictionary = {"paprika": [320.0, 220.0], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y], "ambar": [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y], "phoenix": [PHOENIX_ARRIVAL.x, PHOENIX_ARRIVAL.y], "rock77": [ROCK77_ARRIVAL.x, ROCK77_ARRIVAL.y], "transfer_station": [TRANSFER_ARRIVAL.x, TRANSFER_ARRIVAL.y], "ledomat": [LEDOMAT_ARRIVAL.x, LEDOMAT_ARRIVAL.y], "skrapa": [SKRAPA_ARRIVAL.x, SKRAPA_ARRIVAL.y], "kalafat": [KALAFAT_ARRIVAL.x, KALAFAT_ARRIVAL.y]}
 var current_area := "exterior"
 var military_barracks_position := [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]
 var military_stage := "none"
@@ -285,7 +288,7 @@ func start_new_game() -> void:
 	camp_unlocked = false
 	player_position = Vector2(320, 220)
 	current_planet = "paprika"
-	planet_positions = {"paprika": [player_position.x, player_position.y], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y], "ambar": [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y], "phoenix": [PHOENIX_ARRIVAL.x, PHOENIX_ARRIVAL.y], "rock77": [ROCK77_ARRIVAL.x, ROCK77_ARRIVAL.y], "transfer_station": [TRANSFER_ARRIVAL.x, TRANSFER_ARRIVAL.y], "ledomat": [LEDOMAT_ARRIVAL.x, LEDOMAT_ARRIVAL.y], "skrapa": [SKRAPA_ARRIVAL.x, SKRAPA_ARRIVAL.y]}
+	planet_positions = {"paprika": [player_position.x, player_position.y], "brudet": [BRUDET_ARRIVAL.x, BRUDET_ARRIVAL.y], "station": [MILITARY_ARRIVAL.x, MILITARY_ARRIVAL.y], "artichoke": [ARTICHOKE_ARRIVAL.x, ARTICHOKE_ARRIVAL.y], "pomidor": [POMIDOR_ARRIVAL.x, POMIDOR_ARRIVAL.y], "chvarak": [CHVARAK_ARRIVAL.x, CHVARAK_ARRIVAL.y], "engineeria": [ENGINEERIA_ARRIVAL.x, ENGINEERIA_ARRIVAL.y], "skoljka": [SKOLJKA_ARRIVAL.x, SKOLJKA_ARRIVAL.y], "iskra": [ISKRA_ARRIVAL.x, ISKRA_ARRIVAL.y], "otpornik": [OTPORNIK_ARRIVAL.x, OTPORNIK_ARRIVAL.y], "rock": [ROCK_ARRIVAL.x, ROCK_ARRIVAL.y], "smokva": [SMOKVA_ARRIVAL.x, SMOKVA_ARRIVAL.y], "bavarin": [BAVARIN_ARRIVAL.x, BAVARIN_ARRIVAL.y], "skamp": [SKAMP_ARRIVAL.x, SKAMP_ARRIVAL.y], "ambar": [AMBAR_ARRIVAL.x, AMBAR_ARRIVAL.y], "phoenix": [PHOENIX_ARRIVAL.x, PHOENIX_ARRIVAL.y], "rock77": [ROCK77_ARRIVAL.x, ROCK77_ARRIVAL.y], "transfer_station": [TRANSFER_ARRIVAL.x, TRANSFER_ARRIVAL.y], "ledomat": [LEDOMAT_ARRIVAL.x, LEDOMAT_ARRIVAL.y], "skrapa": [SKRAPA_ARRIVAL.x, SKRAPA_ARRIVAL.y], "kalafat": [KALAFAT_ARRIVAL.x, KALAFAT_ARRIVAL.y]}
 	current_area = "exterior"
 	military_barracks_position = [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]
 	military_stage = "none"
@@ -750,6 +753,16 @@ func apply_opto_health(opto: Node) -> void:
 ## because his training teaches them one drill at a time. Stored as
 ## OPTO_MOVE_PREFIX + move in defeated_persistent_enemies, so saves keep them.
 const OPTO_MOVE_PREFIX := "opto_move_"
+
+## Records where the hit that just landed on `body` came from, as the meta
+## HIT_FROM_META (left alone for a hit with no source, Vector2.ZERO). The
+## crater floors of the KinderYouth school read and clear it: a hit near the
+## edge of the shaft knocks the body to the floor below (PhoenixCrater).
+const HIT_FROM_META := "hit_from"
+
+func note_hit(body: Node, source_position: Vector2) -> void:
+	if source_position != Vector2.ZERO:
+		body.set_meta(HIT_FROM_META, source_position)
 
 func knows_opto_move(move: String) -> bool:
 	return defeated_persistent_enemies.has(OPTO_MOVE_PREFIX + move)
@@ -1866,6 +1879,8 @@ func load_game() -> bool:
 		planet_positions["ledomat"] = [LEDOMAT_ARRIVAL.x, LEDOMAT_ARRIVAL.y]
 	if int(data["schema"]) < SKRAPA_SAVE_SCHEMA:
 		planet_positions["skrapa"] = [SKRAPA_ARRIVAL.x, SKRAPA_ARRIVAL.y]
+	if int(data["schema"]) < KALAFAT_SAVE_SCHEMA:
+		planet_positions["kalafat"] = [KALAFAT_ARRIVAL.x, KALAFAT_ARRIVAL.y]
 	current_area = String(data.get("current_area", "exterior"))
 	military_barracks_position = data.get("military_barracks_position", [MILITARY_BARRACKS_ARRIVAL.x, MILITARY_BARRACKS_ARRIVAL.y]).duplicate()
 	military_stage = String(data.get("military_stage", "none"))
@@ -1961,7 +1976,7 @@ func _valid_save(data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 	var schema = data.get("schema", -1)
-	if not _is_number(schema) or float(schema) != float(int(schema)) or int(schema) not in [1, 2, SQUAD_SAVE_SCHEMA, PLANET_SAVE_SCHEMA, PAPRIKA_LAYOUT_SCHEMA, BRUDET_TEAM_SAVE_SCHEMA, PAPRIKA_LOCAL_RECRUIT_SCHEMA, CAMP_UNLOCK_SAVE_SCHEMA, STATION_SAVE_SCHEMA, MILITARY_ROUND_SAVE_SCHEMA, ARTICHOKE_SAVE_SCHEMA, POMIDOR_SAVE_SCHEMA, EMBASSY_SAVE_SCHEMA, SKOLJKA_SAVE_SCHEMA, ISKRA_SAVE_SCHEMA, OTPORNIK_SAVE_SCHEMA, ROCK_SAVE_SCHEMA, SMOKVA_SAVE_SCHEMA, BAVARIN_SAVE_SCHEMA, SKAMP_SAVE_SCHEMA, AMBAR_SAVE_SCHEMA, PHOENIX_SAVE_SCHEMA, ROCK77_SAVE_SCHEMA, TRANSFER_SAVE_SCHEMA, LEDOMAT_SAVE_SCHEMA, SKRAPA_SAVE_SCHEMA]:
+	if not _is_number(schema) or float(schema) != float(int(schema)) or int(schema) not in [1, 2, SQUAD_SAVE_SCHEMA, PLANET_SAVE_SCHEMA, PAPRIKA_LAYOUT_SCHEMA, BRUDET_TEAM_SAVE_SCHEMA, PAPRIKA_LOCAL_RECRUIT_SCHEMA, CAMP_UNLOCK_SAVE_SCHEMA, STATION_SAVE_SCHEMA, MILITARY_ROUND_SAVE_SCHEMA, ARTICHOKE_SAVE_SCHEMA, POMIDOR_SAVE_SCHEMA, EMBASSY_SAVE_SCHEMA, SKOLJKA_SAVE_SCHEMA, ISKRA_SAVE_SCHEMA, OTPORNIK_SAVE_SCHEMA, ROCK_SAVE_SCHEMA, SMOKVA_SAVE_SCHEMA, BAVARIN_SAVE_SCHEMA, SKAMP_SAVE_SCHEMA, AMBAR_SAVE_SCHEMA, PHOENIX_SAVE_SCHEMA, ROCK77_SAVE_SCHEMA, TRANSFER_SAVE_SCHEMA, LEDOMAT_SAVE_SCHEMA, SKRAPA_SAVE_SCHEMA, KALAFAT_SAVE_SCHEMA]:
 		return false
 	schema = int(schema)
 	var item_counts = data.get("inventory", null)
@@ -1975,7 +1990,7 @@ func _valid_save(data: Variant) -> bool:
 	if schema >= PLANET_SAVE_SCHEMA:
 		var planet = data.get("current_planet", null)
 		var positions = data.get("planet_positions", null)
-		var allowed_planets: Array = PLANETS if schema >= SKRAPA_SAVE_SCHEMA else LEDOMAT_PLANETS if schema >= LEDOMAT_SAVE_SCHEMA else TRANSFER_PLANETS if schema >= TRANSFER_SAVE_SCHEMA else ROCK77_PLANETS if schema >= ROCK77_SAVE_SCHEMA else PHOENIX_PLANETS if schema >= PHOENIX_SAVE_SCHEMA else AMBAR_PLANETS if schema >= AMBAR_SAVE_SCHEMA else SKAMP_PLANETS if schema >= SKAMP_SAVE_SCHEMA else BAVARIN_PLANETS if schema >= BAVARIN_SAVE_SCHEMA else SMOKVA_PLANETS if schema >= SMOKVA_SAVE_SCHEMA else ROCK_PLANETS if schema >= ROCK_SAVE_SCHEMA else OTPORNIK_PLANETS if schema >= OTPORNIK_SAVE_SCHEMA else ISKRA_PLANETS if schema >= ISKRA_SAVE_SCHEMA else SKOLJKA_PLANETS if schema >= SKOLJKA_SAVE_SCHEMA else EMBASSY_PLANETS if schema >= EMBASSY_SAVE_SCHEMA else POMIDOR_PLANETS if schema >= POMIDOR_SAVE_SCHEMA else ARTICHOKE_PLANETS if schema >= ARTICHOKE_SAVE_SCHEMA else STATION_PLANETS if schema >= STATION_SAVE_SCHEMA else LEGACY_PLANETS
+		var allowed_planets: Array = PLANETS if schema >= KALAFAT_SAVE_SCHEMA else SKRAPA_PLANETS if schema >= SKRAPA_SAVE_SCHEMA else LEDOMAT_PLANETS if schema >= LEDOMAT_SAVE_SCHEMA else TRANSFER_PLANETS if schema >= TRANSFER_SAVE_SCHEMA else ROCK77_PLANETS if schema >= ROCK77_SAVE_SCHEMA else PHOENIX_PLANETS if schema >= PHOENIX_SAVE_SCHEMA else AMBAR_PLANETS if schema >= AMBAR_SAVE_SCHEMA else SKAMP_PLANETS if schema >= SKAMP_SAVE_SCHEMA else BAVARIN_PLANETS if schema >= BAVARIN_SAVE_SCHEMA else SMOKVA_PLANETS if schema >= SMOKVA_SAVE_SCHEMA else ROCK_PLANETS if schema >= ROCK_SAVE_SCHEMA else OTPORNIK_PLANETS if schema >= OTPORNIK_SAVE_SCHEMA else ISKRA_PLANETS if schema >= ISKRA_SAVE_SCHEMA else SKOLJKA_PLANETS if schema >= SKOLJKA_SAVE_SCHEMA else EMBASSY_PLANETS if schema >= EMBASSY_SAVE_SCHEMA else POMIDOR_PLANETS if schema >= POMIDOR_SAVE_SCHEMA else ARTICHOKE_PLANETS if schema >= ARTICHOKE_SAVE_SCHEMA else STATION_PLANETS if schema >= STATION_SAVE_SCHEMA else LEGACY_PLANETS
 		if not planet is String or not allowed_planets.has(planet) or not positions is Dictionary or positions.size() != allowed_planets.size():
 			return false
 		for planet_id in allowed_planets:

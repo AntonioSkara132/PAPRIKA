@@ -259,13 +259,14 @@ func return_to(point: Vector2) -> void:
 	_path_goal = Vector2.INF
 	remove_from_group("party_target")
 
-func take_damage(amount: int, _source_position: Vector2 = Vector2.ZERO) -> void:
+func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	if down or returning or amount <= 0 or leaping() or OptoFighter.shielded(self):
 		return
 	amount = OptoFighter.link_absorbs(self, amount)
 	if amount <= 0:
 		return
 	health = maxi(0, health - GameData.armored_damage(amount, armor))
+	GameState.note_hit(self, source_position)
 	_refresh_health_bar()
 	if health == 0:
 		_fall()
@@ -439,14 +440,14 @@ func _choose_target(reach: float) -> Node2D:
 	if not fights:
 		return null
 	if order == "hunt":
-		var close: Node2D = _world.nearest_hostile(global_position, reach)
+		var close: Node2D = _world.nearest_foe(global_position, reach)
 		if close != null:
 			return close
 		if hunt_point.is_finite():
-			return _world.nearest_hostile(hunt_point, HUNT_AREA)
-		return _world.nearest_hostile(global_position, INF)
+			return _world.nearest_foe(hunt_point, HUNT_AREA)
+		return _world.nearest_foe(global_position, INF)
 	var sight := ATTACK_SIGHT if order == "attack" else (maxf(reach, follow_sight) if order == "follow" else reach)
-	var enemy: Node2D = _world.nearest_hostile(global_position, sight)
+	var enemy: Node2D = _world.nearest_foe(global_position, sight)
 	if enemy != null:
 		return enemy
 	if order == "attack" and _world.has_method("nearest_intact_cannon"):

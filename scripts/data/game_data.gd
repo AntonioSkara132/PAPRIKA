@@ -378,14 +378,14 @@ const ENEMIES := {
 	"palace_guard": {"name": "Palace Guard", "level": 11, "max_health": 280, "damage": 22, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.1, "event": "monster_defeated", "reward": 80},
 	"palace_crossbow": {"name": "Palace Crossbowman", "level": 11, "max_health": 200, "damage": 20, "speed": 50.0, "reach": 150.0, "ranged": true, "armor": 3, "attack_cooldown": 1.6, "event": "monster_defeated", "reward": 80},
 	"pjeskers": {"name": "Colonel Pjeskers", "level": 13, "max_health": 700, "damage": 24, "dish_heal": 40, "speed": 50.0, "reach": 26.0, "armor": 5, "attack_cooldown": 1.1, "event": "hacker_defeated", "reward": 0},
-	"flasta": {"name": "Flasta", "level": 14, "max_health": 760, "damage": 30, "speed": 62.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
+	"flasta": {"name": "Flasta", "level": 15, "max_health": 760, "damage": 30, "speed": 62.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
 	"nikola": {"name": "Nikola", "level": 16, "max_health": 1200, "damage": 30, "speed": 70.0, "reach": 20.0, "armor": 6, "attack_cooldown": 1.5, "event": "hacker_defeated", "reward": 0},
 	"cena": {"name": "Cena", "level": 13, "max_health": 380, "damage": 50, "speed": 66.0, "reach": 24.0, "armor": 2, "attack_cooldown": 2.0, "event": "hacker_defeated", "reward": 0},
 	"ledomat_bailiff": {"name": "The Bailiff", "level": 11, "max_health": 520, "damage": 22, "speed": 58.0, "reach": 24.0, "armor": 4, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
 	"ledomat_two_tone": {"name": "Two-Tone", "level": 10, "max_health": 420, "damage": 18, "speed": 64.0, "reach": 22.0, "armor": 2, "attack_cooldown": 1.0, "event": "hacker_defeated", "reward": 0},
 	"ledomat_two_tone_copy": {"name": "Two-Tone", "level": 10, "max_health": 420, "damage": 8, "speed": 64.0, "reach": 22.0, "armor": 0, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"ledomat_sleeper": {"name": "The Sleeper", "level": 12, "max_health": 600, "damage": 30, "speed": 42.0, "reach": 26.0, "armor": 5, "attack_cooldown": 1.7, "event": "hacker_defeated", "reward": 0},
-	"donat_duel": {"name": "Donat", "level": 12, "max_health": 600, "damage": 28, "speed": 62.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.1, "event": "", "reward": 0},
+	"donat_duel": {"name": "Donat", "level": 15, "max_health": 600, "damage": 28, "speed": 62.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	# The Bordeu Kiwis in the raid on Skamp (scripts/actors/skamp_kiwi.gd). Levels rank the hackers
 	# against each other. They never die: at 0 health a Kiwi is beaten, pays its reward and runs to the
 	# ship, so there is no event. Power numbers: Snoot's peck is peck_damage a strike; Burrow's burst
@@ -427,14 +427,34 @@ const ENEMIES := {
 	# The KUD in the council room (scripts/actors/kud_fighter.gd and its four subclasses), the fight after
 	# the MC refuses Gregorio. Malko, Bojko and Štipki are Admins with no hacker powers; Olgra is not an
 	# Admin. "weapon" and "weapon_damage" are the weapon's own stat as in the encyclopedia (Broadsword 52,
-	# Lance 46, Sword 48, Bow 34); "damage" is what an ordinary blow of theirs does to the MC, about two
-	# fifths of it, since the MC has 80 health at most. The named damages (caber_damage, ...) are each
-	# special's hit on the MC. They are not killed: KudFighter keeps health at floor_share of
+	# Lance 46, Sword 48, Bow 34); "damage" is what an ordinary blow of theirs does, on the scale of the
+	# other fighters of their level (level 14 about 30, level 15 about 30, level 16 a step above). The
+	# named damages (tree_damage, ...) are each special's hit. They are not killed: KudFighter keeps health at floor_share of
 	# max_health, and they go on fighting from there (the story ends the fight with the MC's knockout).
-	"kud_malko": {"name": "Malko", "level": 16, "max_health": 820, "damage": 22, "caber_damage": 26, "jump_damage": 28, "weapon": "Broadsword", "weapon_damage": 52, "speed": 56.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
-	"kud_bojko": {"name": "Bojko", "level": 16, "max_health": 860, "damage": 19, "charge_damage": 24, "weapon": "Lance", "weapon_damage": 46, "speed": 54.0, "reach": 42.0, "armor": 7, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
-	"kud_stipki": {"name": "Štipki", "level": 14, "max_health": 560, "damage": 14, "pin_damage": 10, "weapon": "Bow", "weapon_damage": 34, "speed": 58.0, "reach": 150.0, "armor": 3, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
-	"kud_olgra": {"name": "Olgra", "level": 15, "max_health": 720, "damage": 19, "weapon": "Sword", "weapon_damage": 48, "speed": 70.0, "reach": 30.0, "armor": 6, "attack_cooldown": 0.9, "floor_share": 0.1, "event": "", "reward": 0},
+	"kud_malko": {"name": "Malko", "level": 15, "max_health": 902, "damage": 52, "tree_damage": 67, "fake_jump": 1, "jump_damage": 43, "weapon": "Broadsword", "weapon_damage": 52, "speed": 56.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
+	"kud_bojko": {"name": "Bojko", "level": 15, "max_health": 780, "damage": 46, "evade": 1, "melee_arc": 90.0, "melee_warn": 0.4, "charge_damage": 55, "echo_damage": 55, "close_wings": 1, "weapon": "Lance", "weapon_damage": 46, "speed": 54.0, "reach": 42.0, "armor": 7, "attack_cooldown": 0.85, "floor_share": 0.1, "event": "", "reward": 0},
+	# Bojko in his duel with Olgra on the dormitory floor (KyDormsNight): kud_bojko's stats; floor_share is
+	# how far down she drives him before he escapes on the Hussar Wings (the duel's only balance knob).
+	"storm_bojko": {"name": "Bojko", "level": 15, "max_health": 946, "damage": 32, "charge_damage": 40, "weapon": "Lance", "weapon_damage": 46, "speed": 54.0, "reach": 42.0, "armor": 7, "attack_cooldown": 1.0, "floor_share": 0.5, "event": "", "reward": 0},
+	"kud_stipki": {"name": "Štipki", "level": 14, "max_health": 616, "damage": 28, "burst_every": 1, "weapon": "Bow", "weapon_damage": 34, "speed": 58.0, "reach": 150.0, "armor": 3, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
+	"storm_stipki": {"name": "Štipki", "level": 14, "max_health": 616, "damage": 28, "burst_every": 1, "arrow_every": 1.3, "arrow_min": 0.0, "weapon": "Bow", "weapon_damage": 34, "speed": 58.0, "reach": 150.0, "armor": 3, "attack_cooldown": 1.0, "floor_share": 0.1, "event": "", "reward": 0},
+	"ky_hutsul": {"name": "Hutsul", "level": 10, "max_health": 700, "damage": 14, "speed": 56.0, "reach": 24.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
+	"ky_kapa": {"name": "Kapa", "level": 9, "max_health": 600, "damage": 12, "speed": 60.0, "reach": 22.0, "armor": 2, "attack_cooldown": 1.0, "event": "hacker_defeated", "reward": 0},
+	"ky_ie": {"name": "Ie", "level": 11, "max_health": 750, "damage": 13, "speed": 54.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
+	"ky_csikos": {"name": "Csikós", "level": 8, "max_health": 550, "damage": 11, "speed": 62.0, "reach": 22.0, "armor": 2, "attack_cooldown": 1.0, "event": "hacker_defeated", "reward": 0},
+	"ky_valach": {"name": "Valach", "level": 12, "max_health": 850, "damage": 20, "speed": 60.0, "reach": 26.0, "armor": 4, "attack_cooldown": 1.3, "event": "hacker_defeated", "reward": 0},
+	"ky_sukman": {"name": "Sukman", "level": 10, "max_health": 650, "damage": 9, "speed": 50.0, "reach": 22.0, "armor": 2, "attack_cooldown": 1.1, "event": "hacker_defeated", "reward": 0},
+	# The senior asleep in the seniors' corridor of the great hall floor (KyGreatHallNight).
+	"ky_cucha": {"name": "Cucha", "level": 11, "max_health": 560, "damage": 14, "speed": 50.0, "reach": 24.0, "armor": 2, "attack_cooldown": 1.3, "event": "hacker_defeated", "reward": 0},
+	# The teachers' floor at night (KyTeachersNight): Ječerma, the hacker who plays the junior handwriting
+	# teacher (blot_damage is his ink blot), and Opanak, who waits inside the map room's wall
+	# (ambush_damage is his first stab from behind). The drill instructor and the sergeant of the squad at the
+	# far stairs are not hackers and fight like the yard's sergeant.
+	"ky_jecerma": {"name": "Ječerma", "level": 11, "max_health": 900, "damage": 13, "blot_damage": 18, "speed": 54.0, "reach": 24.0, "armor": 2, "attack_cooldown": 1.1, "event": "hacker_defeated", "reward": 0},
+	"ky_opanak": {"name": "Opanak", "level": 10, "max_health": 560, "damage": 14, "ambush_damage": 40, "speed": 64.0, "reach": 22.0, "armor": 2, "attack_cooldown": 0.9, "event": "hacker_defeated", "reward": 0},
+	"ky_drill": {"name": "Drill Instructor", "level": 6, "max_health": 110, "damage": 11, "speed": 48.0, "reach": 30.0, "armor": 3, "attack_cooldown": 1.0, "event": "breecian_soldier_defeated", "reward": 30},
+	"ky_stairs_sergeant": {"name": "Stairs Sergeant", "level": 6, "max_health": 150, "damage": 11, "speed": 46.0, "reach": 32.0, "armor": 2, "attack_cooldown": 1.05, "event": "breecian_soldier_defeated", "reward": 24},
+	"kud_olgra": {"name": "Olgra", "level": 16, "max_health": 720, "damage": 30, "weapon": "Sword", "weapon_damage": 48, "speed": 70.0, "reach": 30.0, "armor": 6, "attack_cooldown": 0.9, "floor_share": 0.1, "event": "", "reward": 0},
 	# Dvornik's two Admins on the bridge of his Kizaru ship (scripts/actors/kizaru_admin.gd),
 	# each at Martin's level. club_damage is one of Zvonko's thrown clubs.
 	"admin_zvonko": {"name": "Zvonko", "level": 11, "max_health": 700, "damage": 24, "club_damage": 20, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
@@ -531,6 +551,13 @@ const SHIPS := {
 		"tactic": "standoff", "keep_distance": 170.0, "close_in_after": 75.0, "bolt_damage": 4, "bolt_cooldown": 3.0, "bolt_colour": "5fd6d3",
 		"harpoon_first": 22.0, "harpoon_cooldown": 8.0, "harpoon_range": 160.0, "harpoon_speed": 130.0, "board_share": 0.35,
 		"colour": "5fd6d3", "beaten_text": "THEY'RE COMING ACROSS", "harpoon_text": "HARPOONED"},
+	# The IceVanillas on the flight from Phoenix to Kalafat (scripts/ship_battle/icevanillas_battle.gd):
+	# the Bailiff, Two-Tone and the Sleeper in one ship. It stands off the Lasta and fires pale
+	# bolts; its three crew powers (the cuff, the split, the bubble) are in IceVanillasBattle.
+	# At 0 hull its engine dies and the battle is won.
+	"icevanilla_ship": {"name": "IceVanillas", "art": "res://assets/art/ship_battle/icevanilla_ship.png", "hull": 175, "max_speed": 74.0, "accel": 46.0, "turn_rate": 1.8, "radius": 16.0,
+		"tactic": "standoff", "keep_distance": 130.0, "bolt_damage": 3, "bolt_cooldown": 3.2, "bolt_colour": "d8ecff",
+		"colour": "a4c6e8", "beaten_text": "THEIR ENGINE IS DEAD"},
 	# The fleet battle (scripts/ship_battle/fleet_battle.gd), Breecia against the Republic. Both
 	# fleets have the same ships in their own colours. "fleet_class" picks how a ship fights:
 	# - escort: "nose_launchers" throw dynamite straight ahead ("dynamite_damage", "reload");

@@ -19,6 +19,17 @@ extends RaidSoldier
 ##   direction he moves, or faces when standing. It stops at the first wall or
 ##   ground he cannot stand on, he takes no damage while it lasts, and it leaves
 ##   fading cyan copies behind (GlitchFx.afterimage).
+## - Crosscut (after he catches the Ledomat captain, or crosscut_enabled for
+##   the arena's Ledomat Donat): for CROSSCUT_SECONDS after a dash ends, the
+##   attack key makes one broad cut back along the line he just dashed. Every
+##   opponent within CROSSCUT_WIDTH of that line takes CROSSCUT_SHARE times his
+##   strike damage, once. It costs no meter of its own; the dash already paid.
+##   The player aims it by choosing where to dash. His AI uses it up close:
+##   when an opponent is in reach and he could strike, AI_CROSSCUT_CHANCE of
+##   the time he dashes through that opponent to AI_CROSSCUT_OVERSHOOT past
+##   them instead, then cuts back as soon as the dash ends. His long dashes
+##   at far opponents are only 72 px and stop short of them, so they never
+##   pass through anyone.
 ##
 ## While the player is in this body (RaidSoldier.controlled) they move it with
 ## the movement keys, slash with the attack key and call the three powers
@@ -72,6 +83,20 @@ const AI_CATCH_UP_DISTANCE := 110.0
 const AI_POWER_PAUSE := 1.2
 ## Seconds between afterimages during a dash.
 const AFTERIMAGE_SECONDS := 0.03
+## Crosscut: how long after a dash the attack key cuts back along it, how far
+## from the line an opponent can stand and still be hit, and its damage as a
+## share of his strike damage.
+const CROSSCUT_SECONDS := 0.6
+const CROSSCUT_WIDTH := 18.0
+const CROSSCUT_SHARE := 2.0
+## How far past an opponent the AI dashes when it means to cut back.
+const AI_CROSSCUT_OVERSHOOT := 30.0
+## When the AI could strike an opponent in reach and has the meter, how often
+## it dashes through them for a Crosscut instead (before the combo roll).
+const AI_CROSSCUT_CHANCE := 0.5
+## Crosscuts made so far (tests read it).
+var crosscuts_made := 0
+const LEDOMAT_CAPTAIN_FLAG := "ledomat_captain_caught"
 
 var glitch_meter: float = float(GameData.GLITCH["meter_max"])
 var _left_first := true
@@ -84,12 +109,26 @@ var _combo_total := 0
 var _combo_wait := 0.0
 var _dash_direction := Vector2.ZERO
 var _dash_left := 0.0
+## Set by the arena for Ledomat Donat. In the story Crosscut comes with
+## LEDOMAT_CAPTAIN_FLAG instead.
+var crosscut_enabled := false
+var _dash_from := Vector2.INF
+var _crosscut_left := 0.0
+var _crosscut_from := Vector2.INF
+var _crosscut_to := Vector2.INF
 var _afterimage_wait := 0.0
 var _ai_pause := 0.0
 ## Seconds the result of the last read is kept (AI_READ_HOLD), and whether it was read.
 var _read_hold := 0.0
 var _read_seen := false
 var _rng := RandomNumberGenerator.new()
+
+## Set once when creating companion Donat, after setting his base stats.
+func apply_ledomat_reward() -> void:
+	if GameState.defeated_persistent_enemies.has(LEDOMAT_CAPTAIN_FLAG):
+		max_health += 24
+		health += 24
+		strike_damage += 3
 
 func _ready() -> void:
 	super._ready()
@@ -156,6 +195,78 @@ func glitch_dash() -> bool:
 			direction = movement
 	return _dash_toward(direction, float(GameData.GLITCH["dash_distance"]))
 
+## True when he has Crosscut: the arena's Ledomat Donat, or in the story once
+## he has caught the Ledomat captain.
+func knows_crosscut() -> bool:
+	if crosscut_enabled:
+		return true
+	return not _world is ArenaWorld and GameState.defeated_persistent_enemies.has(LEDOMAT_CAPTAIN_FLAG)
+
+## True while the attack key would make a Crosscut.
+func can_crosscut() -> bool:
+	return _crosscut_left > 0.0 and not down and not glitching()
+
+## One broad cut from where the dash ended back to where it began. Every
+## opponent close to that line is hit once; nobody is picked as a target.
+func crosscut() -> bool:
+	if not can_crosscut():
+		return false
+	_crosscut_left = 0.0
+	var back := _crosscut_from - _crosscut_to
+	if back.length_squared() < 1.0:
+		return false
+	facing = back.normalized()
+	_cooldown = strike_cooldown
+	var damage := roundi(_strike_damage() * CROSSCUT_SHARE)
+	_crosscut_trail(_crosscut_to, _crosscut_from)
+	SlashArc.swing(get_parent(), global_position, facing, SLASH_REACH, _left_first)
+	_left_first = not _left_first
+	for node in _crosscut_victims(_crosscut_to, _crosscut_from):
+		node.take_damage(damage, global_position)
+	KizaruSeal.power_used(self, "crosscut")
+	crosscuts_made += 1
+	return true
+
+## The AI's Crosscut dash: straight through `target` to AI_CROSSCUT_OVERSHOOT
+## past them. _step_dash cuts back when it ends.
+func _ai_dash_through(target: Node2D) -> bool:
+	if not _ai_can_spend(float(GameData.GLITCH["dash_cost"])):
+		return false
+	var through := target.global_position - global_position
+	if through.length_squared() < 1.0:
+		through = facing
+	var goal := target.global_position + through.normalized() * AI_CROSSCUT_OVERSHOOT
+	if not _clear_line(goal):
+		return false
+	return _dash_toward(goal - global_position, global_position.distance_to(goal))
+
+## The opponents within CROSSCUT_WIDTH of the line from `a` to `b`.
+func _crosscut_victims(a: Vector2, b: Vector2) -> Array[Node2D]:
+	var out: Array[Node2D] = []
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if not (node is Enemy or node.is_in_group(GameWorld.PARTY_FOE)) or not node.visible or node.is_queued_for_deletion():
+			continue
+		var at := (node as Node2D).global_position
+		if Geometry2D.get_closest_point_to_segment(at, a, b).distance_to(at) <= CROSSCUT_WIDTH:
+			out.append(node as Node2D)
+	return out
+
+## A cyan and white streak along the cut, fading in a quarter of a second.
+func _crosscut_trail(a: Vector2, b: Vector2) -> void:
+	if get_parent() == null:
+		return
+	for pair in [[5.0, Color(0.2, 0.95, 1.0, 0.55)], [2.0, Color(1.0, 1.0, 1.0, 0.95)]]:
+		var line := Line2D.new()
+		line.width = float(pair[0])
+		line.default_color = pair[1]
+		line.add_point(a + Vector2(0, -6))
+		line.add_point(b + Vector2(0, -6))
+		line.z_index = 100 + int(maxf(a.y, b.y))
+		get_parent().add_child(line)
+		var fade := line.create_tween()
+		fade.tween_property(line, "modulate:a", 0.0, 0.25)
+		fade.tween_callback(line.queue_free)
+
 func _dash_toward(direction: Vector2, length: float) -> bool:
 	var cost := float(GameData.GLITCH["dash_cost"])
 	if direction.length_squared() < 0.0001 or not _can_glitch(cost):
@@ -167,6 +278,8 @@ func _dash_toward(direction: Vector2, length: float) -> bool:
 	glitch_meter -= cost
 	facing = direction
 	_dash_direction = direction
+	_dash_from = global_position
+	_crosscut_left = 0.0
 	_dash_left = room
 	_afterimage_wait = 0.0
 	velocity = Vector2.ZERO
@@ -203,6 +316,7 @@ func knock_down() -> void:
 
 ## Ends any power at once, as when he goes down.
 func cancel_glitch() -> void:
+	_crosscut_left = 0.0
 	if evading():
 		_end_evade()
 	_combo_total = 0
@@ -223,6 +337,7 @@ func _end_evade() -> void:
 		collision_layer = 4 | 64
 
 func _physics_process(delta: float) -> void:
+	_crosscut_left = maxf(0.0, _crosscut_left - delta)
 	var meter_max := glitch_meter_max()
 	glitch_meter = minf(meter_max, glitch_meter + float(GameData.GLITCH["refill_per_second"]) * delta)
 	_ai_pause = maxf(0.0, _ai_pause - delta)
@@ -259,6 +374,13 @@ func _step_dash(delta: float) -> void:
 		velocity = Vector2.ZERO
 		# The walking path was planned from where he started.
 		_path_goal = Vector2.INF
+		if knows_crosscut() and _dash_from.is_finite():
+			_crosscut_from = _dash_from
+			_crosscut_to = global_position
+			_crosscut_left = CROSSCUT_SECONDS
+			# His AI cuts back at once when the line holds an opponent.
+			if not controlled and not _crosscut_victims(_crosscut_to, _crosscut_from).is_empty():
+				crosscut()
 
 ## Seconds until the next hit he can see coming lands on him, INF if none.
 func seconds_to_next_hit() -> float:
@@ -266,6 +388,10 @@ func seconds_to_next_hit() -> float:
 	for node in get_tree().get_nodes_in_group("damageable"):
 		if node is Enemy and node != self and (node as Enemy).health > 0 and global_position.distance_to((node as Node2D).global_position) <= AI_THREAT_SIGHT:
 			soonest = minf(soonest, (node as Enemy).seconds_until_hit(self))
+	# Foes who are not an Enemy (GameWorld.PARTY_FOE: Gregorio on the summit).
+	for node in get_tree().get_nodes_in_group(GameWorld.PARTY_FOE):
+		if node.has_method("seconds_until_hit") and node.is_in_group("damageable") and global_position.distance_to((node as Node2D).global_position) <= AI_THREAT_SIGHT:
+			soonest = minf(soonest, float(node.call("seconds_until_hit", self)))
 	if get_parent() != null:
 		var teams: ArenaTeams = (_world as ArenaWorld).teams if _world is ArenaWorld else null
 		var team := teams.team_of(self) if teams != null else -1
@@ -317,7 +443,7 @@ func _ai_read_threats() -> void:
 ## enemies are near.
 func _ai_can_spend(cost: float) -> bool:
 	var reserve := 0.0
-	if _world != null and _world.nearest_hostile(global_position, AI_THREAT_SIGHT) != null:
+	if _world != null and _world.nearest_foe(global_position, AI_THREAT_SIGHT) != null:
 		reserve = float(GameData.GLITCH["evade_cost"]) * AI_EVADE_RESERVE
 	return glitch_meter - cost >= reserve
 
@@ -358,7 +484,13 @@ func _reach() -> float:
 	return SLASH_REACH
 
 func _strike(_target: Node2D) -> void:
+	if controlled and can_crosscut():
+		crosscut()
+		return
 	if _cooldown > 0.0 or down or comboing():
+		return
+	if not controlled and _target != null and _ai_pause <= 0.0 and knows_crosscut() and _rng.randf() < AI_CROSSCUT_CHANCE and _ai_dash_through(_target):
+		_ai_paused()
 		return
 	if not controlled and _target != null and _ai_pause <= 0.0 and _ai_can_spend(float(GameData.GLITCH["combo_cost"])) and _rng.randf() < AI_COMBO_CHANCE and glitch_combo():
 		_ai_paused()
@@ -376,7 +508,7 @@ func _combo_slash() -> void:
 		return
 	if not controlled and _world != null:
 		# His AI turns to the nearest enemy in reach between the slashes.
-		var enemy := _world.nearest_hostile(global_position, SLASH_REACH + 6.0)
+		var enemy := _world.nearest_foe(global_position, SLASH_REACH + 6.0)
 		if enemy != null:
 			facing = (enemy.global_position - global_position).normalized()
 	var share := 1.0 + float(GameData.GLITCH["combo_growth"]) * _combo_done
@@ -393,5 +525,5 @@ func _slash(damage: int) -> void:
 	SlashArc.swing(get_parent(), at, facing, SLASH_REACH, _left_first)
 	_left_first = not _left_first
 	for node in get_tree().get_nodes_in_group("damageable"):
-		if node is Enemy and node.visible and not node.is_queued_for_deletion() and SlashArc.hits(at, facing, SLASH_REACH, (node as Node2D).global_position):
+		if (node is Enemy or node.is_in_group(GameWorld.PARTY_FOE)) and node.visible and not node.is_queued_for_deletion() and SlashArc.hits(at, facing, SLASH_REACH, (node as Node2D).global_position):
 			node.take_damage(damage, at)

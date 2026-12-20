@@ -1,0 +1,2033 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "kalafat_objects",
+  "tilewidth": 1536,
+  "tileheight": 1800,
+  "tilecount": 337,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/kalafat/ground.png",
+      "imagewidth": 1500,
+      "imageheight": 896
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/kalafat/area_adm_hall.png",
+      "imagewidth": 204,
+      "imageheight": 118
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/kalafat/area_adm_gallery.png",
+      "imagewidth": 204,
+      "imageheight": 108
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/kalafat/area_adm_maproom.png",
+      "imagewidth": 184,
+      "imageheight": 104
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/kalafat/area_cradle.png",
+      "imagewidth": 532,
+      "imageheight": 282
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/kalafat/area_tower_ground.png",
+      "imagewidth": 100,
+      "imageheight": 76
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/kalafat/area_tower_signal.png",
+      "imagewidth": 88,
+      "imageheight": 76
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/kalafat/area_arsenal.png",
+      "imagewidth": 156,
+      "imageheight": 96
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/kalafat/area_skeleton.png",
+      "imagewidth": 252,
+      "imageheight": 70
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/kalafat/area_drain.png",
+      "imagewidth": 252,
+      "imageheight": 84
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/kalafat/sprite_000.png",
+      "imagewidth": 58,
+      "imageheight": 45
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/kalafat/sprite_001.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/kalafat/sprite_002.png",
+      "imagewidth": 52,
+      "imageheight": 49
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/kalafat/sprite_003.png",
+      "imagewidth": 58,
+      "imageheight": 49
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/kalafat/sprite_004.png",
+      "imagewidth": 58,
+      "imageheight": 45
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/kalafat/sprite_005.png",
+      "imagewidth": 52,
+      "imageheight": 49
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/kalafat/sprite_006.png",
+      "imagewidth": 64,
+      "imageheight": 49
+    },
+    {
+      "id": 17,
+      "image": "../assets/art/kalafat/sprite_007.png",
+      "imagewidth": 52,
+      "imageheight": 49
+    },
+    {
+      "id": 18,
+      "image": "../assets/art/kalafat/sprite_008.png",
+      "imagewidth": 46,
+      "imageheight": 71
+    },
+    {
+      "id": 19,
+      "image": "../assets/art/kalafat/sprite_009.png",
+      "imagewidth": 46,
+      "imageheight": 75
+    },
+    {
+      "id": 20,
+      "image": "../assets/art/kalafat/sprite_010.png",
+      "imagewidth": 58,
+      "imageheight": 45
+    },
+    {
+      "id": 21,
+      "image": "../assets/art/kalafat/sprite_011.png",
+      "imagewidth": 52,
+      "imageheight": 49
+    },
+    {
+      "id": 22,
+      "image": "../assets/art/kalafat/sprite_012.png",
+      "imagewidth": 52,
+      "imageheight": 71
+    },
+    {
+      "id": 23,
+      "image": "../assets/art/kalafat/sprite_013.png",
+      "imagewidth": 58,
+      "imageheight": 67
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/kalafat/sprite_014.png",
+      "imagewidth": 52,
+      "imageheight": 71
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/kalafat/sprite_015.png",
+      "imagewidth": 58,
+      "imageheight": 67
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/kalafat/sprite_016.png",
+      "imagewidth": 52,
+      "imageheight": 45
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/kalafat/sprite_017.png",
+      "imagewidth": 64,
+      "imageheight": 49
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/kalafat/sprite_018.png",
+      "imagewidth": 52,
+      "imageheight": 49
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/kalafat/sprite_019.png",
+      "imagewidth": 64,
+      "imageheight": 45
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/kalafat/sprite_020.png",
+      "imagewidth": 50,
+      "imageheight": 75
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/kalafat/sprite_021.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/kalafat/sprite_022.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/kalafat/sprite_023.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/kalafat/sprite_024.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/kalafat/sprite_025.png",
+      "imagewidth": 104,
+      "imageheight": 56
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/kalafat/sprite_026.png",
+      "imagewidth": 165,
+      "imageheight": 165
+    },
+    {
+      "id": 37,
+      "image": "../assets/art/kalafat/sprite_027.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 38,
+      "image": "../assets/art/kalafat/sprite_028.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 39,
+      "image": "../assets/art/kalafat/sprite_029.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 40,
+      "image": "../assets/art/kalafat/sprite_030.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 41,
+      "image": "../assets/art/kalafat/sprite_031.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 42,
+      "image": "../assets/art/kalafat/sprite_032.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 43,
+      "image": "../assets/art/kalafat/sprite_033.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 44,
+      "image": "../assets/art/kalafat/sprite_034.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 45,
+      "image": "../assets/art/kalafat/sprite_035.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 46,
+      "image": "../assets/art/kalafat/sprite_036.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 47,
+      "image": "../assets/art/kalafat/sprite_037.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 48,
+      "image": "../assets/art/kalafat/sprite_038.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 49,
+      "image": "../assets/art/kalafat/sprite_039.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 50,
+      "image": "../assets/art/kalafat/sprite_040.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 51,
+      "image": "../assets/art/kalafat/sprite_041.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 52,
+      "image": "../assets/art/kalafat/sprite_042.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 53,
+      "image": "../assets/art/kalafat/sprite_043.png",
+      "imagewidth": 24,
+      "imageheight": 22
+    },
+    {
+      "id": 54,
+      "image": "../assets/art/kalafat/sprite_044.png",
+      "imagewidth": 24,
+      "imageheight": 22
+    },
+    {
+      "id": 55,
+      "image": "../assets/art/kalafat/sprite_045.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 56,
+      "image": "../assets/art/kalafat/sprite_046.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 57,
+      "image": "../assets/art/kalafat/sprite_047.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 58,
+      "image": "../assets/art/kalafat/sprite_048.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 59,
+      "image": "../assets/art/kalafat/sprite_049.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 60,
+      "image": "../assets/art/kalafat/sprite_050.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 61,
+      "image": "../assets/art/kalafat/sprite_051.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 62,
+      "image": "../assets/art/kalafat/sprite_052.png",
+      "imagewidth": 50,
+      "imageheight": 93
+    },
+    {
+      "id": 63,
+      "image": "../assets/art/kalafat/sprite_053.png",
+      "imagewidth": 46,
+      "imageheight": 97
+    },
+    {
+      "id": 64,
+      "image": "../assets/art/kalafat/sprite_054.png",
+      "imagewidth": 50,
+      "imageheight": 75
+    },
+    {
+      "id": 65,
+      "image": "../assets/art/kalafat/sprite_055.png",
+      "imagewidth": 16,
+      "imageheight": 12
+    },
+    {
+      "id": 66,
+      "image": "../assets/art/kalafat/sprite_056.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 67,
+      "image": "../assets/art/kalafat/sprite_057.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 68,
+      "image": "../assets/art/kalafat/sprite_058.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 69,
+      "image": "../assets/art/kalafat/sprite_059.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 70,
+      "image": "../assets/art/kalafat/sprite_060.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 71,
+      "image": "../assets/art/kalafat/sprite_061.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 72,
+      "image": "../assets/art/kalafat/sprite_062.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 73,
+      "image": "../assets/art/kalafat/sprite_063.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 74,
+      "image": "../assets/art/kalafat/sprite_064.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 75,
+      "image": "../assets/art/kalafat/sprite_065.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 76,
+      "image": "../assets/art/kalafat/sprite_066.png",
+      "imagewidth": 12,
+      "imageheight": 14
+    },
+    {
+      "id": 77,
+      "image": "../assets/art/kalafat/sprite_067.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 78,
+      "image": "../assets/art/kalafat/sprite_068.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 79,
+      "image": "../assets/art/kalafat/sprite_069.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 80,
+      "image": "../assets/art/kalafat/sprite_070.png",
+      "imagewidth": 12,
+      "imageheight": 12
+    },
+    {
+      "id": 81,
+      "image": "../assets/art/kalafat/sprite_071.png",
+      "imagewidth": 336,
+      "imageheight": 226
+    },
+    {
+      "id": 82,
+      "image": "../assets/art/kalafat/sprite_072.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 83,
+      "image": "../assets/art/kalafat/sprite_073.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 84,
+      "image": "../assets/art/kalafat/sprite_074.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 85,
+      "image": "../assets/art/kalafat/sprite_075.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 86,
+      "image": "../assets/art/kalafat/sprite_076.png",
+      "imagewidth": 14,
+      "imageheight": 42
+    },
+    {
+      "id": 87,
+      "image": "../assets/art/kalafat/sprite_077.png",
+      "imagewidth": 14,
+      "imageheight": 42
+    },
+    {
+      "id": 88,
+      "image": "../assets/art/kalafat/sprite_078.png",
+      "imagewidth": 14,
+      "imageheight": 42
+    },
+    {
+      "id": 89,
+      "image": "../assets/art/kalafat/sprite_079.png",
+      "imagewidth": 14,
+      "imageheight": 42
+    },
+    {
+      "id": 90,
+      "image": "../assets/art/kalafat/sprite_080.png",
+      "imagewidth": 104,
+      "imageheight": 56
+    },
+    {
+      "id": 91,
+      "image": "../assets/art/kalafat/sprite_081.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 92,
+      "image": "../assets/art/kalafat/sprite_082.png",
+      "imagewidth": 44,
+      "imageheight": 98
+    },
+    {
+      "id": 93,
+      "image": "../assets/art/kalafat/sprite_083.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 94,
+      "image": "../assets/art/kalafat/sprite_084.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 95,
+      "image": "../assets/art/kalafat/sprite_085.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 96,
+      "image": "../assets/art/kalafat/sprite_086.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 97,
+      "image": "../assets/art/kalafat/sprite_087.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 98,
+      "image": "../assets/art/kalafat/sprite_088.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 99,
+      "image": "../assets/art/kalafat/sprite_089.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 100,
+      "image": "../assets/art/kalafat/sprite_090.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 101,
+      "image": "../assets/art/kalafat/sprite_091.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 102,
+      "image": "../assets/art/kalafat/sprite_092.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 103,
+      "image": "../assets/art/kalafat/sprite_093.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 104,
+      "image": "../assets/art/kalafat/sprite_094.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 105,
+      "image": "../assets/art/kalafat/sprite_095.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 106,
+      "image": "../assets/art/kalafat/sprite_096.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 107,
+      "image": "../assets/art/kalafat/sprite_097.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 108,
+      "image": "../assets/art/kalafat/sprite_098.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 109,
+      "image": "../assets/art/kalafat/sprite_099.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 110,
+      "image": "../assets/art/kalafat/sprite_100.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 111,
+      "image": "../assets/art/kalafat/sprite_101.png",
+      "imagewidth": 16,
+      "imageheight": 12
+    },
+    {
+      "id": 112,
+      "image": "../assets/art/kalafat/sprite_102.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 113,
+      "image": "../assets/art/kalafat/sprite_103.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 114,
+      "image": "../assets/art/kalafat/sprite_104.png",
+      "imagewidth": 36,
+      "imageheight": 38
+    },
+    {
+      "id": 115,
+      "image": "../assets/art/kalafat/sprite_105.png",
+      "imagewidth": 40,
+      "imageheight": 70
+    },
+    {
+      "id": 116,
+      "image": "../assets/art/kalafat/sprite_106.png",
+      "imagewidth": 50,
+      "imageheight": 45
+    },
+    {
+      "id": 117,
+      "image": "../assets/art/kalafat/sprite_107.png",
+      "imagewidth": 56,
+      "imageheight": 45
+    },
+    {
+      "id": 118,
+      "image": "../assets/art/kalafat/sprite_108.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 119,
+      "image": "../assets/art/kalafat/sprite_109.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 120,
+      "image": "../assets/art/kalafat/sprite_110.png",
+      "imagewidth": 50,
+      "imageheight": 49
+    },
+    {
+      "id": 121,
+      "image": "../assets/art/kalafat/sprite_111.png",
+      "imagewidth": 56,
+      "imageheight": 53
+    },
+    {
+      "id": 122,
+      "image": "../assets/art/kalafat/sprite_112.png",
+      "imagewidth": 56,
+      "imageheight": 71
+    },
+    {
+      "id": 123,
+      "image": "../assets/art/kalafat/sprite_113.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 124,
+      "image": "../assets/art/kalafat/sprite_114.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 125,
+      "image": "../assets/art/kalafat/sprite_115.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 126,
+      "image": "../assets/art/kalafat/sprite_116.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 127,
+      "image": "../assets/art/kalafat/sprite_117.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 128,
+      "image": "../assets/art/kalafat/sprite_118.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 129,
+      "image": "../assets/art/kalafat/sprite_119.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 130,
+      "image": "../assets/art/kalafat/sprite_120.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 131,
+      "image": "../assets/art/kalafat/sprite_121.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 132,
+      "image": "../assets/art/kalafat/sprite_122.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 133,
+      "image": "../assets/art/kalafat/sprite_123.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 134,
+      "image": "../assets/art/kalafat/sprite_124.png",
+      "imagewidth": 26,
+      "imageheight": 24
+    },
+    {
+      "id": 135,
+      "image": "../assets/art/kalafat/sprite_125.png",
+      "imagewidth": 24,
+      "imageheight": 112
+    },
+    {
+      "id": 136,
+      "image": "../assets/art/kalafat/sprite_126.png",
+      "imagewidth": 24,
+      "imageheight": 112
+    },
+    {
+      "id": 137,
+      "image": "../assets/art/kalafat/sprite_127.png",
+      "imagewidth": 24,
+      "imageheight": 112
+    },
+    {
+      "id": 138,
+      "image": "../assets/art/kalafat/sprite_128.png",
+      "imagewidth": 24,
+      "imageheight": 112
+    },
+    {
+      "id": 139,
+      "image": "../assets/art/kalafat/sprite_129.png",
+      "imagewidth": 50,
+      "imageheight": 75
+    },
+    {
+      "id": 140,
+      "image": "../assets/art/kalafat/sprite_130.png",
+      "imagewidth": 50,
+      "imageheight": 71
+    },
+    {
+      "id": 141,
+      "image": "../assets/art/kalafat/sprite_131.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 142,
+      "image": "../assets/art/kalafat/sprite_132.png",
+      "imagewidth": 60,
+      "imageheight": 71
+    },
+    {
+      "id": 143,
+      "image": "../assets/art/kalafat/sprite_133.png",
+      "imagewidth": 50,
+      "imageheight": 53
+    },
+    {
+      "id": 144,
+      "image": "../assets/art/kalafat/sprite_134.png",
+      "imagewidth": 56,
+      "imageheight": 75
+    },
+    {
+      "id": 145,
+      "image": "../assets/art/kalafat/sprite_135.png",
+      "imagewidth": 50,
+      "imageheight": 67
+    },
+    {
+      "id": 146,
+      "image": "../assets/art/kalafat/sprite_136.png",
+      "imagewidth": 50,
+      "imageheight": 75
+    },
+    {
+      "id": 147,
+      "image": "../assets/art/kalafat/sprite_137.png",
+      "imagewidth": 60,
+      "imageheight": 45
+    },
+    {
+      "id": 148,
+      "image": "../assets/art/kalafat/sprite_138.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 149,
+      "image": "../assets/art/kalafat/sprite_139.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 150,
+      "image": "../assets/art/kalafat/sprite_140.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 151,
+      "image": "../assets/art/kalafat/sprite_141.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 152,
+      "image": "../assets/art/kalafat/sprite_142.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 153,
+      "image": "../assets/art/kalafat/sprite_143.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 154,
+      "image": "../assets/art/kalafat/sprite_144.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 155,
+      "image": "../assets/art/kalafat/sprite_145.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 156,
+      "image": "../assets/art/kalafat/sprite_146.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 157,
+      "image": "../assets/art/kalafat/sprite_147.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 158,
+      "image": "../assets/art/kalafat/sprite_148.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 159,
+      "image": "../assets/art/kalafat/sprite_149.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 160,
+      "image": "../assets/art/kalafat/sprite_150.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 161,
+      "image": "../assets/art/kalafat/sprite_151.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 162,
+      "image": "../assets/art/kalafat/sprite_152.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 163,
+      "image": "../assets/art/kalafat/sprite_153.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 164,
+      "image": "../assets/art/kalafat/sprite_154.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 165,
+      "image": "../assets/art/kalafat/sprite_155.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 166,
+      "image": "../assets/art/kalafat/sprite_156.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 167,
+      "image": "../assets/art/kalafat/sprite_157.png",
+      "imagewidth": 60,
+      "imageheight": 40
+    },
+    {
+      "id": 168,
+      "image": "../assets/art/kalafat/sprite_158.png",
+      "imagewidth": 60,
+      "imageheight": 40
+    },
+    {
+      "id": 169,
+      "image": "../assets/art/kalafat/sprite_159.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 170,
+      "image": "../assets/art/kalafat/sprite_160.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 171,
+      "image": "../assets/art/kalafat/sprite_161.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 172,
+      "image": "../assets/art/kalafat/sprite_162.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 173,
+      "image": "../assets/art/kalafat/sprite_163.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 174,
+      "image": "../assets/art/kalafat/sprite_164.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 175,
+      "image": "../assets/art/kalafat/sprite_165.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 176,
+      "image": "../assets/art/kalafat/sprite_166.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 177,
+      "image": "../assets/art/kalafat/sprite_167.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 178,
+      "image": "../assets/art/kalafat/sprite_168.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 179,
+      "image": "../assets/art/kalafat/sprite_169.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 180,
+      "image": "../assets/art/kalafat/sprite_170.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 181,
+      "image": "../assets/art/kalafat/sprite_171.png",
+      "imagewidth": 60,
+      "imageheight": 45
+    },
+    {
+      "id": 182,
+      "image": "../assets/art/kalafat/sprite_172.png",
+      "imagewidth": 60,
+      "imageheight": 45
+    },
+    {
+      "id": 183,
+      "image": "../assets/art/kalafat/sprite_173.png",
+      "imagewidth": 60,
+      "imageheight": 45
+    },
+    {
+      "id": 184,
+      "image": "../assets/art/kalafat/sprite_174.png",
+      "imagewidth": 68,
+      "imageheight": 45
+    },
+    {
+      "id": 185,
+      "image": "../assets/art/kalafat/sprite_175.png",
+      "imagewidth": 54,
+      "imageheight": 49
+    },
+    {
+      "id": 186,
+      "image": "../assets/art/kalafat/sprite_176.png",
+      "imagewidth": 54,
+      "imageheight": 53
+    },
+    {
+      "id": 187,
+      "image": "../assets/art/kalafat/sprite_177.png",
+      "imagewidth": 60,
+      "imageheight": 45
+    },
+    {
+      "id": 188,
+      "image": "../assets/art/kalafat/sprite_178.png",
+      "imagewidth": 68,
+      "imageheight": 45
+    },
+    {
+      "id": 189,
+      "image": "../assets/art/kalafat/sprite_179.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 190,
+      "image": "../assets/art/kalafat/sprite_180.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 191,
+      "image": "../assets/art/kalafat/sprite_181.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 192,
+      "image": "../assets/art/kalafat/sprite_182.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 193,
+      "image": "../assets/art/kalafat/sprite_183.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 194,
+      "image": "../assets/art/kalafat/sprite_184.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 195,
+      "image": "../assets/art/kalafat/sprite_185.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 196,
+      "image": "../assets/art/kalafat/sprite_186.png",
+      "imagewidth": 32,
+      "imageheight": 48
+    },
+    {
+      "id": 197,
+      "image": "../assets/art/kalafat/sprite_187.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 198,
+      "image": "../assets/art/kalafat/sprite_188.png",
+      "imagewidth": 54,
+      "imageheight": 49
+    },
+    {
+      "id": 199,
+      "image": "../assets/art/kalafat/sprite_189.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 200,
+      "image": "../assets/art/kalafat/sprite_190.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 201,
+      "image": "../assets/art/kalafat/sprite_191.png",
+      "imagewidth": 290,
+      "imageheight": 112
+    },
+    {
+      "id": 202,
+      "image": "../assets/art/kalafat/sprite_192.png",
+      "imagewidth": 104,
+      "imageheight": 56
+    },
+    {
+      "id": 203,
+      "image": "../assets/art/kalafat/sprite_193.png",
+      "imagewidth": 24,
+      "imageheight": 84
+    },
+    {
+      "id": 204,
+      "image": "../assets/art/kalafat/sprite_194.png",
+      "imagewidth": 30,
+      "imageheight": 27
+    },
+    {
+      "id": 205,
+      "image": "../assets/art/kalafat/sprite_195.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 206,
+      "image": "../assets/art/kalafat/sprite_196.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 207,
+      "image": "../assets/art/kalafat/sprite_197.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 208,
+      "image": "../assets/art/kalafat/sprite_198.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 209,
+      "image": "../assets/art/kalafat/sprite_199.png",
+      "imagewidth": 44,
+      "imageheight": 34
+    },
+    {
+      "id": 210,
+      "image": "../assets/art/kalafat/sprite_200.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 211,
+      "image": "../assets/art/kalafat/sprite_201.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 212,
+      "image": "../assets/art/kalafat/sprite_202.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 213,
+      "image": "../assets/art/kalafat/sprite_203.png",
+      "imagewidth": 30,
+      "imageheight": 27
+    },
+    {
+      "id": 214,
+      "image": "../assets/art/kalafat/sprite_204.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 215,
+      "image": "../assets/art/kalafat/sprite_205.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 216,
+      "image": "../assets/art/kalafat/sprite_206.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 217,
+      "image": "../assets/art/kalafat/sprite_207.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 218,
+      "image": "../assets/art/kalafat/sprite_208.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 219,
+      "image": "../assets/art/kalafat/sprite_209.png",
+      "imagewidth": 36,
+      "imageheight": 27
+    },
+    {
+      "id": 220,
+      "image": "../assets/art/kalafat/sprite_210.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 221,
+      "image": "../assets/art/kalafat/sprite_211.png",
+      "imagewidth": 36,
+      "imageheight": 34
+    },
+    {
+      "id": 222,
+      "image": "../assets/art/kalafat/sprite_212.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 223,
+      "image": "../assets/art/kalafat/sprite_213.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 224,
+      "image": "../assets/art/kalafat/sprite_214.png",
+      "imagewidth": 30,
+      "imageheight": 41
+    },
+    {
+      "id": 225,
+      "image": "../assets/art/kalafat/sprite_215.png",
+      "imagewidth": 44,
+      "imageheight": 41
+    },
+    {
+      "id": 226,
+      "image": "../assets/art/kalafat/sprite_216.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 227,
+      "image": "../assets/art/kalafat/sprite_217.png",
+      "imagewidth": 36,
+      "imageheight": 34
+    },
+    {
+      "id": 228,
+      "image": "../assets/art/kalafat/sprite_218.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 229,
+      "image": "../assets/art/kalafat/sprite_219.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 230,
+      "image": "../assets/art/kalafat/sprite_220.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 231,
+      "image": "../assets/art/kalafat/sprite_221.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 232,
+      "image": "../assets/art/kalafat/sprite_222.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 233,
+      "image": "../assets/art/kalafat/sprite_223.png",
+      "imagewidth": 36,
+      "imageheight": 27
+    },
+    {
+      "id": 234,
+      "image": "../assets/art/kalafat/sprite_224.png",
+      "imagewidth": 44,
+      "imageheight": 34
+    },
+    {
+      "id": 235,
+      "image": "../assets/art/kalafat/sprite_225.png",
+      "imagewidth": 30,
+      "imageheight": 27
+    },
+    {
+      "id": 236,
+      "image": "../assets/art/kalafat/sprite_226.png",
+      "imagewidth": 44,
+      "imageheight": 41
+    },
+    {
+      "id": 237,
+      "image": "../assets/art/kalafat/sprite_227.png",
+      "imagewidth": 30,
+      "imageheight": 27
+    },
+    {
+      "id": 238,
+      "image": "../assets/art/kalafat/sprite_228.png",
+      "imagewidth": 44,
+      "imageheight": 48
+    },
+    {
+      "id": 239,
+      "image": "../assets/art/kalafat/sprite_229.png",
+      "imagewidth": 104,
+      "imageheight": 132
+    },
+    {
+      "id": 240,
+      "image": "../assets/art/kalafat/sprite_230.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 241,
+      "image": "../assets/art/kalafat/sprite_231.png",
+      "imagewidth": 36,
+      "imageheight": 34
+    },
+    {
+      "id": 242,
+      "image": "../assets/art/kalafat/sprite_232.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 243,
+      "image": "../assets/art/kalafat/sprite_233.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 244,
+      "image": "../assets/art/kalafat/sprite_234.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 245,
+      "image": "../assets/art/kalafat/sprite_235.png",
+      "imagewidth": 120,
+      "imageheight": 50
+    },
+    {
+      "id": 246,
+      "image": "../assets/art/kalafat/sprite_236.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 247,
+      "image": "../assets/art/kalafat/sprite_237.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 248,
+      "image": "../assets/art/kalafat/sprite_238.png",
+      "imagewidth": 36,
+      "imageheight": 27
+    },
+    {
+      "id": 249,
+      "image": "../assets/art/kalafat/sprite_239.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 250,
+      "image": "../assets/art/kalafat/sprite_240.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 251,
+      "image": "../assets/art/kalafat/sprite_241.png",
+      "imagewidth": 181,
+      "imageheight": 83
+    },
+    {
+      "id": 252,
+      "image": "../assets/art/kalafat/sprite_242.png",
+      "imagewidth": 181,
+      "imageheight": 83
+    },
+    {
+      "id": 253,
+      "image": "../assets/art/kalafat/sprite_243.png",
+      "imagewidth": 24,
+      "imageheight": 64
+    },
+    {
+      "id": 254,
+      "image": "../assets/art/kalafat/sprite_244.png",
+      "imagewidth": 24,
+      "imageheight": 64
+    },
+    {
+      "id": 255,
+      "image": "../assets/art/kalafat/sprite_245.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 256,
+      "image": "../assets/art/kalafat/sprite_246.png",
+      "imagewidth": 36,
+      "imageheight": 41
+    },
+    {
+      "id": 257,
+      "image": "../assets/art/kalafat/sprite_247.png",
+      "imagewidth": 36,
+      "imageheight": 34
+    },
+    {
+      "id": 258,
+      "image": "../assets/art/kalafat/sprite_248.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 259,
+      "image": "../assets/art/kalafat/sprite_249.png",
+      "imagewidth": 36,
+      "imageheight": 27
+    },
+    {
+      "id": 260,
+      "image": "../assets/art/kalafat/sprite_250.png",
+      "imagewidth": 44,
+      "imageheight": 41
+    },
+    {
+      "id": 261,
+      "image": "../assets/art/kalafat/sprite_251.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 262,
+      "image": "../assets/art/kalafat/sprite_252.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 263,
+      "image": "../assets/art/kalafat/sprite_253.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 264,
+      "image": "../assets/art/kalafat/sprite_254.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 265,
+      "image": "../assets/art/kalafat/sprite_255.png",
+      "imagewidth": 104,
+      "imageheight": 132
+    },
+    {
+      "id": 266,
+      "image": "../assets/art/kalafat/sprite_256.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 267,
+      "image": "../assets/art/kalafat/sprite_257.png",
+      "imagewidth": 24,
+      "imageheight": 22
+    },
+    {
+      "id": 268,
+      "image": "../assets/art/kalafat/sprite_258.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 269,
+      "image": "../assets/art/kalafat/sprite_259.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 270,
+      "image": "../assets/art/kalafat/sprite_260.png",
+      "imagewidth": 30,
+      "imageheight": 48
+    },
+    {
+      "id": 271,
+      "image": "../assets/art/kalafat/sprite_261.png",
+      "imagewidth": 120,
+      "imageheight": 50
+    },
+    {
+      "id": 272,
+      "image": "../assets/art/kalafat/sprite_262.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 273,
+      "image": "../assets/art/kalafat/sprite_263.png",
+      "imagewidth": 36,
+      "imageheight": 27
+    },
+    {
+      "id": 274,
+      "image": "../assets/art/kalafat/sprite_264.png",
+      "imagewidth": 44,
+      "imageheight": 34
+    },
+    {
+      "id": 275,
+      "image": "../assets/art/kalafat/sprite_265.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 276,
+      "image": "../assets/art/kalafat/sprite_266.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 277,
+      "image": "../assets/art/kalafat/sprite_267.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 278,
+      "image": "../assets/art/kalafat/sprite_268.png",
+      "imagewidth": 120,
+      "imageheight": 50
+    },
+    {
+      "id": 279,
+      "image": "../assets/art/kalafat/sprite_269.png",
+      "imagewidth": 30,
+      "imageheight": 27
+    },
+    {
+      "id": 280,
+      "image": "../assets/art/kalafat/sprite_270.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 281,
+      "image": "../assets/art/kalafat/sprite_271.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 282,
+      "image": "../assets/art/kalafat/sprite_272.png",
+      "imagewidth": 36,
+      "imageheight": 41
+    },
+    {
+      "id": 283,
+      "image": "../assets/art/kalafat/sprite_273.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 284,
+      "image": "../assets/art/kalafat/sprite_274.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 285,
+      "image": "../assets/art/kalafat/sprite_275.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 286,
+      "image": "../assets/art/kalafat/sprite_276.png",
+      "imagewidth": 104,
+      "imageheight": 56
+    },
+    {
+      "id": 287,
+      "image": "../assets/art/kalafat/sprite_277.png",
+      "imagewidth": 104,
+      "imageheight": 56
+    },
+    {
+      "id": 288,
+      "image": "../assets/art/kalafat/sprite_278.png",
+      "imagewidth": 36,
+      "imageheight": 27
+    },
+    {
+      "id": 289,
+      "image": "../assets/art/kalafat/sprite_279.png",
+      "imagewidth": 24,
+      "imageheight": 60
+    },
+    {
+      "id": 290,
+      "image": "../assets/art/kalafat/sprite_280.png",
+      "imagewidth": 24,
+      "imageheight": 60
+    },
+    {
+      "id": 291,
+      "image": "../assets/art/kalafat/sprite_281.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 292,
+      "image": "../assets/art/kalafat/sprite_282.png",
+      "imagewidth": 44,
+      "imageheight": 27
+    },
+    {
+      "id": 293,
+      "image": "../assets/art/kalafat/sprite_283.png",
+      "imagewidth": 44,
+      "imageheight": 48
+    },
+    {
+      "id": 294,
+      "image": "../assets/art/kalafat/sprite_284.png",
+      "imagewidth": 28,
+      "imageheight": 34
+    },
+    {
+      "id": 295,
+      "image": "../assets/art/kalafat/sprite_285.png",
+      "imagewidth": 28,
+      "imageheight": 34
+    },
+    {
+      "id": 296,
+      "image": "../assets/art/kalafat/sprite_286.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 297,
+      "image": "../assets/art/kalafat/sprite_287.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 298,
+      "image": "../assets/art/kalafat/sprite_288.png",
+      "imagewidth": 8,
+      "imageheight": 26
+    },
+    {
+      "id": 299,
+      "image": "../assets/art/kalafat/sprite_289.png",
+      "imagewidth": 104,
+      "imageheight": 132
+    },
+    {
+      "id": 300,
+      "image": "../assets/art/kalafat/sprite_290.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 301,
+      "image": "../assets/art/kalafat/sprite_291.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 302,
+      "image": "../assets/art/kalafat/sprite_292.png",
+      "imagewidth": 16,
+      "imageheight": 10
+    },
+    {
+      "id": 303,
+      "image": "../assets/art/kalafat/sprite_293.png",
+      "imagewidth": 110,
+      "imageheight": 110
+    },
+    {
+      "id": 304,
+      "image": "../assets/art/kalafat/sprite_294.png",
+      "imagewidth": 165,
+      "imageheight": 165
+    },
+    {
+      "id": 305,
+      "image": "../assets/art/kalafat/sprite_295.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 306,
+      "image": "../assets/art/kalafat/sprite_296.png",
+      "imagewidth": 34,
+      "imageheight": 16
+    },
+    {
+      "id": 307,
+      "image": "../assets/art/kalafat/sprite_297.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 308,
+      "image": "../assets/art/kalafat/sprite_298.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 309,
+      "image": "../assets/art/kalafat/sprite_299.png",
+      "imagewidth": 78,
+      "imageheight": 26
+    },
+    {
+      "id": 310,
+      "image": "../assets/art/kalafat/sprite_300.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 311,
+      "image": "../assets/art/kalafat/sprite_301.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 312,
+      "image": "../assets/art/kalafat/sprite_302.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 313,
+      "image": "../assets/art/kalafat/sprite_303.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 314,
+      "image": "../assets/art/kalafat/sprite_304.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 315,
+      "image": "../assets/art/kalafat/sprite_305.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 316,
+      "image": "../assets/art/kalafat/sprite_306.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 317,
+      "image": "../assets/art/kalafat/sprite_307.png",
+      "imagewidth": 14,
+      "imageheight": 14
+    },
+    {
+      "id": 318,
+      "image": "../assets/art/kalafat/sprite_308.png",
+      "imagewidth": 10,
+      "imageheight": 13
+    },
+    {
+      "id": 319,
+      "image": "../assets/art/kalafat/sprite_309.png",
+      "imagewidth": 78,
+      "imageheight": 26
+    },
+    {
+      "id": 320,
+      "image": "../assets/art/kalafat/sprite_310.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 321,
+      "image": "../assets/art/kalafat/sprite_311.png",
+      "imagewidth": 10,
+      "imageheight": 10
+    },
+    {
+      "id": 322,
+      "image": "../assets/art/kalafat/sprite_312.png",
+      "imagewidth": 120,
+      "imageheight": 46
+    },
+    {
+      "id": 323,
+      "image": "../assets/art/kalafat/sprite_313.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 324,
+      "image": "../assets/art/kalafat/sprite_314.png",
+      "imagewidth": 120,
+      "imageheight": 46
+    },
+    {
+      "id": 325,
+      "image": "../assets/art/kalafat/sprite_315.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 326,
+      "image": "../assets/art/kalafat/sprite_316.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 327,
+      "image": "../assets/art/kalafat/sprite_317.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 328,
+      "image": "../assets/art/kalafat/sprite_318.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 329,
+      "image": "../assets/art/kalafat/sprite_319.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 330,
+      "image": "../assets/art/kalafat/sprite_320.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 331,
+      "image": "../assets/art/kalafat/sprite_321.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 332,
+      "image": "../assets/art/kalafat/sprite_322.png",
+      "imagewidth": 78,
+      "imageheight": 26
+    },
+    {
+      "id": 333,
+      "image": "../assets/art/kalafat/sprite_323.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 334,
+      "image": "../assets/art/kalafat/sprite_324.png",
+      "imagewidth": 46,
+      "imageheight": 34
+    },
+    {
+      "id": 335,
+      "image": "../assets/art/kalafat/sprite_325.png",
+      "imagewidth": 24,
+      "imageheight": 10
+    },
+    {
+      "id": 336,
+      "image": "../assets/art/kalafat/sprite_326.png",
+      "imagewidth": 120,
+      "imageheight": 50
+    }
+  ]
+}

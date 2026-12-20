@@ -187,7 +187,7 @@ func attack_as(actor: CharacterBody2D) -> bool:
 	if companion is DonatFighter:
 		companion._strike(null)
 		return true
-	var target := world.nearest_hostile(companion.global_position, companion._reach())
+	var target := world.nearest_foe(companion.global_position, companion._reach())
 	if target != null:
 		companion.facing = (target.global_position - companion.global_position).normalized()
 	companion._strike(target)
@@ -207,7 +207,7 @@ func drive_player_body(body: Player, delta: float) -> bool:
 		"hold":
 			goal = player_hold
 		"attack":
-			var target := world.nearest_hostile(body.global_position, ATTACK_SIGHT)
+			var target := world.nearest_foe(body.global_position, ATTACK_SIGHT)
 			if target == null:
 				goal = leader.global_position + FOLLOW_OFFSET
 			else:

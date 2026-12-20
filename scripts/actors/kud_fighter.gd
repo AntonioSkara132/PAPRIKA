@@ -8,7 +8,9 @@ extends Enemy
 ##
 ## - Ordinary blow ("melee"): a red half circle in front of the fighter, towards
 ##   the target. MELEE_WARN seconds later everyone in it is hit for the
-##   definition's "damage".
+##   definition's "damage" ("melee_warn" in the definition replaces
+##   MELEE_WARN: Bojko's lance is 0.4). A definition with "melee_arc" (degrees) narrows it
+##   to a wedge that wide: Bojko's lance is 90.
 ## - They are not killed. Health stops at floor_share of the maximum (10%) and
 ##   the fighter goes on fighting from there, so the player's blows always
 ##   count for something and never end the fight. The story ends it when the
@@ -18,6 +20,14 @@ extends Enemy
 ## - Olgra's call: after an Evade she calls out where the MC will be
 ##   (KudFighter.call_out); the next blow of any other fighter goes there.
 ## - War Pipes (Malko) make every fighter faster while they play (tempo).
+## - Fake Jump (a definition with "fake_jump": Malko): at most every FAKE_EVERY
+##   seconds, when he reads a wind-up aimed at him about to land (FAKE_READ),
+##   or when a fighter who strikes without one stands within FAKE_NEAR, his
+##   hitbox glitches up into the air as a red and white copy for
+##   FAKE_SECONDS. Blows struck from beside
+##   him do nothing (blow_from_beside) while his body stays down and goes on
+##   fighting. Arrows, rings and anything thrown still hit him, and a Ground
+##   Wave or Ground Wall touching him (knocked_by_ground) brings it down early.
 
 const WARN_COLOR := Color(1.0, 0.30, 0.12, 0.5)
 ## Every warning gets a bright yellow outline over a dark one, so it reads on the red carpet and on the brick.
@@ -34,6 +44,18 @@ const JUMP_HEIGHT := 30.0
 const PIPES_TEMPO := 1.5
 ## How long Olgra's call stays good.
 const CALL_SECONDS := 2.5
+## A blow whose source is this close to someone he fights is a blow from
+## beside him (Štipki's perch, the Fake Jump).
+const MELEE_NEAR := 36.0
+## The farthest a blow from beside can come from: the longest melee reach
+## (the iron spear, 50 px) and a little more.
+const MELEE_FROM := 56.0
+const FAKE_SECONDS := 1.0
+const FAKE_EVERY := 5.0
+const FAKE_NEAR := 44.0
+const FAKE_HEIGHT := 26.0
+## How soon before a read wind-up lands he goes up.
+const FAKE_READ := 0.35
 
 ## True while Malko's War Pipes play.
 static var pipes_on := false
@@ -59,6 +81,12 @@ var _melee_wait := 1.0
 var _recover := 0.0
 var _warning: Node2D
 var _layer_before_jump := 0
+## Seconds the Fake Jump's hitbox stays up; 0 when it is down.
+var fake_left := 0.0
+var _fake_wait := 3.0
+var _fake_copy: Sprite2D
+## How many Fake Jumps he has made, for tests and traces.
+var fake_jumps := 0
 
 ## Clears everything shared between fighters; a fight starts from here.
 static func reset_shared() -> void:
@@ -107,6 +135,7 @@ func _physics_process(delta: float) -> void:
 	if _defeated or frozen:
 		velocity = Vector2.ZERO
 		return
+	_step_fake(delta)
 	if special != "":
 		velocity = Vector2.ZERO
 		special_left -= delta * tempo_for_special()
@@ -173,14 +202,21 @@ func _fight_on(target: Node2D, offset: Vector2) -> void:
 func _melee_reach() -> float:
 	return float(definition.get("reach", 30.0))
 
-## Shows the red half circle of an ordinary blow towards `direction`.
+## Half the width of the ordinary blow, in radians: a half circle unless the
+## definition gives "melee_arc".
+func melee_half_angle() -> float:
+	return deg_to_rad(float(definition.get("melee_arc", 180.0))) * 0.5
+
+## Shows the red half circle (or wedge) of an ordinary blow towards `direction`.
 func start_melee(direction: Vector2) -> void:
-	_begin("melee", MELEE_WARN, direction)
-	_melee_wait = float(definition.get("attack_cooldown", 1.0)) + MELEE_WARN
+	var warn := float(definition.get("melee_warn", MELEE_WARN))
+	_begin("melee", warn, direction)
+	_melee_wait = float(definition.get("attack_cooldown", 1.0)) + warn
 	var arc := Polygon2D.new()
 	var points := PackedVector2Array([Vector2.ZERO])
+	var half := melee_half_angle()
 	for i in 17:
-		points.append(aim.rotated(lerpf(-PI * 0.5, PI * 0.5, i / 16.0)) * _melee_reach())
+		points.append(aim.rotated(lerpf(-half, half, i / 16.0)) * _melee_reach())
 	arc.polygon = points
 	arc.color = WARN_COLOR
 	_show_warning(arc, global_position)
@@ -202,7 +238,16 @@ func special_hits(point: Vector2) -> bool:
 	match special:
 		"melee":
 			var offset := point - global_position
-			return offset.length() <= _melee_reach() + 4.0 and offset.dot(aim) >= -2.0
+			if offset.length() > _melee_reach() + 4.0:
+				return false
+			if melee_half_angle() >= PI * 0.5 - 0.01:
+				return offset.dot(aim) >= -2.0
+			# A wedge: the point is inside its angle, or close enough to its edge
+			# (4 px) that the body overlaps it.
+			if offset.length() <= 4.0:
+				return true
+			var off_angle := absf(aim.angle_to(offset)) - melee_half_angle()
+			return off_angle <= 0.0 or offset.length() * sin(minf(off_angle, PI * 0.5)) <= 4.0
 		"crouch", "air":
 			return _in_ring(point, jump_to, _jump_radius())
 	return false
@@ -331,11 +376,13 @@ func _band(from: Vector2, to: Vector2, width: float) -> Polygon2D:
 	band.color = WARN_COLOR
 	return band
 
-## Puts `shape` on the floor at `at` as the warning, pulsing.
-func _show_warning(shape: Node2D, at: Vector2) -> void:
+## Puts `shape` on the floor at `at` as the warning, pulsing. A plain warning
+## (Štipki's arrow line) gets no outline, like the other fighters' line warnings.
+func _show_warning(shape: Node2D, at: Vector2, outlined: bool = true) -> void:
 	_clear_warning()
 	_warning = shape
-	_add_outlines(shape)
+	if outlined:
+		_add_outlines(shape)
 	shape.name = "KudWarning"
 	shape.global_position = at
 	shape.z_index = 60
@@ -380,8 +427,9 @@ func _flash_arc() -> void:
 	var line := Line2D.new()
 	line.width = 3.0
 	line.default_color = SWING_COLOR
+	var half := melee_half_angle()
 	for i in 13:
-		line.add_point(aim.rotated(lerpf(-PI * 0.5, PI * 0.5, i / 12.0)) * _melee_reach() * 0.85)
+		line.add_point(aim.rotated(lerpf(-half, half, i / 12.0)) * _melee_reach() * 0.85)
 	_fade(line, global_position + Vector2(0, -4))
 
 func _flash_ring(radius: float) -> void:
@@ -412,6 +460,8 @@ func can_be_hit() -> bool:
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	if not can_be_hit():
 		return
+	if fake_left > 0.0 and blow_from_beside(source_position):
+		return
 	var applied := GameData.armored_damage(amount, _stat("armor", 0))
 	health = maxi(floor_health(), health - applied)
 	_label.text = "%s  Lv.%d  %d/%d" % [_display_name(), _stat("level", 1), health, max_health]
@@ -427,6 +477,7 @@ func _on_hit(_applied: int, _source_position: Vector2) -> void:
 ## Drops whatever he was about to do and stands still: the knockout.
 func freeze() -> void:
 	cancel_special()
+	end_fake_jump()
 	frozen = true
 	velocity = Vector2.ZERO
 
@@ -451,7 +502,110 @@ func _on_cancelled() -> void:
 
 func _exit_tree() -> void:
 	_clear_warning()
+	end_fake_jump()
 	_on_cancelled()
+
+# ---------- Fake Jump ----------
+
+func _step_fake(delta: float) -> void:
+	if _stat("fake_jump", 0) <= 0:
+		return
+	if fake_left > 0.0:
+		fake_left -= delta * tempo()
+		if fake_left <= 0.0:
+			end_fake_jump()
+		elif _fake_copy != null:
+			_fake_copy.position.x = _sprite.position.x + (1.0 if fmod(fake_left, 0.16) < 0.08 else -1.0)
+			_fake_copy.modulate = GlitchFx.RED if fmod(fake_left, 0.24) < 0.12 else GlitchFx.WHITE
+		return
+	_fake_wait = maxf(0.0, _fake_wait - delta * tempo())
+	if _fake_wait > 0.0 or special == "air" or special == "crouch":
+		return
+	# He reads a wind-up aimed at him (a hacker's telegraph, a soldier's swing)
+	# and goes up just before it lands. Against fighters who strike with no
+	# wind-up (the MC, Donat, Opto, Olgra) there is nothing to read, so he goes
+	# up when one of them stands beside him.
+	for node in _strikers():
+		var body := node as Node2D
+		var near := body.global_position.distance_to(global_position) <= FAKE_NEAR
+		if body.has_method("seconds_until_hit") and not body is ArenaProxy and not _strikes_unannounced(body):
+			var coming := float(body.call("seconds_until_hit", self))
+			if coming <= FAKE_READ:
+				start_fake_jump()
+				return
+		elif near:
+			start_fake_jump()
+			return
+
+## Whoever could strike him: the party, and in the arena the other team's hackers.
+func _strikers() -> Array:
+	var found: Array = _targets()
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if node != self and node is Node2D and not found.has(node):
+			found.append(node)
+	found.erase(self)
+	return found
+
+## Fighters whose blows land the moment they swing.
+func _strikes_unannounced(body: Node2D) -> bool:
+	return body is Player or body is DonatFighter or body is OptoFighter or body is OlgraFighter
+
+## His hitbox glitches up into the air for FAKE_SECONDS.
+func start_fake_jump() -> void:
+	end_fake_jump()
+	fake_left = FAKE_SECONDS
+	_fake_wait = FAKE_EVERY
+	fake_jumps += 1
+	_fake_copy = Sprite2D.new()
+	_fake_copy.name = "FakeJump"
+	_fake_copy.texture = _sprite.texture
+	_fake_copy.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_fake_copy.centered = _sprite.centered
+	_fake_copy.offset = _sprite.offset
+	_fake_copy.flip_h = _sprite.flip_h
+	_fake_copy.position = _sprite.position + Vector2(0, -FAKE_HEIGHT)
+	_fake_copy.modulate = GlitchFx.RED
+	_fake_copy.z_index = 1
+	add_child(_fake_copy)
+	GlitchFx.afterimage(_sprite, GlitchFx.BREECIA_DASH)
+
+func end_fake_jump() -> void:
+	fake_left = 0.0
+	if is_instance_valid(_fake_copy):
+		remove_child(_fake_copy)
+		_fake_copy.queue_free()
+	_fake_copy = null
+
+func fake_jump_up() -> bool:
+	return fake_left > 0.0
+
+## A Ground Wave, snake or wall that touches him brings the Fake Jump down.
+func knocked_by_ground() -> void:
+	end_fake_jump()
+
+## True when a blow from `source` was struck by someone standing beside him,
+## a sword or a fist rather than an arrow, a ring or something thrown.
+func blow_from_beside(source: Vector2) -> bool:
+	if source == Vector2.ZERO:
+		return false
+	# Some ranged powers (Pumpoo's water jet, for one) give the attacker's own
+	# position as the source: from farther than any weapon reaches, it is not a blow.
+	var from_him := source.distance_to(global_position)
+	if from_him > MELEE_FROM:
+		return false
+	# Whoever struck: a party member, or in the arena a hacker on the other
+	# team, who stands in "damageable" during its own move, not "party_target".
+	for node in _strikers():
+		var body := node as Node2D
+		var near := body.global_position.distance_to(source)
+		# An arrow or a fireball gives where it hit him, which is nearer to him
+		# than to anyone standing beside him.
+		if near > MELEE_NEAR or near >= from_him:
+			continue
+		if body is Player and bool(GameState.weapon_definition().get("ranged", false)):
+			continue
+		return true
+	return false
 
 func _die() -> void:
 	# Not reached: take_damage stops at the floor.

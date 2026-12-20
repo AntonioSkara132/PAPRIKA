@@ -701,6 +701,7 @@ func _captain_caught() -> void:
 		["", "The hauler breaks out down the channel behind the icebreaker and lifts off over the frozen harbour. Donat stands at the stern and watches Ledomat's lamps grow small."]],
 		func() -> void:
 			set_flag("captain_caught")
+			GameState.notify("Donat learned Crosscut: within 0.6 s after a Dash, press Attack to cut back along the line he dashed.")
 			_sync_story()
 			back_to_phoenix())
 

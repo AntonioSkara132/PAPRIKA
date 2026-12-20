@@ -2,9 +2,9 @@
   "type": "tileset",
   "version": "1.10",
   "name": "phoenix_objects",
-  "tilewidth": 1792,
+  "tilewidth": 6112,
   "tileheight": 4480,
-  "tilecount": 354,
+  "tilecount": 387,
   "columns": 0,
   "tiles": [
     {
@@ -129,2004 +129,2202 @@
     },
     {
       "id": 20,
-      "image": "../assets/art/phoenix/area_ky_dorms.png",
-      "imagewidth": 220,
-      "imageheight": 80
+      "image": "../assets/art/phoenix/area_ky_classes.png",
+      "imagewidth": 440,
+      "imageheight": 322
     },
     {
       "id": 21,
-      "image": "../assets/art/phoenix/area_ky_hall.png",
-      "imagewidth": 200,
-      "imageheight": 110
+      "image": "../assets/art/phoenix/area_ky_cl_class1.png",
+      "imagewidth": 190,
+      "imageheight": 112
     },
     {
       "id": 22,
-      "image": "../assets/art/phoenix/area_ky_opto.png",
-      "imagewidth": 90,
-      "imageheight": 60
+      "image": "../assets/art/phoenix/area_ky_cl_study.png",
+      "imagewidth": 140,
+      "imageheight": 100
     },
     {
       "id": 23,
+      "image": "../assets/art/phoenix/area_ky_cl_records.png",
+      "imagewidth": 104,
+      "imageheight": 104
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/phoenix/area_ky_cl_far_stairs.png",
+      "imagewidth": 104,
+      "imageheight": 88
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/phoenix/area_ky_cl_maps.png",
+      "imagewidth": 156,
+      "imageheight": 104
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/phoenix/area_ky_cl_class2.png",
+      "imagewidth": 190,
+      "imageheight": 112
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/phoenix/area_ky_cl_library.png",
+      "imagewidth": 156,
+      "imageheight": 112
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/phoenix/area_ky_cl_near_stairs.png",
+      "imagewidth": 104,
+      "imageheight": 88
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/phoenix/area_ky_cl_store.png",
+      "imagewidth": 104,
+      "imageheight": 104
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/phoenix/area_ky_cl_instructors.png",
+      "imagewidth": 140,
+      "imageheight": 100
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/phoenix/area_ky_hall.png",
+      "imagewidth": 440,
+      "imageheight": 322
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/phoenix/area_ky_gh_great.png",
+      "imagewidth": 232,
+      "imageheight": 130
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/phoenix/area_ky_gh_headmaster.png",
+      "imagewidth": 180,
+      "imageheight": 118
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/phoenix/area_ky_gh_trophies.png",
+      "imagewidth": 136,
+      "imageheight": 108
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/phoenix/area_ky_gh_seniors.png",
+      "imagewidth": 216,
+      "imageheight": 86
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/phoenix/area_ky_gh_near_stairs.png",
+      "imagewidth": 112,
+      "imageheight": 94
+    },
+    {
+      "id": 37,
+      "image": "../assets/art/phoenix/area_ky_gh_far_stairs.png",
+      "imagewidth": 112,
+      "imageheight": 94
+    },
+    {
+      "id": 38,
+      "image": "../assets/art/phoenix/area_ky_opto.png",
+      "imagewidth": 124,
+      "imageheight": 92
+    },
+    {
+      "id": 39,
+      "image": "../assets/art/phoenix/area_ky_gh_chapel.png",
+      "imagewidth": 210,
+      "imageheight": 126
+    },
+    {
+      "id": 40,
+      "image": "../assets/art/phoenix/area_ky_gh_kitchen.png",
+      "imagewidth": 180,
+      "imageheight": 114
+    },
+    {
+      "id": 41,
+      "image": "../assets/art/phoenix/area_ky_gh_dining.png",
+      "imagewidth": 252,
+      "imageheight": 146
+    },
+    {
+      "id": 42,
+      "image": "../assets/art/phoenix/area_ky_dorms.png",
+      "imagewidth": 440,
+      "imageheight": 322
+    },
+    {
+      "id": 43,
+      "image": "../assets/art/phoenix/area_ky_dm_dorm_a.png",
+      "imagewidth": 232,
+      "imageheight": 140
+    },
+    {
+      "id": 44,
+      "image": "../assets/art/phoenix/area_ky_dm_dorm_b.png",
+      "imagewidth": 200,
+      "imageheight": 128
+    },
+    {
+      "id": 45,
+      "image": "../assets/art/phoenix/area_ky_dm_far_stairs.png",
+      "imagewidth": 128,
+      "imageheight": 96
+    },
+    {
+      "id": 46,
+      "image": "../assets/art/phoenix/area_ky_dm_dorm_c.png",
+      "imagewidth": 176,
+      "imageheight": 120
+    },
+    {
+      "id": 47,
+      "image": "../assets/art/phoenix/area_ky_dm_wash.png",
+      "imagewidth": 192,
+      "imageheight": 116
+    },
+    {
+      "id": 48,
+      "image": "../assets/art/phoenix/area_ky_dm_matron.png",
+      "imagewidth": 156,
+      "imageheight": 112
+    },
+    {
+      "id": 49,
+      "image": "../assets/art/phoenix/area_ky_dm_near_stairs.png",
+      "imagewidth": 144,
+      "imageheight": 104
+    },
+    {
+      "id": 50,
+      "image": "../assets/art/phoenix/area_ky_dm_cooler.png",
+      "imagewidth": 96,
+      "imageheight": 84
+    },
+    {
+      "id": 51,
+      "image": "../assets/art/phoenix/area_ky_dm_boots.png",
+      "imagewidth": 136,
+      "imageheight": 108
+    },
+    {
+      "id": 52,
+      "image": "../assets/art/phoenix/area_ky_dm_linen.png",
+      "imagewidth": 136,
+      "imageheight": 108
+    },
+    {
+      "id": 53,
+      "image": "../assets/art/phoenix/area_ky_summit.png",
+      "imagewidth": 580,
+      "imageheight": 571
+    },
+    {
+      "id": 54,
+      "image": "../assets/art/phoenix/area_ky_summit_robing.png",
+      "imagewidth": 200,
+      "imageheight": 124
+    },
+    {
+      "id": 55,
+      "image": "../assets/art/phoenix/area_council_chamber.png",
+      "imagewidth": 300,
+      "imageheight": 196
+    },
+    {
+      "id": 56,
       "image": "../assets/art/phoenix/sprite_000.png",
       "imagewidth": 48,
       "imageheight": 49
     },
     {
-      "id": 24,
+      "id": 57,
       "image": "../assets/art/phoenix/sprite_001.png",
       "imagewidth": 48,
       "imageheight": 53
     },
     {
-      "id": 25,
+      "id": 58,
       "image": "../assets/art/phoenix/sprite_002.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 26,
+      "id": 59,
       "image": "../assets/art/phoenix/sprite_003.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 27,
+      "id": 60,
       "image": "../assets/art/phoenix/sprite_004.png",
       "imagewidth": 64,
       "imageheight": 67
     },
     {
-      "id": 28,
+      "id": 61,
       "image": "../assets/art/phoenix/sprite_005.png",
       "imagewidth": 64,
       "imageheight": 75
     },
     {
-      "id": 29,
+      "id": 62,
       "image": "../assets/art/phoenix/sprite_006.png",
       "imagewidth": 52,
       "imageheight": 75
     },
     {
-      "id": 30,
+      "id": 63,
       "image": "../assets/art/phoenix/sprite_007.png",
       "imagewidth": 56,
       "imageheight": 95
     },
     {
-      "id": 31,
+      "id": 64,
       "image": "../assets/art/phoenix/sprite_008.png",
       "imagewidth": 52,
       "imageheight": 89
     },
     {
-      "id": 32,
+      "id": 65,
       "image": "../assets/art/phoenix/sprite_009.png",
       "imagewidth": 60,
       "imageheight": 89
     },
     {
-      "id": 33,
+      "id": 66,
       "image": "../assets/art/phoenix/sprite_010.png",
       "imagewidth": 52,
       "imageheight": 93
     },
     {
-      "id": 34,
+      "id": 67,
       "image": "../assets/art/phoenix/sprite_011.png",
       "imagewidth": 56,
       "imageheight": 93
     },
     {
-      "id": 35,
+      "id": 68,
       "image": "../assets/art/phoenix/sprite_012.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 36,
+      "id": 69,
       "image": "../assets/art/phoenix/sprite_013.png",
       "imagewidth": 56,
       "imageheight": 89
     },
     {
-      "id": 37,
+      "id": 70,
       "image": "../assets/art/phoenix/sprite_014.png",
       "imagewidth": 44,
       "imageheight": 71
     },
     {
-      "id": 38,
+      "id": 71,
       "image": "../assets/art/phoenix/sprite_015.png",
       "imagewidth": 52,
       "imageheight": 95
     },
     {
-      "id": 39,
+      "id": 72,
       "image": "../assets/art/phoenix/sprite_016.png",
       "imagewidth": 44,
       "imageheight": 75
     },
     {
-      "id": 40,
+      "id": 73,
       "image": "../assets/art/phoenix/sprite_017.png",
       "imagewidth": 56,
       "imageheight": 93
     },
     {
-      "id": 41,
+      "id": 74,
       "image": "../assets/art/phoenix/sprite_018.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 42,
+      "id": 75,
       "image": "../assets/art/phoenix/sprite_019.png",
       "imagewidth": 48,
       "imageheight": 49
     },
     {
-      "id": 43,
+      "id": 76,
       "image": "../assets/art/phoenix/sprite_020.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 44,
+      "id": 77,
       "image": "../assets/art/phoenix/sprite_021.png",
       "imagewidth": 48,
       "imageheight": 53
     },
     {
-      "id": 45,
+      "id": 78,
       "image": "../assets/art/phoenix/sprite_022.png",
       "imagewidth": 52,
       "imageheight": 67
     },
     {
-      "id": 46,
+      "id": 79,
       "image": "../assets/art/phoenix/sprite_023.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 47,
+      "id": 80,
       "image": "../assets/art/phoenix/sprite_024.png",
       "imagewidth": 52,
       "imageheight": 75
     },
     {
-      "id": 48,
+      "id": 81,
       "image": "../assets/art/phoenix/sprite_025.png",
       "imagewidth": 52,
       "imageheight": 75
     },
     {
-      "id": 49,
+      "id": 82,
       "image": "../assets/art/phoenix/sprite_026.png",
       "imagewidth": 52,
       "imageheight": 93
     },
     {
-      "id": 50,
+      "id": 83,
       "image": "../assets/art/phoenix/sprite_027.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 51,
+      "id": 84,
       "image": "../assets/art/phoenix/sprite_028.png",
       "imagewidth": 52,
       "imageheight": 89
     },
     {
-      "id": 52,
+      "id": 85,
       "image": "../assets/art/phoenix/sprite_029.png",
       "imagewidth": 52,
       "imageheight": 93
     },
     {
-      "id": 53,
+      "id": 86,
       "image": "../assets/art/phoenix/sprite_030.png",
       "imagewidth": 60,
       "imageheight": 70
     },
     {
-      "id": 54,
+      "id": 87,
       "image": "../assets/art/phoenix/sprite_031.png",
       "imagewidth": 24,
       "imageheight": 16
     },
     {
-      "id": 55,
+      "id": 88,
       "image": "../assets/art/phoenix/sprite_032.png",
       "imagewidth": 68,
       "imageheight": 111
     },
     {
-      "id": 56,
+      "id": 89,
       "image": "../assets/art/phoenix/sprite_033.png",
       "imagewidth": 440,
       "imageheight": 250
     },
     {
-      "id": 57,
+      "id": 90,
       "image": "../assets/art/phoenix/sprite_034.png",
       "imagewidth": 16,
       "imageheight": 12
     },
     {
-      "id": 58,
+      "id": 91,
       "image": "../assets/art/phoenix/sprite_035.png",
       "imagewidth": 12,
       "imageheight": 14
     },
     {
-      "id": 59,
+      "id": 92,
       "image": "../assets/art/phoenix/sprite_036.png",
       "imagewidth": 12,
       "imageheight": 10
     },
     {
-      "id": 60,
+      "id": 93,
       "image": "../assets/art/phoenix/sprite_037.png",
       "imagewidth": 12,
       "imageheight": 14
     },
     {
-      "id": 61,
+      "id": 94,
       "image": "../assets/art/phoenix/sprite_038.png",
       "imagewidth": 24,
       "imageheight": 16
     },
     {
-      "id": 62,
+      "id": 95,
       "image": "../assets/art/phoenix/sprite_039.png",
       "imagewidth": 12,
       "imageheight": 12
     },
     {
-      "id": 63,
+      "id": 96,
       "image": "../assets/art/phoenix/sprite_040.png",
       "imagewidth": 20,
       "imageheight": 12
     },
     {
-      "id": 64,
+      "id": 97,
       "image": "../assets/art/phoenix/sprite_041.png",
       "imagewidth": 20,
       "imageheight": 10
     },
     {
-      "id": 65,
+      "id": 98,
       "image": "../assets/art/phoenix/sprite_042.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 66,
+      "id": 99,
       "image": "../assets/art/phoenix/sprite_043.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 67,
+      "id": 100,
       "image": "../assets/art/phoenix/sprite_044.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 68,
+      "id": 101,
       "image": "../assets/art/phoenix/sprite_045.png",
       "imagewidth": 44,
       "imageheight": 75
     },
     {
-      "id": 69,
+      "id": 102,
       "image": "../assets/art/phoenix/sprite_046.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 70,
+      "id": 103,
       "image": "../assets/art/phoenix/sprite_047.png",
       "imagewidth": 48,
       "imageheight": 49
     },
     {
-      "id": 71,
+      "id": 104,
       "image": "../assets/art/phoenix/sprite_048.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 72,
+      "id": 105,
       "image": "../assets/art/phoenix/sprite_049.png",
       "imagewidth": 30,
       "imageheight": 26
     },
     {
-      "id": 73,
+      "id": 106,
       "image": "../assets/art/phoenix/sprite_050.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 74,
+      "id": 107,
       "image": "../assets/art/phoenix/sprite_051.png",
       "imagewidth": 30,
       "imageheight": 50
     },
     {
-      "id": 75,
+      "id": 108,
       "image": "../assets/art/phoenix/sprite_052.png",
       "imagewidth": 30,
       "imageheight": 50
     },
     {
-      "id": 76,
+      "id": 109,
       "image": "../assets/art/phoenix/sprite_053.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 77,
+      "id": 110,
       "image": "../assets/art/phoenix/sprite_054.png",
       "imagewidth": 52,
       "imageheight": 111
     },
     {
-      "id": 78,
+      "id": 111,
       "image": "../assets/art/phoenix/sprite_055.png",
       "imagewidth": 52,
       "imageheight": 115
     },
     {
-      "id": 79,
+      "id": 112,
       "image": "../assets/art/phoenix/sprite_056.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 80,
+      "id": 113,
       "image": "../assets/art/phoenix/sprite_057.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 81,
+      "id": 114,
       "image": "../assets/art/phoenix/sprite_058.png",
       "imagewidth": 30,
       "imageheight": 26
     },
     {
-      "id": 82,
+      "id": 115,
       "image": "../assets/art/phoenix/sprite_059.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 83,
+      "id": 116,
       "image": "../assets/art/phoenix/sprite_060.png",
       "imagewidth": 44,
       "imageheight": 71
     },
     {
-      "id": 84,
+      "id": 117,
       "image": "../assets/art/phoenix/sprite_061.png",
       "imagewidth": 52,
       "imageheight": 95
     },
     {
-      "id": 85,
+      "id": 118,
       "image": "../assets/art/phoenix/sprite_062.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 86,
+      "id": 119,
       "image": "../assets/art/phoenix/sprite_063.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 87,
+      "id": 120,
       "image": "../assets/art/phoenix/sprite_064.png",
       "imagewidth": 20,
       "imageheight": 16
     },
     {
-      "id": 88,
+      "id": 121,
       "image": "../assets/art/phoenix/sprite_065.png",
       "imagewidth": 52,
       "imageheight": 49
     },
     {
-      "id": 89,
+      "id": 122,
       "image": "../assets/art/phoenix/sprite_066.png",
       "imagewidth": 52,
       "imageheight": 75
     },
     {
-      "id": 90,
+      "id": 123,
       "image": "../assets/art/phoenix/sprite_067.png",
       "imagewidth": 60,
       "imageheight": 119
     },
     {
-      "id": 91,
+      "id": 124,
       "image": "../assets/art/phoenix/sprite_068.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 92,
+      "id": 125,
       "image": "../assets/art/phoenix/sprite_069.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 93,
+      "id": 126,
       "image": "../assets/art/phoenix/sprite_070.png",
       "imagewidth": 52,
       "imageheight": 119
     },
     {
-      "id": 94,
+      "id": 127,
       "image": "../assets/art/phoenix/sprite_071.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 95,
+      "id": 128,
       "image": "../assets/art/phoenix/sprite_072.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 96,
+      "id": 129,
       "image": "../assets/art/phoenix/sprite_073.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 97,
+      "id": 130,
       "image": "../assets/art/phoenix/sprite_074.png",
       "imagewidth": 48,
       "imageheight": 53
     },
     {
-      "id": 98,
+      "id": 131,
       "image": "../assets/art/phoenix/sprite_075.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 99,
+      "id": 132,
       "image": "../assets/art/phoenix/sprite_076.png",
       "imagewidth": 48,
       "imageheight": 53
     },
     {
-      "id": 100,
+      "id": 133,
       "image": "../assets/art/phoenix/sprite_077.png",
       "imagewidth": 52,
       "imageheight": 67
     },
     {
-      "id": 101,
+      "id": 134,
       "image": "../assets/art/phoenix/sprite_078.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 102,
+      "id": 135,
       "image": "../assets/art/phoenix/sprite_079.png",
       "imagewidth": 52,
       "imageheight": 93
     },
     {
-      "id": 103,
+      "id": 136,
       "image": "../assets/art/phoenix/sprite_080.png",
       "imagewidth": 24,
       "imageheight": 20
     },
     {
-      "id": 104,
+      "id": 137,
       "image": "../assets/art/phoenix/sprite_081.png",
       "imagewidth": 52,
       "imageheight": 75
     },
     {
-      "id": 105,
+      "id": 138,
       "image": "../assets/art/phoenix/sprite_082.png",
       "imagewidth": 48,
       "imageheight": 49
     },
     {
-      "id": 106,
+      "id": 139,
       "image": "../assets/art/phoenix/sprite_083.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 107,
+      "id": 140,
       "image": "../assets/art/phoenix/sprite_084.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 108,
+      "id": 141,
       "image": "../assets/art/phoenix/sprite_085.png",
       "imagewidth": 48,
       "imageheight": 49
     },
     {
-      "id": 109,
+      "id": 142,
       "image": "../assets/art/phoenix/sprite_086.png",
       "imagewidth": 52,
       "imageheight": 67
     },
     {
-      "id": 110,
+      "id": 143,
       "image": "../assets/art/phoenix/sprite_087.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 111,
+      "id": 144,
       "image": "../assets/art/phoenix/sprite_088.png",
       "imagewidth": 52,
       "imageheight": 119
     },
     {
-      "id": 112,
+      "id": 145,
       "image": "../assets/art/phoenix/sprite_089.png",
       "imagewidth": 20,
       "imageheight": 30
     },
     {
-      "id": 113,
+      "id": 146,
       "image": "../assets/art/phoenix/sprite_090.png",
       "imagewidth": 52,
       "imageheight": 119
     },
     {
-      "id": 114,
+      "id": 147,
       "image": "../assets/art/phoenix/sprite_091.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 115,
+      "id": 148,
       "image": "../assets/art/phoenix/sprite_092.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 116,
+      "id": 149,
       "image": "../assets/art/phoenix/sprite_093.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 117,
+      "id": 150,
       "image": "../assets/art/phoenix/sprite_094.png",
       "imagewidth": 52,
       "imageheight": 89
     },
     {
-      "id": 118,
+      "id": 151,
       "image": "../assets/art/phoenix/sprite_095.png",
       "imagewidth": 52,
       "imageheight": 115
     },
     {
-      "id": 119,
+      "id": 152,
       "image": "../assets/art/phoenix/sprite_096.png",
       "imagewidth": 64,
       "imageheight": 93
     },
     {
-      "id": 120,
+      "id": 153,
       "image": "../assets/art/phoenix/sprite_097.png",
       "imagewidth": 60,
       "imageheight": 111
     },
     {
-      "id": 121,
+      "id": 154,
       "image": "../assets/art/phoenix/sprite_098.png",
       "imagewidth": 60,
       "imageheight": 89
     },
     {
-      "id": 122,
+      "id": 155,
       "image": "../assets/art/phoenix/sprite_099.png",
       "imagewidth": 74,
       "imageheight": 71
     },
     {
-      "id": 123,
+      "id": 156,
       "image": "../assets/art/phoenix/sprite_100.png",
       "imagewidth": 56,
       "imageheight": 67
     },
     {
-      "id": 124,
+      "id": 157,
       "image": "../assets/art/phoenix/sprite_101.png",
       "imagewidth": 68,
       "imageheight": 115
     },
     {
-      "id": 125,
+      "id": 158,
       "image": "../assets/art/phoenix/sprite_102.png",
       "imagewidth": 80,
       "imageheight": 115
     },
     {
-      "id": 126,
+      "id": 159,
       "image": "../assets/art/phoenix/sprite_103.png",
       "imagewidth": 68,
       "imageheight": 115
     },
     {
-      "id": 127,
+      "id": 160,
       "image": "../assets/art/phoenix/sprite_104.png",
       "imagewidth": 60,
       "imageheight": 115
     },
     {
-      "id": 128,
+      "id": 161,
       "image": "../assets/art/phoenix/sprite_105.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 129,
+      "id": 162,
       "image": "../assets/art/phoenix/sprite_106.png",
       "imagewidth": 64,
       "imageheight": 119
     },
     {
-      "id": 130,
+      "id": 163,
       "image": "../assets/art/phoenix/sprite_107.png",
       "imagewidth": 64,
       "imageheight": 115
     },
     {
-      "id": 131,
+      "id": 164,
       "image": "../assets/art/phoenix/sprite_108.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 132,
+      "id": 165,
       "image": "../assets/art/phoenix/sprite_109.png",
       "imagewidth": 52,
       "imageheight": 97
     },
     {
-      "id": 133,
+      "id": 166,
       "image": "../assets/art/phoenix/sprite_110.png",
       "imagewidth": 56,
       "imageheight": 67
     },
     {
-      "id": 134,
+      "id": 167,
       "image": "../assets/art/phoenix/sprite_111.png",
       "imagewidth": 52,
       "imageheight": 49
     },
     {
-      "id": 135,
+      "id": 168,
       "image": "../assets/art/phoenix/sprite_112.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 136,
+      "id": 169,
       "image": "../assets/art/phoenix/sprite_113.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 137,
+      "id": 170,
       "image": "../assets/art/phoenix/sprite_114.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 138,
+      "id": 171,
       "image": "../assets/art/phoenix/sprite_115.png",
       "imagewidth": 52,
       "imageheight": 97
     },
     {
-      "id": 139,
+      "id": 172,
       "image": "../assets/art/phoenix/sprite_116.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 140,
+      "id": 173,
       "image": "../assets/art/phoenix/sprite_117.png",
       "imagewidth": 24,
       "imageheight": 20
     },
     {
-      "id": 141,
+      "id": 174,
       "image": "../assets/art/phoenix/sprite_118.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 142,
+      "id": 175,
       "image": "../assets/art/phoenix/sprite_119.png",
       "imagewidth": 52,
       "imageheight": 115
     },
     {
-      "id": 143,
+      "id": 176,
       "image": "../assets/art/phoenix/sprite_120.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 144,
+      "id": 177,
       "image": "../assets/art/phoenix/sprite_121.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 145,
+      "id": 178,
       "image": "../assets/art/phoenix/sprite_122.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 146,
+      "id": 179,
       "image": "../assets/art/phoenix/sprite_123.png",
       "imagewidth": 20,
       "imageheight": 16
     },
     {
-      "id": 147,
+      "id": 180,
       "image": "../assets/art/phoenix/sprite_124.png",
       "imagewidth": 20,
       "imageheight": 16
     },
     {
-      "id": 148,
+      "id": 181,
       "image": "../assets/art/phoenix/sprite_125.png",
       "imagewidth": 30,
       "imageheight": 26
     },
     {
-      "id": 149,
+      "id": 182,
       "image": "../assets/art/phoenix/sprite_126.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 150,
+      "id": 183,
       "image": "../assets/art/phoenix/sprite_127.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 151,
+      "id": 184,
       "image": "../assets/art/phoenix/sprite_128.png",
       "imagewidth": 20,
       "imageheight": 30
     },
     {
-      "id": 152,
+      "id": 185,
       "image": "../assets/art/phoenix/sprite_129.png",
       "imagewidth": 20,
       "imageheight": 30
     },
     {
-      "id": 153,
+      "id": 186,
       "image": "../assets/art/phoenix/sprite_130.png",
       "imagewidth": 74,
       "imageheight": 119
     },
     {
-      "id": 154,
+      "id": 187,
       "image": "../assets/art/phoenix/sprite_131.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 155,
+      "id": 188,
       "image": "../assets/art/phoenix/sprite_132.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 156,
+      "id": 189,
       "image": "../assets/art/phoenix/sprite_133.png",
       "imagewidth": 64,
       "imageheight": 115
     },
     {
-      "id": 157,
+      "id": 190,
       "image": "../assets/art/phoenix/sprite_134.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 158,
+      "id": 191,
       "image": "../assets/art/phoenix/sprite_135.png",
       "imagewidth": 48,
       "imageheight": 53
     },
     {
-      "id": 159,
+      "id": 192,
       "image": "../assets/art/phoenix/sprite_136.png",
       "imagewidth": 64,
       "imageheight": 119
     },
     {
-      "id": 160,
+      "id": 193,
       "image": "../assets/art/phoenix/sprite_137.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 161,
+      "id": 194,
       "image": "../assets/art/phoenix/sprite_138.png",
       "imagewidth": 44,
       "imageheight": 71
     },
     {
-      "id": 162,
+      "id": 195,
       "image": "../assets/art/phoenix/sprite_139.png",
       "imagewidth": 44,
       "imageheight": 71
     },
     {
-      "id": 163,
+      "id": 196,
       "image": "../assets/art/phoenix/sprite_140.png",
       "imagewidth": 60,
       "imageheight": 115
     },
     {
-      "id": 164,
+      "id": 197,
       "image": "../assets/art/phoenix/sprite_141.png",
       "imagewidth": 52,
       "imageheight": 117
     },
     {
-      "id": 165,
+      "id": 198,
       "image": "../assets/art/phoenix/sprite_142.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 166,
+      "id": 199,
       "image": "../assets/art/phoenix/sprite_143.png",
       "imagewidth": 80,
       "imageheight": 119
     },
     {
-      "id": 167,
+      "id": 200,
       "image": "../assets/art/phoenix/sprite_144.png",
       "imagewidth": 64,
       "imageheight": 115
     },
     {
-      "id": 168,
+      "id": 201,
       "image": "../assets/art/phoenix/sprite_145.png",
       "imagewidth": 52,
       "imageheight": 111
     },
     {
-      "id": 169,
+      "id": 202,
       "image": "../assets/art/phoenix/sprite_146.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 170,
+      "id": 203,
       "image": "../assets/art/phoenix/sprite_147.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 171,
+      "id": 204,
       "image": "../assets/art/phoenix/sprite_148.png",
       "imagewidth": 220,
       "imageheight": 150
     },
     {
-      "id": 172,
+      "id": 205,
       "image": "../assets/art/phoenix/sprite_149.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 173,
+      "id": 206,
       "image": "../assets/art/phoenix/sprite_150.png",
       "imagewidth": 260,
       "imageheight": 110
     },
     {
-      "id": 174,
+      "id": 207,
       "image": "../assets/art/phoenix/sprite_151.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 175,
+      "id": 208,
       "image": "../assets/art/phoenix/sprite_152.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 176,
+      "id": 209,
       "image": "../assets/art/phoenix/sprite_153.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 177,
+      "id": 210,
       "image": "../assets/art/phoenix/sprite_154.png",
       "imagewidth": 20,
       "imageheight": 16
     },
     {
-      "id": 178,
+      "id": 211,
       "image": "../assets/art/phoenix/sprite_155.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 179,
+      "id": 212,
       "image": "../assets/art/phoenix/sprite_156.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 180,
+      "id": 213,
       "image": "../assets/art/phoenix/sprite_157.png",
       "imagewidth": 24,
       "imageheight": 20
     },
     {
-      "id": 181,
+      "id": 214,
       "image": "../assets/art/phoenix/sprite_158.png",
       "imagewidth": 26,
       "imageheight": 24
     },
     {
-      "id": 182,
+      "id": 215,
       "image": "../assets/art/phoenix/sprite_159.png",
       "imagewidth": 26,
       "imageheight": 24
     },
     {
-      "id": 183,
+      "id": 216,
       "image": "../assets/art/phoenix/sprite_160.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 184,
+      "id": 217,
       "image": "../assets/art/phoenix/sprite_161.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 185,
+      "id": 218,
       "image": "../assets/art/phoenix/sprite_162.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 186,
+      "id": 219,
       "image": "../assets/art/phoenix/sprite_163.png",
       "imagewidth": 24,
       "imageheight": 20
     },
     {
-      "id": 187,
+      "id": 220,
       "image": "../assets/art/phoenix/sprite_164.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 188,
+      "id": 221,
       "image": "../assets/art/phoenix/sprite_165.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 189,
+      "id": 222,
       "image": "../assets/art/phoenix/sprite_166.png",
       "imagewidth": 26,
       "imageheight": 24
     },
     {
-      "id": 190,
+      "id": 223,
       "image": "../assets/art/phoenix/sprite_167.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 191,
+      "id": 224,
       "image": "../assets/art/phoenix/sprite_168.png",
       "imagewidth": 26,
       "imageheight": 24
     },
     {
-      "id": 192,
+      "id": 225,
       "image": "../assets/art/phoenix/sprite_169.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 193,
+      "id": 226,
       "image": "../assets/art/phoenix/sprite_170.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 194,
+      "id": 227,
       "image": "../assets/art/phoenix/sprite_171.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 195,
+      "id": 228,
       "image": "../assets/art/phoenix/sprite_172.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 196,
+      "id": 229,
       "image": "../assets/art/phoenix/sprite_173.png",
       "imagewidth": 56,
       "imageheight": 93
     },
     {
-      "id": 197,
+      "id": 230,
       "image": "../assets/art/phoenix/sprite_174.png",
       "imagewidth": 64,
       "imageheight": 119
     },
     {
-      "id": 198,
+      "id": 231,
       "image": "../assets/art/phoenix/sprite_175.png",
       "imagewidth": 56,
       "imageheight": 111
     },
     {
-      "id": 199,
+      "id": 232,
       "image": "../assets/art/phoenix/sprite_176.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 200,
+      "id": 233,
       "image": "../assets/art/phoenix/sprite_177.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 201,
+      "id": 234,
       "image": "../assets/art/phoenix/sprite_178.png",
       "imagewidth": 60,
       "imageheight": 115
     },
     {
-      "id": 202,
+      "id": 235,
       "image": "../assets/art/phoenix/sprite_179.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 203,
+      "id": 236,
       "image": "../assets/art/phoenix/sprite_180.png",
       "imagewidth": 20,
       "imageheight": 30
     },
     {
-      "id": 204,
+      "id": 237,
       "image": "../assets/art/phoenix/sprite_181.png",
       "imagewidth": 56,
       "imageheight": 139
     },
     {
-      "id": 205,
+      "id": 238,
       "image": "../assets/art/phoenix/sprite_182.png",
       "imagewidth": 64,
       "imageheight": 115
     },
     {
-      "id": 206,
+      "id": 239,
       "image": "../assets/art/phoenix/sprite_183.png",
       "imagewidth": 68,
       "imageheight": 115
     },
     {
-      "id": 207,
+      "id": 240,
       "image": "../assets/art/phoenix/sprite_184.png",
       "imagewidth": 52,
       "imageheight": 115
     },
     {
-      "id": 208,
+      "id": 241,
       "image": "../assets/art/phoenix/sprite_185.png",
       "imagewidth": 52,
       "imageheight": 115
     },
     {
-      "id": 209,
+      "id": 242,
       "image": "../assets/art/phoenix/sprite_186.png",
       "imagewidth": 56,
       "imageheight": 93
     },
     {
-      "id": 210,
+      "id": 243,
       "image": "../assets/art/phoenix/sprite_187.png",
       "imagewidth": 56,
       "imageheight": 115
     },
     {
-      "id": 211,
+      "id": 244,
       "image": "../assets/art/phoenix/sprite_188.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 212,
+      "id": 245,
       "image": "../assets/art/phoenix/sprite_189.png",
       "imagewidth": 64,
       "imageheight": 115
     },
     {
-      "id": 213,
+      "id": 246,
       "image": "../assets/art/phoenix/sprite_190.png",
       "imagewidth": 60,
       "imageheight": 139
     },
     {
-      "id": 214,
+      "id": 247,
       "image": "../assets/art/phoenix/sprite_191.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 215,
+      "id": 248,
       "image": "../assets/art/phoenix/sprite_192.png",
       "imagewidth": 20,
       "imageheight": 30
     },
     {
-      "id": 216,
+      "id": 249,
       "image": "../assets/art/phoenix/sprite_193.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 217,
+      "id": 250,
       "image": "../assets/art/phoenix/sprite_194.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 218,
+      "id": 251,
       "image": "../assets/art/phoenix/sprite_195.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 219,
+      "id": 252,
       "image": "../assets/art/phoenix/sprite_196.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 220,
+      "id": 253,
       "image": "../assets/art/phoenix/sprite_197.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 221,
+      "id": 254,
       "image": "../assets/art/phoenix/sprite_198.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 222,
+      "id": 255,
       "image": "../assets/art/phoenix/sprite_199.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 223,
+      "id": 256,
       "image": "../assets/art/phoenix/sprite_200.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 224,
+      "id": 257,
       "image": "../assets/art/phoenix/sprite_201.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 225,
+      "id": 258,
       "image": "../assets/art/phoenix/sprite_202.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 226,
+      "id": 259,
       "image": "../assets/art/phoenix/sprite_203.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 227,
+      "id": 260,
       "image": "../assets/art/phoenix/sprite_204.png",
       "imagewidth": 20,
       "imageheight": 16
     },
     {
-      "id": 228,
+      "id": 261,
       "image": "../assets/art/phoenix/sprite_205.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 229,
+      "id": 262,
       "image": "../assets/art/phoenix/sprite_206.png",
       "imagewidth": 56,
       "imageheight": 67
     },
     {
-      "id": 230,
+      "id": 263,
       "image": "../assets/art/phoenix/sprite_207.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 231,
+      "id": 264,
       "image": "../assets/art/phoenix/sprite_208.png",
       "imagewidth": 52,
       "imageheight": 71
     },
     {
-      "id": 232,
+      "id": 265,
       "image": "../assets/art/phoenix/sprite_209.png",
       "imagewidth": 20,
       "imageheight": 30
     },
     {
-      "id": 233,
+      "id": 266,
       "image": "../assets/art/phoenix/sprite_210.png",
       "imagewidth": 14,
       "imageheight": 36
     },
     {
-      "id": 234,
+      "id": 267,
       "image": "../assets/art/phoenix/sprite_211.png",
       "imagewidth": 48,
       "imageheight": 49
     },
     {
-      "id": 235,
+      "id": 268,
       "image": "../assets/art/phoenix/sprite_212.png",
       "imagewidth": 12,
       "imageheight": 20
     },
     {
-      "id": 236,
+      "id": 269,
       "image": "../assets/art/phoenix/sprite_213.png",
       "imagewidth": 52,
       "imageheight": 93
     },
     {
-      "id": 237,
+      "id": 270,
       "image": "../assets/art/phoenix/sprite_214.png",
       "imagewidth": 50,
       "imageheight": 130
     },
     {
-      "id": 238,
+      "id": 271,
       "image": "../assets/art/phoenix/sprite_215.png",
       "imagewidth": 150,
       "imageheight": 80
     },
     {
-      "id": 239,
+      "id": 272,
       "image": "../assets/art/phoenix/sprite_216.png",
       "imagewidth": 52,
       "imageheight": 95
     },
     {
-      "id": 240,
+      "id": 273,
       "image": "../assets/art/phoenix/sprite_217.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 241,
+      "id": 274,
       "image": "../assets/art/phoenix/sprite_218.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 242,
+      "id": 275,
       "image": "../assets/art/phoenix/sprite_219.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 243,
+      "id": 276,
       "image": "../assets/art/phoenix/sprite_220.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 244,
+      "id": 277,
       "image": "../assets/art/phoenix/sprite_221.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 245,
+      "id": 278,
       "image": "../assets/art/phoenix/sprite_222.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 246,
+      "id": 279,
       "image": "../assets/art/phoenix/sprite_223.png",
       "imagewidth": 52,
       "imageheight": 89
     },
     {
-      "id": 247,
+      "id": 280,
       "image": "../assets/art/phoenix/sprite_224.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 248,
+      "id": 281,
       "image": "../assets/art/phoenix/sprite_225.png",
       "imagewidth": 38,
       "imageheight": 42
     },
     {
-      "id": 249,
+      "id": 282,
       "image": "../assets/art/phoenix/sprite_226.png",
       "imagewidth": 56,
       "imageheight": 67
     },
     {
-      "id": 250,
+      "id": 283,
       "image": "../assets/art/phoenix/sprite_227.png",
       "imagewidth": 80,
       "imageheight": 115
     },
     {
-      "id": 251,
+      "id": 284,
       "image": "../assets/art/phoenix/sprite_228.png",
       "imagewidth": 68,
       "imageheight": 93
     },
     {
-      "id": 252,
+      "id": 285,
       "image": "../assets/art/phoenix/sprite_229.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 253,
+      "id": 286,
       "image": "../assets/art/phoenix/sprite_230.png",
       "imagewidth": 30,
       "imageheight": 42
     },
     {
-      "id": 254,
+      "id": 287,
       "image": "../assets/art/phoenix/sprite_231.png",
       "imagewidth": 52,
       "imageheight": 89
     },
     {
-      "id": 255,
+      "id": 288,
       "image": "../assets/art/phoenix/sprite_232.png",
       "imagewidth": 64,
       "imageheight": 93
     },
     {
-      "id": 256,
+      "id": 289,
       "image": "../assets/art/phoenix/sprite_233.png",
       "imagewidth": 42,
       "imageheight": 40
     },
     {
-      "id": 257,
+      "id": 290,
       "image": "../assets/art/phoenix/sprite_234.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 258,
+      "id": 291,
       "image": "../assets/art/phoenix/sprite_235.png",
       "imagewidth": 38,
       "imageheight": 46
     },
     {
-      "id": 259,
+      "id": 292,
       "image": "../assets/art/phoenix/sprite_236.png",
       "imagewidth": 52,
       "imageheight": 93
     },
     {
-      "id": 260,
+      "id": 293,
       "image": "../assets/art/phoenix/sprite_237.png",
       "imagewidth": 68,
       "imageheight": 93
     },
     {
-      "id": 261,
+      "id": 294,
       "image": "../assets/art/phoenix/sprite_238.png",
       "imagewidth": 30,
       "imageheight": 40
     },
     {
-      "id": 262,
+      "id": 295,
       "image": "../assets/art/phoenix/sprite_239.png",
       "imagewidth": 52,
       "imageheight": 53
     },
     {
-      "id": 263,
+      "id": 296,
       "image": "../assets/art/phoenix/sprite_240.png",
       "imagewidth": 42,
       "imageheight": 42
     },
     {
-      "id": 264,
+      "id": 297,
       "image": "../assets/art/phoenix/sprite_241.png",
       "imagewidth": 14,
       "imageheight": 32
     },
     {
-      "id": 265,
+      "id": 298,
       "image": "../assets/art/phoenix/sprite_242.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 266,
+      "id": 299,
       "image": "../assets/art/phoenix/sprite_243.png",
       "imagewidth": 30,
       "imageheight": 42
     },
     {
-      "id": 267,
+      "id": 300,
       "image": "../assets/art/phoenix/sprite_244.png",
       "imagewidth": 30,
       "imageheight": 40
     },
     {
-      "id": 268,
+      "id": 301,
       "image": "../assets/art/phoenix/sprite_245.png",
       "imagewidth": 30,
       "imageheight": 46
     },
     {
-      "id": 269,
+      "id": 302,
       "image": "../assets/art/phoenix/sprite_246.png",
       "imagewidth": 34,
       "imageheight": 46
     },
     {
-      "id": 270,
+      "id": 303,
       "image": "../assets/art/phoenix/sprite_247.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 271,
+      "id": 304,
       "image": "../assets/art/phoenix/sprite_248.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 272,
+      "id": 305,
       "image": "../assets/art/phoenix/sprite_249.png",
       "imagewidth": 34,
       "imageheight": 42
     },
     {
-      "id": 273,
+      "id": 306,
       "image": "../assets/art/phoenix/sprite_250.png",
       "imagewidth": 42,
       "imageheight": 40
     },
     {
-      "id": 274,
+      "id": 307,
       "image": "../assets/art/phoenix/sprite_251.png",
       "imagewidth": 38,
       "imageheight": 40
     },
     {
-      "id": 275,
+      "id": 308,
       "image": "../assets/art/phoenix/sprite_252.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 276,
+      "id": 309,
       "image": "../assets/art/phoenix/sprite_253.png",
       "imagewidth": 42,
       "imageheight": 42
     },
     {
-      "id": 277,
+      "id": 310,
       "image": "../assets/art/phoenix/sprite_254.png",
       "imagewidth": 30,
       "imageheight": 42
     },
     {
-      "id": 278,
+      "id": 311,
       "image": "../assets/art/phoenix/sprite_255.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 279,
+      "id": 312,
       "image": "../assets/art/phoenix/sprite_256.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 280,
+      "id": 313,
       "image": "../assets/art/phoenix/sprite_257.png",
       "imagewidth": 120,
       "imageheight": 64
     },
     {
-      "id": 281,
+      "id": 314,
       "image": "../assets/art/phoenix/sprite_258.png",
       "imagewidth": 44,
       "imageheight": 71
     },
     {
-      "id": 282,
+      "id": 315,
       "image": "../assets/art/phoenix/sprite_259.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 283,
+      "id": 316,
       "image": "../assets/art/phoenix/sprite_260.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 284,
+      "id": 317,
       "image": "../assets/art/phoenix/sprite_261.png",
       "imagewidth": 38,
       "imageheight": 46
     },
     {
-      "id": 285,
+      "id": 318,
       "image": "../assets/art/phoenix/sprite_262.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 286,
+      "id": 319,
       "image": "../assets/art/phoenix/sprite_263.png",
       "imagewidth": 52,
       "imageheight": 89
     },
     {
-      "id": 287,
+      "id": 320,
       "image": "../assets/art/phoenix/sprite_264.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 288,
+      "id": 321,
       "image": "../assets/art/phoenix/sprite_265.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 289,
+      "id": 322,
       "image": "../assets/art/phoenix/sprite_266.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 290,
+      "id": 323,
       "image": "../assets/art/phoenix/sprite_267.png",
       "imagewidth": 52,
       "imageheight": 49
     },
     {
-      "id": 291,
+      "id": 324,
       "image": "../assets/art/phoenix/sprite_268.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 292,
+      "id": 325,
       "image": "../assets/art/phoenix/sprite_269.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 293,
+      "id": 326,
       "image": "../assets/art/phoenix/sprite_270.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 294,
+      "id": 327,
       "image": "../assets/art/phoenix/sprite_271.png",
       "imagewidth": 96,
       "imageheight": 44
     },
     {
-      "id": 295,
+      "id": 328,
       "image": "../assets/art/phoenix/sprite_272.png",
       "imagewidth": 42,
       "imageheight": 42
     },
     {
-      "id": 296,
+      "id": 329,
       "image": "../assets/art/phoenix/sprite_273.png",
       "imagewidth": 30,
       "imageheight": 40
     },
     {
-      "id": 297,
+      "id": 330,
       "image": "../assets/art/phoenix/sprite_274.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 298,
+      "id": 331,
       "image": "../assets/art/phoenix/sprite_275.png",
       "imagewidth": 52,
       "imageheight": 115
     },
     {
-      "id": 299,
+      "id": 332,
       "image": "../assets/art/phoenix/sprite_276.png",
       "imagewidth": 74,
       "imageheight": 115
     },
     {
-      "id": 300,
+      "id": 333,
       "image": "../assets/art/phoenix/sprite_277.png",
       "imagewidth": 44,
       "imageheight": 71
     },
     {
-      "id": 301,
+      "id": 334,
       "image": "../assets/art/phoenix/sprite_278.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 302,
+      "id": 335,
       "image": "../assets/art/phoenix/sprite_279.png",
       "imagewidth": 64,
       "imageheight": 139
     },
     {
-      "id": 303,
+      "id": 336,
       "image": "../assets/art/phoenix/sprite_280.png",
       "imagewidth": 80,
       "imageheight": 115
     },
     {
-      "id": 304,
+      "id": 337,
       "image": "../assets/art/phoenix/sprite_281.png",
       "imagewidth": 38,
       "imageheight": 46
     },
     {
-      "id": 305,
+      "id": 338,
       "image": "../assets/art/phoenix/sprite_282.png",
       "imagewidth": 80,
       "imageheight": 139
     },
     {
-      "id": 306,
+      "id": 339,
       "image": "../assets/art/phoenix/sprite_283.png",
       "imagewidth": 80,
       "imageheight": 139
     },
     {
-      "id": 307,
+      "id": 340,
       "image": "../assets/art/phoenix/sprite_284.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 308,
+      "id": 341,
       "image": "../assets/art/phoenix/sprite_285.png",
       "imagewidth": 300,
       "imageheight": 140
     },
     {
-      "id": 309,
+      "id": 342,
       "image": "../assets/art/phoenix/sprite_286.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 310,
+      "id": 343,
       "image": "../assets/art/phoenix/sprite_287.png",
       "imagewidth": 34,
       "imageheight": 40
     },
     {
-      "id": 311,
+      "id": 344,
       "image": "../assets/art/phoenix/sprite_288.png",
       "imagewidth": 42,
       "imageheight": 42
     },
     {
-      "id": 312,
+      "id": 345,
       "image": "../assets/art/phoenix/sprite_289.png",
       "imagewidth": 34,
       "imageheight": 42
     },
     {
-      "id": 313,
+      "id": 346,
       "image": "../assets/art/phoenix/sprite_290.png",
       "imagewidth": 90,
       "imageheight": 44
     },
     {
-      "id": 314,
+      "id": 347,
       "image": "../assets/art/phoenix/sprite_291.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 315,
+      "id": 348,
       "image": "../assets/art/phoenix/sprite_292.png",
       "imagewidth": 56,
       "imageheight": 67
     },
     {
-      "id": 316,
+      "id": 349,
       "image": "../assets/art/phoenix/sprite_293.png",
       "imagewidth": 30,
       "imageheight": 40
     },
     {
-      "id": 317,
+      "id": 350,
       "image": "../assets/art/phoenix/sprite_294.png",
       "imagewidth": 52,
       "imageheight": 67
     },
     {
-      "id": 318,
+      "id": 351,
       "image": "../assets/art/phoenix/sprite_295.png",
       "imagewidth": 34,
       "imageheight": 46
     },
     {
-      "id": 319,
+      "id": 352,
       "image": "../assets/art/phoenix/sprite_296.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 320,
+      "id": 353,
       "image": "../assets/art/phoenix/sprite_297.png",
       "imagewidth": 30,
       "imageheight": 46
     },
     {
-      "id": 321,
+      "id": 354,
       "image": "../assets/art/phoenix/sprite_298.png",
       "imagewidth": 38,
       "imageheight": 42
     },
     {
-      "id": 322,
+      "id": 355,
       "image": "../assets/art/phoenix/sprite_299.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 323,
+      "id": 356,
       "image": "../assets/art/phoenix/sprite_300.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 324,
+      "id": 357,
       "image": "../assets/art/phoenix/sprite_301.png",
       "imagewidth": 42,
       "imageheight": 40
     },
     {
-      "id": 325,
+      "id": 358,
       "image": "../assets/art/phoenix/sprite_302.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 326,
+      "id": 359,
       "image": "../assets/art/phoenix/sprite_303.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 327,
+      "id": 360,
       "image": "../assets/art/phoenix/sprite_304.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 328,
+      "id": 361,
       "image": "../assets/art/phoenix/sprite_305.png",
       "imagewidth": 30,
       "imageheight": 46
     },
     {
-      "id": 329,
+      "id": 362,
       "image": "../assets/art/phoenix/sprite_306.png",
       "imagewidth": 30,
       "imageheight": 42
     },
     {
-      "id": 330,
+      "id": 363,
       "image": "../assets/art/phoenix/sprite_307.png",
       "imagewidth": 38,
       "imageheight": 40
     },
     {
-      "id": 331,
+      "id": 364,
       "image": "../assets/art/phoenix/sprite_308.png",
       "imagewidth": 34,
       "imageheight": 42
     },
     {
-      "id": 332,
+      "id": 365,
       "image": "../assets/art/phoenix/sprite_309.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 333,
+      "id": 366,
       "image": "../assets/art/phoenix/sprite_310.png",
       "imagewidth": 80,
       "imageheight": 119
     },
     {
-      "id": 334,
+      "id": 367,
       "image": "../assets/art/phoenix/sprite_311.png",
       "imagewidth": 68,
       "imageheight": 111
     },
     {
-      "id": 335,
+      "id": 368,
       "image": "../assets/art/phoenix/sprite_312.png",
       "imagewidth": 60,
       "imageheight": 111
     },
     {
-      "id": 336,
+      "id": 369,
       "image": "../assets/art/phoenix/sprite_313.png",
       "imagewidth": 64,
       "imageheight": 75
     },
     {
-      "id": 337,
+      "id": 370,
       "image": "../assets/art/phoenix/sprite_314.png",
       "imagewidth": 68,
       "imageheight": 115
     },
     {
-      "id": 338,
+      "id": 371,
       "image": "../assets/art/phoenix/sprite_315.png",
       "imagewidth": 60,
       "imageheight": 119
     },
     {
-      "id": 339,
+      "id": 372,
       "image": "../assets/art/phoenix/sprite_316.png",
       "imagewidth": 80,
       "imageheight": 67
     },
     {
-      "id": 340,
+      "id": 373,
       "image": "../assets/art/phoenix/sprite_317.png",
       "imagewidth": 74,
       "imageheight": 115
     },
     {
-      "id": 341,
+      "id": 374,
       "image": "../assets/art/phoenix/sprite_318.png",
       "imagewidth": 44,
       "imageheight": 53
     },
     {
-      "id": 342,
+      "id": 375,
       "image": "../assets/art/phoenix/sprite_319.png",
       "imagewidth": 44,
       "imageheight": 49
     },
     {
-      "id": 343,
+      "id": 376,
       "image": "../assets/art/phoenix/sprite_320.png",
       "imagewidth": 38,
       "imageheight": 42
     },
     {
-      "id": 344,
+      "id": 377,
       "image": "../assets/art/phoenix/sprite_321.png",
       "imagewidth": 38,
       "imageheight": 46
     },
     {
-      "id": 345,
+      "id": 378,
       "image": "../assets/art/phoenix/sprite_322.png",
       "imagewidth": 34,
       "imageheight": 40
     },
     {
-      "id": 346,
+      "id": 379,
       "image": "../assets/art/phoenix/sprite_323.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 347,
+      "id": 380,
       "image": "../assets/art/phoenix/sprite_324.png",
       "imagewidth": 30,
       "imageheight": 22
     },
     {
-      "id": 348,
+      "id": 381,
       "image": "../assets/art/phoenix/sprite_325.png",
       "imagewidth": 34,
       "imageheight": 40
     },
     {
-      "id": 349,
+      "id": 382,
       "image": "../assets/art/phoenix/sprite_326.png",
       "imagewidth": 34,
       "imageheight": 40
     },
     {
-      "id": 350,
+      "id": 383,
       "image": "../assets/art/phoenix/sprite_327.png",
       "imagewidth": 30,
       "imageheight": 46
     },
     {
-      "id": 351,
+      "id": 384,
       "image": "../assets/art/phoenix/sprite_328.png",
       "imagewidth": 34,
       "imageheight": 46
     },
     {
-      "id": 352,
+      "id": 385,
       "image": "../assets/art/phoenix/sprite_329.png",
       "imagewidth": 30,
       "imageheight": 42
     },
     {
-      "id": 353,
+      "id": 386,
       "image": "../assets/art/phoenix/sprite_330.png",
       "imagewidth": 30,
       "imageheight": 22

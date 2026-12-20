@@ -34,7 +34,16 @@ extends RefCounted
 ##     coming (one he has seen lands within RETREAT_THREAT seconds), with a
 ##     sword he steps back for RETREAT_SECONDS while the copy lands the blow
 ##     again; otherwise he keeps striking.
-## Targets come from the world's nearest_hostile, as for the companions.
+## Targets come from the world's nearest_foe (nearest_hostile, plus any
+## GameWorld.PARTY_FOE such as Gregorio on the summit), as for the companions.
+## On the summit only (a GregorioSummitFighter in GameWorld.PARTY_FOE that can
+## be hit): while the meter cannot pay for an Evade he does not stand within
+## reach of Gregorio's sweep. He steps straight back until he stands
+## BACK_OUT_MARGIN past SWEEP_REACH and waits there; once the meter can pay
+## again he goes back in. He has to go before a sweep starts: he sees its
+## 0.3 s wind-up only after REACTION_SECONDS, which leaves 0.1 s, and walking
+## out of the reach from where he strikes takes about 0.3 s. `backouts`
+## counts the times he stepped back.
 
 const REACTION_SECONDS := 0.2
 const EVADE_LEAD := 0.12
@@ -48,6 +57,14 @@ const LINE_UP := 5.0
 const BOW_KEEP_SHARE := 0.7
 const RETREAT_SECONDS := 0.5
 const RETREAT_THREAT := 0.8
+## How far past the reach of Gregorio's sweep he steps back to.
+const BACK_OUT_MARGIN := 10.0
+## Outside the arena: frames without coming PROGRESS_STEP px closer to where
+## he is going before he counts as stuck (_check_progress).
+const PROGRESS_FRAMES := 20
+const PROGRESS_STEP := 1.0
+## After a stall, how long he keeps the path point he skipped to before a new path.
+const SKIP_HOLD := 0.6
 
 var rng := RandomNumberGenerator.new()
 var _path := PackedVector2Array()
@@ -60,6 +77,16 @@ var _seen: Dictionary = {}
 var _retreat_left := 0.0
 ## Seconds to the soonest hit he has seen coming, from this frame's step.
 var _next_hit := INF
+## The times he stepped back out of Gregorio's sweep, and Gregorio while he stays out.
+var backouts := 0
+var _backing_from: GregorioSummitFighter
+## Outside the arena: where he is going, the closest he has come to it, and
+## the frames since he last came PROGRESS_STEP closer (see _check_progress).
+var _progress_goal := Vector2.INF
+var _progress_best := INF
+var _progress_frames := 0
+## Where he was each time he stalled and skipped a path point, rounded to whole pixels.
+var shift_spots: Array[Vector2] = []
 
 func step(mc: Player, world: GameWorld, delta: float) -> void:
 	_repath -= delta
@@ -72,7 +99,9 @@ func step(mc: Player, world: GameWorld, delta: float) -> void:
 	_next_hit = next_hit
 	if not mc.is_phasing() and GameState.knows_glitch_move("evade") and mc.glitch_meter >= float(GameData.GLITCH.evade_cost) and next_hit <= EVADE_LEAD:
 		mc.glitch_evade()
-	var target := world.nearest_hostile(mc.global_position, INF)
+	if _back_out(mc, world):
+		return
+	var target := world.nearest_foe(mc.global_position, INF)
 	if target == null:
 		mc.velocity = Vector2.ZERO
 		return
@@ -127,6 +156,9 @@ func _armored(target: Node2D) -> bool:
 		return not (target as Dvornik).is_open()
 	if target is Enemy:
 		return int((target as Enemy).definition.get("armor", 0)) > 0
+	# Gregorio's plate on the summit, outside his openings.
+	if target.is_in_group(GameWorld.PARTY_FOE) and target.has_method("is_open"):
+		return not bool(target.call("is_open"))
 	return false
 
 ## Where to stand to shoot: on the target's row at a fair distance on his own
@@ -155,6 +187,59 @@ func _walk(mc: Player, world: GameWorld, goal_at: Vector2) -> void:
 	if direction.length_squared() > 0.01:
 		mc.facing = mc._cardinal(direction)
 	mc.move_and_slide()
+	if not world is ArenaWorld and direction.length_squared() > 0.01:
+		_check_progress(mc, goal_at)
+
+## Outside the arena (the summit): his 8 px body walking a path of 8 px cell
+## centres can catch on a wall corner beside a path point and shake there by a
+## pixel each frame. Progress is measured as the closest he has come to where
+## he is going, so the shaking does not count; when that has not improved by
+## PROGRESS_STEP in PROGRESS_FRAMES frames he skips to the next path point and
+## keeps it for SKIP_HOLD seconds before a new path is made, after a step of
+## up to 3 px away from the wall it grazed (_shift_off_edge).
+func _check_progress(mc: Player, goal_at: Vector2) -> void:
+	var left := mc.global_position.distance_to(goal_at)
+	if not _progress_goal.is_finite() or goal_at.distance_to(_progress_goal) > 16.0:
+		_progress_goal = goal_at
+		_progress_best = left
+		_progress_frames = 0
+	elif left < _progress_best - PROGRESS_STEP:
+		_progress_best = left
+		_progress_frames = 0
+	else:
+		_progress_frames += 1
+		if _progress_frames >= PROGRESS_FRAMES:
+			_progress_frames = 0
+			_progress_best = left
+			shift_spots.append(mc.global_position.round())
+			var point := _path[_path_index] if _path_index < _path.size() else goal_at
+			_shift_off_edge(mc, point)
+			if _path_index < _path.size():
+				_path_index += 1
+			_repath = SKIP_HOLD
+
+## Moves him 1 or 2 px along an axis, away from the wall he runs into on the
+## way to `goal`, to a spot from which a 2 px step toward `goal` is free.
+func _shift_off_edge(mc: Player, goal: Vector2) -> void:
+	var toward := (goal - mc.global_position).normalized()
+	var hit := mc.move_and_collide(toward * 2.0, true)
+	var away := mc.global_position - hit.get_position() if hit != null else -toward
+	var best := Vector2.ZERO
+	var best_score := -INF
+	for axis: Vector2 in [Vector2.RIGHT, Vector2.LEFT, Vector2.DOWN, Vector2.UP]:
+		if axis.dot(toward) < -0.7:
+			continue
+		for size: float in [1.0, 2.0, 3.0]:
+			var shift := axis * size
+			if mc.test_move(mc.global_transform, shift) or mc.test_move(mc.global_transform.translated(shift), toward * 2.0):
+				continue
+			var score := axis.dot(away.normalized()) - size * 0.1
+			if score > best_score:
+				best_score = score
+				best = shift
+	if best == Vector2.ZERO:
+		return
+	mc.move_and_collide(best)
 
 func _next_point(mc: Player, world: GameWorld, goal: Vector2) -> Vector2:
 	if world.tiled_loader == null or mc.global_position.distance_to(goal) < 20.0:
@@ -167,6 +252,38 @@ func _next_point(mc: Player, world: GameWorld, goal: Vector2) -> Vector2:
 		_path_index += 1
 	return _path[_path_index] if _path_index < _path.size() else goal
 
+## Steps him back out of the reach of Gregorio's sweep while the meter cannot
+## pay for an Evade (see the header). Returns true while he is doing that.
+func _back_out(mc: Player, world: GameWorld) -> bool:
+	var gregorio := _summit_gregorio(mc)
+	if gregorio == null:
+		_backing_from = null
+		return false
+	var can_evade := GameState.knows_glitch_move("evade") and mc.glitch_meter >= float(GameData.GLITCH.evade_cost)
+	var away := mc.global_position - gregorio.global_position
+	var clear := GregorioSummitFighter.SWEEP_REACH + BACK_OUT_MARGIN
+	if can_evade or mc.is_phasing():
+		_backing_from = null
+		return false
+	if _backing_from == null:
+		if away.length() >= clear:
+			return false
+		_backing_from = gregorio
+		backouts += 1
+	if away.length() >= clear:
+		mc.velocity = Vector2.ZERO
+		mc.facing = mc._cardinal(-away)
+		return true
+	_walk(mc, world, mc.global_position + (away.normalized() if away.length() > 1.0 else Vector2.DOWN) * 24.0)
+	return true
+
+## Gregorio on the summit while he can be fought, or null.
+func _summit_gregorio(mc: Player) -> GregorioSummitFighter:
+	for node in mc.get_tree().get_nodes_in_group(GameWorld.PARTY_FOE):
+		if node is GregorioSummitFighter and node.is_in_group("damageable") and not (node as GregorioSummitFighter).down:
+			return node as GregorioSummitFighter
+	return null
+
 ## Seconds until the soonest hit he has had time to see coming, INF when none.
 func _seconds_to_next_hit(mc: Player, world: GameWorld) -> float:
 	var soonest := INF
@@ -174,6 +291,10 @@ func _seconds_to_next_hit(mc: Player, world: GameWorld) -> float:
 	for node in mc.get_tree().get_nodes_in_group("damageable"):
 		if node is Enemy and not node is ArenaProxy and (node as Enemy).health > 0 and mc.global_position.distance_to((node as Node2D).global_position) <= THREAT_SIGHT:
 			soonest = minf(soonest, _if_seen(node, (node as Enemy).seconds_until_hit(mc), seen_now))
+	# Foes who are not an Enemy (GameWorld.PARTY_FOE: Gregorio on the summit).
+	for node in mc.get_tree().get_nodes_in_group(GameWorld.PARTY_FOE):
+		if node.has_method("seconds_until_hit") and node.is_in_group("damageable") and mc.global_position.distance_to((node as Node2D).global_position) <= THREAT_SIGHT:
+			soonest = minf(soonest, _if_seen(node, float(node.call("seconds_until_hit", mc)), seen_now))
 	var team := -1
 	if world is ArenaWorld:
 		team = (world as ArenaWorld).teams.team_of(mc)

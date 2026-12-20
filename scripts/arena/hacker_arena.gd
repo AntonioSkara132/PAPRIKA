@@ -10,7 +10,10 @@ extends Node2D
 ##   The picker opens: up to two fighters a side, from the whole roster.
 ##   Start straight into a fight with: -- --a=mc:iron_spear+opto --b=flaps+pumpoo
 ##   (fighter ids from ArenaRoster joined with "+", or a group id: parrots,
-##   kiwis, turtles, squad, admins).
+##   kiwis, turtles, squad, admins; opto:skamp is Opto without his new powers).
+## --opto=skamp (picker, batch, tournament) makes plain "opto" the Skamp
+## version; without it plain "opto" has the new powers. Batch workers are
+## given the same --opto.
 ##   Dvornik's Admins, zvonko and mladen (KizaruAdmin), are paired by
 ##   start_fight when both are on one team, so they cover each other and
 ##   combo; with no Krešo on the deck his pauses never happen. Alone, each
@@ -38,6 +41,9 @@ extends Node2D
 ##   (from --seed) instead of seeding by the ranking; the reports then show no
 ##   seed numbers and no upsets.
 ##   Add --elite-davor to enter Davor in the Elite Armor instead of without it.
+##   Add --ledomat-donat to enter Donat as he is after Ledomat (+24 health,
+##   +3 damage, Crosscut) in Donat's place.
+##   Add --without=mc,donat,roko to leave those fighters out of the bracket.
 ##   A one-on-one knockout tournament (ArenaTournament) of every character once,
 ##   seeded from the latest batch's one-on-one ranking, with the MC in the
 ##   "now" (default) or "early" loadout. Prints the bracket round by round and
@@ -50,7 +56,10 @@ extends Node2D
 ## slots, Up again to FIGHT), Enter puts the fighter under the cursor in the
 ## gold slot (or starts the fight on FIGHT), Del or Backspace empties the slot,
 ## Tab moves to the next slot, Left/Right on a slot with the MC changes his
-## weapon, L switches him between the "now" and "early" loadouts, G puts a
+## weapon, L switches him between the "now", "breecia" and "early" loadouts and Opto
+## between "Opto (storm)", with everything he has by the storm (default), and
+## "Opto (Skamp)", without Ball Run, Ball Roll, Shield Link and Gregorio's
+## +20% (ArenaRoster.SKAMP_OPTO), G puts a
 ## whole group on the gold slot's side (press again for the next group, then
 ## back to two slots), F starts the fight from anywhere.
 ## P in the picker chooses whether the user plays: off, side A's Lastans or
@@ -73,11 +82,6 @@ const PAIR_LIMIT := 180.0
 const GROUP_LIMIT := 240.0
 ## Speeds for the 1-3 keys.
 const SPEEDS := [1.0, 2.0, 4.0]
-## Start columns: team on the left and on the right, and the rows they stand in.
-const LEFT_X := 290.0
-const RIGHT_X := 574.0
-const TOP_Y := 2298.0
-const BOTTOM_Y := 2344.0
 const BATCH_TIME_SCALE := 40.0
 ## The pairs of the batch's two-on-two sample: every pair of the squad; the two
 ## strongest pairs of each hacker group by the one-on-one ranking of the first
@@ -97,7 +101,7 @@ const NOTES := [
 	"Fighters keep their own classes, stats and powers. Only the world around them is the arena's: two teams instead of the hackers and the party (scripts/arena/arena_teams.gd). Any fighter can be on either team, next to anyone.",
 	"Party fighters (MC, Donat, Davor, Opto) on opposite teams fight each other through an invisible stand-in that passes their hits on (scripts/arena/arena_proxy.gd): the companions' own code only ever picks a hacker as a target.",
 	"Every Enemy is relentless (chases across the whole deck); in the story the basic Hacker and Phase Hacker are not.",
-	"Companions (Donat, Davor, Opto) have the order \"hunt\" with no hunt area, so they go for the nearest opponent, at their full health. Opto has his trained powers.",
+	"Companions (Donat, Davor, Opto) have the order \"hunt\" with no hunt area, so they go for the nearest opponent, at their full health. Opto has his Skamp-flight powers, and in the storm version (the default) also Ball Run, Ball Roll, Shield Link and Gregorio's training (+60 health, +20% damage, 20% faster attacks).",
 	"The MC in batch runs is the reference MC: as he arrives at Skamp in the story (100 health from graduating, Brine and Davor's drills; Glitching I; Iron Armor; plain arrows), with the Iron Sword, Iron Spear or Service Bow. An arena AI fights for him through the real Player node (scripts/arena/arena_mc_ai.gd); it reacts to a warning only after 0.2 s, shoots with no lead and only along the four directions.",
 	"The early MC: 100 health, no Brine, no drills, no Glitching, Bronze Armor, plain arrows, with the Bronze Sword, Bronze Spear or Bronze Bow.",
 	"Opto's shield protects his own team, whoever is on it, and stops the other team's shots; in the story it protects the party and stops the hackers' shots.",
@@ -134,23 +138,21 @@ var _bracket: ArenaBracketView
 var _tmatch: Dictionary = {}
 var _abort_match := false
 var _tournament_level := "now"
-## Visual mode: the pairs tournament instead of the one-on-one one (P), and
-## the other one, kept while the first is shown.
-var _tournament_pairs := false
-var _other_tournament: ArenaTournament
+## Visual mode: fighters per entrant of the tournament shown (P goes 1, 2, 3),
+## and every tournament made so far by team size, so each keeps its progress.
+var _tournament_size := 1
+var _tournaments := {}
 ## Which side's Lastans the user plays in picker fights: -1 none, 0 side A, 1 side B.
 var play_side := -1
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	process_physics_priority = ArenaTeams.AFTER_SLOTS + 1
-	world = ArenaWorld.new()
-	world.name = "ArenaWorld"
-	world.process_mode = Node.PROCESS_MODE_PAUSABLE
-	add_child(world)
 	var args := _args() if interactive else {}
+	_make_world(String(args.get("ground", "lasta")))
 	var visual := interactive and not args.has("worker") and not args.has("batch")
 	ArenaRoster.mc_loadout(visual)
+	ArenaRoster.opto_new_powers = String(args.get("opto", "storm")) != "skamp"
 	if not interactive:
 		return
 	if args.has("worker"):
@@ -179,6 +181,7 @@ static func _args() -> Dictionary:
 ## fight_finished is emitted when it ends.
 func start_fight(side_a: Array, side_b: Array, round: int, limit: float) -> void:
 	clear_fight()
+	ArenaRoster.apply_opto_powers(ArenaRoster.opto_powers_for(side_a, side_b))
 	var a_team := round % 2
 	_round_rng.seed = hash("%s|%s|%d" % [",".join(side_a), ",".join(side_b), round])
 	seed(_round_rng.randi())
@@ -228,8 +231,11 @@ static func limit_for(side_a: Array, side_b: Array) -> float:
 	return GROUP_LIMIT
 
 func _start_spot(team: int, index: int, count: int) -> Vector2:
-	var x := LEFT_X if team == 0 else RIGHT_X
-	var y := lerpf(TOP_Y, BOTTOM_Y, 0.5 if count <= 1 else float(index) / float(count - 1))
+	# The ground's start columns (team on the left and on the right) and the
+	# rows they stand in (ArenaWorld.GROUNDS "spots").
+	var spots: Array = ArenaWorld.GROUNDS[world.ground]["spots"]
+	var x: float = spots[0] if team == 0 else spots[1]
+	var y := lerpf(spots[2], spots[3], 0.5 if count <= 1 else float(index) / float(count - 1))
 	x += (index % 2) * (-22.0 if team == 0 else 22.0)
 	return world.walkable(Vector2(x + _round_rng.randf_range(-8.0, 8.0), y + _round_rng.randf_range(-5.0, 5.0)))
 
@@ -417,7 +423,8 @@ func _run_workers(rounds: int, only: String, jobs: int, total: int) -> Array:
 		var out := temp.path_join("shard_%d.csv" % shard)
 		outs.append(out)
 		var worker_args := ["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "res://scenes/hacker_arena.tscn", "--",
-			"--worker", "--fixed-fps-run", "--rounds=%d" % rounds, "--shard=%d/%d" % [shard, jobs], "--out=" + out]
+			"--worker", "--fixed-fps-run", "--rounds=%d" % rounds, "--shard=%d/%d" % [shard, jobs], "--out=" + out, "--ground=" + world.ground,
+			"--opto=" + ("storm" if ArenaRoster.opto_new_powers else "skamp")]
 		if not only.is_empty():
 			worker_args.append("--only=" + only)
 		pids.append(OS.create_process(OS.get_executable_path(), worker_args))
@@ -488,7 +495,7 @@ func _print_round(t: ArenaTournament, r: int) -> void:
 ## or "" when it could not be written.
 static func write_tournament(t: ArenaTournament, directory: String) -> String:
 	DirAccess.make_dir_recursive_absolute(directory)
-	var stem := directory.path_join(("tournament_pairs_" if t.is_pairs() else "tournament_") + t.mc_level)
+	var stem := directory.path_join(["tournament_", "tournament_pairs_", "tournament_trios_"][t.team_size() - 1] + t.mc_level)
 	var md := FileAccess.open(stem + ".md", FileAccess.WRITE)
 	var json := FileAccess.open(stem + ".json", FileAccess.WRITE)
 	if md == null or json == null:
@@ -508,9 +515,18 @@ static func write_tournament(t: ArenaTournament, directory: String) -> String:
 ## among themselves from `run_seed`, as in a tennis draw: the 3rd and 4th best
 ## can each meet the top seed in the semi-final, and the unseeded entrants
 ## land in any open slot of the bracket.
-static func new_tournament(level: String, run_seed: int, rankings_csv: String, pairs: bool = false, draw: bool = false, elite_davor: bool = false, shuffle: bool = false) -> ArenaTournament:
-	var seeded := ArenaTournament.seeded_pairs(level, rankings_csv) if pairs else ArenaTournament.seeded_entrants(level, rankings_csv)
+## `without` leaves out every entrant with one of these fighters in it, matched
+## by the id before any ":" (so "mc" leaves out the MC with any weapon). The
+## rest keep their order, so the seeds close up.
+static func new_tournament(level: String, run_seed: int, rankings_csv: String, pairs: bool = false, draw: bool = false, elite_davor: bool = false, shuffle: bool = false, trios: bool = false, without: PackedStringArray = PackedStringArray(), ledomat_donat: bool = false) -> ArenaTournament:
+	var seeded := ArenaTournament.seeded_trios(level) if trios else ArenaTournament.seeded_pairs(level, rankings_csv) if pairs else ArenaTournament.seeded_entrants(level, rankings_csv)
 	var ids: Array = seeded[0]
+	if not without.is_empty():
+		ids = ids.filter(func(entrant) -> bool:
+			for part in String(entrant).split("+"):
+				if part.get_slice(":", 0) in without:
+					return false
+			return true)
 	if draw:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("draw %d" % run_seed)
@@ -529,6 +545,13 @@ static func new_tournament(level: String, run_seed: int, rankings_csv: String, p
 				if parts[k] == "davor":
 					parts[k] = ArenaRoster.ELITE_DAVOR
 			ids[i] = "+".join(parts)
+	if ledomat_donat:
+		for i in ids.size():
+			var parts := String(ids[i]).split("+")
+			for k in parts.size():
+				if parts[k] == "donat":
+					parts[k] = ArenaRoster.LEDOMAT_DONAT
+			ids[i] = "+".join(parts)
 	if shuffle:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash("shuffle %d" % run_seed)
@@ -537,12 +560,16 @@ static func new_tournament(level: String, run_seed: int, rankings_csv: String, p
 			var keep = ids[i]
 			ids[i] = ids[j]
 			ids[j] = keep
-	var t := ArenaTournament.new(ids, level, run_seed, PAIR_LIMIT if pairs else DUEL_LIMIT)
+	var t := ArenaTournament.new(ids, level, run_seed, GROUP_LIMIT if trios else PAIR_LIMIT if pairs else DUEL_LIMIT)
 	t.random_draw = shuffle
 	if shuffle:
 		t.seeding_source = "a random draw of every entrant (seed %d), not the ranking" % run_seed
 	else:
 		t.seeding_source = seeded[1] + (", with seeds 3-4, 5-8 and 9 and up drawn at random within their groups" if draw else "")
+	if not without.is_empty():
+		t.seeding_source += ", without %s" % ", ".join(without)
+	if ledomat_donat:
+		t.seeding_source += ", with Donat after Ledomat (+24 health, +3 damage, Crosscut) in Donat's place"
 	return t
 
 func _run_tournament(args: Dictionary) -> void:
@@ -553,8 +580,10 @@ func _run_tournament(args: Dictionary) -> void:
 		return
 	var report_dir := String(args.get("report-dir", ProjectSettings.globalize_path("res://reports/arena")))
 	var rankings := String(args.get("rankings", ProjectSettings.globalize_path("res://reports/arena/arena_rankings.csv")))
-	var t := new_tournament(level, int(args.get("seed", 1)), rankings, args.has("pairs"), args.has("draw"), args.has("elite-davor"), args.has("shuffle"))
-	print("Hacker arena %stournament: %d entrants, MC %s loadout, seed %d, seeded from %s." % ["pairs " if t.is_pairs() else "", t.entrants.size(), level, t.run_seed, t.seeding_source])
+	var without := PackedStringArray(String(args.get("without", "")).split(",", false))
+	var t := new_tournament(level, int(args.get("seed", 1)), rankings, args.has("pairs"), args.has("draw"), args.has("elite-davor"), args.has("shuffle"), args.has("trios"), without, args.has("ledomat-donat"))
+	t.ground = world.ground
+	print("Hacker arena %stournament: %d entrants, MC %s loadout, seed %d, seeded from %s." % [["", "pairs ", "three-on-three "][t.team_size() - 1], t.entrants.size(), level, t.run_seed, t.seeding_source])
 	var started := Time.get_ticks_msec()
 	_fast_physics(true)
 	await run_tournament(t, true)
@@ -576,28 +605,30 @@ func close_tournament() -> void:
 	_show_picker(true)
 
 func tournament_new() -> void:
-	_tournament = new_tournament(_tournament_level, randi() % 100000, ProjectSettings.globalize_path("res://reports/arena/arena_rankings.csv"), _tournament_pairs)
+	_tournament = new_tournament(_tournament_level, randi() % 100000, ProjectSettings.globalize_path("res://reports/arena/arena_rankings.csv"), _tournament_size == 2, false, false, false, _tournament_size == 3)
+	_tournament.ground = world.ground
+	_tournaments[_tournament_size] = _tournament
 	_bracket.tournament = _tournament
 	_bracket.show_champion = false
 
-## Switches between the one-on-one and the pairs tournament, keeping each one's progress.
+## Goes on from the one-on-one to the pairs to the three-on-three tournament
+## and back, keeping each one's progress.
 func tournament_toggle_pairs() -> void:
-	_tournament_pairs = not _tournament_pairs
-	var shown := _tournament
-	if _other_tournament != null:
-		_tournament = _other_tournament
+	_tournament_size = _tournament_size % 3 + 1
+	if _tournaments.has(_tournament_size):
+		_tournament = _tournaments[_tournament_size]
 		_bracket.tournament = _tournament
 		_bracket.show_champion = false
 	else:
 		tournament_new()
-	_other_tournament = shown
 	_tournament_level = _tournament.mc_level
 
 ## Switches the MC between the loadouts; only before the first match.
 func tournament_toggle_level() -> void:
 	if _tournament.started():
 		return
-	_tournament_level = "now" if _tournament_level == "early" else "early"
+	var levels: Array = ArenaRoster.MC_LEVELS
+	_tournament_level = String(levels[wrapi(levels.find(_tournament_level) + 1, 0, levels.size())])
 	tournament_new()
 
 func tournament_play_next() -> void:
@@ -642,6 +673,40 @@ func tournament_simulate() -> void:
 	get_tree().paused = true
 	_bracket.show_champion = true
 
+## Makes the world on `ground` (an ArenaWorld.GROUNDS key; --ground=phoenix).
+func _make_world(ground: String) -> void:
+	if not ArenaWorld.GROUNDS.has(ground):
+		push_error("--ground must be one of %s" % ", ".join(ArenaWorld.GROUND_ORDER))
+		ground = "lasta"
+	world = ArenaWorld.new()
+	world.ground = ground
+	world.name = "ArenaWorld"
+	world.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(world)
+	move_child(world, 0)
+
+## Visual mode: moves the arena to the next ground (M in the picker). The
+## fighters chosen stay chosen.
+func next_ground() -> void:
+	if running:
+		return
+	clear_fight()
+	var order: Array = ArenaWorld.GROUND_ORDER
+	var ground: String = order[(order.find(world.ground) + 1) % order.size()]
+	var old := world
+	remove_child(old)
+	old.queue_free()
+	_make_world(ground)
+	_dress_world()
+
+## The camera and the team rings, which live in the world.
+func _dress_world() -> void:
+	world.add_camera()
+	_overlay = Overlay.new()
+	_overlay.teams = world.teams
+	_overlay.world = world
+	world.add_child(_overlay)
+
 # ---------- visual mode ----------
 
 func _build_visual(args: Dictionary) -> void:
@@ -650,11 +715,7 @@ func _build_visual(args: Dictionary) -> void:
 	var main: Node = load("res://scripts/main.gd").new()
 	main.call("_ensure_input_actions")
 	main.free()
-	world.add_camera()
-	_overlay = Overlay.new()
-	_overlay.teams = world.teams
-	_overlay.world = world
-	world.add_child(_overlay)
+	_dress_world()
 	var layer := CanvasLayer.new()
 	layer.layer = 10
 	add_child(layer)
@@ -829,8 +890,12 @@ class Overlay extends Node2D:
 	func _draw() -> void:
 		var font := ThemeDB.fallback_font
 		for entry in teams.fighters:
+			# A helper (a Two-Tone copy, a snowman) can be freed mid-fight:
+			# check the entry before casting it.
+			if not is_instance_valid(entry["node"]):
+				continue
 			var node := entry["node"] as Node2D
-			if not is_instance_valid(node) or not node.is_inside_tree() or (node is Player and teams.mc_beaten):
+			if not node.is_inside_tree() or (node is Player and teams.mc_beaten):
 				continue
 			if not node.visible and not teams.is_beaten(node):
 				continue
@@ -863,8 +928,11 @@ class Picker extends Control:
 	const MUTED := Color("b6adbf")
 	const SIDE_COLOURS := [Color("5fd6d3"), Color("d94b4b")]
 	const SLOT_BOXES := [Rect2(16, 54, 236, 50), Rect2(16, 110, 236, 50), Rect2(388, 54, 236, 50), Rect2(388, 110, 236, 50)]
-	const ROSTER_BOX := Rect2(16, 170, 608, 152)
-	const CELL_SIZE := Vector2(100, 20)
+	## Nine rows of ROW_PITCH under the heading; the key help goes below the box.
+	const ROSTER_BOX := Rect2(16, 169, 608, 166)
+	const CELL_SIZE := Vector2(100, 16)
+	const ROW_TOP := 185.0
+	const ROW_PITCH := 16.5
 
 	var arena: Node
 	## Four slots: side A's two, then side B's two. "" is empty; the MC's id carries his weapon.
@@ -970,6 +1038,8 @@ class Picker extends Control:
 				active = wrapi(active + (-1 if key.shift_pressed else 1), 0, 4)
 			KEY_G:
 				_next_group(active / 2)
+			KEY_M:
+				arena.next_ground()
 			KEY_L:
 				_next_level()
 			KEY_P:
@@ -1001,10 +1071,18 @@ class Picker extends Control:
 		active = wrapi(active + 1, 0, 4)
 
 	## Switches the MC (wherever he is) to the next loadout, keeping the kind of
-	## weapon: a sword stays a sword.
+	## weapon: a sword stays a sword; Opto (wherever he is) between the storm
+	## version and the Skamp version (ArenaRoster.SKAMP_OPTO); and Donat between
+	## before and after Ledomat (ArenaRoster.LEDOMAT_DONAT).
 	func _next_level() -> void:
 		for i in 4:
 			var id := String(slots[i])
+			if ArenaRoster.base_id(id) == "opto":
+				slots[i] = "opto" if ArenaRoster.is_skamp_opto(id) else ArenaRoster.SKAMP_OPTO
+				continue
+			if ArenaRoster.base_id(id) == "donat":
+				slots[i] = "donat" if ArenaRoster.is_ledomat_donat(id) else ArenaRoster.LEDOMAT_DONAT
+				continue
 			if not ArenaRoster.is_mc(id):
 				continue
 			var levels: Array = ArenaRoster.MC_LEVELS
@@ -1032,7 +1110,7 @@ class Picker extends Control:
 		var font := ThemeDB.fallback_font
 		draw_rect(Rect2(Vector2.ZERO, size), Color(INK, 0.62))
 		_text(font, Vector2(0, 19), "HACKER ARENA", 15, GOLD, 640)
-		_text(font, Vector2(0, 32), "the Lasta's top deck  ·  up to two fighters a side", 8, MUTED, 640)
+		_text(font, Vector2(0, 32), "%s (M: change)  ·  up to two fighters a side" % ArenaWorld.GROUNDS[arena.world.ground]["name"], 8, MUTED, 640)
 		draw_string(font, Vector2(20, 49), "SIDE A", HORIZONTAL_ALIGNMENT_LEFT, -1, 10, SIDE_COLOURS[0])
 		draw_string(font, Vector2(420, 49), "SIDE B", HORIZONTAL_ALIGNMENT_RIGHT, 200, 10, SIDE_COLOURS[1])
 		for i in 4:
@@ -1050,8 +1128,8 @@ class Picker extends Control:
 		_text(font, Vector2(0, 165), "P: AI fights both sides" if play_side < 0 else "P: you play side %s's Lastans" % ["A", "B"][play_side], 8,
 			MUTED if play_side < 0 else SIDE_COLOURS[play_side], 640)
 		_draw_roster(font)
-		_text(font, Vector2(0, 337), "Arrows choose   Enter put in slot / fight   Del empty slot   Tab next slot   G group   F fight   T tournament   P play", 8, CREAM, 640)
-		_text(font, Vector2(0, 350), "MC's slot: Left/Right weapon, L loadout   In a fight: Space pause   R rerun   1-3 speed   Tab/Esc picker", 8, MUTED, 640)
+		_text(font, Vector2(0, 345), "Arrows choose   Enter put in slot / fight   Del empty slot   Tab next slot   G group   F fight   T tournament   P play", 8, CREAM, 640)
+		_text(font, Vector2(0, 356), "MC's slot: Left/Right weapon, L loadout (and Opto's and Donat's version)   In a fight: Space pause   R rerun   1-3 speed   Tab/Esc picker", 8, MUTED, 640)
 
 	func _text(font: Font, at: Vector2, text: String, font_size: int, colour: Color, width: float) -> void:
 		draw_string(font, at, text, HORIZONTAL_ALIGNMENT_CENTER, width, font_size, colour)
@@ -1089,12 +1167,14 @@ class Picker extends Control:
 			draw_string(font, Vector2(x, box.position.y + 43), "< %s >   L: %s" % [weapon, ArenaRoster.mc_level(id)], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
 		elif ArenaRoster.base_id(id) == "davor":
 			draw_string(font, Vector2(x, box.position.y + 43), "< %s >" % ("Elite Armor" if ArenaRoster.is_elite_davor(id) else "Unarmored"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
+		elif ArenaRoster.base_id(id) == "donat":
+			draw_string(font, Vector2(x, box.position.y + 43), "L: %s" % ("after Ledomat" if ArenaRoster.is_ledomat_donat(id) else "before Ledomat"), HORIZONTAL_ALIGNMENT_LEFT, -1, 9, GOLD)
 
 	func _draw_roster(font: Font) -> void:
 		draw_rect(ROSTER_BOX, PANEL)
 		draw_rect(ROSTER_BOX, MUTED, false, 2.0)
 		var side := active / 2
-		draw_string(font, ROSTER_BOX.position + Vector2(10, 14), "ROSTER  —  choosing for side %s, slot %d" % [["A", "B"][side], active % 2 + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, CREAM)
+		draw_string(font, ROSTER_BOX.position + Vector2(10, 12), "ROSTER  —  choosing for side %s, slot %d" % [["A", "B"][side], active % 2 + 1], HORIZONTAL_ALIGNMENT_LEFT, -1, 9, CREAM)
 		var chosen := {}
 		for i in 4:
 			if groups[i / 2] == "" and slots[i] != "":
@@ -1104,8 +1184,8 @@ class Picker extends Control:
 				for member in ArenaRoster.members(groups[g]):
 					chosen[ArenaRoster.base_id(member)] = g
 		for row in ArenaRoster.PICKER_ROWS.size():
-			var y := 188.0 + 22.0 * row
-			draw_string(font, Vector2(26, y + 14), String(ArenaRoster.PICKER_ROWS[row][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, GOLD)
+			var y := ROW_TOP + ROW_PITCH * row
+			draw_string(font, Vector2(26, y + 12), String(ArenaRoster.PICKER_ROWS[row][0]), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, GOLD)
 			var ids: Array = ArenaRoster.PICKER_ROWS[row][1]
 			for col in ids.size():
 				var id := String(ids[col])
@@ -1114,9 +1194,9 @@ class Picker extends Control:
 				draw_rect(cell, Color("4e3c28") if under else CELL)
 				draw_rect(cell, GOLD if under else CELL_EDGE, false, 1.0)
 				var texture := _texture(id)
-				var scale := 18.0 / float(texture.get_height())
-				var art := Rect2(cell.position + Vector2(3, 1), Vector2(texture.get_width() * scale, 18.0))
+				var scale := 14.0 / float(texture.get_height())
+				var art := Rect2(cell.position + Vector2(3, 1), Vector2(texture.get_width() * scale, 14.0))
 				draw_texture_rect(texture, art, false)
-				draw_string(font, Vector2(art.end.x + 4.0, cell.position.y + 14), ArenaRoster.short_name(id), HORIZONTAL_ALIGNMENT_LEFT, cell.end.x - art.end.x - 14.0, 8, GOLD if chosen.has(id) else CREAM)
+				draw_string(font, Vector2(art.end.x + 4.0, cell.position.y + 12), ArenaRoster.short_name(id), HORIZONTAL_ALIGNMENT_LEFT, cell.end.x - art.end.x - 14.0, 8, GOLD if chosen.has(id) else CREAM)
 				if chosen.has(id):
 					draw_rect(Rect2(cell.position + Vector2(92, 3), Vector2(5, 5)), SIDE_COLOURS[int(chosen[id])])

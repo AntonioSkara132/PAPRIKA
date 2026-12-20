@@ -345,7 +345,7 @@ func glitch_evade() -> bool:
 	_evade_left = EVADE_SECONDS
 	evades += 1
 	collision_layer = 0
-	GlitchFx.phase(self, _sprite, EVADE_SECONDS)
+	GlitchFx.phase(self, _sprite, EVADE_SECONDS, GlitchFx.BREECIA)
 	return true
 
 func _end_evade() -> void:

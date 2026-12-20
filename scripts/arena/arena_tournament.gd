@@ -38,9 +38,33 @@ const STORY_PAIRS := [
 	"flasta+pjeskers",
 ]
 
+## The three-on-three tournament's entrants, with their team names: groups
+## from the story, Dvornik with his two Admins, and the two R-7 hackers with
+## Roko, and the KUD (Štipki, Bojko and Malko). The Lastans are the MC, Donat
+## and Opto; the Wildcards are Olgra, Davor and Burrow, three who are in no
+## other trio. Mr. CarrotNose, Shelly, the Hacker and the Phase Hacker sit out.
+## Ten teams make a 16-place bracket, so the top seeds have byes.
+const STORY_TRIOS := {
+	"mc+donat+opto": "Lastans",
+	"luster+puffa+ruff": "Purple Parrots",
+	"flaps+scoot+snoot": "Bordeu Kiwis",
+	"pumpoo+sandro+fidger": "Snow Turtles",
+	"zvonko+mladen+dvornik_plain": "Dvornik's Admins",
+	"cena+pjeskers+flasta": "Sokoli",
+	"bailiff+two_tone+sleeper": "Ledomat Hackers",
+	"pyjama+jumpsuit+roko": "R-7 Hackers",
+	"stipki+bojko+malko": "KUD",
+	"olgra+davor+burrow": "Wildcards",
+}
+## Levels for seeding the trios. The Lastans have no level in GameData; these
+## place them among the other fighters, for the arena only: the MC 14
+## (ArenaRoster.MC_LEVEL), Donat 15 (his duel's level), Davor 13 and Opto 11
+## (where they placed in the one-on-one ranking), Olgra 15 (OlgraFighter.LEVEL).
+const LASTAN_LEVELS := {"mc": ArenaRoster.MC_LEVEL, "donat": 15, "davor": 13, "opto": 11, "olgra": 15}
+
 ## Entrant ids, seed 1 first.
 var entrants: Array = []
-## The MC's loadout: "now" or "early".
+## The MC's loadout: one of ArenaRoster.MC_LEVELS ("now", "breecia", "early").
 var mc_level := "now"
 var best_of := BEST_OF
 var final_best_of := FINAL_BEST_OF
@@ -60,6 +84,8 @@ var seeding_source := ""
 ## numbers are then only bracket places, so the reports leave them out and
 ## mark no upsets.
 var random_draw := false
+## The ArenaWorld.GROUNDS key the matches were fought on.
+var ground := "lasta"
 
 func _init(seeded_ids: Array, level: String = "now", new_seed: int = 0, game_limit: float = 150.0) -> void:
 	entrants = seeded_ids.duplicate()
@@ -211,18 +237,37 @@ func round_name(r: int) -> String:
 func seed_of(id: String) -> int:
 	return entrants.find(id) + 1
 
-## True for the pairs tournament.
+## True for the pairs and the three-on-three tournament.
 func is_pairs() -> bool:
 	return not entrants.is_empty() and "+" in String(entrants[0])
 
+## Fighters per entrant: 1, 2 or 3.
+func team_size() -> int:
+	return 1 if entrants.is_empty() else String(entrants[0]).split("+").size()
+
+## "one on one", "pairs, two on two" or "three on three".
+func kind_name() -> String:
+	return ["one on one", "pairs, two on two", "three on three"][clampi(team_size() - 1, 0, 2)]
+
+## The team name of a STORY_TRIOS entrant ("Sokoli"), or "" for any other id.
+static func trio_name(id: String) -> String:
+	var parts := PackedStringArray()
+	for member in id.split("+"):
+		parts.append(ArenaRoster.base_id(member))
+	return String(STORY_TRIOS.get("+".join(parts), ""))
+
 ## The entrant's name for the report: "Luster", "MC (Iron Sword)", "MC & Opto".
 static func entrant_name(id: String) -> String:
+	if trio_name(id) != "":
+		return trio_name(id)
 	if "+" in id:
 		return label(id)
 	return ArenaRoster.display_name(id)
 
 ## The short name for the bracket: "Luster", "MC", "MC & Opto".
 static func label(id: String) -> String:
+	if trio_name(id) != "":
+		return trio_name(id)
 	var names := PackedStringArray()
 	for member in ArenaRoster.members(id):
 		names.append(ArenaRoster.short_name(member))
@@ -266,8 +311,10 @@ static func seeded_entrants(level: String, rankings_csv: String) -> Array:
 		if place.has(id) and place[id] < best:
 			best = place[id]
 			mc = id
-	if best == INF and level == "now" and place.has("mc"):
-		mc = ArenaRoster.with_weapon(ArenaRoster.DEFAULT_MC_WEAPON)
+	# A rankings file with one plain "mc" row seeds the "now" and the "breecia"
+	# MC there; the early MC is always ranked by his own rows.
+	if best == INF and level != "early" and place.has("mc"):
+		mc = ArenaRoster.with_weapon(ArenaRoster.DEFAULT_MC_WEAPON, level)
 		place[mc] = place["mc"]
 	var ids := [mc]
 	for id: String in ArenaRoster.FIGHTERS:
@@ -316,6 +363,31 @@ static func seeded_pairs(level: String, rankings_csv: String) -> Array:
 	var source := "the sum of the members' one-on-one scores in %s" % rankings_csv.get_file() if not score.is_empty() else "STORY_PAIRS order (no ranking found)"
 	return [ids, source]
 
+## The trios of STORY_TRIOS, the MC in loadout `level`, seeded by the sum of
+## their members' levels (GameData, LASTAN_LEVELS for the Lastans; highest
+## first, ties keep the STORY_TRIOS order). Returns [ids, source].
+static func seeded_trios(level: String) -> Array:
+	var mc := ArenaRoster.with_weapon(ArenaRoster.weapons_for(level)[0], level)
+	var ids := []
+	var sums := {}
+	for trio: String in STORY_TRIOS:
+		var members := []
+		var total := 0
+		for member: String in trio.split("+"):
+			# Keep bracket ordering independent of the revised display levels.
+			var seed_levels := {"bojko": 16, "malko": 16, "flasta": 14}
+			total += int(LASTAN_LEVELS[member]) if LASTAN_LEVELS.has(member) else int(seed_levels.get(member, ArenaRoster.level_of(member)))
+			members.append(mc if member == "mc" else member)
+		var id := "+".join(members)
+		ids.append(id)
+		sums[id] = total
+	var order := ids.duplicate()
+	ids.sort_custom(func(x: String, y: String) -> bool:
+		if sums[x] != sums[y]:
+			return sums[x] > sums[y]
+		return order.find(x) < order.find(y))
+	return [ids, "the sum of the members' levels"]
+
 func to_dict() -> Dictionary:
 	var round_list := []
 	for r in rounds.size():
@@ -330,15 +402,17 @@ func to_dict() -> Dictionary:
 	for id: String in entrants:
 		names[id] = label(id)
 	return {"entrants": entrants, "names": names, "art": art, "mc_level": mc_level, "seed": run_seed, "limit": limit,
-		"seeding": seeding_source, "champion": champion(), "rounds": round_list, "mc_weapon": _mc_weapon_name().trim_prefix("the "), "pairs": is_pairs(), "random_draw": random_draw}
+		"seeding": seeding_source, "champion": champion(), "rounds": round_list, "mc_weapon": _mc_weapon_name().trim_prefix("the "), "pairs": is_pairs(), "team_size": team_size(), "random_draw": random_draw, "ground": ground}
 
 func markdown() -> String:
 	var lines := PackedStringArray()
-	lines.append("# Hacker arena %s tournament (MC: %s loadout)" % ["pairs" if is_pairs() else "one-on-one", mc_level])
+	lines.append("# Hacker arena %s tournament (MC: %s loadout)" % [["one-on-one", "pairs", "three-on-three"][team_size() - 1], mc_level])
 	lines.append("")
-	lines.append("Made by `scenes/hacker_arena.tscn -- --tournament%s --mc=%s --seed=%d` on %s." % [" --pairs" if is_pairs() else "", mc_level, run_seed, Time.get_datetime_string_from_system(false, true)])
+	lines.append("Made by `scenes/hacker_arena.tscn -- --tournament%s --mc=%s --seed=%d%s` on %s. Fought on %s." % [["", " --pairs", " --trios"][team_size() - 1], mc_level, run_seed,
+		"" if ground == "lasta" else " --ground=" + ground, Time.get_datetime_string_from_system(false, true), ArenaWorld.GROUNDS[ground]["name"]])
 	lines.append("")
-	var who := "pairs (two on two; a pair is beaten when both members are down, and Ruff's decoy and Mr. CarrotNose's snowmen do not count)" if is_pairs() else "entrants, one per character"
+	var who := "teams of three (a team is beaten when all three are down; helpers such as Ruff's decoy and Two-Tone's copies do not count)" if team_size() == 3 \
+		else "pairs (two on two; a pair is beaten when both members are down, and Ruff's decoy and Mr. CarrotNose's snowmen do not count)" if is_pairs() else "entrants, one per character"
 	lines.append("%d %s; Donat fights as the companion (his duel version is left out). The MC uses the %s loadout (%s) with %s. Seeded from %s. A %d-place bracket with standard seeding; seeds %d-%d have byes. Matches are best of %d, the final best of %d. Sides swap every game. A draw at the %d s time limit is played again, and after more than %d draws in a match the higher seed goes through." % [
 		entrants.size(), who, mc_level, ArenaRoster.stat_line(ArenaRoster.with_weapon(ArenaRoster.DEFAULT_MC_WEAPON, mc_level)), _mc_weapon_name(),
 		seeding_source, bracket_size(), 1, bracket_size() - entrants.size(), best_of, final_best_of, int(limit), max_draws])

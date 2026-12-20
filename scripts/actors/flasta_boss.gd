@@ -135,6 +135,9 @@ func _echo(at: Vector2, amount: int, wait: float) -> void:
 	mark.global_position = at
 	mark.z_index = 45
 	get_parent().add_child(mark)
+	# The echo's hit calls back into Flasta; when she leaves the tree first
+	# (the arena clears a game), the mark and its tween go with her.
+	tree_exiting.connect(mark.queue_free, CONNECT_ONE_SHOT)
 	var tween := mark.create_tween()
 	tween.tween_property(mark, "color", ECHO_COLOR, wait)
 	tween.tween_callback(func() -> void:

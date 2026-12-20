@@ -158,6 +158,9 @@ func is_beaten(node: Node) -> bool:
 		return kiwi.health <= 0 or kiwi.fleeing or kiwi.gone
 	if node is SnowTurtle:
 		return (node as SnowTurtle).sitting or (node as SnowTurtle).health <= 0
+	if node is KudFighter:
+		# A KUD fighter stops at his floor health and gives up (KudFighter.take_damage).
+		return (node as KudFighter).health <= (node as KudFighter).floor_health()
 	if node is KizaruAdmin:
 		# An Admin at 0 health sits down instead of dying.
 		return (node as KizaruAdmin).sitting or (node as KizaruAdmin).health <= 0
@@ -269,6 +272,12 @@ func leave_slots() -> void:
 			"kiwi_hype": targetable and node is SkampKiwi and (node as SkampKiwi).hype_left > 0.0,
 		}
 		_set_groups(node, want)
+		# A KUD fighter's health stops at his floor instead of reaching 0; once
+		# he is there he is out and stops fighting.
+		if node is KudFighter and is_beaten(node) and not (node as KudFighter).frozen:
+			(node as KudFighter).freeze()
+			(node as CanvasItem).modulate = Color(0.55, 0.55, 0.62)
+			(node as CollisionObject2D).collision_layer = 0
 		# Donat in the duel cannot fall on his own; once he is at 1 health he stops.
 		if node is Enemy and (node as Enemy).enemy_id == "donat_duel" and is_beaten(node) and node.process_mode != Node.PROCESS_MODE_DISABLED:
 			node.process_mode = Node.PROCESS_MODE_DISABLED
@@ -343,6 +352,10 @@ func _on_node_added(node: Node) -> void:
 		maker = (node as SnowTurtle.Snowball).thrower
 	elif node is KizaruAdmin.Club:
 		maker = (node as KizaruAdmin.Club).thrower
+	elif node is LedomatHackers.TwoToneCopy and is_instance_valid((node as LedomatHackers.TwoToneCopy).real):
+		maker = (node as LedomatHackers.TwoToneCopy).real
+	elif node is LedomatHackers.Cuffs and is_instance_valid((node as LedomatHackers.Cuffs).owner_body):
+		maker = (node as LedomatHackers.Cuffs).owner_body
 	elif node is OptoFighter.OptoShield and is_instance_valid((node as OptoFighter.OptoShield).follow):
 		maker = (node as OptoFighter.OptoShield).follow
 	if maker != null:
@@ -360,9 +373,15 @@ func _on_node_added(node: Node) -> void:
 		# step_shields runs the bubble from now on.
 		node.process_mode = Node.PROCESS_MODE_DISABLED
 		shields.append(node as Node2D)
-	# Eggs, snowballs and Zvonko's clubs read "party_target" in their own
-	# physics step, so they move in their team's hacker slot.
-	if node is SkampKiwi.EggDrop or node is SnowTurtle.Snowball or node is KizaruAdmin.Club:
+	# Eggs, snowballs, Zvonko's clubs, the Bailiff's cuffs and Dvornik's
+	# barrels, tables and bolts read "party_target" in their own physics step,
+	# so they move in their team's hacker slot.
+	# Olgra's Repeat copies strike through nearest_hostile, so they move in
+	# her team's party slot, where the other team is in "damageable".
+	if node is OlgraPowers.StrikeEcho:
+		node.process_physics_priority = slot_base(team, PARTY) + 5
+	if node is SkampKiwi.EggDrop or node is SnowTurtle.Snowball or node is KizaruAdmin.Club or node is LedomatHackers.Cuffs \
+			or node is Dvornik.Thrown or node is Dvornik.ExplodingBolt or node is Dvornik.TurningBolt:
 		node.process_physics_priority = slot_base(team, HOSTILE) + 5
 
 # ---------- Opto's shields ----------
@@ -370,10 +389,15 @@ func _on_node_added(node: Node) -> void:
 ## Does what OptoShield._physics_process does, with teams: counts down, follows
 ## Opto, stops the other team's shots at the bubble, fades and ends.
 func step_shields(delta: float) -> void:
+	# A freed shield can't be passed to erase() on a typed array, so the gone
+	# ones are filtered out first.
+	var kept: Array = []
+	for i in shields.size():
+		var s = shields[i]
+		if is_instance_valid(s) and not (s as Node2D).is_queued_for_deletion():
+			kept.append(s)
+	shields.assign(kept)
 	for shield in shields.duplicate():
-		if not is_instance_valid(shield) or shield.is_queued_for_deletion():
-			shields.erase(shield)
-			continue
 		var bubble := shield as OptoFighter.OptoShield
 		var team := int(helper_team.get(bubble.get_instance_id(), -1))
 		bubble.left -= delta

@@ -29,8 +29,11 @@ const UI_PIXEL_SCALE := 2.0
 
 var health_bar: ProgressBar
 ## A thin cyan bar under the health bar: the glitch meter of the body the
-## player controls. Shown only for a body that can glitch.
+## player controls. Shown only for a body that can glitch. It turns red and
+## pulses while the meter refills slowly (Player.glitch_refill_slowed, after a
+## hit from Gregorio's Brine Cutter), so the player sees why it fills slowly.
 var glitch_bar: ProgressBar
+var _glitch_fill_slowed := false
 var status_label: Label
 ## What _refresh_status last showed for the controlled body, so _process
 ## redraws the status only when that body's health changes.
@@ -686,6 +689,14 @@ func _refresh_glitch_bar() -> void:
 	if body != null:
 		glitch_bar.max_value = float(body.glitch_meter_max())
 		glitch_bar.value = float(body.get("glitch_meter"))
+	var slowed := body != null and body.has_method("glitch_refill_slowed") and bool(body.glitch_refill_slowed())
+	if slowed != _glitch_fill_slowed:
+		_glitch_fill_slowed = slowed
+		glitch_bar.add_theme_stylebox_override("fill", _bar_style(RED if slowed else CYAN))
+		if not slowed:
+			glitch_bar.modulate = Color.WHITE
+	if slowed:
+		glitch_bar.modulate = Color(1.0, 1.0, 1.0).lerp(Color(1.6, 1.3, 1.3), 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
 
 ## The line above the help line: while the player is in the MC's body, the
 ## Glitching III keys he knows, since no other help names them.

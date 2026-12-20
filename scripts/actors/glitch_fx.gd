@@ -7,9 +7,19 @@ extends Node2D
 ## skips sideways. A dash leaves fading cyan copies behind (GlitchFx.afterimage).
 ## Used by the player (Evade, Combo), Donat (Dash, Evade, Combo) and anyone
 ## else who glitches later.
+## Breecians glitch in Breecia's red and white instead (BREECIA, BREECIA_DASH;
+## user, 2026-11-29: the cyan and magenta are the MC's): Gregorio, Bojko,
+## KudOlgra and Olgra.
 
 const CYAN := Color(0.35, 1.0, 1.0, 0.7)
 const MAGENTA := Color(1.0, 0.3, 0.9, 0.7)
+const RED := Color(1.0, 0.22, 0.18, 0.7)
+const WHITE := Color(1.0, 0.96, 0.9, 0.7)
+## The two jittering copies: the MC's (and Donat's), and the Breecians'.
+const USUAL := [CYAN, MAGENTA]
+const BREECIA := [RED, WHITE]
+## The colour of a Breecian dash's afterimage.
+const BREECIA_DASH := RED
 const JITTER_SECONDS := 0.05
 
 var _target: Sprite2D
@@ -20,8 +30,9 @@ var _rest := Vector2.ZERO
 var _base_alpha := 1.0
 
 ## Makes `sprite` (a child of `body`) glitch for `seconds`. A new call on the
-## same body restarts the effect instead of stacking a second one.
-static func phase(body: Node2D, sprite: Sprite2D, seconds: float) -> GlitchFx:
+## same body restarts the effect instead of stacking a second one. `colors`
+## are the two copies' colours (USUAL or BREECIA).
+static func phase(body: Node2D, sprite: Sprite2D, seconds: float, colors: Array = USUAL) -> GlitchFx:
 	if body == null or sprite == null:
 		return null
 	for child in body.get_children():
@@ -36,7 +47,7 @@ static func phase(body: Node2D, sprite: Sprite2D, seconds: float) -> GlitchFx:
 	fx._rest = sprite.position
 	fx._base_alpha = sprite.modulate.a
 	body.add_child(fx)
-	for color in [CYAN, MAGENTA]:
+	for color in colors:
 		var ghost := Sprite2D.new()
 		ghost.texture = sprite.texture
 		ghost.centered = sprite.centered
@@ -59,8 +70,9 @@ static func active(body: Node2D) -> bool:
 			return true
 	return false
 
-## A fading cyan copy of `sprite` left where it is now, for a dash.
-static func afterimage(sprite: Sprite2D) -> void:
+## A fading copy of `sprite` left where it is now, for a dash: cyan, or
+## `color` (BREECIA_DASH for a Breecian).
+static func afterimage(sprite: Sprite2D, color: Color = CYAN) -> void:
 	if sprite == null or sprite.texture == null:
 		return
 	var holder := sprite.get_parent()
@@ -73,7 +85,7 @@ static func afterimage(sprite: Sprite2D) -> void:
 	ghost.flip_h = sprite.flip_h
 	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ghost.global_position = sprite.global_position
-	ghost.modulate = CYAN
+	ghost.modulate = color
 	ghost.z_index = (holder as CanvasItem).z_index - 1 if holder is CanvasItem else 0
 	world.add_child(ghost)
 	var tween := ghost.create_tween()

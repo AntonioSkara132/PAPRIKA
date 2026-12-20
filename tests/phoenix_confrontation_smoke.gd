@@ -151,7 +151,7 @@ func _the_scene() -> void:
 	_check(world.area() == "palace_upper", "the stairs are shut during the fight")
 	for fighter in conf.fighters:
 		_check(fighter.health == fighter.max_health, "%s starts at full health" % String(fighter.definition["name"]))
-	var expect := {"Malko": [16, 820, 52, 5], "Bojko": [16, 860, 46, 7], "Štipki": [14, 560, 34, 3], "Olgra": [15, 720, 48, 6]}
+	var expect := {"Malko": [15, 902, 52, 5], "Bojko": [15, 780, 46, 7], "Štipki": [14, 616, 34, 3], "Olgra": [16, 720, 48, 6]}
 	for fighter in conf.fighters:
 		var row: Array = expect[String(fighter.definition["name"])]
 		var d := fighter.definition
@@ -163,6 +163,9 @@ func _the_scene() -> void:
 			# Her Evade and her hop back each turn one blow aside; take both out of the count.
 			fighter._evade_wait = 999.0
 			fighter._hop_wait = 999.0
+		if fighter is KudBojko:
+			# His Evade turns one blow aside; take it out of the count.
+			fighter._evade_wait = 999.0
 		for i in 60:
 			fighter.take_damage(400, world.player.global_position)
 	for fighter in conf.fighters:
@@ -211,19 +214,68 @@ func _moves() -> void:
 		t += 1
 	_check(t >= 220 and t <= 260, "the drone lasts about 4 s (%.2f s)" % (t / 60.0))
 	m._melee_wait = 99.0
+	# Two trunks (2 x 67 before armor) are more than what the MC has left after the broadsword.
+	GameState.restore_health()
 	var before := GameState.health
 	m.global_position = world._walkable(_mc() + Vector2(-90, 0))
 	mc.global_position = world._walkable(_mc())
-	m.start_caber(mc.global_position)
+	m.start_trees(mc.global_position)
 	await _frames(3)
-	_check(m.special == "caber" and m._warning != null, "Caber: the red band shows first")
-	# What is left of the 0.9 s warning (3 frames have passed), plus the trunk's roll from Malko to the MC at 210 px/s.
-	var expected_hit := m.special_left + (m._caber_from.distance_to(mc.global_position) / KudMalko.CABER_SPEED)
-	_check(m.special_left > KudMalko.CABER_WARN - 0.1 and absf(m.seconds_until_hit(mc) - expected_hit) < 0.01 and expected_hit < 1.4, "the band covers the MC (hit in %.2f s, expected %.2f s)" % [m.seconds_until_hit(mc), expected_hit])
-	await _until(func() -> bool: return GameState.health < before, 240)
-	_check(GameState.health < before, "the trunk rolled the room's length and hit (health %d to %d)" % [before, GameState.health])
-	GameState.restore_health()
+	_check(m.special == "grow" and m.trees.size() == 2, "Tree Throw: two trunks grow beside him first")
+	await _until(func() -> bool: return m.special == "tree_aim", 60)
+	_check(m._warning != null and m.special_hits(mc.global_position), "a red ring shows on the MC before the first throw")
+	var expected_hit := m.special_left + KudMalko.TREE_FLIGHT
+	_check(absf(m.seconds_until_hit(mc) - expected_hit) < 0.01 and expected_hit <= KudMalko.TREE_WARN_FIRST + KudMalko.TREE_FLIGHT, "the ring says when the trunk lands (%.2f s)" % m.seconds_until_hit(mc))
+	await _until(func() -> bool: return GameState.health < before, 120)
+	var one_trunk := before - GameState.health
+	_check(m.trees_thrown == 1 and one_trunk > 0, "the first trunk flew to the ring and hit (lost %d)" % one_trunk)
+	_check(m.special == "tree_aim" and m.trees.size() == 1, "he readies the second trunk at once")
+	before = GameState.health
 	await _until(func() -> bool: return m.special == "", 120)
+	_check(m.trees_thrown == 2 and absi(before - GameState.health - one_trunk) <= 2, "the second trunk hit too (lost %d)" % (before - GameState.health))
+	# The MC moves while the first trunk flies: it misses, and the second ring follows them.
+	GameState.restore_health()
+	m._melee_wait = 99.0
+	m.global_position = world._walkable(_mc() + Vector2(-90, 0))
+	mc.global_position = world._walkable(_mc())
+	m.start_trees(mc.global_position)
+	await _until(func() -> bool: return m.special == "tree_fly", 120)
+	var first_ring := m.aim_point
+	mc.global_position = world._walkable(_mc() + Vector2(0, 60))
+	before = GameState.health
+	await _until(func() -> bool: return m.trees_thrown == 3, 60)
+	_check(GameState.health == before, "stepping out of the ring avoids the trunk")
+	_check(m.special == "tree_aim" and m.aim_point.distance_to(first_ring) > 20.0 and m.special_hits(mc.global_position), "the second ring is where the MC is now")
+	await _until(func() -> bool: return m.special == "", 120)
+	_check(GameState.health < before, "and the second trunk hits them there")
+	_check(m.trees.is_empty() and m._flying == null, "no trunk is left after the two throws")
+	m.start_trees(mc.global_position)
+	await _until(func() -> bool: return m.special == "tree_aim", 60)
+	m.cancel_special()
+	_check(m.trees.is_empty(), "cancelling drops the trunk he still held")
+	# Fake Jump: his hitbox goes up; a sword from beside does nothing, an arrow still hits.
+	m.global_position = world._walkable(_mc() + Vector2(-24, 0))
+	mc.global_position = world._walkable(_mc())
+	m._fake_wait = 0.0
+	await _frames(2)
+	_check(m.fake_jump_up() and m.get_node_or_null("FakeJump") != null, "Fake Jump: with the MC beside him his hitbox glitches up")
+	var hp := m.health
+	m.take_damage(30, mc.global_position)
+	_check(m.health == hp, "a blow from beside does nothing while it is up")
+	m.take_damage(30, m.global_position + Vector2(0, -8))
+	_check(m.health < hp, "an arrow landing on him still hits")
+	m.knocked_by_ground()
+	_check(not m.fake_jump_up() and m.get_node_or_null("FakeJump") == null, "a Ground Wave brings the hitbox down")
+	m._fake_wait = 0.0
+	await _frames(2)
+	m._melee_wait = 0.0
+	await _until(func() -> bool: return m.special == "melee", 30)
+	_check(m.fake_jump_up() and m.special == "melee", "his body still swings the broadsword while the hitbox is up")
+	await _until(func() -> bool: return not m.fake_jump_up(), 150)
+	_check(not m.fake_jump_up() and m._fake_wait > KudFighter.FAKE_EVERY - 2.5, "the hitbox comes down after 1 s; the next is 5 s off")
+	m.cancel_special()
+	m._fake_wait = 99.0
+	GameState.restore_health()
 	m._melee_wait = 99.0
 	before = GameState.health
 	m.global_position = world._walkable(_mc() + Vector2(-60, -20))
@@ -304,21 +356,89 @@ func _wings_checks() -> void:
 	var untouched := false
 	var saw_dash := false
 	var health := b.health
-	for i in 240:
+	var after_charge := -1
+	var saw_echo := false
+	var echo_untouched := true
+	for i in 420:
 		await get_tree().physics_frame
 		if b.untouchable:
 			saw_dash = true
 			b.take_damage(500, mc.global_position)
 			untouched = b.health == health
+		if b.special == "echo_warn" and after_charge < 0:
+			after_charge = GameState.health
+			_check((b.global_position - mc.global_position).dot(heading) > 0.0, "he came out behind the MC (past them by %.0f px)" % (b.global_position - mc.global_position).dot(heading))
+			_check(b.aim.dot(heading) < -0.5, "and turned round to face them")
+		if b.special == "echo" and is_instance_valid(b.echo):
+			saw_echo = true
+			echo_untouched = echo_untouched and not b.echo.is_in_group("damageable") and not (b.echo is CollisionObject2D)
 		if b.special == "":
 			break
 	_check(is_instance_valid(wall) or true, "the wall stood in the way")
-	_check(GameState.health < before, "the charge hit the MC (health %d to %d)" % [before, GameState.health])
+	_check(after_charge >= 0 and after_charge < before, "the charge hit the MC (health %d to %d)" % [before, after_charge])
+	_check(saw_echo and echo_untouched, "Echo Glide: a glitched copy glided back along the band, and nothing can hit it")
+	_check(GameState.health < after_charge, "the copy hit the MC as well (health %d to %d)" % [after_charge, GameState.health])
+	_check(b.echo == null and b.special == "", "the copy is gone when it reaches the start of the band")
 	_check(saw_dash and untouched, "Glitching Dash: he burst forward and nothing could hurt him")
-	_check((b.global_position - mc.global_position).dot(heading) > 0.0, "he came out behind the MC (past them by %.0f px)" % (b.global_position - mc.global_position).dot(heading))
-	_check(b.aim.dot(heading) < -0.5, "and turned round to face them")
+	# The Lance is a 90 degree wedge; the other fighters keep the half circle.
+	b.cancel_special()
+	b.start_melee(Vector2.RIGHT)
+	var at := b.global_position
+	_check(b.special_hits(at + Vector2(30, 0)) and b.special_hits(at + Vector2.RIGHT.rotated(deg_to_rad(40)) * 30.0), "Lance: the wedge covers straight ahead and 40 degrees off")
+	_check(not b.special_hits(at + Vector2.RIGHT.rotated(deg_to_rad(70)) * 30.0) and not b.special_hits(at + Vector2(0, 30)), "but not 70 or 90 degrees off, which a half circle would")
+	b.cancel_special()
+	var other := world.confrontation.fighters[0] as KudFighter
+	_check(is_equal_approx(other.melee_half_angle(), PI * 0.5), "Malko's broadsword is still a half circle")
+	GameState.restore_health()
+	await _close_wings_checks(b)
 	if is_instance_valid(wall):
 		wall.queue_free()
+
+## The Wings from close range: through the MC when there is floor behind
+## them, and a leap back first when their back is to a wall.
+func _close_wings_checks(b: KudBojko) -> void:
+	var mc := world.player
+	b.cancel_special()
+	b._melee_wait = 99.0
+	mc.global_position = world._walkable(_mc())
+	b.global_position = world._walkable(_mc() + Vector2(-40, 0))
+	var offset := mc.global_position - b.global_position
+	var heading := offset.normalized()
+	var open := b._room_along(mc.global_position, heading, 40.0) >= 32.0
+	_check(open, "there is floor behind the MC for the close-range check")
+	b._wings_wait = 0.0
+	_check(b._choose(mc, offset) and b.special == "wings_warn", "Wings from %.0f px: the band shows at once" % offset.length())
+	var length := b._path_from.distance_to(b._path_to)
+	_check(length >= offset.length() + KudBojko.WINGS_CLOSE_PAST and (b._path_to - mc.global_position).dot(heading) > 0.0, "the band runs through the MC and on past them (%.0f px long)" % length)
+	b.cancel_special()
+	# Back to a wall: find a direction with less than WINGS_CLOSE_PAST of floor behind the MC.
+	var cornered := Vector2.ZERO
+	var spot := Vector2.ZERO
+	for k in 16:
+		var dir := Vector2.RIGHT.rotated(TAU * k / 16.0)
+		for step in 12:
+			var at := world._walkable(_mc() + dir * (40.0 + step * 16.0))
+			if b._room_along(at, dir, 60.0) < KudBojko.WINGS_CLOSE_PAST and b._room_along(at, -dir, 40.0) >= 40.0 and b._room_along(at - dir * 40.0, -dir, KudBojko.WINGS_HOP_LENGTH) >= KudBojko.WINGS_HOP_MIN:
+				cornered = dir
+				spot = at
+				break
+		if cornered != Vector2.ZERO:
+			break
+	_check(cornered != Vector2.ZERO, "found a place where the MC has their back to a wall")
+	if cornered == Vector2.ZERO:
+		return
+	mc.global_position = spot
+	b.global_position = spot - cornered * 40.0
+	b._wings_wait = 0.0
+	_check(b._choose(mc, mc.global_position - b.global_position) and b.special == "wings_hop", "back to a wall: he leaps back first")
+	var hit_while_leaping := b.health
+	b._evade_wait = 999.0
+	b.take_damage(30, mc.global_position)
+	_check(b.health < hit_while_leaping, "and can be hit during the leap")
+	await _until(func() -> bool: return b.special == "wings_warn", 60)
+	_check(b.special == "wings_warn" and b.global_position.distance_to(mc.global_position) >= 40.0 + KudBojko.WINGS_HOP_MIN - 1.0, "then the band shows from where he landed (%.0f px from the MC)" % b.global_position.distance_to(mc.global_position))
+	b.cancel_special()
+	GameState.restore_health()
 
 func _stipki_checks() -> void:
 	var conf := world.confrontation
@@ -358,30 +478,37 @@ func _stipki_checks() -> void:
 	_check(s.perched and s.global_position.distance_to(s._hop_to) < 1.0, "he lands on the council table")
 	var perched_health := s.health
 	s.take_damage(100, mc.global_position)
-	_check(not s.can_be_hit() and s.health == perched_health, "a sword cannot reach him up there")
+	_check(s.health == perched_health, "a sword cannot reach him up there")
+	s.take_damage(30, s.global_position + Vector2(0, -4))
+	_check(s.health < perched_health, "but an arrow or a ring that lands on him does")
+	perched_health = s.health
 	s.knocked_by_ground()
 	_check(not s.perched and s._recover > 1.0, "a Ground Wave knocks him down and stuns him")
 	s.take_damage(100, mc.global_position)
 	_check(s.health < perched_health, "and now blows land")
 	s.cancel_special()
 	s._recover = 0.0
-	# Pinning Arrow.
+	# Raised Ground.
 	s._melee_wait = 99.0
 	GameState.restore_health()
 	mc.global_position = world._walkable(_mc())
-	s.global_position = world._walkable(_mc() + Vector2(90, 0))
-	before = GameState.health
-	s.start_pin(mc.global_position)
+	s.global_position = world._walkable(_mc() + Vector2(60, 0))
+	var spot: Vector2 = s._leap_spot(mc.global_position, KudStipki.RAISE_LENGTHS)
+	_check(spot.is_finite() and spot.distance_to(mc.global_position) >= KudStipki.KEEP_MIN, "Raised Ground: he picks a spot away from the MC")
+	s.start_raise(spot)
 	await _frames(3)
-	_check(s.special == "pin" and s._warning != null, "Pinning Arrow: a red ring shows first")
-	await _until(func() -> bool: return KudStipki.PinHold.holding(mc), 90)
-	_check(KudStipki.PinHold.holding(mc) and GameState.health < before, "the arrow lands and whoever stands there is held")
-	var at := mc.global_position
-	mc.velocity = Vector2(80, 0)
-	await _frames(20)
-	_check(mc.global_position.distance_to(at) < 0.5, "the MC cannot move while held")
-	await _until(func() -> bool: return not KudStipki.PinHold.holding(mc), 120)
-	_check(not KudStipki.PinHold.holding(mc), "and is let go after about 1.5 s")
+	_check(s.special == "raise" and s._block != null and not s._block.risen, "the floor glitches there first")
+	await _until(func() -> bool: return s.perched, 150)
+	_check(s.perched and s.global_position.distance_to(spot) < 1.0, "the block rises and he leaps onto it")
+	var block: KudStipki.RaisedGround = s._block
+	var on_block := s.health
+	mc.global_position = world._walkable(s.global_position + Vector2(-16, 0))
+	s.take_damage(100, mc.global_position)
+	_check(s.health == on_block, "a sword cannot reach him on the block")
+	s.knocked_by_ground()
+	_check(not s.perched and s._recover > 1.0, "a Ground Wave knocks him off")
+	await _frames(40)
+	_check(not is_instance_valid(block), "and the block sinks")
 	conf._clear_fighters()
 
 # ---------- Olgra ----------
@@ -413,9 +540,9 @@ func _hearing() -> void:
 	other.frozen = false
 	other.global_position = world._walkable(_mc() + Vector2(-90, 0))
 	mc.global_position = world._walkable(_mc() + Vector2(0, 30))
-	other.start_caber(mc.global_position)
+	other.start_trees(mc.global_position)
 	await _frames(2)
-	_check(not KudFighter.call_active() and absf(other.aim.y) < 0.5 or other._caber_to.is_finite(), "the call is used up by the next blow")
+	_check(not KudFighter.call_active() and other._first_spot.distance_to(called) < 1.0, "the call is used up by the next blow, and the first ring goes there")
 	_check(called.distance_to(mc.global_position) > 1.0, "the call named a place other than where the MC stood")
 	other.cancel_special()
 	# Jump: a short hop back, and Evade.
@@ -448,9 +575,9 @@ func _ally_hearing() -> void:
 	mc.global_position = world._walkable(_mc())
 	malko.global_position = world._walkable(_mc() + Vector2(-90, 0))
 	olgra.global_position = world._walkable(_mc() + Vector2(-20, 0))
-	malko.start_caber(mc.global_position)
-	await _frames(40)
-	_check(olgra.warnings_made + olgra.hopped_out >= 1, "as an ally Olgra hears the caber being readied and moves or calls out (hopped %d, warned %d)" % [olgra.hopped_out, olgra.warnings_made])
+	malko.start_trees(mc.global_position)
+	await _frames(50)
+	_check(olgra.warnings_made >= 1, "as an ally Olgra hears the tree throw being readied and calls out (warned %d)" % olgra.warnings_made)
 	var warned := olgra.warnings_made
 	await _frames(30)
 	_check(olgra.warnings_made <= warned + 1, "she warns at most once every 6 s")

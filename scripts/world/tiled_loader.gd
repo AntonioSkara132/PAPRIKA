@@ -24,6 +24,14 @@ var _object_root: Node2D
 var _field_root: Node2D
 var _collision_body: StaticBody2D
 var _water_body: StaticBody2D
+## The map's wall and water shapes, at most CHUNK_SHAPES to a body:
+## _collision_body and _water_body are the first of each. Godot removes a
+## shape from a body in time proportional to the body's shape count, so
+## freeing one body with every tile's shape (120,000 on Phoenix) took about
+## two minutes; with the shapes spread over many bodies it takes a moment.
+const CHUNK_SHAPES := 256
+var _collision_chunks: Array[StaticBody2D] = []
+var _water_chunks: Array[StaticBody2D] = []
 ## Tile layers named "Door <id>" or "Flood <id>" form groups that block like
 ## walls but can be opened at runtime with set_group_blocked. Each id maps to
 ## {"blocked": bool, "cells": Array[Vector2i], "shapes": Array, "layers": Array}.
@@ -89,6 +97,8 @@ func clear_map() -> void:
 	_amphibious_navigation = null
 	_groups.clear()
 	_opened.clear()
+	_collision_chunks.clear()
+	_water_chunks.clear()
 	_base_solid.clear()
 	_base_amphibious_solid.clear()
 	while get_child_count() > 0:
@@ -104,16 +114,25 @@ func _build_roots() -> void:
 	_field_root = Node2D.new()
 	_field_root.name = "FieldPlots"
 	add_child(_field_root)
-	_collision_body = StaticBody2D.new()
-	_collision_body.name = "WorldCollision"
-	_collision_body.collision_layer = 1
-	_collision_body.collision_mask = 0
-	add_child(_collision_body)
-	_water_body = StaticBody2D.new()
-	_water_body.name = "WaterCollision"
-	_water_body.collision_layer = 16
-	_water_body.collision_mask = 0
-	add_child(_water_body)
+	_collision_body = _new_chunk(false)
+	_water_body = _new_chunk(true)
+
+## A new body for wall shapes (layer 1) or water shapes (layer 16).
+func _new_chunk(water: bool) -> StaticBody2D:
+	var chunks := _water_chunks if water else _collision_chunks
+	var body := StaticBody2D.new()
+	body.name = ("WaterCollision" if water else "WorldCollision") + ("" if chunks.is_empty() else "_%d" % chunks.size())
+	body.collision_layer = 16 if water else 1
+	body.collision_mask = 0
+	add_child(body)
+	chunks.append(body)
+	return body
+
+## The body the next wall or water shape goes on.
+func _chunk_for(water: bool) -> StaticBody2D:
+	var chunks := _water_chunks if water else _collision_chunks
+	var body: StaticBody2D = chunks.back()
+	return body if body.get_child_count() < CHUNK_SHAPES else _new_chunk(water)
 
 func _load_tilesets(references: Array, base_dir: String) -> bool:
 	for reference_value in references:
@@ -274,7 +293,7 @@ func _create_static_object(name: String, texture: Texture2D, top_left: Vector2, 
 	holder.add_child(sprite)
 	# Barbed wire slows walkers and minefield marks are stepped on, so neither blocks movement.
 	# Skoljka's fish, jellyfish, coral and buoys ("sea_decor") are scenery only.
-	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "rock77_scenery", "krpa_scenery", "skrapa_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
+	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "rock77_scenery", "krpa_scenery", "skrapa_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "kalafat_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
 		return
 	if name == "spaceship":
 		_add_collision_rect(Vector2(size.x * 0.70, 8), top_left + Vector2(size.x * 0.5, size.y - 9))
@@ -373,7 +392,7 @@ func _add_collision_rect(size: Vector2, center: Vector2, water: bool = false) ->
 	shape.size = size
 	collision.shape = shape
 	collision.position = center
-	(_water_body if water else _collision_body).add_child(collision)
+	_chunk_for(water).add_child(collision)
 	var footprint := Rect2(center - size * 0.5, size)
 	_collision_footprints.append(footprint)
 	if not water:
@@ -449,9 +468,11 @@ func remove_runtime_group(group_id: String) -> void:
 ## stall): its 8 px wall shapes are switched off and their cells become free in
 ## both walking grids. restore_opened() puts them back.
 func open_area(area: Rect2) -> void:
-	if _collision_body == null:
-		return
-	for child in _collision_body.get_children():
+	for chunk: StaticBody2D in _collision_chunks:
+		_open_in_chunk(chunk, area)
+
+func _open_in_chunk(chunk: StaticBody2D, area: Rect2) -> void:
+	for child in chunk.get_children():
 		var collision := child as CollisionShape2D
 		if collision == null or collision.disabled or _opened.has(collision) or not area.has_point(collision.position):
 			continue

@@ -461,6 +461,8 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 			attacker.take_damage(GameState.tvrdium_return(amount), Vector2.ZERO)
 	var applied := GameData.armored_damage(amount, int(definition.get("armor", 0)))
 	health = maxi(0, health - applied)
+	if applied > 0:
+		GameState.note_hit(self, source_position)
 	_label.visible = true
 	_label.text = "%s  Lv.%d  %d/%d" % [_display_name(), int(definition.get("level", 1)), health, max_health]
 	_sprite.modulate = Color.WHITE

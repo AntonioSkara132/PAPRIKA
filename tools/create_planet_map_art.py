@@ -11,7 +11,7 @@ PREVIEW = ROOT / "art/concepts/planet_sprite_sheet.png"
 INK = (28, 23, 48)
 GOLD = (245, 195, 76)
 CREAM = (247, 241, 221)
-NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Ledomat", "Skrapa", "Rock 77", "Krpa", "Unknown"]
+NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Ledomat", "Skrapa", "Rock 77", "Krpa", "Unknown", "Kalafat"]
 COLUMNS = 4
 ROWS = (len(NAMES) + COLUMNS - 1) // COLUMNS
 
@@ -361,7 +361,39 @@ def krpa():
     return image
 
 
+def kalafat():
+    """Kalafat: Breecia's main shipyard. Red stone quays round an emerald square, the flagship
+    in its dry dock with a crane over it, and the sea of the civil harbour to the south."""
+    image = world((150, 96, 78), (84, 70, 86))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        d.rectangle((3, 21, 28, 26), fill=(52, 92, 124))                     # the civil harbour
+        d.line((3, 20, 28, 20), fill=(110, 64, 56))                           # the quay edge
+        d.rectangle((6, 16, 10, 19), fill=(52, 150, 104))                     # the emerald square
+        d.point((8, 17), fill=(232, 220, 170))                                # the statue
+        d.rectangle((13, 13, 27, 19), fill=(70, 60, 72))                      # the dry dock pit
+        for x in (8, 20, 25):
+            d.point((x, 23), fill=(240, 240, 236))                            # boats on the sea
+    terrain(image, ground)
+    draw.rectangle((14, 14, 25, 17), fill=INK)                                # the flagship
+    draw.rectangle((15, 15, 24, 16), fill=(176, 52, 44))
+    draw.polygon([(25, 14), (28, 15.5), (25, 17)], fill=INK)
+    for x in (16, 18, 20, 22):
+        draw.point((x, 15), fill=(255, 214, 96))                              # lit windows
+    draw.line((12, 6, 12, 13), fill=INK)                                      # the crane over the dock
+    draw.line((12, 6, 20, 6), fill=(196, 40, 44))
+    draw.line((19, 6, 19, 9), fill=INK)
+    for x, colour in ((5, (176, 52, 44)), (8, (150, 40, 40))):                # houses by the square
+        draw.rectangle((x, 12, x + 2, 15), fill=INK)
+        draw.rectangle((x, 13, x + 1, 15), fill=colour)
+        draw.point((x, 14), fill=(255, 214, 96))
+    return image
+
+
 def planet(key):
+    if key == "kalafat":
+        return kalafat()
     if key == "ledomat":
         return ledomat()
     if key == "skrapa":

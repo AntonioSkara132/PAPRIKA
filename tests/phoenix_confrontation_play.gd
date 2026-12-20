@@ -62,10 +62,10 @@ func _run() -> void:
 	_shoot(shots, "5_wall_up")
 	malko.cancel_special()
 	malko.frozen = true
-	malko.start_caber(mc.global_position)
+	malko.start_trees(mc.global_position)
 	malko.frozen = false
 	await _frames(20)
-	_shoot(shots, "6_caber_warning")
+	_shoot(shots, "6_tree_throw")
 	malko.cancel_special()
 	malko.global_position = world._walkable(mc.global_position + Vector2(-50, -20))
 	malko.start_jump(mc.global_position)
@@ -91,9 +91,9 @@ func _run() -> void:
 	bojko.frozen = true
 	stipki.frozen = false
 	stipki.global_position = world._walkable(mc.global_position + Vector2(90, 0))
-	stipki.start_pin(mc.global_position)
-	await _frames(20)
-	_shoot(shots, "12_pin_warning")
+	stipki.start_raise(world._walkable(mc.global_position + Vector2(140, 0)))
+	await _frames(70)
+	_shoot(shots, "12_raised_ground")
 	stipki.cancel_special()
 	stipki.start_bura(mc.global_position)
 	await _frames(60)

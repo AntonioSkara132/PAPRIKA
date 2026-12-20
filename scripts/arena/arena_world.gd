@@ -37,12 +37,28 @@ extends GameWorld
 ## that slot's view of the teams and an arrow joins the right team, as the AI's
 ## blows and arrows do.
 
-const MAP := "res://maps/smokva.tmj"
-## The open part of the deck: the walkable cells of the Walls layer.
-const DECK := Rect2(240, 2240, 384, 160)
-const CENTRE := Vector2(432, 2320)
-## Off the deck, inside the wall, where the stand-in waits and a beaten MC goes.
-const OFF_DECK := Vector2(200, 2200)
+## The places the arena can fight on, each a part of a story map:
+## - "map": the map loaded;
+## - "deck": the open part (the walkable cells of the Walls layer);
+## - "centre": the middle of it, where the camera looks;
+## - "off": inside a wall, where the stand-in waits and a beaten MC goes;
+## - "spots": the start spots [left x, right x, top y, bottom y]
+##   (HackerArena._start_spot).
+## The Phoenix stadium is the oval field in the upper town (maps/phoenix.tmj),
+## where the MC meets Gregorio before the storm.
+const GROUNDS := {
+	"lasta": {"name": "the Lasta's top deck", "map": "res://maps/smokva.tmj", "deck": Rect2(240, 2240, 384, 160),
+		"centre": Vector2(432, 2320), "off": Vector2(200, 2200), "spots": [290.0, 574.0, 2298.0, 2344.0]},
+	"phoenix": {"name": "the stadium in Phoenix", "map": "res://maps/phoenix.tmj", "deck": Rect2(168, 208, 336, 184),
+		"centre": Vector2(336, 296), "off": Vector2(64, 260), "spots": [194.0, 478.0, 274.0, 320.0]},
+}
+const GROUND_ORDER := ["lasta", "phoenix"]
+
+## Which of GROUNDS this world is; set before it enters the tree.
+var ground := "lasta"
+var deck: Rect2
+var centre: Vector2
+var off_deck: Vector2
 const ICE_GRIP := 1.4
 const ICE_SLIDE := 0.9
 ## Flaps' yolk, as SkampWorld.YOLK_SLOW (copied, so the arena does not load that world).
@@ -62,17 +78,22 @@ var _play_keys: PlayKeys
 
 func _ready() -> void:
 	add_to_group("game_world")
+	var place: Dictionary = GROUNDS.get(ground, GROUNDS["lasta"])
+	deck = place["deck"]
+	centre = place["centre"]
+	off_deck = place["off"]
+	var map_path := String(place["map"])
 	actors_root = Node2D.new()
 	actors_root.name = "Actors"
 	add_child(actors_root)
 	tiled_loader = TiledLoader.new()
 	tiled_loader.name = "TiledWorld"
 	add_child(tiled_loader)
-	if not tiled_loader.load_map(MAP):
-		push_error("The Smokva map could not be loaded for the arena.")
+	if not tiled_loader.load_map(map_path):
+		push_error("The map %s could not be loaded for the arena." % map_path)
 		return
 	move_child(tiled_loader, 0)
-	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(map_path))
 	for layer: Dictionary in data["layers"]:
 		if layer["name"] == "Markers":
 			for point: Dictionary in layer["objects"]:
@@ -85,14 +106,14 @@ func _ready() -> void:
 func add_camera() -> void:
 	_camera = Camera2D.new()
 	_camera.name = "Camera"
-	_camera.position = CENTRE + Vector2(0, -12)
+	_camera.position = centre + Vector2(0, -12)
 	add_child(_camera)
 	_camera.make_current()
 
 func _make_stand_in() -> void:
 	stand_in = Player.new()
 	stand_in.name = "StandIn"
-	stand_in.configure("res://art/concepts/source/player.png", OFF_DECK, Rect2(OFF_DECK, Vector2(8, 8)))
+	stand_in.configure("res://art/concepts/source/player.png", off_deck, Rect2(off_deck, Vector2(8, 8)))
 	stand_in.process_mode = Node.PROCESS_MODE_DISABLED
 	stand_in.visible = false
 	stand_in.collision_layer = 0
@@ -121,7 +142,7 @@ func use_mc(mc: Player) -> void:
 ## The keys the arena itself reads during a fight, which are never a fighter's.
 const ARENA_KEYS := [KEY_P, KEY_R, KEY_TAB, KEY_ESCAPE]
 ## The fighters the user can play, in key order.
-const PLAYABLE := ["mc", "donat", "davor", "opto"]
+const PLAYABLE := ["mc", "donat", "davor", "opto", "olgra"]
 
 ## Hands team `team`'s Lastans to the user, the first of them under the keys.
 ## Returns false when that team has none. Call it once the fight is spawned.
@@ -211,6 +232,9 @@ func attack_as(actor: CharacterBody2D) -> void:
 	var companion := actor as RaidSoldier
 	if companion == null or not play_bodies.has(companion) or companion.down:
 		return
+	# Pressing attack while chained pulls at the chain instead (LedomatWorld).
+	if companion == played and LedomatHackers.break_chain(companion):
+		return
 	if companion is DonatFighter:
 		companion._strike(null)
 		return
@@ -284,6 +308,15 @@ func movement_factor(at: Vector2, mover: Node = null) -> float:
 	if SnowTurtle.Paint.on(mover):
 		factor *= SnowTurtle.Paint.SLOW
 	var team := teams.team_of(mover)
+	# The Bailiff's chain holds whoever it caught; the Sleeper's bubble slows
+	# the other team.
+	if LedomatHackers.chained(mover):
+		return 0.0
+	for sleeper in get_tree().get_nodes_in_group(LedomatHackers.GROUP):
+		if sleeper is LedomatHackers.Sleeper and teams.team_of(sleeper) != team and (sleeper as LedomatHackers.Sleeper).bubble_up() \
+				and at.distance_to((sleeper as Node2D).global_position) < LedomatHackers.BUBBLE_RADIUS:
+			factor *= LedomatHackers.BUBBLE_SLOW
+			break
 	if mover is SkampKiwi:
 		# "kiwi_hype" holds only the moving team's Scoots during its slot.
 		if SkampKiwi.in_hype(get_tree(), at):
@@ -300,6 +333,9 @@ func movement_factor(at: Vector2, mover: Node = null) -> float:
 
 func _physics_process(delta: float) -> void:
 	teams.step_shields(delta)
+	for entry in teams.fighters:
+		if is_instance_valid(entry["node"]):
+			LedomatHackers.step_chain(entry["node"], delta)
 	if get_tree().get_nodes_in_group("turtle_ice").is_empty():
 		_ice_drift.clear()
 		return

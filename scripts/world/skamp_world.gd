@@ -1583,6 +1583,7 @@ func _sync_party() -> void:
 		party_donat.armor = 3
 		party_donat.speed = 92.0
 		party_donat.strike_damage = int(GameData.enemy("donat_duel").get("damage", 28))
+		party_donat.apply_ledomat_reward()
 		party_donat.strike_cooldown = 1.1
 		actors_root.add_child(party_donat)
 		party_donat._refresh_health_bar()

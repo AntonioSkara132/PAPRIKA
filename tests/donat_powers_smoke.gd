@@ -174,6 +174,7 @@ func _fighter_checks() -> void:
 	donat.glitch_meter = meter_max
 	_check(donat.down and not donat.glitch_evade() and not donat.glitch_combo() and not donat.glitch_dash(), "downed, he cannot glitch")
 	donat.get_up()
+	await _crosscut_checks(donat, line)
 	donat.controlled = false
 
 	# His AI reads attacks: it evades a hit it sees coming, just before it lands.
@@ -475,6 +476,89 @@ func _duel_checks() -> void:
 	_check(duel.health == 1, "Donat still does not go down")
 
 # ---------- Helpers ----------
+
+## Crosscut: after a dash the attack key cuts back along the dash line and
+## hits whoever stands on it, once; nobody off the line is touched.
+func _crosscut_checks(donat: DonatFighter, line: Array) -> void:
+	var glitch: Dictionary = GameData.GLITCH
+	var dash_distance := float(glitch["dash_distance"])
+	donat.controlled = true
+	donat.crosscut_enabled = false
+	donat.global_position = line[0]
+	donat.facing = line[1]
+	donat.glitch_meter = donat.glitch_meter_max()
+	donat._cooldown = 0.0
+	await get_tree().physics_frame
+	donat.glitch_dash()
+	await _frames(30)
+	_check(not GameState.defeated_persistent_enemies.has(DonatFighter.LEDOMAT_CAPTAIN_FLAG) and not donat.can_crosscut(), "before Ledomat a dash opens no Crosscut")
+
+	donat.crosscut_enabled = true
+	donat.global_position = line[0]
+	donat.facing = line[1]
+	donat.glitch_meter = donat.glitch_meter_max()
+	donat._cooldown = 0.0
+	await get_tree().physics_frame
+	var on_line := _make_dummy(donat.global_position + (line[1] as Vector2) * dash_distance * 0.5)
+	var off_line := _make_dummy(donat.global_position + (line[1] as Vector2) * dash_distance * 0.5 + (line[1] as Vector2).orthogonal() * (DonatFighter.CROSSCUT_WIDTH + 14.0))
+	await get_tree().physics_frame
+	donat.glitch_dash()
+	await _frames(30)
+	_check(not donat.dashing() and donat.can_crosscut(), "with Crosscut a dash opens the cut-back window")
+	_check(on_line.health == on_line.max_health, "dashing through an opponent does not hurt him by itself")
+	var expected := roundi(donat.strike_damage * DonatFighter.CROSSCUT_SHARE)
+	donat._strike(null)
+	_check(on_line.max_health - on_line.health == expected, "the attack key cuts back along the dash: %d damage on the line (wanted %d)" % [on_line.max_health - on_line.health, expected])
+	_check(off_line.health == off_line.max_health, "an opponent off the dash line is not hit")
+	_check(not donat.can_crosscut(), "one Crosscut per dash")
+
+	donat.global_position = line[0]
+	donat.facing = line[1]
+	donat.glitch_meter = donat.glitch_meter_max()
+	donat._cooldown = 0.0
+	await get_tree().physics_frame
+	donat.glitch_dash()
+	await _frames(20 + int(DonatFighter.CROSSCUT_SECONDS * 60.0) + 4)
+	_check(not donat.can_crosscut(), "the Crosscut window closes after %.1f s" % DonatFighter.CROSSCUT_SECONDS)
+
+	# His AI dashes through and cuts back on its own when the line holds an opponent.
+	donat.controlled = false
+	donat.global_position = line[0]
+	donat.facing = line[1]
+	donat.glitch_meter = donat.glitch_meter_max()
+	donat._cooldown = 0.0
+	await get_tree().physics_frame
+	var before := on_line.health
+	donat.glitch_dash()
+	await _frames(30)
+	_check(before - on_line.health == expected, "his AI cuts back by itself after dashing through an opponent")
+	on_line.queue_free()
+	off_line.queue_free()
+
+	# Up close his AI picks the Crosscut dash itself, not only the cut back.
+	var old_order: String = donat.order
+	var old_fights: bool = donat.fights
+	donat.order = "attack"
+	donat.fights = true
+	donat.global_position = line[0]
+	donat.facing = line[1]
+	donat.glitch_meter = donat.glitch_meter_max()
+	donat._cooldown = 0.0
+	donat._ai_pause = 0.0
+	var close := _make_dummy(line[0] + (line[1] as Vector2) * 20.0)
+	var made := donat.crosscuts_made
+	for i in 360:
+		await get_tree().physics_frame
+		if donat.crosscuts_made > made:
+			break
+	_check(donat.crosscuts_made > made, "with an opponent in reach his AI dashes through and makes a Crosscut on its own (%d made)" % (donat.crosscuts_made - made))
+	close.queue_free()
+	donat.order = old_order
+	donat.fights = old_fights
+	donat._ai_pause = 0.0
+	await _frames(40)
+	donat.crosscut_enabled = false
+	donat.controlled = true
 
 func _make_fighter() -> DonatFighter:
 	var donat := DonatFighter.new()

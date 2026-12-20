@@ -40,19 +40,20 @@ extends RaidSoldier
 ## health, and uses the ring when at least two enemies it can reach are inside
 ## it. After the training he also uses the Small Ring when an enemy is inside
 ## its reach, and the Golden Armor when he is hurt while no shield is up.
-## In a fight on his own (on "follow" or "attack") he stays back to support
+## In a fight on his own on "follow" (Q) he stays back to support
 ## (_support_step): while an enemy is within SUPPORT_SIGHT of the body the
 ## player is in, he stands SUPPORT_DISTANCE behind that body, on the side away
 ## from the nearest enemy to it, close enough that the Large Ring reaches the
 ## enemies at that body. While supporting he uses the Large Ring on a single
 ## enemy too, and the boat hook only on an enemy that comes within
-## SUPPORT_CLOSE of him; when it is gone he steps back out. Like
+## SUPPORT_CLOSE of him; when it is gone he steps back out. On "attack" (T)
+## he goes for the enemies himself, as RaidSoldier does. Like
 ## Donat and Davor he has half his health while the player is in his body
 ## (RaidSoldier.halve_when_controlled).
 ##
 ## After Dvornik is beaten on Smokva (DVORNIK_FLAG, see dvornik_bonus) he has
-## DVORNIK_HEALTH_BONUS more autonomous health (+20 while controlled), and both shields last DVORNIK_SHIELD_SHARE
-## times as long.
+## DVORNIK_HEALTH_BONUS more autonomous health (+20 while controlled), both shields last DVORNIK_SHIELD_SHARE
+## times as long, and his hits are DVORNIK_DAMAGE_SHARE as hard (trained_damage).
 ##
 ## The shield ball, two moves learned one at a time (GameState.learn_opto_move,
 ## the flags "opto_move_ball_run" and "opto_move_ball_roll"):
@@ -145,7 +146,7 @@ const BALL_RUN_COOLDOWN := 9.0
 ## The least share of BALL_RUN_COOLDOWN a run costs, however briefly G is held.
 const BALL_RUN_MIN_COOLDOWN_SHARE := 0.15
 const BALL_RUN_RADIUS := 13.0
-const BALL_RUN_DAMAGE := 6
+const BALL_RUN_DAMAGE := 14
 const BALL_RUN_PUSH := 28.0
 const BALL_ROLL_SPEED := 190.0
 const BALL_ROLL_RADIUS := 9.0
@@ -227,12 +228,13 @@ static func create(world: GameWorld, at: Vector2, slot_index: int) -> OptoFighte
 	opto.health = opto.max_health
 	opto.armor = ARMOR_OPTO
 	opto.speed = SPEED_OPTO
-	opto.strike_damage = 12
-	opto.strike_cooldown = 0.8
+	opto.strike_damage = trained_damage(BOAT_HOOK_DAMAGE)
+	opto.strike_cooldown = trained_cooldown(0.8)
 	opto.follow_sight = 110.0
 	return opto
 
-## True once Dvornik is beaten: more health and longer shields.
+## True once Dvornik is beaten: more health, longer shields and DVORNIK_DAMAGE_SHARE
+## harder hits.
 static func dvornik_bonus() -> bool:
 	return GameState.defeated_persistent_enemies.has(DVORNIK_FLAG)
 
@@ -245,8 +247,10 @@ static func shield_seconds(moving: bool) -> float:
 	return (MOVING_SHIELD_SECONDS if moving else SHIELD_SECONDS) * (DVORNIK_SHIELD_SHARE if dvornik_bonus() else 1.0)
 
 ## Gives this Opto the health from the power-up after Dvornik, when the flag
-## has just been set; while the player is in his body he gets half of it.
+## has just been set; while the player is in his body he gets half of it. His
+## boat hook takes the harder hit at the same time.
 func grow_to_full_health() -> void:
+	strike_damage = trained_damage(BOAT_HOOK_DAMAGE)
 	var full := full_health()
 	if controlled and _full_max_health > 0:
 		if _full_max_health < full:
@@ -285,6 +289,29 @@ func golden() -> bool:
 
 func shield_ready() -> bool:
 	return shield_cooldown <= 0.0 and casting == "" and not down and not rolling() and not KizaruSeal.stops(self)
+
+## His rings, the shield ball and the boat hook hit DVORNIK_DAMAGE_SHARE as hard
+## after Dvornik is beaten, and TRAINED_DAMAGE_SHARE as hard again after
+## Gregorio's training in Phoenix (GameState.PHOENIX_TRAINING_REWARD_FLAG), 1.44
+## times in all with both. After the training his basic attacks (the Small Ring and the boat hook) come
+## TRAINED_SPEED_SHARE as often.
+const TRAINED_DAMAGE_SHARE := 1.2
+const DVORNIK_DAMAGE_SHARE := 1.2
+const BOAT_HOOK_DAMAGE := 12
+const TRAINED_SPEED_SHARE := 1.2
+
+static func trained_cooldown(base: float) -> float:
+	if GameState.defeated_persistent_enemies.has(GameState.PHOENIX_TRAINING_REWARD_FLAG):
+		return base / TRAINED_SPEED_SHARE
+	return base
+
+static func trained_damage(base: int) -> int:
+	var share := 1.0
+	if dvornik_bonus():
+		share *= DVORNIK_DAMAGE_SHARE
+	if GameState.defeated_persistent_enemies.has(GameState.PHOENIX_TRAINING_REWARD_FLAG):
+		share *= TRAINED_DAMAGE_SHARE
+	return int(round(base * share))
 
 ## True once he has learned the shield-ball move `move` ("ball_run", "ball_roll").
 static func knows_ball(move: String) -> bool:
@@ -419,7 +446,7 @@ func ring_attack() -> bool:
 func small_ring_attack() -> bool:
 	if not small_ring_ready():
 		return false
-	small_ring_cooldown = SMALL_RING_COOLDOWN
+	small_ring_cooldown = trained_cooldown(SMALL_RING_COOLDOWN)
 	_cast_ring("small_ring", SMALL_RING_RADIUS, SMALL_RING_WARN_SECONDS)
 	KizaruSeal.power_used(self, "small_ring")
 	return true
@@ -599,7 +626,7 @@ func _step_ball_run(delta: float) -> void:
 		if _run_hit.has(enemy):
 			continue
 		_run_hit.append(enemy)
-		enemy.take_damage(BALL_RUN_DAMAGE, global_position)
+		enemy.take_damage(trained_damage(BALL_RUN_DAMAGE), global_position)
 		if is_instance_valid(enemy) and enemy.is_inside_tree():
 			_push_aside(enemy, BALL_RUN_PUSH)
 	if rolling_left <= 0.0:
@@ -660,9 +687,9 @@ func _finish_cast() -> void:
 	if down:
 		return
 	if power == "ring":
-		_burst_ring("ring", RING_RADIUS, RING_DAMAGE, RING_PUSH)
+		_burst_ring("ring", RING_RADIUS, trained_damage(RING_DAMAGE), RING_PUSH)
 	elif power == "small_ring":
-		_burst_ring("small_ring", SMALL_RING_RADIUS, SMALL_RING_DAMAGE, SMALL_RING_PUSH)
+		_burst_ring("small_ring", SMALL_RING_RADIUS, trained_damage(SMALL_RING_DAMAGE), SMALL_RING_PUSH)
 	elif power == "shield":
 		var shield := OptoShield.new()
 		if new_powers():
@@ -772,14 +799,14 @@ func _physics_process(delta: float) -> void:
 ## On his own in a fight: keeps SUPPORT_DISTANCE behind the body the player is
 ## in, away from the enemy nearest to it. Returns false when RaidSoldier's own
 ## steps apply: no fight near the player's body, an enemy close to Opto (the
-## boat hook), an order other than follow or attack, or when he is leaping,
+## boat hook), an order other than follow, or when he is leaping,
 ## rejoining or going back.
 func _support_step(delta: float) -> bool:
 	_supporting = _wants_support()
-	if not _supporting or _world.nearest_hostile(global_position, SUPPORT_CLOSE) != null:
+	if not _supporting or _world.nearest_foe(global_position, SUPPORT_CLOSE) != null:
 		return false
 	var anchor := _world.party_leader()
-	var enemy: Node2D = _world.nearest_hostile(anchor.global_position, SUPPORT_SIGHT)
+	var enemy: Node2D = _world.nearest_foe(anchor.global_position, SUPPORT_SIGHT)
 	z_index = 100 + int(global_position.y)
 	_cooldown = maxf(0.0, _cooldown - delta)
 	_repath -= delta
@@ -800,12 +827,12 @@ func _support_step(delta: float) -> bool:
 
 ## True in a fight near the player's body, when he supports (see _support_step).
 func _wants_support() -> bool:
-	if not fights or order not in ["follow", "attack"] or leaping() or returning or rejoining:
+	if not fights or order != "follow" or leaping() or returning or rejoining:
 		return false
 	var anchor := _world.party_leader()
 	if anchor == null or anchor == self:
 		return false
-	return _world.nearest_hostile(anchor.global_position, SUPPORT_SIGHT) != null
+	return _world.nearest_foe(anchor.global_position, SUPPORT_SIGHT) != null
 
 ## On his own: the shield for someone hurt nearby, the Large Ring for two or
 ## more enemies (one while supporting), and after the training the Small Ring
@@ -833,7 +860,7 @@ func _ai_link() -> bool:
 	var worst_share := LINK_HELP_SHARE
 	for body in link_allies():
 		var share := _health_share(body)
-		if share < worst_share and _world.nearest_hostile(body.global_position, LINK_HELP_CLOSE) != null:
+		if share < worst_share and _world.nearest_foe(body.global_position, LINK_HELP_CLOSE) != null:
 			worst_share = share
 			worst = body
 	return worst != null and shield_link(worst)
@@ -867,10 +894,10 @@ func _ai_ball() -> void:
 	if ball_run_ready():
 		var anchor := _world.party_leader()
 		if anchor != null and anchor != self and order == "follow" and global_position.distance_to(anchor.global_position) > BALL_RUN_CATCH_UP \
-				and _world.nearest_hostile(anchor.global_position, BALL_RUN_CATCH_UP) != null and _clear_line(anchor.global_position):
+				and _world.nearest_foe(anchor.global_position, BALL_RUN_CATCH_UP) != null and _clear_line(anchor.global_position):
 			ball_run(anchor.global_position - global_position)
 			return
-		var close: Node2D = _world.nearest_hostile(global_position, BALL_RUN_ESCAPE_CLOSE)
+		var close: Node2D = _world.nearest_foe(global_position, BALL_RUN_ESCAPE_CLOSE)
 		if close != null and float(health) / maxf(1.0, float(max_health)) < BALL_RUN_ESCAPE_SHARE:
 			ball_run(global_position - close.global_position)
 			return
@@ -1121,7 +1148,7 @@ class ShieldBall extends Node2D:
 				if hit.has(enemy):
 					continue
 				hit.append(enemy)
-				enemy.take_damage(OptoFighter.BALL_ROLL_DAMAGE, global_position)
+				enemy.take_damage(OptoFighter.trained_damage(OptoFighter.BALL_ROLL_DAMAGE), global_position)
 				if is_instance_valid(enemy) and enemy.is_inside_tree():
 					owner_opto.shove(enemy, enemy.global_position - global_position + direction * 4.0, OptoFighter.BALL_ROLL_PUSH)
 		if left < 0.4:

@@ -28,6 +28,11 @@ enum Kind { TRAP, WAVE, WALL }
 
 const BLUE := Color("4a8cff")
 const YELLOW := Color("ffd23c")
+## Breecian ground glitching (Štipki's raised ground, and Gregorio's Glitching
+## III when it is built) is red and white; blue and yellow are the MC's (user,
+## 2026-11-29).
+const RED := Color("ff3a2e")
+const WHITE := Color("fff4e6")
 ## Classes whose trap ends after trap_boss_seconds: the bosses and Admins.
 const BOSS_CLASSES := ["Dvornik", "CenaBoss", "PjeskersBoss", "MartinBoss", "FlastaBoss", "KizaruAdmin", "NikolaBoss", "KudFighter"]
 ## How far past the line's half width a body's middle may be and still be hit.
@@ -88,6 +93,10 @@ static var _wall_shader: Shader
 
 var kind: Kind = Kind.TRAP
 var by: Node2D
+## The two colours the glitched ground is drawn in: the main one and the sparks.
+## BLUE and YELLOW for the MC; a Breecian maker sets RED and WHITE.
+var main_color := BLUE
+var spark_color := YELLOW
 var _left := 0.0
 var _flicker := 0.0
 # Trap
@@ -484,13 +493,13 @@ func _draw() -> void:
 
 func _draw_trap() -> void:
 	var fade := clampf(_left / 0.4, 0.0, 1.0)
-	_draw_ellipse(Vector2.ZERO, Vector2(radius, radius * 0.6), Color(BLUE, 0.28 * fade))
-	_draw_ellipse(Vector2.ZERO, Vector2(radius * 0.7, radius * 0.42), Color(BLUE, 0.22 * fade))
+	_draw_ellipse(Vector2.ZERO, Vector2(radius, radius * 0.6), Color(main_color, 0.28 * fade))
+	_draw_ellipse(Vector2.ZERO, Vector2(radius * 0.7, radius * 0.42), Color(main_color, 0.22 * fade))
 	for k in 26:
 		var angle := randf() * TAU
 		var spread := sqrt(randf())
 		var at := Vector2(cos(angle) * radius, sin(angle) * radius * 0.6) * spread
-		var color := BLUE if k % 3 else YELLOW
+		var color := main_color if k % 3 else spark_color
 		draw_rect(Rect2(at.round(), Vector2(randi_range(2, 4), 2)), Color(color, 0.9 * fade))
 	# The edge: short dashes round the patch.
 	for k in 18:
@@ -498,7 +507,7 @@ func _draw_trap() -> void:
 			continue
 		var angle := TAU * k / 18.0
 		var at := Vector2(cos(angle) * radius, sin(angle) * radius * 0.6)
-		draw_rect(Rect2(at.round() - Vector2(1, 1), Vector2(3, 2)), Color(YELLOW if k % 2 else BLUE, fade))
+		draw_rect(Rect2(at.round() - Vector2(1, 1), Vector2(3, 2)), Color(spark_color if k % 2 else main_color, fade))
 
 func _draw_wave() -> void:
 	if steered:
@@ -510,14 +519,14 @@ func _draw_wave() -> void:
 	for k in steps:
 		var at := direction * (k * 5.0 + randf_range(0.0, 3.0))
 		var wobble := across * randf_range(-half * 0.5, half * 0.5)
-		draw_rect(Rect2((at + wobble).round(), Vector2(3, 2)), BLUE if k % 2 else YELLOW)
+		draw_rect(Rect2((at + wobble).round(), Vector2(3, 2)), main_color if k % 2 else spark_color)
 		if randf() < 0.4:
-			draw_rect(Rect2((at - wobble * 0.6).round(), Vector2(2, 2)), Color(BLUE, 0.7))
+			draw_rect(Rect2((at - wobble * 0.6).round(), Vector2(2, 2)), Color(main_color, 0.7))
 	# The head of the crack: the ground breaking open.
 	var head := direction * _head
 	for k in 6:
-		draw_rect(Rect2((head + across * randf_range(-half, half) + direction * randf_range(-4, 2)).round(), Vector2(3, 3)), YELLOW if k % 2 else BLUE)
-	draw_line(Vector2.ZERO, head, Color(BLUE, 0.35), 2.0)
+		draw_rect(Rect2((head + across * randf_range(-half, half) + direction * randf_range(-4, 2)).round(), Vector2(3, 3)), spark_color if k % 2 else main_color)
+	draw_line(Vector2.ZERO, head, Color(main_color, 0.35), 2.0)
 
 ## The snake wave's winding trail and its head.
 func _draw_snake() -> void:
@@ -528,13 +537,13 @@ func _draw_snake() -> void:
 		var along := (b - a).normalized()
 		var across := along.orthogonal()
 		var at := a.lerp(b, randf())
-		draw_rect(Rect2((at + across * randf_range(-half * 0.5, half * 0.5)).round(), Vector2(3, 2)), BLUE if k % 2 else YELLOW)
+		draw_rect(Rect2((at + across * randf_range(-half * 0.5, half * 0.5)).round(), Vector2(3, 2)), main_color if k % 2 else spark_color)
 		if randf() < 0.4:
-			draw_rect(Rect2((at + across * randf_range(-half * 0.3, half * 0.3)).round(), Vector2(2, 2)), Color(BLUE, 0.7))
-		draw_line(a, b, Color(BLUE, 0.35), 2.0)
+			draw_rect(Rect2((at + across * randf_range(-half * 0.3, half * 0.3)).round(), Vector2(2, 2)), Color(main_color, 0.7))
+		draw_line(a, b, Color(main_color, 0.35), 2.0)
 	var head_across := direction.orthogonal()
 	for k in 6:
-		draw_rect(Rect2((_head_at + head_across * randf_range(-half, half) + direction * randf_range(-4, 2)).round(), Vector2(3, 3)), YELLOW if k % 2 else BLUE)
+		draw_rect(Rect2((_head_at + head_across * randf_range(-half, half) + direction * randf_range(-4, 2)).round(), Vector2(3, 3)), spark_color if k % 2 else main_color)
 
 ## One rectangle from the lifted top down to the ground; WALL_SHADER paints the
 ## floor onto it.

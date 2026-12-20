@@ -39,7 +39,7 @@ func _ready() -> void:
 	_label("CAULIFLOWER · NE", Vector2(244, 47), Vector2(194, 14), 10, CAULIFLOWER)
 	_label("SEA OF PROPUH", CHART_ORIGIN + Atlas.SEA_RECT.position + Vector2(8, 4), Vector2(110, 14), 10, SEA)
 	_label("BREECIA", CHART_ORIGIN + Atlas.BREECIA_RECT.position + Vector2(8, 4), Vector2(110, 14), 10, BREECIA)
-	_label("UNKNOWN WORLDS · %d" % Atlas.unknown_count(), CHART_ORIGIN + Vector2(9, Atlas.UNKNOWN_TOP - 22), Vector2(250, 14), 9, MUTED)
+	_label("UNKNOWN WORLDS · %d" % Atlas.unknown_count(), CHART_ORIGIN + Vector2(9, Atlas.UNKNOWN_TOP - 22), Vector2(200, 14), 9, MUTED)
 	_label("Click a planet · Arrow keys / Tab browse · Enter selects", Vector2(14, 317), Vector2(330, 14), 9, MUTED)
 	_label("Library census · schematic, not to scale", Vector2(350, 317), Vector2(260, 14), 9, MUTED)
 	close_button = Button.new()
@@ -77,7 +77,7 @@ func _draw() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 97
 	for index in 100:
-		var point := CHART_ORIGIN + Vector2(rng.randi_range(2, 423), rng.randi_range(1, 244))
+		var point := CHART_ORIGIN + Vector2(rng.randi_range(2, 423), rng.randi_range(1, int(CHART_SIZE.y) - 4))
 		draw_rect(Rect2(point, Vector2.ONE), Color("494455") if index % 4 else Color("807181"))
 	draw_rect(Rect2(CHART_ORIGIN + Atlas.SEA_RECT.position, Atlas.SEA_RECT.size), Color(0.16, 0.3, 0.36, 0.3))
 	draw_rect(Rect2(CHART_ORIGIN + Atlas.BREECIA_RECT.position, Atlas.BREECIA_RECT.size), Color(0.36, 0.14, 0.12, 0.3))

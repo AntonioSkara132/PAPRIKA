@@ -43,6 +43,7 @@ func _run() -> void:
 	Engine.max_physics_steps_per_frame = int(60.0 * SPEED)
 	await get_tree().physics_frame
 	await _check_playing()
+	await _check_ledomat_donat()
 	await _check_everyone_on_one_team()
 	await _check_opponents_hurt_each_other()
 	await _check_mixed_teammates()
@@ -56,6 +57,25 @@ func _run() -> void:
 	await _check_pairs_tournament(data_home)
 	_check_batch_report(data_home)
 	_finish()
+
+## Donat before and after Ledomat: L switches the two in the picker; the
+## after-Ledomat version has +24 health, +3 damage and Crosscut, and the two
+## cannot fight in one match.
+func _check_ledomat_donat() -> void:
+	var stats := {}
+	for id in ["donat", ArenaRoster.LEDOMAT_DONAT]:
+		arena.start_fight([id], ["hacker"], 0, 1000.0)
+		for entry in world.teams.fighters:
+			if entry["node"] is DonatFighter:
+				var donat := entry["node"] as DonatFighter
+				stats[id] = [donat.max_health, donat.strike_damage, donat.crosscut_enabled, donat.knows_crosscut()]
+		await get_tree().physics_frame
+	var plain: Array = stats.get("donat", [])
+	var ledomat: Array = stats.get(ArenaRoster.LEDOMAT_DONAT, [])
+	_check(plain.size() == 4 and int(plain[0]) == int(ArenaRoster.COMPANION_HEALTH["donat"]) and not bool(plain[2]) and not bool(plain[3]), "Donat before Ledomat has no Crosscut (%s)" % [plain])
+	_check(ledomat.size() == 4 and int(ledomat[0]) == int(plain[0]) + ArenaRoster.LEDOMAT_DONAT_HEALTH and int(ledomat[1]) == int(plain[1]) + ArenaRoster.LEDOMAT_DONAT_DAMAGE and bool(ledomat[3]), "Donat after Ledomat has +%d health, +%d damage and Crosscut (%s)" % [ArenaRoster.LEDOMAT_DONAT_HEALTH, ArenaRoster.LEDOMAT_DONAT_DAMAGE, ledomat])
+	_check(not ArenaRoster.can_fight(["donat"], [ArenaRoster.LEDOMAT_DONAT]), "the two Donats cannot fight in one match")
+	_check(ArenaRoster.display_name(ArenaRoster.LEDOMAT_DONAT) == "Donat (Ledomat)", "the after-Ledomat Donat is named Donat (Ledomat)")
 
 ## Playing side A's Lastans: the MC with the bow and Davor against a frozen
 ## hacker with a huge health pool.
@@ -181,7 +201,7 @@ func _check_everyone_on_one_team() -> void:
 	dummy.max_health = 1000000
 	dummy.health = dummy.max_health
 	dummy.definition["armor"] = 0
-	dummy.global_position = world.walkable(ArenaWorld.CENTRE)
+	dummy.global_position = world.walkable(world.centre)
 	await _wait_game_seconds(30.0)
 	_check(dummy.health < dummy.max_health, "the fighters hurt the opponent (%d damage)" % (dummy.max_health - dummy.health))
 	for entry in world.teams.fighters:
@@ -529,7 +549,7 @@ func _check_batch_report(data_home: String) -> void:
 	for file in ["arena_pairings.csv", "arena_rankings.csv", "arena_fights.csv"]:
 		var text := FileAccess.get_file_as_string(directory.path_join(file))
 		_check(text.count("\n") >= 2, "the batch writes %s" % file)
-	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 16, "the batch fights all fifteen group pairings")
+	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 29, "the batch fights all twenty-eight group pairings")
 
 func _health(node: Node) -> int:
 	if node is Player:

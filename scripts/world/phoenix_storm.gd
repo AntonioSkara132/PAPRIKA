@@ -28,14 +28,30 @@ extends Node
 ##  - "storm_tube_done": the tube comes up in a storeroom off the drill yard.
 ##    Olgra throws a flare, the fighters come through the gate, and the party
 ##    and the fighters fight the school guard who stayed in the yard; when it is
-##    down to HALL_WAVE_AT, more guards run out of the school hall. A defeat
+##    down to HALL_WAVE_AT, more guards run out of the guard room. A defeat
 ##    loads the save made on the storeroom stairs.
-##  - "storm_yard_won": Olgra takes the keys from the sergeant. The three
-##    dormitories ("storm_dorm_a", "_b", "_c"; Luka, the ghetto mother's youngest,
-##    is behind C) and Opto's room behind the school hall ("storm_opto": he comes
-##    willingly and joins the party) can be done in either order.
-##  - "storm_done": all the children and Opto are out. Veki comes next, and
-##    that part is not built yet.
+##  - "storm_yard_won": Olgra takes the keys from the sergeant. Up from the yard
+##    are the crater floors round the open shaft, with the school's hackers on
+##    them and Opto breaking out of his room at the top (PhoenixCrater). They end
+##    with Opto back in the party ("storm_opto"). On the dormitory floor the
+##    near stairwell's door to the hall is barricaded, the way round goes
+##    through the cooler, and at the cooler's door the squad splits: Olgra
+##    takes the floor alone ("storm_split"), against the guards with lanterns
+##    at the dark hall's dormitory doors and the floor's two seniors, then
+##    the matron who keeps the dormitory keys (KyDormsNight). The MC and
+##    Donat wait at the top of the near stairs.
+##  - Olgra opens the three dormitories ("storm_dorm_a", "_b", "_c"; Luka, the
+##    ghetto mother's youngest, is behind C), in any order, with the matron's
+##    keys ("storm_matron_keys") or the sergeant's. The children wait with her
+##    in the hall ("storm_olgra_done"), and the teachers' floor and Opto's
+##    part follow (KyTeachersNight, PhoenixCrater). After Štipki the MC and
+##    Donat come down to the dormitory hall, Opto comes off its bridge
+##    (PhoenixCrater._meeting, "storm_opto"), and
+##  - "storm_done": all the children and Opto are out. Soldiers from the arena
+##    road hold the quarry below the gate, so the way out is up: the Oath Stair
+##    in the Phoenix Chapel, on the great hall floor, to the Oath Terrace at the
+##    top of the volcano, where Gregorio waits (KySummit, `summit`, and its
+##    "summit_" flags).
 
 const ART := PhoenixWorld.ART
 ## The soldier on the square at the foot of the quarry road at dusk: he watches the
@@ -59,8 +75,6 @@ const GUARDS_RUN_TO := Vector2(1284, 330)
 ## How far behind the MC each following fighter keeps, along the way the MC walked.
 const FOLLOW_GAP := 22.0
 const FOLLOW_SPEED := 120.0
-## Opto on the edge of his bed, before the MC comes in (room "ky_opto").
-const OPTO_SITS := Vector2(1630, 3886)
 ## The Lenovijan fighters in the shack while Olgra plans (the room "family_shack").
 const SHACK_FIGHTERS := [Vector2(1600, 1566), Vector2(1636, 1574), Vector2(1700, 1556)]
 ## Positions inside the volcano rooms are the rooms' own pixels (tools/create_phoenix_ky_rooms.py);
@@ -87,7 +101,7 @@ const YARD_GUARDS := [
 	["breecian_swordsman", Vector2(150, 96)], ["breecian_archer", Vector2(80, 34)], ["breecian_archer", Vector2(160, 34)],
 	["ky_sergeant", Vector2(120, 104)], ["ky_guard", Vector2(60, 116)], ["ky_guard", Vector2(180, 116)],
 ]
-## The guards who run out of the school hall when the yard's own guard is down to
+## The guards who run out of the guard room when the yard's own guard is down to
 ## HALL_WAVE_AT: they were at their supper and come out half-dressed.
 const HALL_GUARDS := [
 	["breecian_swordsman", Vector2(110, 22)], ["breecian_swordsman", Vector2(130, 22)],
@@ -113,8 +127,8 @@ const KIDS := [
 	"res://assets/art/krpa/kid_0.png", "res://assets/art/krpa/kid_1.png", "res://assets/art/krpa/kid_2.png", "res://assets/art/krpa/kid_3.png",
 	"res://assets/art/krpa/kid_4.png", "res://assets/art/krpa/kid_5.png", "res://assets/art/krpa/kid_6.png", "res://assets/art/krpa/kid_7.png",
 ]
-## The dormitory doors (room pixels of "ky_dorms"), and the flag each sets.
-const DORMS := {"kdorm_a": 40, "kdorm_b": 110, "kdorm_c": 180}
+## The dormitory doors (markers on "ky_dorms"); each sets "storm_dorm_" and its letter.
+const DORMS := ["kdorm_a", "kdorm_b", "kdorm_c"]
 
 ## A vent in the floor of the tube, drawn as a glow that brightens before it spits.
 class Vent extends Node2D:
@@ -166,6 +180,9 @@ var _fighters_in := false
 var _trail: Array[Vector2] = []
 var _cutscene := false
 var _opto_figure: StationStaff
+var crater: PhoenixCrater
+## The fight on the top of the volcano, after "storm_done".
+var summit: KySummit
 
 func _init(owner_world: PhoenixWorld = null) -> void:
 	world = owner_world
@@ -181,8 +198,10 @@ func with_party() -> bool:
 	return active() and world.has_flag("storm_planned")
 
 ## Opto is back in the party once the MC has found him in his room.
+## Opto is in the party, too, while the player is him on the crater floors
+## (PhoenixCrater.opto_part).
 func opto_back() -> bool:
-	return active() and world.has_flag("storm_opto")
+	return active() and (world.has_flag("storm_opto") or (world.has_flag("storm_opto_out") and not world.has_flag("storm_stipki")))
 
 ## From dusk until the party is through the quarry gate.
 func walking_to_quarry() -> bool:
@@ -196,7 +215,7 @@ func in_tube() -> bool:
 	return active() and world.has_flag("storm_in_adit") and not world.has_flag("storm_tube_done")
 
 func fighting() -> bool:
-	return _fighting
+	return _fighting or (crater != null and crater.fighting())
 
 func dorms_open() -> int:
 	var count := 0
@@ -207,9 +226,11 @@ func dorms_open() -> int:
 
 func status() -> String:
 	if world.has_flag("storm_done"):
-		return "The children are out of the dormitories and Opto is with you, in the KinderYouth school inside the volcano. What comes next is not built yet."
+		return summit.status()
+	if world.has_flag("storm_opto"):
+		return "Opto is with you again. Open the three dormitories on the dormitory floor (%d of 3 open); Luka is behind C." % dorms_open()
 	if world.has_flag("storm_yard_won"):
-		return "The drill yard is taken and Olgra has the keys. Open the three dormitories, west of the yard (%d of 3 open), and find Opto in his room behind the school hall, north of the yard%s." % [dorms_open(), " (found)" if world.has_flag("storm_opto") else ""]
+		return crater.status()
 	if world.has_flag("storm_tube_done"):
 		return "In the drill yard of the KinderYouth school. Beat the school guard with the Lenovijan fighters."
 	if world.has_flag("storm_in_adit"):
@@ -239,7 +260,7 @@ func focus(speaker: String) -> Node2D:
 			for ally in allies:
 				if is_instance_valid(ally):
 					return ally
-	return null
+	return summit.focus(speaker) if summit != null else null
 
 # ---------- the people ----------
 
@@ -252,20 +273,31 @@ func _ready() -> void:
 		var fighter := _figure("yard_fighter_%d" % i, "Lenovijan", FIGHTERS[i][0], room_point("ky_yard", FIGHTERS[i][2]))
 		fighter.service_requested.connect(func(_id: String, _title: String) -> void: talk_fighter())
 		_yard_fighters.append(fighter)
+	# The children wait on the gallery outside their door, facing the crater.
+	var middle: Vector2 = (world.area_rects["ky_dorms"] as Rect2).position + PhoenixCrater.crater_centre("ky_dorms") * ROOM_SCALE
 	for id: String in DORMS:
 		var kids: Array[StationStaff] = []
+		var door := world.marker(id)
+		var out := (middle - door).normalized()
+		var across := Vector2(-out.y, out.x)
 		for k in 3:
-			var at := Vector2(DORMS[id] - 12 + k * 12, 42 + (k % 2) * 6)
-			var kid: String = KIDS[(DORMS.keys().find(id) * 3 + k) % KIDS.size()]
-			var child := _figure("child_%s_%d" % [id, k], "Child", kid, room_point("ky_dorms", at))
+			var at := door + out * (24.0 + (k % 2) * 10.0) + across * (k - 1) * 16.0
+			var kid: String = KIDS[(DORMS.find(id) * 3 + k) % KIDS.size()]
+			var child := _figure("child_%s_%d" % [id, k], "Child", kid, world._walkable(at))
 			child.service_requested.connect(func(_i: String, _t: String) -> void: talk_child())
 			kids.append(child)
 		_children[id] = kids
-	_luka = _figure("luka", "Luka", KIDS[7], room_point("ky_dorms", Vector2(DORMS["kdorm_c"] + 20, 40)))
+	var door_c := world.marker("kdorm_c")
+	_luka = _figure("luka", "Luka", KIDS[7], world._walkable(door_c + (middle - door_c).normalized() * 50.0))
 	_luka.scale = Vector2(0.85, 0.85)
 	_luka.service_requested.connect(func(_id: String, _title: String) -> void: world._tell("Luka", "Is Mama at the shack? Can we go now?"))
-	_opto_figure = _figure("opto", "Opto", "res://assets/art/skamp/opto.png", OPTO_SITS)
+	_opto_figure = _figure("opto", "Opto", "res://assets/art/skamp/opto.png", room_point("ky_dorms", PhoenixCrater.crater_centre("ky_dorms")))
 	_opto_figure.remove_from_group("interactable")
+	crater = PhoenixCrater.new(self)
+	crater.name = "Crater"
+	add_child(crater)
+	summit = KySummit.new(world)
+	add_child(summit)
 	for guard in world.escape.guards:
 		if DUSK_ESCAPE_GUARDS.has(String(guard.name).trim_prefix("Escape_")):
 			dusk_guards.append(guard)
@@ -344,12 +376,14 @@ func sync() -> void:
 	for fighter in _yard_fighters:
 		world._show(fighter, yard_won)
 	for id: String in DORMS:
-		var open := on and world.has_flag("storm_dorm_" + id.right(1))
+		# From the climb up the Oath Stair the children are on the summit (KySummit).
+		var open := on and world.has_flag("storm_dorm_" + id.right(1)) and not world.has_flag("summit_stair")
 		for child: StationStaff in _children[id]:
 			world._show(child, open)
-	world._show(_luka, on and world.has_flag("storm_dorm_c"))
-	world._show(_opto_figure, yard_won and not world.has_flag("storm_opto"))
-	_opto_figure.remove_from_group("interactable")
+	world._show(_luka, on and world.has_flag("storm_dorm_c") and not world.has_flag("summit_stair"))
+	if summit != null:
+		summit.sync()
+	crater.sync()
 	# The escape's guards are PhoenixEscape's; it hides them after the escape, and they come out again at dusk.
 	for guard in dusk_guards:
 		world._show(guard, walking)
@@ -387,6 +421,10 @@ func resume() -> void:
 		world._sync_story()
 		GameState.notify("The fight in the drill yard starts again.")
 		_start_fight()
+	else:
+		crater.resume()
+		if world.has_flag("storm_done"):
+			summit.resume()
 
 # ---------- talk ----------
 
@@ -396,14 +434,13 @@ func talk_olgra() -> bool:
 	if not world.has_flag("storm_planned"):
 		plan_scene()
 	elif world.has_flag("storm_done"):
-		world._tell("Olgra", "All of them. Keep them together and keep them moving.")
-	elif world.has_flag("storm_yard_won"):
-		world._tell("Olgra", world.next_line("olgra_storm_keys", [
-			"The dormitories are west of the yard, the hall north. Opto's room is the door behind the stage.",
-			"(She weighs the keys in her hand.) I carried this ring for a year, as a senior. I never thought I would use it like this.",
-		]))
-	elif _fighting:
+		world._tell("Olgra", "All of them. Keep them together. Up the Oath Stair, from the chapel: the quarry is full of soldiers, and Gregorio is at the top.")
+	elif fighting():
 		world._tell("Olgra", "Talk later!")
+	elif world.has_flag("storm_opto"):
+		world._tell("Olgra", "(She weighs the keys in her hand.) I carried this ring for a year, as a senior. I never thought I would use it like this.")
+	elif world.has_flag("storm_yard_won"):
+		world._tell("Olgra", crater.talk_olgra())
 	elif in_tube():
 		world._tell("Olgra", world.next_line("olgra_storm_tube", [
 			"(A whisper.) Watch their heads. Use the pillars.",
@@ -419,7 +456,7 @@ func talk_donat() -> bool:
 	if not world.has_flag("storm_planned"):
 		world._tell("Donat", "Tonight they put you in the arena in front of the whole city. We do not let that happen. Talk to Olgra; she has a plan, I can tell.")
 	elif world.has_flag("storm_done"):
-		world._tell("Donat", "Good. Now let us get out of this oven.")
+		world._tell("Donat", "Up, then. The only way out of this oven is over the top.")
 	elif in_tube():
 		world._tell("Donat", "(Very quietly, for him.) I hate tunnels.")
 	else:
@@ -454,6 +491,10 @@ func talk_child() -> void:
 
 ## Handles a spot in the volcano rooms. True when it did something.
 func use_spot(id: String) -> bool:
+	if crater.use_spot(id):
+		return true
+	if summit.use_spot(id):
+		return true
 	match id:
 		"quarry_adit":
 			if not gate_open():
@@ -484,14 +525,17 @@ func use_spot(id: String) -> bool:
 				world._tell("Olgra", "Not back through the tube. Forward.")
 				return true
 			return false
-		"kyard_dorms", "kyard_hall":
+		"kyard_dorms":
 			if _fighting or (active() and world.has_flag("storm_tube_done") and not world.has_flag("storm_yard_won")):
 				GameState.notify("Not with the yard full of soldiers.")
 				return true
 			return false
+		"kyard_hall":
+			world._tell("", "The guard room, under the dormitory floor: a long table with the supper still on it, and a rack of empty pegs where the swords hung.")
+			return true
 		"kyard_gate":
 			if world.has_flag("storm_done"):
-				GameState.notify("What comes next is not built yet.")
+				world._tell("", "Down the quarry road, torches: soldiers from the arena road, more of them every minute. The way out is up the Oath Stair, in the chapel on the great hall floor.")
 			else:
 				world._tell("", "The school's gate, open to the quarry road. The Lenovijans came through it, and the children will go out through it.")
 			return true
@@ -499,6 +543,9 @@ func use_spot(id: String) -> bool:
 			world._tell("", "Gregorio's flame on a red field. Every morning the children stood in rows in front of it and said his name.")
 			return true
 		"kdorm_a", "kdorm_b", "kdorm_c":
+			# Once Olgra has opened a dormitory, its door leads into it (PhoenixWorld.LINKS).
+			if world.has_flag("storm_dorm_" + id.right(1)):
+				return false
 			_open_dorm(id)
 			return true
 		"kyh_portrait":
@@ -537,7 +584,7 @@ func _plan_talk() -> void:
 		["Olgra", "Then we go through the quarry gate and in by the old quarry adit. The miners cut it towards the hot rock and stopped. It comes out in a lava tube under the school. There are guards in the tube, but only a few, and they watch the river more than the wall."],
 		["Olgra", "The tube comes up in a storeroom off the drill yard. When we are in, I throw a flare. You leave the gate and come into the yard behind them."],
 		["Donat", "And then?"],
-		["Olgra", "Then we fight. The sergeant has the keys. We open the dormitories and get the children out, and Opto. His room is behind the school hall."],
+		["Olgra", "Then we fight. The sergeant has the keys. Above the yard the school stands round the crater's shaft, floor on floor, and the seniors who stayed on as hackers live there. We go up, open the dormitories and get the children out, and Opto. His room is at the very top."],
 		["Lenovijan", "Half the children in there are ours. The mother whose shack this is has a boy in there. Luka."],
 		["Donat", "(He checks the edge of his sword.) A school full of soldiers, to get children out of it. All right."],
 	]), func() -> void:
@@ -791,12 +838,12 @@ func _spawn_guard(id: String, kind: String, at: Vector2, awake: bool = true) -> 
 	enemy.state = Enemy.State.CHASE
 	enemies.append(enemy)
 
-## The second wave, out of the school hall's door at the top of the yard.
+## The second wave, out of the guard-room door at the top of the yard.
 func _hall_wave() -> void:
 	_hall_out = true
 	for i in HALL_GUARDS.size():
 		_spawn_guard("hall_%d" % i, HALL_GUARDS[i][0], HALL_GUARDS[i][1])
-	GameState.notify("The hall door bangs open: more guards run out from their supper.")
+	GameState.notify("The guard-room door bangs open: more guards run out from their supper.")
 
 func _clear_fight() -> void:
 	for enemy in enemies:
@@ -826,7 +873,7 @@ func _yard_won() -> void:
 	GameState.save_game(false)
 	world._scene(world._lines([
 		["", "The last of the guards goes down by the flagpole. Olgra kneels by the sergeant and takes a ring of keys from his belt."],
-		["Olgra", "The dormitories are west, the hall is north. Opto's room is behind the stage in the hall."],
+		["Olgra", "The children are up the west stairs, on the dormitory floor. Opto's room is at the top. And the hackers live on the floors in between."],
 		["Lenovijan", "We hold the yard and the gate. Go."],
 	]), func() -> void:
 		GameState.notify(status()))
@@ -834,6 +881,13 @@ func _yard_won() -> void:
 func _open_dorm(id: String) -> void:
 	if not active() or not world.has_flag("storm_yard_won"):
 		GameState.notify("The door is locked.")
+		return
+	if not crater.dorms.may_open():
+		world._tell("Olgra", crater.dorms.not_yet_line())
+		return
+	# Dormitory C, on Olgra's floor: Bojko comes down the far stairs first.
+	if id == "kdorm_c" and crater.dorms.bojko_pending() and not world.has_flag("storm_dorm_c"):
+		crater.dorms.bojko_comes()
 		return
 	var flag := "storm_dorm_" + id.right(1)
 	if world.has_flag(flag):
@@ -844,48 +898,36 @@ func _open_dorm(id: String) -> void:
 		"kdorm_a":
 			lines = [
 				["", "Olgra turns the key. Twelve bunks, and the children are already up and dressed, standing at the ends of their beds as if for a drill. Nobody moves."],
-				["Olgra", "(In the clipped voice of a senior.) Dormitory A, out in pairs. (Then, in her own.) Nobody is going to punish you. The people in the yard are from the ghetto. Go to them."],
+				["Olgra", "(In the clipped voice of a senior.) Dormitory A, out in pairs. (Then, in her own.) Nobody is going to punish you. The people in the yard are from the ghetto, and we are going to them. Out on the gallery, and wait with me, away from the edge."],
 			]
 		"kdorm_b":
 			lines = [
 				["", "Dormitory B: younger ones, eight or ten years old. Some of them came from the old school on Skrapa. A girl at the front asks if this is a test."],
-				["Donat", "(He crouches down to her height.) No test. You are going home."],
+				["Olgra", "(She crouches down to her height.) No test. You are going home."],
 			]
 		"kdorm_c":
 			lines = [
 				["", "Dormitory C is the smallest. A boy in the bunk by the window is already at the door, with his boots on the wrong feet."],
 				["Luka", "Are you from Mama?"],
-				["Olgra", "From the shack where she lives. She is waiting for you, Luka. Go with the others."],
+				["Olgra", "From the shack where she lives. She is waiting for you, Luka. Stay with the others; we go to her together."],
 			]
+	lines = crater.dorms.dorm_lines(id, lines)
 	world._scene(world._lines(lines), func() -> void:
 		world.set_flag(flag)
-		_after_step())
-
-## Opto's room behind the school hall: he comes willingly.
-func _opto_scene() -> void:
-	_scene_on = true
-	world._scene(world._lines([
-		["", "A small room: a bed made tight, a desk, a window onto the glow of the hot rock. Opto sits on the bed in a KinderYouth jacket too big for him, wide awake."],
-		["Opto", "(He is on his feet so fast the bed creaks.) You came! They said you had gone away and were not coming back."],
-		["MC", "Gregorio lied. Come on, we are leaving."],
-		["Opto", "(He is already pulling his boots on.) I wanted to go home the first night. Every day here we have to say his name before we eat."],
-		["Opto", "Tonight they said I would be in the arena, with a big crowd, and that it would not hurt. I did not believe the last part."],
-		["Olgra", "(At the door.) Good. Then you are cleverer than I was at your age. Stay between Donat and me."],
-	]), func() -> void:
-		_scene_on = false
-		var sat := _opto_figure.global_position
-		world.set_flag("storm_opto")
-		world._sync_party()
-		if is_instance_valid(world.party_opto):
-			world.party_opto.global_position = sat
 		_after_step())
 
 ## After a dormitory or Opto: saves, and ends the storm once everyone is out.
 func _after_step() -> void:
 	world._sync_story()
+	world.capture_player_position()
+	GameState.save_game(false)
+	if dorms_open() == DORMS.size() and crater.dorms.olgra_part():
+		crater.dorms.children_out()
+		return
 	if dorms_open() == DORMS.size() and world.has_flag("storm_opto") and not world.has_flag("storm_done"):
 		world._scene(world._lines([
-			["Olgra", "That is all of them, and Opto. Now out through the gate, before Gregorio's people come back from the arena road."],
+			["Olgra", "That is all of them, and Opto. The gate is no good now: Gregorio's people are back from the arena road, and the quarry is full of them."],
+			["Olgra", "Gregorio has gone up to the Oath Terrace, at the very top. The Oath Stair goes up behind the altar in the chapel, on the great hall floor. We finish it up there, or he follows us down the mountain."],
 		]), func() -> void:
 			world.set_flag("storm_done")
 			world._sync_story()
@@ -893,8 +935,6 @@ func _after_step() -> void:
 			GameState.save_game(false)
 			GameState.notify(status()))
 		return
-	world.capture_player_position()
-	GameState.save_game(false)
 	GameState.notify(status())
 
 # ---------- every frame ----------
@@ -920,9 +960,6 @@ func _physics_process(delta: float) -> void:
 		_hall_wave()
 	if _fighting and _hall_out and enemies_left() == 0:
 		_yard_won()
-		return
-	if here == "ky_opto" and world.has_flag("storm_yard_won") and not world.has_flag("storm_opto") and not _scene_on:
-		_opto_scene()
 
 func _step_tube(delta: float) -> void:
 	_grace = maxf(0.0, _grace - delta)

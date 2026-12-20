@@ -218,5 +218,15 @@
       32,
       32
     ]
+  },
+  {
+    "id": "kalafat",
+    "image": "kalafat.png",
+    "region": [
+      64,
+      160,
+      32,
+      32
+    ]
   }
 ]
