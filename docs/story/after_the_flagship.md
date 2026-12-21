@@ -71,7 +71,13 @@ what must win that fleet over.
 ## 3b. The way home, through Republic territory
 
 The fastest way from Breecia to Engineeria runs through the Republic, and the
-Lastans take it. Ideas, not yet decided: travelling disguised as smugglers (the
+Lastans take it. The author's design (2026-12-21): they travel through space
+and land on a few Republic planets when the Lasta needs repairs, and on the way
+they are attacked by both **Sevina** (escaped from her flagship, now hunting
+them) and **the Third Hacker Lord**, **Donat's last captain**. (The game
+already has the Hacker Lords: "The Republic calls its three worst hackers Hacker
+Lords. One of them, Julius, runs the Organisation", a Pomidor clerk's line in
+scripts/actors/villager.gd.) Ideas, not yet decided: travelling disguised as smugglers (the
 Board's Finance Head: what reaches the Republic and Breecia "goes through
 independent smugglers"); Papus, the old Lenovijan capital the Second Fleet set
 out from, its yards already rebuilding the fleet; Republic checkpoints and the
@@ -105,7 +111,12 @@ The report answers each objection:
 
 ## Open questions
 
-- Which Republic places the Lastans pass through on the way home, and whether
-  they sneak through or have to fight their way out.
+- Which Republic planets the Lastans land on for repairs (and how they stay
+  hidden there).
+- Sevina's attack: in what ship, and with whom (what is left of the Second
+  Fleet, the escaped Admins)?
+- The Third Hacker Lord: name, look, crew; why Donat left him, and why he
+  comes after them now (a bounty, revenge, the Republic hiring him).
+- Who is the second Hacker Lord, if Julius is one and this is the third?
 - Does Dvornik reveal more on later visits (one mystery per visit)?
 - The Board says "Breece" and the later chapters "Breecia": which is right?

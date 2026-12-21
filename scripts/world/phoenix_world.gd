@@ -1563,6 +1563,8 @@ func talk_to_gregorio() -> void:
 	]))
 
 func talk_to_donat() -> void:
+	if aftermath.talk_companion("donat"):
+		return
 	if council.talk_companion("donat"):
 		return
 	if storm.talk_donat():
@@ -1592,6 +1594,8 @@ func talk_to_donat() -> void:
 	]))
 
 func talk_to_opto() -> void:
+	if aftermath.talk_companion("opto"):
+		return
 	if council.talk_companion("opto"):
 		return
 	if storm.talk_opto():
@@ -1944,10 +1948,13 @@ func _sync_party() -> void:
 		party_donat.queue_free()
 		party_donat = null
 	# Olgra follows the MC from the briefing until the children are home from Krpa;
-	# after that she is back at the palace (olgra_at_palace).
-	if (not has_flag("mission_briefed") or olgra_at_palace()) and not storming and is_instance_valid(party_olgra):
+	# after that she is back at the palace (olgra_at_palace). She fights beside
+	# the Lastans again from the storm, until the flagship is taken: then she is
+	# the President at the palace for good (PhoenixAftermath has her there).
+	var president := has_flag(FlagshipWorld.DONE_FLAG)
+	if ((not has_flag("mission_briefed") or olgra_at_palace()) and not storming or president) and is_instance_valid(party_olgra):
 		drop_olgra()
-	if ((has_flag("mission_briefed") and not olgra_at_palace()) or storming) and not is_instance_valid(party_olgra):
+	if ((has_flag("mission_briefed") and not olgra_at_palace()) or storming) and not president and not is_instance_valid(party_olgra):
 		party_olgra = OlgraFighter.create(self, _walkable(player.global_position + Vector2(18, 14)))
 		actors_root.add_child(party_olgra)
 		party_olgra.set_talk(talk_to_olgra)

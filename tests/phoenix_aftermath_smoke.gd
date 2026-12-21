@@ -47,6 +47,7 @@ func _run() -> void:
 		return
 	var after := world.aftermath
 	_check(after.started() and after.active(), "the boarding over, the aftermath begins")
+	_check(not is_instance_valid(world.party_olgra) and world.party.companions.size() == 2, "Olgra is the President again, not one of the party")
 	# The fleet comes home.
 	_check(ui.scene_playing() and _said() == PhoenixAftermath.HOME_LINES, "the fleet comes in with Sevina's flagship")
 	var malko := _line_of("Malko")
@@ -61,11 +62,26 @@ func _run() -> void:
 	var zuckrov := _line_of("Zuckrov")
 	_check(not zuckrov.is_empty() and zuckrov["focus"] == after.figures["zuckrov"], "Zuckrov gives the warning in person")
 	var olgra := _line_of("Olgra")
-	_check(not olgra.is_empty() and olgra["focus"] == world.party_olgra and olgra["focus"] != null, "Olgra answers him (the party's Olgra)")
+	_check(not olgra.is_empty() and olgra["focus"] == after.figures["olgra"], "Olgra answers him, at her own seat")
 	ui._end_scene(Callable())
 	await _frames(4)
 	_check(world.has_flag(PhoenixAftermath.HOME_FLAG) and _saved("phoenix_aftermath_feast_done"), "the feast is saved")
 	_check(not (after.figures["malko"] as Node2D).visible and after.dvornik.visible, "the figures are gone; Dvornik is in his cell")
+	_check(PhoenixAftermath.TALKERS.keys().all(func(id: String) -> bool: return (after.talkers[id] as Node2D).visible), "after the feast the Breecians are about the palace to talk to")
+	# Talking to them: a new thing each time.
+	after.talk("olgra")
+	await _frames(2)
+	var first := _said()
+	ui._end_scene(Callable())
+	after.talk("olgra")
+	await _frames(2)
+	_check(first == PhoenixAftermath.TALK_LINES["olgra"][0] and _said() == PhoenixAftermath.TALK_LINES["olgra"][1] and _line_of("Olgra")["focus"] == after.talkers["olgra"],
+		"Olgra in the great hall has something new to say each time")
+	ui._end_scene(Callable())
+	world.talk_to_donat()
+	await _frames(2)
+	_check(_said() == PhoenixAftermath.COMPANION_LINES["donat"][0], "Donat has his own words after the feast")
+	ui._end_scene(Callable())
 	_check(world.area(after.dvornik.global_position) == "under_arena", "his cell is under the arena")
 	_check(world.story_status_text().contains("council chamber") and world.story_status_text().contains("Dvornik"), "the status: the council, and Dvornik: %s" % world.story_status_text())
 	# A load after the feast: nothing plays again.
