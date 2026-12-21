@@ -103,7 +103,10 @@ The Republic's special unit of assassins (the author, 2026-12-21): soldiers who
 **use Banishing weapons** (deadly to hackers: Donat and Opto, unless they are
 glitching or under Opto's shield; the MC, a Brine, is safe), **wear Tvrdium
 armour** (a quarter of every melee blow goes back to the striker) and **drink
-invisibility potions**. They ambush the Lastans on the rock.
+invisibility potions**. They ambush the Lastans on the rock, **7 or 8 of them** (the author). Their
+look is approved (tools/create_krizmani_concept.py): dulled Tvrdium armour, a
+small dark hood with a mask and violet eye slits, a violet Banishing blade,
+crossbow or throwing knives; under the potion only the eyes and weapons show.
 
 **Their leader is Greblo** (the author, 2026-12-21): the only Republic soldier
 who is not an Admin and still wears **Kizaru armour** (the Elite Armor of the

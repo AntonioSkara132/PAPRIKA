@@ -97,15 +97,18 @@ def krizman(weapon):
             if a and r > 200 and g > 150 and b < 120:
                 px[x, y] = (96, 92, 80, a)
     d = ImageDraw.Draw(img)
-    # A hood over the helmet and a mask with an eye slit.
-    d.rectangle((4, 1, 11, 9), fill=HOOD, outline=O)
-    d.line((5, 1, 10, 1), fill=HOOD_D)
-    d.rectangle((5, 5, 10, 8), fill=MASK)
-    d.line((5, 5, 10, 5), fill=O)
-    d.point((6, 6), fill=VIOLET)
-    d.point((9, 6), fill=VIOLET)
-    d.line((3, 9, 3, 13), fill=HOOD_D)
-    d.line((12, 9, 12, 13), fill=HOOD_D)
+    # A small hood in place of the helmet (the author asked for smaller heads), and a
+    # mask with an eye slit.
+    for y in range(0, 10):
+        for x in range(img.width):
+            px[x, y] = (0, 0, 0, 0)
+    d.rectangle((5, 3, 10, 9), fill=HOOD, outline=O)
+    d.line((6, 3, 9, 3), fill=HOOD_D)
+    d.rectangle((6, 6, 9, 8), fill=MASK)
+    d.line((6, 6, 9, 6), fill=O)
+    d.point((6, 7), fill=VIOLET)
+    d.point((9, 7), fill=VIOLET)
+    d.line((4, 9, 11, 9), fill=O)
     if weapon == "blade":
         d.line((14, 10, 14, 17), fill=VIOLET)
         d.point((14, 10), fill=VIOLET_CORE)
