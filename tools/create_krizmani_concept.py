@@ -20,6 +20,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art/concepts/krizmani_concept.png"
 SPRITES = ROOT / "art/concepts/krizmani"
+GAME = ROOT / "assets/art/krizmani"          # the same sprites, for the game (KrizmaniRockWorld)
 
 O = (28, 23, 48)
 VIOLET = (196, 168, 255)
@@ -175,6 +176,8 @@ def main():
             if row == 1:
                 sprite = unseen(sprite)
             sprite.save(SPRITES / f"{key}{'_unseen' if row else ''}.png")
+            GAME.mkdir(parents=True, exist_ok=True)
+            sprite.save(GAME / f"{key}{'_unseen' if row else ''}.png")
             big = sprite.resize((sprite.width * SCALE, sprite.height * SCALE), Image.NEAREST)
             x = 20 + i * col + (col - big.width) // 2
             img.paste(big, (x, y_floor + 4 - big.height), big)

@@ -176,6 +176,20 @@ has the pieces: Cena's invisibility (scripts/actors/cena_boss.gd), Martin's
 Tvrdium guards (republic_tvrdium_guard), and the Banishing knife and bolts
 (FlagshipAdmin, Dvornik).
 
+**Built (2026-12-21):** KrizmaniRockWorld (scripts/world/krizmani_rock_world.gd) on
+maps/krizmani_rock.tmj (tools/build_krizmani_rock_world.py, in Rock 77's look): after the
+raid the Coyotes' skiffs ride off and the Lasta puts down on a bare Republic rock. While Veki
+patches her, the three sit round a fire by her pad and talk (Opto's drawing, Štipki's coat,
+what each will do in Engineeria, Davor), and the Krizmani creep in from the boulders as a
+faint shimmer, the narrator catching them three times. Then a Banishing bolt at Donat (he
+glitches), Greblo steps out and names the order: the hackers banished, the Brine brought
+home. The fight: Greblo and seven Krizmani (Krizman, scripts/actors/krizman.gd): under the
+potion they show at a fifth of their opacity and Donat and Opto do not pick them until a
+hit shows them; Banishing as FlagshipAdmin.try_banish has it; Tvrdium armour. Greblo
+withdraws at a quarter of his health and his men go with him. After: the beacon on the rim
+that gave them away, and Veki's cracked engine coil: she needs a Republic city (part 4, not
+built). Saves on the journey open the raid until it is won and the rock from then on.
+
 ### The Third Hacker Lord: BuboBrad
 
 His name is **BuboBrad** (the author, 2026-12-21): "Bug-beard", from *buba*

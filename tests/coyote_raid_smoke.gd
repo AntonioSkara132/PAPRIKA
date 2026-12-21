@@ -14,8 +14,10 @@ extends Node
 ##    across; Sundown yields at a fifth of his health and is out of the fight;
 ##    Dolly's blast hurts her own side; a knockout starts the fight again; a
 ##    load mid-fight goes back to the deck;
-##  - won: Sundown's and Donat's lines about BuboBrad, the done flag saved; a
-##    load after it opens Phoenix.
+##  - the Coyotes' skiffs are roped alongside the deck until they win;
+##  - won: Sundown's and Donat's lines about BuboBrad, the done flag saved; the
+##    skiffs ride off and the rock opens (KrizmaniRockWorld); a load after it
+##    opens the rock.
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
 
 var game: Node
@@ -145,6 +147,7 @@ func _battle(world: CoyoteRaidWorld, battle: CoyotesBattle) -> void:
 
 func _deck(world: CoyoteRaidWorld) -> void:
 	await _frames(4)
+	_check(world.skiffs.size() == CoyoteRaidWorld.MOORED.size() and world.skiffs.all(func(skiff: Node2D) -> bool: return is_instance_valid(skiff) and skiff.is_inside_tree()), "the Coyotes' skiffs are roped alongside the deck")
 	_check(world.fight == "deck" and ui.scene_playing() and _said() == CoyoteRaidWorld.BOARD_LINES, "the deck fight opens with the Coyotes' lines")
 	await _end_scenes()
 	var riders := world.boarded_riders()
@@ -201,9 +204,16 @@ func _deck(world: CoyoteRaidWorld) -> void:
 	_check(all_text.contains("Third Hacker Lord") and all_text.contains("head where his stomach should be"), "Donat tells who BuboBrad is")
 	await _end_scenes()
 	_check(world.has_flag(CoyoteRaidWorld.DONE_FLAG) and _saved("phoenix_coyotes_done") and world.fight == "", "the raid is won and saved")
+	var leaving := world.get_tree().get_nodes_in_group("game_world").size() > 0 and world.skiffs.is_empty()
+	await _frames(int(CoyoteRaidWorld.SKIFFS_LEAVE_SECONDS * 60.0) + 10)
+	var gone := not is_instance_valid(world) or world.actors_root.get_children().all(func(node: Node) -> bool: return not node.name.begins_with("Skiff_") or node.is_queued_for_deletion())
+	_check(leaving and gone, "the skiffs ride off")
+	await _frames(40)
+	_check(game.world is KrizmaniRockWorld, "then the Lasta puts down on the rock")
+	await _end_scenes()
 	game._load_saved_game()
 	await _frames(8)
-	_check(game.world is PhoenixWorld, "a load after the raid opens Phoenix, not the raid")
+	_check(game.world is KrizmaniRockWorld, "a load after the raid opens the rock, not the raid or Phoenix")
 
 func _end_scenes() -> void:
 	for i in 12:

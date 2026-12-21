@@ -427,6 +427,12 @@ const ENEMIES := {
 	"coyote_dolly": {"name": "Dolly", "level": 12, "max_health": 760, "damage": 20, "dynamite_damage": 32, "power": "dynamite", "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"coyote_deadeye": {"name": "Deadeye", "level": 13, "max_health": 700, "damage": 18, "arrow_damage": 38, "power": "longbow", "speed": 52.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	"coyote_rider": {"name": "Coyote Rider", "level": 11, "max_health": 300, "damage": 18, "speed": 54.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 15},
+	# The Krizmani, the Republic's assassins, on the rock (KrizmaniRockWorld, scripts/actors/krizman.gd):
+	# Banishing weapons, Tvrdium armour (a quarter of a melee blow goes back), invisibility potions.
+	"krizman_blade": {"name": "Krizman", "level": 11, "max_health": 270, "damage": 14, "sabre_damage": 14, "knife_damage": 14, "speed": 60.0, "reach": 30.0, "armor": 3, "tvrdium": true, "power": "sabres", "attack_cooldown": 1.1, "event": "", "reward": 20},
+	"krizman_crossbow": {"name": "Krizman Crossbowman", "level": 11, "max_health": 220, "damage": 11, "knife_damage": 18, "speed": 56.0, "reach": 30.0, "armor": 2, "tvrdium": true, "power": "crossbow", "attack_cooldown": 1.2, "event": "", "reward": 20},
+	"krizman_knives": {"name": "Krizman Knifeman", "level": 11, "max_health": 235, "damage": 12, "knife_damage": 9, "speed": 62.0, "reach": 30.0, "armor": 2, "tvrdium": true, "power": "knives", "attack_cooldown": 1.1, "event": "", "reward": 20},
+	"greblo": {"name": "Greblo", "level": 12, "max_health": 900, "damage": 22, "sabre_damage": 20, "knife_damage": 27, "speed": 62.0, "reach": 32.0, "armor": 6, "tvrdium": true, "power": "lunge", "attack_cooldown": 1.0, "event": "", "reward": 60},
 	"admin_gunner": {"name": "Gunner", "level": 12, "max_health": 700, "damage": 22, "ball_damage": 30, "bounce_damage": 18, "power": "ball", "speed": 44.0, "reach": 28.0, "armor": 5, "attack_cooldown": 1.2, "event": "", "reward": 0},
 	"admin_bosun": {"name": "Bosun", "level": 12, "max_health": 650, "damage": 22, "knife_damage": 14, "power": "knives", "banishing": true, "speed": 54.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"admin_shieldmaiden": {"name": "Shieldmaiden", "level": 12, "max_health": 750, "damage": 22, "bash_damage": 30, "power": "shield", "speed": 46.0, "reach": 30.0, "armor": 6, "attack_cooldown": 1.1, "event": "", "reward": 0},

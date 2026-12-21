@@ -887,13 +887,14 @@ func _nearest_damageable(reach: float) -> Node2D:
 ## The nearest visible damageable body within `reach` of `origin`, roughly in
 ## front (`facing`). Also used by the copy Repeat leaves. An invisible Cena
 ## (CenaBoss, in "unseen" and out of "damageable") is hit too when the swing
-## goes where he is: nobody aims at him, but a blow there still lands.
+## goes where he is: nobody aims at him, but a blow there still lands. So is a
+## Krizman under his potion (KrizmaniRockWorld).
 static func nearest_damageable(tree: SceneTree, origin: Vector2, toward: Vector2, reach: float) -> Node2D:
 	var best: Node2D
 	var best_distance := reach + 0.01
 	var candidates := tree.get_nodes_in_group("damageable")
 	for unseen in tree.get_nodes_in_group("unseen"):
-		if unseen is CenaBoss and (unseen as CenaBoss).health > 0 and not candidates.has(unseen):
+		if (unseen is CenaBoss or unseen is Krizman) and (unseen as Enemy).health > 0 and not candidates.has(unseen):
 			candidates.append(unseen)
 	for candidate in candidates:
 		if not candidate is Node2D or not is_instance_valid(candidate):

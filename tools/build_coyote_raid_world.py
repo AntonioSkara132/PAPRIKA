@@ -2,9 +2,9 @@
 coyote_raid_terrain.tsj, coyote_raid_objects.tsj and the art in assets/art/coyote_raid/.
 
 One area, "deck": the Lasta's top deck in flight (create_otpornik_ship_art.top_deck, the same
-deck the Snow Turtles boarded), drawn at 2x like the other decks, with the Coyotes' skiffs
-(tools/create_coyotes_concept.py) roped alongside her north and south rails, where the riders
-jumped across. The walkable floor is the deck's own plan (its walk rectangle minus its crates,
+deck the Snow Turtles boarded), drawn at 2x like the other decks. The Coyotes' skiffs roped
+alongside her rails are not drawn here: the world places them (CoyoteRaidWorld.MOORED), since
+they leave after the fight. The walkable floor is the deck's own plan (its walk rectangle minus its crates,
 rigging and gear).
 
 Markers, in the area's pixels (FlagshipWorld's builder, build_flagship_world.build_map, puts them
@@ -31,8 +31,6 @@ from create_otpornik_ship_art import INK, SPACE, STAR, GLOW  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = ROOT / "assets/art/coyote_raid"
-SKIFFS = ROOT / "assets/art/ship_battle"
-ROPE = (214, 186, 120)
 
 # Half-size canvas; the deck sits at DECK_AT in it. The area is this at 2x.
 HALF_W, HALF_H = 320, 220
@@ -55,18 +53,6 @@ def deck() -> bf.Area:
     top, plan = ship_art.top_deck(apron=False)
     half.alpha_composite(top, DECK_AT)
     img = half.resize((HALF_W * 2, HALF_H * 2), Image.NEAREST)
-    # The skiffs alongside, at game size, nose right like the Lasta, roped to her rails.
-    d = ImageDraw.Draw(img)
-    hull_top = (DECK_AT[1] + 22) * 2
-    hull_bottom = (DECK_AT[1] + 92 + ship_art.DECK_DEPTH) * 2
-    moored = [("sundown", 380, hull_top - 20), ("lasso", 300, hull_top - 22), ("rider", 196, hull_top - 20),
-              ("dolly", 360, hull_bottom + 2), ("deadeye", 270, hull_bottom + 4), ("rider", 160, hull_bottom + 2)]
-    for kind, x, y in moored:
-        skiff = Image.open(SKIFFS / f"coyote_skiff_{kind}.png").convert("RGBA")
-        img.alpha_composite(skiff, (x, y))
-        rail = hull_top + 4 if y < hull_top else hull_bottom - 4
-        d.line((x + 10, y + 9, x + 4, rail), fill=ROPE)
-        d.line((x + 24, y + 9, x + 30, rail), fill=ROPE)
     # Walkable: the deck's plan at 2x.
     walk = Image.new("L", img.size, 0)
     wd = ImageDraw.Draw(walk)

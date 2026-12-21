@@ -78,6 +78,10 @@ const HOSTILES := [
 	["coyote_dolly", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/dolly.png", "The Dust Coyotes' dynamiter, with a red braid, a feathered hat and dynamite across her chest. She throws a lit stick where her target stands; a red ring and a burning fuse show where it will blow, and the blast hits everyone inside, Coyotes too. On her skiff she rides ahead of a ship and drops dynamite on its course."],
 	["coyote_deadeye", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/deadeye.png", "The Dust Coyotes' sharpshooter, an archer in a striped poncho with his hat tipped over one eye. He keeps his distance. A red sight line follows his target, then holds still and brightens before one heavy arrow flies along it; step off the line once it holds."],
 	["coyote_rider", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/rider.png", "A plain rider of the Dust Coyotes, in a dusty duster and grey bandana, with a sabre. Every rider who gets his skiff alongside the Lasta long enough jumps across and joins the fight on her deck; one sunk on the way is one fewer."],
+	["greblo", "Republic forces", "A Republic rock, on the way home", "assets/art/krizmani/greblo.png", "The leader of the Krizmani, the Republic's assassins, and the only soldier in the Republic who wears Kizaru armour without being an Admin: it was given to him for his many achievements in the army and for his amazing prospects. He has dulled it to grey so he can hide, and drinks the invisibility potion like his men; the armour is why Banishing cannot touch him. A proud soldier. A violet line shows his lunge before he rushes along it with his Banishing blade. At a quarter of his health he calls his men off and withdraws."],
+	["krizman_blade", "Republic forces", "A Republic rock, on the way home", "assets/art/krizmani/blade.png", "One of the Krizmani, the Republic's special unit of assassins, sent to erase hackers the Republic is afraid of. Dull Tvrdium armour (a quarter of every melee blow goes back to the striker), a small dark hood and a mask with violet eye slits, and a Banishing blade: every third strike is a Banishing slash, deadly to hackers. Under the invisibility potion he is very hard to see, only a faint shimmer; a hit shows him for a moment before he drinks again."],
+	["krizman_crossbow", "Republic forces", "A Republic rock, on the way home", "assets/art/krizmani/crossbow.png", "A Krizman with a crossbow of Banishing bolts. A violet line shows where the bolt will fly, aimed at a hacker if one is in reach; Opto's shield stops it, and a hacker glitching as it lands lets it pass through. Tvrdium armour, the invisibility potion."],
+	["krizman_knives", "Republic forces", "A Republic rock, on the way home", "assets/art/krizmani/knives.png", "A Krizman with throwing knives: a volley of three, and every third throw a single Banishing knife at a hacker, slower, with a violet line before it. Tvrdium armour, the invisibility potion."],
 ]
 
 const PEOPLE := [
@@ -315,6 +319,10 @@ const SUBGROUPS := {
 	"coyote_dolly": "Dust Coyotes",
 	"coyote_deadeye": "Dust Coyotes",
 	"coyote_rider": "Dust Coyotes",
+	"greblo": "Krizmani",
+	"krizman_blade": "Krizmani",
+	"krizman_crossbow": "Krizmani",
+	"krizman_knives": "Krizmani",
 	"gregorio": "KUD",
 	"malko": "KUD",
 	"stipki": "KUD",
@@ -385,7 +393,7 @@ const ALSO_IN := {
 	"ledomat_sleeper": [["Breecia", "Ledomat"]],
 }
 
-const SUBGROUP_ORDER := ["Companions", "R-7", "Paprika & Brudet", "Paprika", "Brudet", "Chvarak", "Pomidor Council", "Army", "Engineering Board", "Iskra", "Green Squirrels", "Julius", "Sokoli", "Pajser palace", "Red Pelicans", "Engineeria", "Skoljka", "Otpornik", "Smokva", "Smokva, 22 years ago", "Bavarin", "Skamp", "Purple Parrots", "Bordeu Kiwis", "Snow Turtles", "KUD", "Phoenix palace", "Phoenix", "Lenovijan ghetto", "KinderYouth", "Ledomat", "Kalafat", "Republic army", "Martin's men", "Kizaru Dvornik", "Kizaru Sevina", "Sevina's flagship", "Debt collectors", "IceVanillas", "Dust Coyotes", "Hackers", "Bandits", "Undead", "Hired attackers"]
+const SUBGROUP_ORDER := ["Companions", "R-7", "Paprika & Brudet", "Paprika", "Brudet", "Chvarak", "Pomidor Council", "Army", "Engineering Board", "Iskra", "Green Squirrels", "Julius", "Sokoli", "Pajser palace", "Red Pelicans", "Engineeria", "Skoljka", "Otpornik", "Smokva", "Smokva, 22 years ago", "Bavarin", "Skamp", "Purple Parrots", "Bordeu Kiwis", "Snow Turtles", "KUD", "Phoenix palace", "Phoenix", "Lenovijan ghetto", "KinderYouth", "Ledomat", "Kalafat", "Republic army", "Martin's men", "Kizaru Dvornik", "Kizaru Sevina", "Sevina's flagship", "Debt collectors", "IceVanillas", "Dust Coyotes", "Krizmani", "Hackers", "Bandits", "Undead", "Hired attackers"]
 
 static func entries() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

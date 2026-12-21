@@ -1,0 +1,696 @@
+class_name KrizmaniRockWorld
+extends GameWorld
+
+## The bare Republic rock where the Lasta puts down after the Dust Coyotes'
+## raid (CoyoteRaidWorld), and the Krizmani's ambush (docs/story/
+## after_the_flagship.md, "The Krizmani"). Map: tools/build_krizmani_rock_world.py.
+##
+## 1. Landing (LAND_LINES). LANDED_FLAG, saved.
+## 2. The camp: the three sit on the stones round a fire (CampFire, at
+##    rock_fire_at) while Veki patches the Lasta, and talk (CAMP_LINES). Greblo
+##    and his seven are already on the rock: while the talk goes on they creep
+##    in from the boulders towards the fire, hard to see (CREEP_SECONDS, to
+##    CREEP_SHARE of the way), and the lines marked "*" catch their shimmer.
+##    Then the ambush (AMBUSH_LINES): a Banishing bolt at Donat, Greblo. The
+##    AMBUSH_FLAG is saved: a load from here on starts the fight (LOAD_LINES).
+## 3. The fight, in the Ambar style (AmbarTeams; the party team 0): Greblo
+##    and seven Krizmani (Krizman: hard to see, Banishing, Tvrdium). Banished
+##    companions are out until the fight ends or starts again. When Greblo
+##    withdraws (at Krizman.WITHDRAW_SHARE) his men still standing withdraw with
+##    him; the fight is won when nobody of theirs is left on the rock. A
+##    knockout starts it again (LOST_LINES).
+## 4. Won (WON_LINES): who they were, the beacon that gave the Lastans away,
+##    and Veki's cracked engine coil: she needs a Republic city. DONE_FLAG,
+##    saved. That part is not built yet.
+## Saves keep the party's place in Phoenix (this is an area of the Phoenix
+## save, as the raid is); Main.world_area brings a save here from the raid's
+## end on.
+
+const MAP := "res://maps/krizmani_rock.tmj"
+const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
+const LANDED_FLAG := "krizmani_landed"
+const AMBUSH_FLAG := "krizmani_ambush"
+const DONE_FLAG := "krizmani_done"
+const ART := "res://assets/art/krizmani/%s.png"
+const VEKI_ART := "res://assets/art/iskra/npcs/veki.png"
+## How long the Krizmani take to creep in during the camp's talk, and how far
+## of the way from their boulders to the fire they come.
+const CREEP_SECONDS := 30.0
+const CREEP_SHARE := 0.62
+## The seven and where they stand: [marker, sprite and kind].
+const KRIZMANI := [["rock_k1_at", "blade"], ["rock_k2_at", "crossbow"], ["rock_k3_at", "knives"], ["rock_k4_at", "blade"],
+	["rock_k5_at", "crossbow"], ["rock_k6_at", "knives"], ["rock_k7_at", "blade"]]
+
+const LAND_LINES := [
+	["", "The Lasta comes down hard on a bare grey rock, coughing smoke from her port engine. Then everything is very quiet."],
+	["Veki", "Home sweet rock. Air leaks first, then the engine. Give me an hour, and don't touch anything that hums."],
+	["Donat", "A Republic rock, in the middle of Republic space, the day after half the Republic heard about us. Lovely."],
+	["Veki", "Then sit down, keep your heads down, and let me work."],
+]
+## At the fire. A "*" line is the narrator, looking at the nearest Krizman creeping in.
+const CAMP_LINES := [
+	["", "Opto finds a ring of flat stones by the pad and a few broken planks off the Lasta, and soon there is a small fire. Veki's hammer rings from the engine."],
+	["Opto", "There. Now it's a camp."],
+	["Donat", "It's Veki's spare planks on fire. She'll kill you."],
+	["Opto", "She said don't touch anything that hums. Planks don't hum."],
+	["*", "Out past the firelight, something shimmers between the boulders. Then there is nothing there."],
+	["Opto", "(He unfolds a crumpled drawing and holds it up to the fire: a bubble coloured in very hard, with stick figures inside.) I'm going to frame it. When we get home."],
+	["Donat", "(He pulls Štipki's coat tighter round himself.) It isn't cold. I just like the coat."],
+	["You", "What will you do in Engineeria, when this is over?"],
+	["Opto", "Sleep for a week. Then eat something that isn't from a tin. Then sleep again."],
+	["Donat", "Find a bar where nobody knows my face. Sit in the corner. Be nobody for a while."],
+	["*", "A pebble rolls down the side of a boulder, all by itself."],
+	["Opto", "Did you hear that?"],
+	["Donat", "The rock settling. Rocks settle."],
+	["Opto", "Davor would have liked this. A fire, and nobody shooting at us."],
+	["Donat", "Don't say that. Every time somebody says that..."],
+	["*", "Just past the fire the air bends, the way it does over the flames. Except it is on the wrong side of the fire."],
+	["Donat", "(He stops poking the fire. Very quietly.) Opto. Don't look up. When I say now: shield."],
+]
+const AMBUSH_LINES := [
+	["", "A violet bolt comes out of nothing, straight at Donat's chest. He glitches, and it passes through where he sat."],
+	["Donat", "Now! Banishing!"],
+	["Greblo", "(A grey figure steps out of the shimmer, in dulled Kizaru armour.) Quick. They told me you were quick."],
+	["Greblo", "Greblo, of the Krizmani. Two hackers and a Brine, by order of the Republic. The hackers we banish. The Brine we bring home."],
+	["Opto", "I'd rather not be banished, thank you."],
+	["Greblo", "Nobody would. Krizmani: drink."],
+	["", "All round the fire, figures thin out into the air, until only a faint shimmer is left of them, and the glint of violet blades."],
+]
+## A load once the ambush has started.
+const LOAD_LINES := [
+	["", "The shimmer closes in round the fire."],
+	["Greblo", "Krizmani: drink."],
+]
+const AMBUSH_HINT := "The Krizmani are very hard to see: watch for the shimmer and their violet warnings. Banishing can't touch you, a Brine, but it takes Donat and Opto out of the fight unless they glitch or stand in Opto's shield. Their Tvrdium armour sends a quarter of every melee blow back."
+const WON_LINES := [
+	["", "Past the beacon, a small grey ship lifts off the rock without lights and is gone. The Krizmani's shimmer fades out of the dust."],
+	["Opto", "(Sitting down hard.) That bolt went past my ear. Banishing. They came here to banish us. Not to catch us. To end us."],
+	["Donat", "That's what the Krizmani are for. The Republic doesn't arrest hackers it's afraid of. It erases them."],
+	["You", "Their blades did nothing to me."],
+	["Donat", "You're a Brine. Banishing can't touch you. That's why they brought swords as well."],
+	["Opto", "And the one in charge? The grey Kizaru armour?"],
+	["Donat", "Greblo. The only soldier in the Republic who wears Kizaru armour without being an Admin. They gave it to him. He'll never forgive us for making him run."],
+	["Opto", "How did they even know we'd land here?"],
+	["", "On the rim of the basin, the old survey beacon's red lamp blinks. It has been blinking the whole time."],
+	["Donat", "Republic space. Every rock has a beacon, and every beacon has ears. We landed in their front yard."],
+	["Veki", "(Coming over from the Lasta, wiping her hands.) The leaks are patched. The bad news is the port engine: the coil's cracked right through. She'll fly, but not far, and not fast."],
+	["Veki", "I need a new coil, and the only places this side of the Republic that sell one are Republic cities."],
+	["Donat", "A Republic city. With BuboBrad hunting me, the Coyotes' friends looking for us, and Greblo telling everyone what we look like."],
+	["Veki", "Then we'll be quick about it."],
+]
+const LOST_LINES := [
+	["", "You go down in the dust. A grey boot turns you over."],
+	["Greblo", "Again? Good. I like a long hunt. Krizmani, drink."],
+]
+
+var markers: Dictionary = {}
+var area_rect := Rect2()
+var teams: AmbarTeams
+var party: TravelParty
+var party_donat: DonatFighter
+var party_opto: OptoFighter
+var fight := ""
+var foes: Array[Enemy] = []
+var greblo: Krizman
+var veki_figure: Sprite2D
+## Companions banished in this fight: out until it ends or starts again.
+var banished: Array[RaidSoldier] = []
+## A bot that plays the MC (ArenaMcAi), for simulations; null in play.
+var bot: ArenaMcAi
+
+var _fight_held := false
+var _fight_ending := false
+var _saved_bodies: Dictionary = {}
+var _phoenix_position := Vector2.ZERO
+var _spawned := 0
+var _scene_on := false
+var _shimmers := 0
+var _creeping: Array[Tween] = []
+var fire: CampFire
+
+func _ready() -> void:
+	add_to_group("game_world")
+	_phoenix_position = GameState.player_position
+	actors_root = Node2D.new()
+	actors_root.name = "Actors"
+	add_child(actors_root)
+	tiled_loader = TiledLoader.new()
+	tiled_loader.name = "TiledWorld"
+	add_child(tiled_loader)
+	if not tiled_loader.load_map(MAP):
+		push_error("Krizmani rock map could not be loaded.")
+		return
+	move_child(tiled_loader, 0)
+	var dark := ColorRect.new()
+	dark.name = "Dark"
+	dark.color = Color("100d1e")
+	dark.position = Vector2(-640, -360)
+	dark.size = tiled_loader.map_size + Vector2(1280, 720)
+	dark.z_index = -20
+	add_child(dark)
+	move_child(dark, 0)
+	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(MAP))
+	for layer: Dictionary in data["layers"]:
+		if layer["name"] == "Markers":
+			for point: Dictionary in layer["objects"]:
+				markers[point["name"]] = Vector2(point["x"], point["y"])
+	area_rect = Rect2(marker("rock_rect_origin"), marker("rock_rect_end") - marker("rock_rect_origin"))
+	teams = AmbarTeams.new(self)
+	add_child(teams)
+	process_physics_priority = ArenaTeams.SLOT_START - 50
+	_spawn_player(marker("rock_mc_at"), "res://art/concepts/source/player.png")
+	player.respawn_position = marker("rock_mc_at")
+	player.respawn_location_name = "the Lasta's pad"
+	teams.mc = player
+	_sync_party()
+	veki_figure = Sprite2D.new()
+	veki_figure.texture = load(VEKI_ART)
+	veki_figure.offset = Vector2(0, -veki_figure.texture.get_height() / 2.0)
+	veki_figure.position = marker("rock_veki_at")
+	veki_figure.z_index = 100 + int(veki_figure.position.y)
+	actors_root.add_child(veki_figure)
+	fire = CampFire.new()
+	fire.position = marker("rock_fire_at")
+	fire.z_index = 100 + int(fire.position.y)
+	actors_root.add_child(fire)
+	GameState.health_changed.connect(_on_health_changed)
+	# Main calls apply_loaded_state.
+
+func marker(id: String) -> Vector2:
+	return Vector2(markers.get(id, Vector2(320, 240)))
+
+func _walkable(at: Vector2) -> Vector2:
+	var spot := tiled_loader.nearest_walkable_position(at)
+	return spot if spot.is_finite() else at
+
+func has_flag(id: String) -> bool:
+	return GameState.defeated_persistent_enemies.has(FLAG_PREFIX + id)
+
+func set_flag(id: String) -> void:
+	if not has_flag(id):
+		GameState.defeated_persistent_enemies.append(FLAG_PREFIX + id)
+		GameState.military_changed.emit()
+
+# ---------- the party ----------
+
+func _sync_party() -> void:
+	if party != null:
+		return
+	party = TravelParty.new(self)
+	add_child(party)
+	party_donat = DonatFighter.new()
+	party_donat.name = "PartyDonat"
+	party_donat.configure("donat", "Donat", "res://assets/art/smokva/donat.png", _walkable(marker("rock_donat_at")), "sword", 0, self)
+	party_donat.max_health = 320
+	party_donat.health = 320
+	party_donat.armor = 3
+	party_donat.speed = 92.0
+	party_donat.strike_damage = int(GameData.enemy("donat_duel").get("damage", 28))
+	party_donat.apply_ledomat_reward()
+	party_donat.strike_cooldown = 1.1
+	actors_root.add_child(party_donat)
+	party_donat._refresh_health_bar()
+	party_donat.set_talk(func() -> void: _tell("Donat", _donat_says()))
+	party.add_companion(party_donat)
+	party_opto = OptoFighter.create(self, _walkable(marker("rock_opto_at")), 1)
+	actors_root.add_child(party_opto)
+	party_opto._refresh_health_bar()
+	party_opto.set_talk(func() -> void: _tell("Opto", _opto_says()))
+	party_opto.add_to_group("opto")
+	party_opto.return_point = marker("rock_mc_at")
+	party.add_companion(party_opto)
+	GameState.apply_companion_health("donat", party_donat)
+	party.select(0)
+	party.player_order = "follow"
+
+func _donat_says() -> String:
+	if has_flag(DONE_FLAG):
+		return "A Republic city. Of course it's a Republic city."
+	return "I don't like this rock. Too many places to stand where nobody can see you."
+
+func _opto_says() -> String:
+	if has_flag(DONE_FLAG):
+		return "I'm keeping the shield up from now on. All the time. Even when I sleep."
+	return "Look, footprints in the dust over there. I thought nobody lived here?"
+
+func _companions() -> Array[RaidSoldier]:
+	var out: Array[RaidSoldier] = []
+	for companion in [party_donat, party_opto]:
+		if is_instance_valid(companion):
+			out.append(companion)
+	return out
+
+## The party at the Lasta's ramp, or (`at_fire`) on the stones round the fire.
+func _place_party(at_fire: bool = false) -> void:
+	party.select(0)
+	move_player(_walkable(marker("rock_seat_mc_at" if at_fire else "rock_mc_at")))
+	var spots := [[party_donat, "rock_seat_donat_at" if at_fire else "rock_donat_at"],
+		[party_opto, "rock_seat_opto_at" if at_fire else "rock_opto_at"]]
+	for pair: Array in spots:
+		var companion := pair[0] as RaidSoldier
+		if is_instance_valid(companion):
+			companion.revive(companion.max_health)
+			companion.place(_walkable(marker(String(pair[1]))))
+			companion.set_order("follow")
+
+func controlled_actor() -> CharacterBody2D:
+	if party != null:
+		return party.controlled_actor()
+	return super.controlled_actor()
+
+func party_leader() -> Node2D:
+	return party.controlled_actor() if party != null else player
+
+func attack_as(actor: CharacterBody2D) -> void:
+	if party != null and party.attack_as(actor):
+		return
+	super.attack_as(actor)
+
+func drive_player_body(body: Player, delta: float) -> bool:
+	if bot != null and body == player and (party == null or party.controlled_actor() == player):
+		bot.step(body, self, delta)
+		return true
+	return party != null and party.drive_player_body(body, delta)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if party != null and player != null and not player.ui_is_open() and not get_tree().paused:
+		if party.handle_input(event):
+			get_viewport().set_input_as_handled()
+			var ui := _ui()
+			if ui != null:
+				ui.refresh_location()
+			return
+	super._unhandled_input(event)
+
+# ---------- place, camera, saves ----------
+
+func move_player(to: Vector2) -> void:
+	if party != null:
+		party.move_all(to)
+	else:
+		player.global_position = to
+		player.velocity = Vector2.ZERO
+	refresh_camera()
+
+func refresh_camera() -> void:
+	if _camera == null:
+		return
+	var view := get_viewport_rect().size / _camera.zoom
+	var grow := Vector2(maxf(0.0, view.x - area_rect.size.x), maxf(0.0, view.y - area_rect.size.y)) / 2.0
+	_camera.limit_left = int(area_rect.position.x - grow.x)
+	_camera.limit_right = int(area_rect.end.x + grow.x)
+	_camera.limit_top = int(area_rect.position.y - grow.y)
+	_camera.limit_bottom = int(area_rect.end.y + grow.y)
+	_camera.reset_smoothing()
+
+func location_title() -> String:
+	return "A REPUBLIC ROCK"
+
+func story_status_text() -> String:
+	if fight == "rock":
+		return "The Krizmani ambush (%d left). %s" % [_standing(), AMBUSH_HINT]
+	if has_flag(DONE_FLAG):
+		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a Republic city to buy a new one. That part is not built yet."
+	return "The Lasta is down on a bare Republic rock for repairs. The Lastans sit by a fire while Veki works."
+
+## Saves made here keep the party's place in Phoenix; the flags say where the journey is.
+func capture_player_position() -> void:
+	GameState.player_position = _phoenix_position
+	for id: String in GameState.COMPANIONS:
+		GameState.capture_companion_health(id)
+
+## A knockout in the fight never reloads: it starts again.
+func fight_blocks_reload() -> bool:
+	return fight != ""
+
+func apply_loaded_state() -> void:
+	_end_fight()
+	_place_party()
+	# Main cancels any scene after this call when it switches worlds.
+	_open.call_deferred()
+
+func _open() -> void:
+	if has_flag(DONE_FLAG):
+		_refresh_status()
+		return
+	if has_flag(AMBUSH_FLAG):
+		start_fight(LOAD_LINES)
+		return
+	if not has_flag(LANDED_FLAG):
+		land()
+		return
+	camp()
+
+func land() -> void:
+	_scene_on = true
+	_scene(_lines(LAND_LINES), func() -> void:
+		set_flag(LANDED_FLAG)
+		capture_player_position()
+		GameState.save_game(false)
+		camp())
+
+# ---------- the camp and the ambush ----------
+
+## The three by the fire, talking, while the Krizmani creep in.
+func camp() -> void:
+	_scene_on = true
+	_end_fight()
+	_place_party(true)
+	for companion in _companions():
+		companion.set_order("hold")
+	foes = _spawn_foes(false)
+	for foe in foes:
+		foe.set_physics_process(false)
+		(foe as Krizman)._show()
+		var tween := foe.create_tween()
+		tween.tween_property(foe, "global_position", _creep_spot(foe), CREEP_SECONDS).set_trans(Tween.TRANS_SINE)
+		_creeping.append(tween)
+	_refresh_status()
+	_scene(_lines(CAMP_LINES), ambush)
+
+func _stop_creeping() -> void:
+	for tween in _creeping:
+		if tween != null and tween.is_valid():
+			tween.kill()
+	_creeping.clear()
+
+## Where a Krizman creeping in from `foe`'s boulder stops: CREEP_SHARE of the way to the fire.
+func _creep_spot(foe: Node2D) -> Vector2:
+	var from: Vector2 = foe.get_meta("start", foe.global_position)
+	return _walkable(from.lerp(marker("rock_fire_at"), CREEP_SHARE))
+
+## The bolt at Donat: the fight starts where they crept to. Saved.
+func ambush() -> void:
+	set_flag(AMBUSH_FLAG)
+	capture_player_position()
+	GameState.save_game(false)
+	_stop_creeping()
+	for foe in foes:
+		if is_instance_valid(foe):
+			foe.global_position = _creep_spot(foe)
+	greblo._seen_left = 2.5
+	greblo._show()
+	_begin(AMBUSH_LINES, false)
+	GameState.notify(AMBUSH_HINT)
+
+# ---------- the fight ----------
+
+func _physics_process(_delta: float) -> void:
+	if player != null and not get_tree().paused:
+		_check_fight()
+	if fight != "":
+		teams.step_shields(_delta)
+
+## A try at the fight from the start: the party round the fire, the Krizmani
+## close in, `lines` first (a knockout's, or a load's).
+func start_fight(lines: Array = LOST_LINES) -> void:
+	_end_fight()
+	_place_party(true)
+	foes = _spawn_foes(true)
+	_begin(lines, true)
+
+func _begin(lines: Array, again: bool) -> void:
+	if party == null or has_flag(DONE_FLAG):
+		return
+	fight = "rock"
+	_fight_ending = false
+	GameState.restore_health()
+	teams.mc = player
+	teams.mc_beaten = false
+	_join_team(player)
+	for companion in _companions():
+		companion.revive(companion.max_health)
+		_join_team(companion)
+		companion.set_order("attack")
+	for foe in foes:
+		teams.register(foe, 1, true, String(foe.definition.get("name", foe.enemy_id)), foe.enemy_id)
+	_hold_fight(true)
+	_refresh_status()
+	_scene(_lines(lines), func() -> void:
+		_scene_on = false
+		_hold_fight(false)
+		_refresh_status()
+		if again:
+			GameState.notify(AMBUSH_HINT))
+
+## Greblo and his seven, hidden, at their boulders (`close`: already crept in).
+func _spawn_foes(close: bool) -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	_spawned += 1
+	greblo = Krizman.new()
+	greblo.configure("greblo", ART % "greblo", _walkable(marker("rock_greblo_at")), "story_greblo_%d" % _spawned)
+	greblo.exit_point = marker("rock_rect_end") + Vector2(0, -area_rect.size.y * 0.5)
+	greblo.escaped.connect(_on_greblo_withdraws)
+	out.append(greblo)
+	for pair: Array in KRIZMANI:
+		_spawned += 1
+		var krizman := Krizman.new()
+		krizman.configure("krizman_" + String(pair[1]), ART % String(pair[1]), _walkable(marker(String(pair[0]))), "story_krizman_%d" % _spawned)
+		krizman.exit_point = greblo.exit_point
+		out.append(krizman)
+	for foe in out:
+		foe.set_meta("start", foe.global_position)
+		actors_root.add_child(foe)
+		if close:
+			foe.global_position = _creep_spot(foe)
+	return out
+
+## Greblo calls his men off: those still standing withdraw with him.
+func _on_greblo_withdraws() -> void:
+	for foe in foes:
+		if foe == greblo or not is_instance_valid(foe) or not foe is Krizman:
+			continue
+		var krizman := foe as Krizman
+		if krizman.health <= 0 or krizman.has_escaped:
+			continue
+		krizman.has_escaped = true
+		krizman.velocity = Vector2.ZERO
+		krizman.escaped.emit()
+	_refresh_status()
+
+func _join_team(body: Node2D) -> void:
+	if not is_instance_valid(body) or not teams.entry_of(body).is_empty():
+		return
+	var collider := body as CollisionObject2D
+	_saved_bodies[body.get_instance_id()] = {"node": body, "layer": collider.collision_layer, "mask": collider.collision_mask, "priority": body.process_physics_priority}
+	teams.register(body, 0, false, String(body.name), String(body.name))
+
+## Stops or starts everyone in the fight while a scene plays.
+func _hold_fight(on: bool) -> void:
+	_fight_held = on
+	var nodes: Array = []
+	for entry in teams.fighters:
+		var node: Node = entry["node"]
+		if is_instance_valid(node) and node != player:
+			nodes.append(node)
+	for node in actors_root.get_children():
+		if node is Enemy or node is Projectile or node is OptoFighter.OptoShield or node.is_in_group(FlagshipAdmin.FX_GROUP):
+			nodes.append(node)
+	for node in nodes:
+		if is_instance_valid(node):
+			node.set_physics_process(not on)
+			if node is CharacterBody2D:
+				(node as CharacterBody2D).velocity = Vector2.ZERO
+
+## The Banishing landed on a hacker of the party: out of the rest of this
+## fight (down, unseen, still). The fight's end or a new try brings them back.
+func banish(body: RaidSoldier) -> void:
+	if banished.has(body) or not is_instance_valid(body):
+		return
+	banished.append(body)
+	body.knock_down()
+	body.visible = false
+	body.set_physics_process(false)
+	body.remove_from_group("party_target")
+	if party != null and party.controlled_actor() == body:
+		party.select(0)
+	GameState.notify("%s is banished: out of this fight." % ("Donat" if body == party_donat else "Opto"))
+
+func _unbanish() -> void:
+	for body in banished:
+		if is_instance_valid(body):
+			body.visible = true
+			body.set_physics_process(true)
+			body.revive(body.max_health)
+	banished.clear()
+
+## Takes the Krizmani off the rock and puts the party's bodies back as they were.
+func _end_fight() -> void:
+	_stop_creeping()
+	for node in actors_root.get_children():
+		if node is Enemy or node is Projectile or node is OptoFighter.OptoShield or node is SlashArc or node.is_in_group(FlagshipAdmin.FX_GROUP):
+			node.queue_free()
+	foes.clear()
+	greblo = null
+	_unbanish()
+	if is_instance_valid(party_opto):
+		party_opto.cancel_cast()
+	teams.clear()
+	teams.mc = player
+	for id: int in _saved_bodies:
+		var saved: Dictionary = _saved_bodies[id]
+		var body: Node2D = saved["node"]
+		if not is_instance_valid(body):
+			continue
+		var collider := body as CollisionObject2D
+		if not (body is RaidSoldier and (body as RaidSoldier).down):
+			collider.collision_layer = int(saved["layer"])
+		collider.collision_mask = int(saved["mask"])
+		body.process_physics_priority = int(saved["priority"])
+	_saved_bodies.clear()
+	for node in [player, party_donat, party_opto]:
+		if is_instance_valid(node) and node.is_in_group("damageable") and not node is Enemy:
+			node.remove_from_group("damageable")
+		if is_instance_valid(node) and not node.is_in_group("party_target") and not (node is RaidSoldier and (node as RaidSoldier).down):
+			node.add_to_group("party_target")
+	_fight_held = false
+	_fight_ending = false
+	for companion in _companions():
+		companion.set_physics_process(true)
+		if companion.order == "attack":
+			companion.set_order("follow")
+	fight = ""
+
+## The Krizmani still in the fight: until down, or gone with Greblo.
+func _standing() -> int:
+	var count := 0
+	for f in foes:
+		if not is_instance_valid(f) or (f as Node).is_queued_for_deletion():
+			continue
+		if f is SokolEnemy and (f as SokolEnemy).has_escaped:
+			continue
+		if (f as Enemy).health > 0:
+			count += 1
+	return count
+
+func _check_fight() -> void:
+	if fight == "" or _fight_held or _fight_ending:
+		return
+	teams._drop_freed()
+	if _standing() > 0:
+		return
+	_fight_ending = true
+	_fight_won.call_deferred()
+
+func _fight_won() -> void:
+	# Let the ones withdrawing get off the rock first.
+	await get_tree().create_timer(1.2).timeout
+	if fight == "":
+		return
+	_hold_fight(true)
+	for node in actors_root.get_children():
+		if node is Projectile or node.is_in_group(FlagshipAdmin.FX_GROUP):
+			node.queue_free()
+	_scene(_lines(WON_LINES), func() -> void:
+		set_flag(DONE_FLAG)
+		_end_fight()
+		capture_player_position()
+		GameState.save_game(false)
+		_refresh_status()
+		GameState.notify(story_status_text()))
+
+func _on_health_changed(health: int, max_health: int) -> void:
+	if health > 0 or fight == "" or _fight_ending:
+		return
+	GameState.health = 1
+	GameState.health_changed.emit.call_deferred(1, max_health)
+	_fight_ending = true
+	_fight_lost.call_deferred()
+
+func _fight_lost() -> void:
+	if fight == "":
+		return
+	_hold_fight(true)
+	start_fight(LOST_LINES)
+
+func movement_factor(_at: Vector2, mover: Node = null) -> float:
+	return 0.0 if FlagshipAdmin.netted(mover) else 1.0
+
+## During the fight a fighter never picks someone of its own team. The MC sees
+## the Krizmani's shimmer: they are here as well (the companions pick through
+## ArenaTeams, which skips them while they are unseen).
+func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
+	var nearest: Enemy
+	var best := radius
+	var candidates := get_tree().get_nodes_in_group("damageable")
+	for node in get_tree().get_nodes_in_group("unseen"):
+		if node is Krizman and (node as Krizman).health > 0 and not candidates.has(node):
+			candidates.append(node)
+	for node in candidates:
+		if not node is Enemy or not node.visible or node.is_queued_for_deletion():
+			continue
+		if fight != "" and teams.team_of(node) == 0:
+			continue
+		var distance := origin.distance_to((node as Node2D).global_position)
+		if distance < best:
+			nearest = node
+			best = distance
+	return nearest
+
+# ---------- scenes ----------
+
+func _ui() -> GameUI:
+	return get_tree().get_first_node_in_group("game_ui") as GameUI
+
+func _refresh_status() -> void:
+	var ui := _ui()
+	if ui != null:
+		ui.refresh_location()
+
+func _line(speaker: String, text: String) -> Dictionary:
+	var focus: Node2D = null
+	match speaker:
+		"You":
+			focus = player
+		"Donat":
+			focus = party_donat
+		"Opto":
+			focus = party_opto
+		"Veki":
+			focus = veki_figure
+		"Greblo":
+			focus = greblo if is_instance_valid(greblo) else null
+		"*":
+			# The narrator, on one of the Krizmani creeping in (another each time).
+			speaker = ""
+			var creeping := foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe != greblo)
+			if not creeping.is_empty():
+				focus = creeping[(_shimmers * 3) % creeping.size()]
+				_shimmers += 1
+	return {"speaker": speaker, "text": text, "focus": focus}
+
+func _lines(pairs: Array) -> Array:
+	return pairs.map(func(pair: Array) -> Dictionary: return _line(pair[0], pair[1]))
+
+func _scene(lines: Array, finished: Callable = Callable()) -> void:
+	var ui := _ui()
+	if ui != null:
+		ui.play_scene(lines, finished)
+	else:
+		for line: Dictionary in lines:
+			GameState.notify(String(line["text"]))
+		if finished.is_valid():
+			finished.call()
+
+func _tell(speaker: String, text: String) -> void:
+	_scene([_line(speaker, text)])
+
+## The Lastans' fire by the pad: a few flames that flicker, and their glow on the ground.
+class CampFire extends Node2D:
+	var t := 0.0
+
+	func _process(delta: float) -> void:
+		t += delta
+		queue_redraw()
+
+	func _draw() -> void:
+		var flicker := 0.85 + 0.15 * sin(t * 11.0) * sin(t * 7.3)
+		draw_circle(Vector2(0, -1), 26.0 * flicker, Color(1.0, 0.6, 0.25, 0.10))
+		draw_circle(Vector2(0, -1), 14.0 * flicker, Color(1.0, 0.65, 0.3, 0.14))
+		draw_line(Vector2(-5, 1), Vector2(5, -1), Color("5a3a28"), 2.0)
+		draw_line(Vector2(-4, -1), Vector2(5, 2), Color("6a4a32"), 2.0)
+		for k in 3:
+			var x := -3.0 + k * 3.0
+			var h := (6.0 + 3.0 * sin(t * (9.0 + k * 2.0) + k)) * flicker
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 2, 0), Vector2(x + 0.5, -h), Vector2(x + 2, 0)]), Color("f2a43a"))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 1, 0), Vector2(x + 0.5, -h * 0.55), Vector2(x + 1, 0)]), Color("ffe08a"))

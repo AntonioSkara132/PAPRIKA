@@ -23,8 +23,9 @@ extends GameWorld
 ##    the rest are down. A knockout starts the deck fight again.
 ## 3. Won: Sundown lets slip why they came (BuboBrad wants Donat, and has put
 ##    the word out across the Republic), and Donat tells who BuboBrad is
-##    (WON_LINES). DONE_FLAG, saved. The Lasta is damaged: next, the rock and
-##    the Krizmani (not built yet).
+##    (WON_LINES). DONE_FLAG, saved. The Coyotes' skiffs ride off (MOORED:
+##    placed by this script, not drawn into the map, so they can go), and the
+##    Lasta, damaged, puts down on the rock (rock_requested: KrizmaniRockWorld).
 ##
 ## The fight is in the Ambar style, as on the flagship: the party is team 0 and
 ## the Coyotes team 1 (AmbarTeams).
@@ -38,6 +39,15 @@ const DONE_FLAG := "coyotes_done"
 const ART := "res://assets/art/coyotes/%s.png"
 const VEKI_ART := "res://assets/art/iskra/npcs/veki.png"
 const NAMED := ["sundown", "lasso", "dolly", "deadeye"]
+const SKIFF_ART := "res://assets/art/ship_battle/coyote_skiff_%s.png"
+const ROPE := Color("d6ba78")
+## The skiffs roped alongside: [kind, top-left in the deck area's pixels, the rail's y].
+const MOORED := [["sundown", Vector2(380, 84), 108], ["lasso", Vector2(300, 82), 108], ["rider", Vector2(196, 84), 108],
+	["dolly", Vector2(360, 342), 336], ["deadeye", Vector2(270, 344), 336], ["rider", Vector2(160, 342), 336]]
+const SKIFFS_LEAVE_SECONDS := 1.6
+
+## The Coyotes are beaten and gone: the Lasta puts down on the rock (Main opens KrizmaniRockWorld).
+signal rock_requested
 
 const BOARD_LINES := [
 	["", "Grapples bite into the Lasta's rails. Skiffs bump along her hull, and figures in dusters swing over the rail one after another."],
@@ -86,6 +96,8 @@ var foes: Array[Enemy] = []
 var sundown: DustCoyote
 var veki_figure: Sprite2D
 var battle: CoyotesBattle
+## The skiffs alongside, each with its two ropes, until they ride off.
+var skiffs: Array[Node2D] = []
 ## A bot that plays the MC (ArenaMcAi), for simulations; null in play.
 var bot: ArenaMcAi
 
@@ -136,8 +148,52 @@ func _ready() -> void:
 	veki_figure.position = marker("deck_veki_at")
 	veki_figure.z_index = 100 + int(veki_figure.position.y)
 	actors_root.add_child(veki_figure)
+	_moor_skiffs()
 	GameState.health_changed.connect(_on_health_changed)
 	# Main calls apply_loaded_state.
+
+## The skiffs roped to her rails, unless the Coyotes have gone.
+func _moor_skiffs() -> void:
+	if has_flag(DONE_FLAG):
+		return
+	var origin := marker("deck_rect_origin")
+	for entry: Array in MOORED:
+		var holder := Node2D.new()
+		holder.name = "Skiff_" + String(entry[0])
+		var at: Vector2 = origin + (entry[1] as Vector2)
+		var sprite := Sprite2D.new()
+		sprite.texture = load(SKIFF_ART % String(entry[0]))
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		holder.add_child(sprite)
+		var rail := origin.y + float(entry[2]) - at.y
+		for pair: Array in [[Vector2(10, 9), Vector2(4, rail)], [Vector2(24, 9), Vector2(30, rail)]]:
+			var rope := Line2D.new()
+			rope.name = "Rope"
+			rope.width = 1.0
+			rope.default_color = ROPE
+			rope.points = PackedVector2Array([pair[0], pair[1]])
+			holder.add_child(rope)
+		holder.position = at
+		holder.z_index = 100 + int(at.y + sprite.texture.get_height())
+		actors_root.add_child(holder)
+		skiffs.append(holder)
+
+## The Coyotes cast off: the ropes drop and the skiffs ride away from the rails and fade.
+func skiffs_leave() -> void:
+	var middle := area_rect.get_center().y
+	for skiff in skiffs:
+		if not is_instance_valid(skiff):
+			continue
+		for rope in skiff.get_children():
+			if rope is Line2D:
+				rope.queue_free()
+		var away := Vector2(-140, -90 if skiff.position.y < middle else 90)
+		var tween := skiff.create_tween().set_parallel()
+		tween.tween_property(skiff, "position", skiff.position + away, SKIFFS_LEAVE_SECONDS).set_ease(Tween.EASE_IN)
+		tween.tween_property(skiff, "modulate:a", 0.0, SKIFFS_LEAVE_SECONDS)
+		tween.chain().tween_callback(skiff.queue_free)
+	skiffs.clear()
 
 func marker(id: String) -> Vector2:
 	return Vector2(markers.get(id, Vector2(320, 240)))
@@ -267,7 +323,7 @@ func story_status_text() -> String:
 	if fight == "deck":
 		return "The Dust Coyotes are on the deck (%d left). %s" % [_standing(), BOARD_HINT]
 	if has_flag(DONE_FLAG):
-		return "The Coyotes are beaten, and BuboBrad is hunting Donat. The Lasta is damaged and needs a rock to put down on; that part is not built yet."
+		return "The Coyotes are beaten, and BuboBrad is hunting Donat. The Lasta is damaged: Veki is putting her down on the first rock she sees."
 	if has_flag(BOARDED_FLAG):
 		return "The Dust Coyotes boarded the Lasta. Throw them off her deck."
 	return "Flying home through Republic space. Riders are coming up on both sides."
@@ -291,6 +347,7 @@ func apply_loaded_state() -> void:
 func _open() -> void:
 	if has_flag(DONE_FLAG):
 		_refresh_status()
+		rock_requested.emit()
 		return
 	if not has_flag(BOARDED_FLAG):
 		open_battle()
@@ -461,7 +518,11 @@ func _fight_won() -> void:
 		capture_player_position()
 		GameState.save_game(false)
 		_refresh_status()
-		GameState.notify(story_status_text()))
+		GameState.notify(story_status_text())
+		skiffs_leave()
+		get_tree().create_timer(SKIFFS_LEAVE_SECONDS + 0.6).timeout.connect(func() -> void:
+			if is_inside_tree():
+				rock_requested.emit()))
 
 func _on_health_changed(health: int, max_health: int) -> void:
 	if health > 0 or fight == "" or _fight_ending:
