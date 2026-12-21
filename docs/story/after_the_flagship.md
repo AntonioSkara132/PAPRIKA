@@ -74,7 +74,7 @@ The fastest way from Breecia to Engineeria runs through the Republic, and the
 Lastans take it. The author's design (2026-12-21): they travel through space
 and land on a few Republic planets when the Lasta needs repairs, and on the way
 they are attacked by both **Sevina** (escaped from her flagship, now hunting
-them) and **the Third Hacker Lord**, **Donat's last captain**. (The game
+them) and **the Third Hacker Lord, BuboBrad**, **Donat's last captain**. (The game
 already has the Hacker Lords: "The Republic calls its three worst hackers Hacker
 Lords. One of them, Julius, runs the Organisation", a Pomidor clerk's line in
 scripts/actors/villager.gd.) Ideas, not yet decided: travelling disguised as smugglers (the
@@ -84,7 +84,10 @@ out from, its yards already rebuilding the fleet; Republic checkpoints and the
 Police Fleet; refugees or a glimpse of the First Fleet from the Saint
 Confederation; slipping past the War Fleet on Engineeria's border.
 
-### The Third Hacker Lord
+### The Third Hacker Lord: BuboBrad
+
+His name is **BuboBrad** (the author, 2026-12-21): "Bug-beard", from *buba*
+(bug) and *brada* (beard), Blackbeard and his locust swarm in one word.
 
 The author's design (2026-12-21): a real pirate, **inspired by Blackbeard**
 (Edward Teach: the huge black beard with lit slow-match fuses woven into it, so
@@ -148,7 +151,7 @@ The report answers each objection:
   hidden there).
 - Sevina's attack: in what ship, and with whom (what is left of the Second
   Fleet, the escaped Admins)?
-- The Third Hacker Lord's name, crew and ship; which locust moves he has;
+- BuboBrad's crew and ship; which locust moves he has;
   exactly why Donat deserted him (proposed: Donat sailed
   with him as a young hacker and deserted when a raid went too far, then hid in
   Krešo's bar on Smokva, which is why he wanted no part of anyone's fight).
