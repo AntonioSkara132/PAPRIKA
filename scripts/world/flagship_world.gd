@@ -52,6 +52,9 @@ const ADMINS := {
 	"admin_gunner": ["gunner", "Out of shot! I'll reload at the Brain!"],
 	"admin_samurai": ["samurai", "This is not defeat. It is a withdrawal."],
 	"admin_bosun": ["bosun", "Keep your knives close, Lastans. I'll want them back."],
+	"admin_shieldmaiden": ["shieldmaiden", "Hold the line at the Brain! Fall back!"],
+	"admin_warden": ["warden", "The net will find you again."],
+	"admin_fencer": ["fencer", "A draw, Malko. We finish this at the Brain."],
 }
 ## Set when the boarding is over and the story goes back to Phoenix (not yet built).
 const DONE_FLAG := "flagship_done"
@@ -643,6 +646,10 @@ func _fight_lost() -> void:
 		return
 	_hold_fight(true)
 	_scene(_lines(LOST_LINES), func() -> void: start_fight(id))
+
+## The warden's net holds whom it lands on.
+func movement_factor(_at: Vector2, mover: Node = null) -> float:
+	return 0.0 if FlagshipAdmin.netted(mover) else 1.0
 
 ## During a fight a fighter never picks someone of its own team.
 func nearest_hostile(origin: Vector2, radius: float) -> Enemy:

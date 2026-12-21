@@ -54,6 +54,7 @@ func _run() -> void:
 	await _gunner()
 	await _samurai()
 	await _bosun()
+	await _armoury_admins()
 	_finish()
 
 func _admin(kind: String, art: String, at: Vector2) -> FlagshipAdmin:
@@ -197,6 +198,69 @@ func _bosun() -> void:
 	shield.queue_free()
 	world._unbanish()
 	bosun.queue_free()
+
+func _armoury_admins() -> void:
+	var spot := world._walkable(world.marker("hangar_w1b_at"))
+	world.move_player(spot)
+	GameState.health = GameState.max_health
+	# The Shieldmaiden: from the front a quarter, from behind in full; her charge.
+	var maiden := _admin("admin_shieldmaiden", "shieldmaiden", world._walkable(spot + Vector2(0, -60)))
+	maiden.set_physics_process(false)
+	maiden.facing = Vector2.DOWN
+	var full := maiden.health
+	maiden.take_damage(80, maiden.global_position + Vector2(0, 20))
+	var front := full - maiden.health
+	full = maiden.health
+	maiden.take_damage(80, maiden.global_position + Vector2(0, -20))
+	var back := full - maiden.health
+	_check(front > 0 and back > 0 and front * 3 <= back, "the Shieldmaiden's shield takes hits from the front (%d) far better than from behind (%d)" % [front, back])
+	maiden.set_physics_process(true)
+	maiden._power_cooldown = 0.0
+	var before := GameState.health
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if GameState.health < before:
+			break
+	_check(GameState.health < before, "her shield charge reaches the MC (%d -> %d)" % [before, GameState.health])
+	maiden.queue_free()
+	await _frames(2)
+	# The warden: the net holds the MC still, then the trident.
+	GameState.health = GameState.max_health
+	world.move_player(spot)
+	var warden := _admin("admin_warden", "warden", world._walkable(spot + Vector2(0, -90)))
+	warden._power_cooldown = 0.0
+	var held := false
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if FlagshipAdmin.netted(world.player):
+			held = true
+			break
+	_check(held and world.movement_factor(world.player.global_position, world.player) == 0.0, "the warden's net holds the MC still")
+	before = GameState.health
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if GameState.health < before:
+			break
+	_check(GameState.health < before, "and his trident finds the held MC (%d -> %d)" % [before, GameState.health])
+	warden.queue_free()
+	await _seconds(FlagshipAdmin.NET_SECONDS)
+	_check(not FlagshipAdmin.netted(world.player), "the net lets go after %.0f s" % FlagshipAdmin.NET_SECONDS)
+	# The Fencing Master: strikes, and the Banishing slash banishes Donat.
+	var donat := world.party_donat
+	donat.visible = true
+	donat.set_physics_process(false)
+	donat.global_position = world._walkable(spot + Vector2(80, 0))
+	world.move_player(spot + Vector2(-120, 0))
+	var fencer := _admin("admin_fencer", "fencer", world._walkable(donat.global_position + Vector2(0, -24)))
+	fencer._throws = FlagshipAdmin.BANISH_EVERY - 1
+	fencer._power_cooldown = 0.0
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if world.banished.has(donat):
+			break
+	_check(world.banished.has(donat), "the Fencing Master's Banishing slash takes Donat out")
+	world._unbanish()
+	fencer.queue_free()
 
 func _until_ring(admin: FlagshipAdmin) -> FlagshipAdmin.Ring:
 	for i in 60 * 4:

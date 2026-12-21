@@ -36,6 +36,21 @@ extends SokolEnemy
 ##   * any other hacker of the party (a RaidSoldier companion): banished, out of
 ##     the rest of the fight (the world's banish());
 ##   * anyone else (the KUD and soldiers are no hackers): a knife's hit.
+## - "shield" (the Shieldmaiden): hits from in front of her (the way she
+##   faces, towards whom she fights) do a quarter of their damage
+##   (SHIELD_FRONT_SHARE); flank her. Every CHARGE_EVERY seconds a shield
+##   charge: a red line for CHARGE_WARN, then she rushes CHARGE_LENGTH along
+##   it and the first body she meets takes "bash_damage".
+## - "net" (the Net & Trident warden): every NET_EVERY seconds a net at the
+##   nearest of the other team: a ring for NET_WARN, then whoever is in it is
+##   held for NET_SECONDS (netted(): the world's movement_factor stops them).
+##   While someone is held and within THRUST_REACH he thrusts the trident for
+##   "trident_damage".
+## - "sabres" (the Fencing Master): every SABRES_EVERY seconds a double strike
+##   in front of him (two "sabre_damage" hits, SABRE_GAP apart, within
+##   SABRE_REACH); every BANISH_EVERY-th one is instead a Banishing slash, a
+##   lavender arc for BANISH_SLASH_WARN, that does to each it lands on what
+##   the Bosun's knife does (try_banish).
 ## Their shots and rings pause with the fight: they move only while the Admin
 ## who made them is processing (the world's _hold_fight stops him).
 
@@ -68,6 +83,22 @@ const BANISH_EVERY := 3
 const BANISH_WARN := 0.8
 const BANISH_SPEED := 170.0
 const VIOLET := Color(0.72, 0.45, 1.0)
+const SHIELD_FRONT_SHARE := 0.25
+const CHARGE_EVERY := 4.0
+const CHARGE_WARN := 0.6
+const CHARGE_LENGTH := 80.0
+const CHARGE_SPEED := 260.0
+const NET_EVERY := 5.0
+const NET_WARN := 0.7
+const NET_RADIUS := 16.0
+const NET_SECONDS := 2.0
+const THRUST_REACH := 52.0
+const SABRES_EVERY := 2.6
+const SABRE_REACH := 36.0
+const SABRE_GAP := 0.15
+const BANISH_SLASH_WARN := 0.5
+## How far each power reaches (beyond it he walks in first).
+const REACH := {"ball": 180.0, "stars": 180.0, "knives": 180.0, "shield": 130.0, "net": 140.0, "sabres": 40.0}
 ## The power reaches this far: beyond it he walks in first.
 const POWER_REACH := 180.0
 ## How long he takes to run off before he is gone, at most.
@@ -86,6 +117,13 @@ var _run_time := 0.0
 var _gone := false
 var _throws := 0
 var _banish_throw := false
+## The way the Admin faces: towards whom he last went for.
+var facing := Vector2.DOWN
+var _charge_left := 0.0
+var _charge_dir := Vector2.ZERO
+var _charge_hit := false
+var _thrust_target: Node2D
+var _second_strike := 0.0
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
@@ -102,6 +140,17 @@ func _physics_process(delta: float) -> void:
 	if health <= 0:
 		super._physics_process(delta)
 		return
+	if is_instance_valid(_attack_target):
+		facing = (_attack_target.global_position - global_position).normalized()
+	if _charge_left > 0.0:
+		_step_charge(delta)
+		return
+	if _second_strike > 0.0:
+		_second_strike -= delta
+		if _second_strike <= 0.0:
+			_strike(false)
+	if is_instance_valid(_thrust_target) and netted(_thrust_target) and global_position.distance_to(_thrust_target.global_position) <= THRUST_REACH:
+		_thrust()
 	if _warn_left > 0.0:
 		_warn_left -= delta
 		velocity = Vector2.ZERO
@@ -118,7 +167,7 @@ func _physics_process(delta: float) -> void:
 
 func _power_target() -> Node2D:
 	var best: Node2D = null
-	var best_distance := POWER_REACH
+	var best_distance := float(REACH.get(power, POWER_REACH))
 	for node in _hostiles():
 		var distance := global_position.distance_to(node.global_position)
 		if distance < best_distance:
@@ -129,7 +178,32 @@ func _power_target() -> Node2D:
 func _begin_power(target: Node2D) -> void:
 	_aim = target.global_position
 	velocity = Vector2.ZERO
+	facing = (_aim - global_position).normalized()
 	match power:
+		"shield":
+			_warn_left = CHARGE_WARN
+			_power_cooldown = CHARGE_EVERY
+			_charge_dir = facing
+			var way := Line2D.new()
+			way.width = 6.0
+			way.default_color = Color(1.0, 0.25, 0.25, 0.35)
+			way.points = PackedVector2Array([global_position + Vector2(0, -3), global_position + Vector2(0, -3) + _charge_dir * CHARGE_LENGTH])
+			way.z_index = 899
+			_warn_nodes.append(_fx(way))
+			shout("Shields!")
+		"net":
+			_warn_left = NET_WARN
+			_power_cooldown = NET_EVERY
+			_warn_nodes.append(_fx(Ring.new(_aim, NET_RADIUS, Color(0.9, 0.85, 0.6, 0.6), self)))
+		"sabres":
+			_throws += 1
+			_power_cooldown = SABRES_EVERY
+			_banish_throw = _throws % BANISH_EVERY == 0
+			_warn_left = BANISH_SLASH_WARN if _banish_throw else 0.15
+			if _banish_throw:
+				var arc := Ring.new(global_position + facing * SABRE_REACH * 0.5, SABRE_REACH * 0.7, Color(VIOLET, 0.55), self)
+				_warn_nodes.append(_fx(arc))
+				shout("En garde, hacker.")
 		"ball":
 			_warn_left = BALL_WARN
 			_power_cooldown = BALL_EVERY
@@ -162,6 +236,19 @@ func _begin_power(target: Node2D) -> void:
 func _release() -> void:
 	_clear_warning()
 	match power:
+		"shield":
+			_charge_left = CHARGE_LENGTH
+			_charge_hit = false
+		"net":
+			for node in _hostiles():
+				if node.global_position.distance_to(_aim) <= NET_RADIUS + 4.0:
+					node.set_meta("netted_until", Engine.get_physics_frames() + int(NET_SECONDS * Engine.physics_ticks_per_second))
+					_fx(NetMark.new(node))
+					_thrust_target = node
+		"sabres":
+			_strike(_banish_throw)
+			if not _banish_throw:
+				_second_strike = SABRE_GAP
 		"ball":
 			var ball := CannonBall.new(self, global_position + Vector2(0, -16), _aim)
 			_fx(ball)
@@ -195,6 +282,58 @@ func hit_around(at: Vector2, radius: float, amount: int) -> void:
 	for node in _hostiles():
 		if node.global_position.distance_to(at) <= radius:
 			node.take_damage(amount, at)
+
+## The Shieldmaiden's charge: along the line, the first body met takes the bash.
+func _step_charge(delta: float) -> void:
+	var step := minf(CHARGE_SPEED * delta, _charge_left)
+	_charge_left -= step
+	var collision := move_and_collide(_charge_dir * step)
+	if not _charge_hit:
+		for node in _hostiles():
+			if node.global_position.distance_to(global_position) <= 16.0:
+				_charge_hit = true
+				node.take_damage(int(definition.get("bash_damage", 30)), global_position)
+				_charge_left = 0.0
+				break
+	if collision != null:
+		_charge_left = 0.0
+
+## The warden's trident on whom his net holds.
+func _thrust() -> void:
+	var target := _thrust_target
+	_thrust_target = null
+	target.take_damage(int(definition.get("trident_damage", 34)), global_position)
+	if is_inside_tree():
+		var line := Line2D.new()
+		line.width = 2.0
+		line.default_color = Color("d8dce8")
+		line.points = PackedVector2Array([global_position + Vector2(0, -12), target.global_position + Vector2(0, -10)])
+		line.z_index = 900
+		_fx(line)
+		line.create_tween().tween_property(line, "modulate:a", 0.0, 0.25).finished.connect(line.queue_free)
+
+## The Fencing Master's strike in front of him; a Banishing slash banishes.
+func _strike(banishing: bool) -> void:
+	var at := global_position + facing * SABRE_REACH * 0.5
+	for node in _hostiles():
+		if node.global_position.distance_to(at) <= SABRE_REACH * 0.7:
+			if banishing:
+				try_banish(node)
+			else:
+				node.take_damage(int(definition.get("sabre_damage", 18)), global_position)
+	var arc := SlashArc.swing(get_parent(), global_position, facing, SABRE_REACH, _throws % 2 == 0)
+	if arc != null and banishing:
+		arc.modulate = VIOLET
+
+## The Shieldmaiden takes hits from in front on her shield.
+func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
+	if power == "shield" and source_position != Vector2.ZERO and (source_position - global_position).normalized().dot(facing) > 0.3:
+		amount = maxi(1, int(amount * SHIELD_FRONT_SHARE))
+	super.take_damage(amount, source_position)
+
+## True while a warden's net holds `mover`.
+static func netted(mover: Node) -> bool:
+	return mover != null and mover.has_meta("netted_until") and Engine.get_physics_frames() < int(mover.get_meta("netted_until"))
 
 ## A hacker of the other team within reach, the nearest: what the Banishing knife goes for.
 func _hacker_in_reach() -> Node2D:
@@ -462,3 +601,24 @@ class Knife extends Node2D:
 		draw_line(Vector2(-6, 0), Vector2(-4, 0), Color("6a4a32"), 2.0)
 		if banishing:
 			draw_circle(Vector2(4, 0), 1.5, Color(FlagshipAdmin.VIOLET, 0.6))
+
+## The warden's net over whom it holds, while it holds.
+class NetMark extends Node2D:
+	var on: Node2D
+
+	func _init(body: Node2D) -> void:
+		on = body
+		z_index = 901
+
+	func _physics_process(_delta: float) -> void:
+		if not is_instance_valid(on) or not FlagshipAdmin.netted(on):
+			queue_free()
+			return
+		global_position = on.global_position + Vector2(0, -12)
+
+	func _draw() -> void:
+		var c := Color(0.9, 0.85, 0.6, 0.85)
+		for i in 5:
+			var d := -8.0 + i * 4.0
+			draw_line(Vector2(d - 6, -8), Vector2(d + 6, 8), c, 1.0)
+			draw_line(Vector2(d + 6, -8), Vector2(d - 6, 8), c, 1.0)
