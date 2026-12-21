@@ -97,6 +97,44 @@ The Lastans mean to reach Engineeria without stopping. Ideas so far, in order:
 (Proposed and not decided: a three-way battle with Sevina near the border; the
 final fight with BuboBrad at the journey's end; Glitching III as its reward.)
 
+### The air attack: the Dust Coyotes (proposed, 2026-12-21)
+
+Beat 2 of the journey. The author wants a rugged crew that is not
+pirate-themed (BuboBrad's own crew will be the pirates) and chose a **Wild
+West outlaw gang**: train robbers who ride down the Lasta like riders chasing a
+train. Working name **the Dust Coyotes**: dusters, bandanas over the face,
+spurs, one-man **skiffs** instead of one big ship.
+
+**Why they come:** BuboBrad has put the word out that whoever brings him Donat
+gets a place on his ship. The Coyotes want that place.
+
+**The ship battle, a robbery:** a pack of skiffs (the four named Coyotes and a
+few plain riders) rides at the Lasta. A skiff is small, and one or two
+broadsides sink it. A skiff that keeps alongside the Lasta for a few seconds
+lets its rider jump aboard. **Every rider who gets aboard joins the deck fight**,
+so the better the ship battle goes, the easier the deck. The four named
+Coyotes always make it aboard in the end, as the Snow Turtles always hook.
+Each named Coyote adds a power, with a warning first:
+- **Sundown**, the leader: a long duster, a flat hat, two light revolvers. His
+  skiff circles and fans six quick bolts, then has to reload.
+- **Lasso**: a loop shows round the Lasta, then tightens. If it catches her,
+  she is **pulled towards the pack** (the IceVanillas' cuff only held her).
+- **Dolly**, the dynamiter: rides ahead and drops dynamite on the Lasta's course,
+  each bundle with a burning fuse.
+- **Deadeye**, the sharpshooter: hangs far back. A crosshair tracks the Lasta,
+  then he fires one long, heavy shot. Changing course late makes it miss.
+
+**The deck fight** on the Lasta: MC, Donat and Opto against the four and
+whoever else boarded. Sundown fans six shots and is open while he reloads;
+Lasso pulls a fighter to him; Dolly throws dynamite on a visible fuse; Deadeye
+shoots along a red sight line.
+
+**After:** beaten, Sundown lets slip why they came: half the crews this side
+of the Republic are out hunting Donat for BuboBrad. The Lasta is damaged, which
+leads to the rock and the Krizmani (beat 3).
+
+Levels: riders about 11, the named Coyotes 12 to 13, Sundown 14.
+
 ### The Krizmani
 
 The Republic's special unit of assassins (the author, 2026-12-21): soldiers who
