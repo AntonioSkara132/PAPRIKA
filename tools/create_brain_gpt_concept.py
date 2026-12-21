@@ -351,17 +351,26 @@ def snap_to_palette():
     print(f'{len(im.getcolors())} distinct palette colours')
 
 
-def main():
+# The four steam grates on the deck (the Brain's hazards, FlagshipWorld).
+GRATES = [(184, 134), (184, 208), (376, 134), (376, 208)]
+
+
+def build():
+    """Draws the room (once) and returns it; tools/build_flagship_world.py uses it as the area."""
     machine()
     deck()
     rails()
     exits()
-    for x in (184,376):
-        for y in (134,208):
-            grating(x,y)
+    for x, y in GRATES:
+        grating(x, y)
     steam(376,206)
     controls()
     snap_to_palette()
+    return im
+
+
+def main():
+    build()
     im.save(OUT/'brain_gpt_concept.png')
     im.resize((2*W,2*H),Image.Resampling.NEAREST).save(OUT/'brain_gpt_concept_x2.png')
 

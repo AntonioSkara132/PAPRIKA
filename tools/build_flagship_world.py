@@ -31,6 +31,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 import create_armoury_gpt_concept as ar
+import create_brain_gpt_concept as br
 import create_gun_gallery_gpt_concept as gg
 import create_hangar_concept as hc
 
@@ -134,7 +135,30 @@ def armoury() -> Area:
     return Area(img, walk, points, [])
 
 
-AREAS = {"hangar": hangar, "gun_gallery": gun_gallery, "armoury": armoury}
+def brain() -> Area:
+    """The Brain (tools/create_brain_gpt_concept.py, approved): the platform over the
+    machine, the lamp-block screen and lever bank at its top edge (Misko's), the catwalk
+    up from the bottom edge (from the armoury's blast door) and the one to the stairs up
+    to the bridge on the right."""
+    img = br.build().convert("RGBA")
+    walk = Image.new("L", img.size, 0)
+    wd = ImageDraw.Draw(walk)
+    wd.polygon(br.RIM, fill=255)
+    wd.line(br.RIM + [br.RIM[0]], fill=0, width=9)                     # the rail all round
+    wd.rectangle((262, 240, 298, br.H - 1), fill=255)                  # the bottom catwalk, through its gap
+    wd.rectangle((440, 158, 552, 188), fill=255)                       # the right catwalk, through its gap
+    wd.rectangle((186, 84, 374, 118), fill=0)                          # the lever bank
+    points = {
+        "brain_entry_at": (280, 318), "brain_mc_at": (280, 262), "brain_donat_at": (262, 236), "brain_opto_at": (298, 236),
+        "brain_malko_at": (228, 226), "brain_stipki_at": (190, 236), "brain_bojko_at": (334, 226), "brain_dvornik_at": (372, 236),
+        "brain_a1_at": (160, 128), "brain_a2_at": (400, 128), "brain_a3_at": (220, 150), "brain_a4_at": (340, 150),
+        "brain_a5_at": (150, 180), "brain_a6_at": (410, 176), "brain_a7_at": (250, 130), "brain_a8_at": (310, 130),
+        "brain_stairs_at": (530, 172),
+    }
+    return Area(img, walk, points, [])
+
+
+AREAS = {"hangar": hangar, "gun_gallery": gun_gallery, "armoury": armoury, "brain": brain}
 
 
 def main():

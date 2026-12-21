@@ -22,21 +22,31 @@ extends GameWorld
 ## reloads: the fight starts again from the wave it was on; each fight won
 ## sets its flag and saves.
 ##
-## The rooms, in order (the approved flow, tools/create_flagship_interior_concept.py):
+## The rooms (the approved flow, tools/create_flagship_interior_concept.py,
+## and the user's changes of 2026-12-20):
 ##  1. hooked: the hook scene, then the hangar.
 ##  2. hangar: three waves of the flagship's crew, everyone together
-##     (HANGAR_FLAG). Then the squad splits (SPLIT_LINES) and the party goes
-##     up to the gun deck; the game is saved.
+##     (HANGAR_FLAG, saved). Then the squad splits (SPLIT_LINES): the KUD go
+##     to wait in the armoury, the Lastans stay in the hangar.
+##  The map is open from there: the hangar's two step-ladders go up to the gun
+##  deck and the armoury, a door joins those two, and the armoury's blast door
+##  leads to the Brain (DOORS). A room's fight starts when the party goes in,
+##  and its ways out stay shut until it is won.
 ##  3. gun_deck: the Lastans alone: a wave of the crew, then the Gunner, the
 ##     Samurai and the Bosun (FlagshipAdmin) with two more. Each Admin runs
-##     out of the far door at a third of his health; once they are all gone and
-##     the crew is down the deck is won (GUN_DECK_FLAG) and saved. The KUD's
-##     armoury is not built yet: they take it on their own.
-## Planned (the user's design, 2026-12-20):
-##  - The Brain: Sevina ambushes both groups there with all her Admins, those
-##    who ran off before among them.
-##  - The bridge: after the Brain the MC chases Sevina up to it alone, for a
-##    fight one on one; at a third of her health she flees in the escape pod.
+##     out of the far door at a third of his health; with them gone and the
+##     crew down the deck is won (GUN_DECK_FLAG, saved).
+##  4. armoury: with the KUD (Malko, Štipki, Bojko, Dvornik): its guard, then
+##     the Shieldmaiden, the warden and the Fencing Master, who run likewise
+##     (ARMOURY_FLAG, saved).
+##  5. brain: through the blast door once both are won. Dvornik tells what the
+##     Brain is (it runs the ship and her turrets); Sevina, at the top of the
+##     stairs to the bridge, only talks; every Admin she has (Zvonko and Mladen
+##     and the six) fight the Lastans and the KUD at once, to the end, while
+##     Miško vents steam through the grates. Won, the Brain is wrecked, the
+##     guns fall silent, it saves (BRAIN_FLAG), and Sevina goes up to the bridge.
+## Planned: the bridge, the MC alone against Sevina; at a third of her health
+## she flees in the escape pod.
 
 const FLAGSHIP_MAP := "res://maps/flagship.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
@@ -44,6 +54,19 @@ const HOOKED_FLAG := "flagship_hooked"
 const HANGAR_FLAG := "flagship_hangar_won"
 const GUN_DECK_FLAG := "flagship_gun_deck_won"
 const ARMOURY_FLAG := "flagship_armoury_won"
+const BRAIN_FLAG := "flagship_brain_won"
+const SEVINA_ART := "res://assets/art/republic/sevina.png"
+const MISKO_ART := "res://assets/art/republic/clerk_admin.png"
+## Miško at the lever bank, in the Brain's own pixels (he cannot be reached).
+const MISKO_AT := Vector2(280, 104)
+## The Brain's steam: every STEAM_EVERY seconds Miško vents two of its grates
+## (GRATES, the Brain's own pixels): a ring for STEAM_WARN, then the burst
+## hurts the boarders within STEAM_RADIUS.
+const GRATES := [Vector2(184, 134), Vector2(184, 208), Vector2(376, 134), Vector2(376, 208)]
+const STEAM_EVERY := 5.0
+const STEAM_WARN := 1.0
+const STEAM_RADIUS := 22.0
+const STEAM_DAMAGE := 24
 ## The ways between rooms, an open map: marker -> [the marker it leads to,
 ## the prompt, where one comes out, from that marker]. The hangar's two
 ## step-ladders go up to the stairwells of the gun deck and the armoury, and
@@ -55,6 +78,9 @@ const DOORS := {
 	"arm_hatch_at": ["hangar_ladder_arm_at", "Climb down to the hangar", Vector2(0, -14)],
 	"gg_exit_at": ["arm_door_at", "Go through to the armoury", Vector2(30, 0)],
 	"arm_door_at": ["gg_exit_at", "Go through to the gun deck", Vector2(-30, 0)],
+	"arm_exit_at": ["brain_entry_at", "Through the blast door, to the Brain", Vector2(0, -10)],
+	"brain_entry_at": ["arm_exit_at", "Back through the blast door", Vector2(0, 16)],
+	"brain_stairs_at": ["", "Up the stairs, to the bridge", Vector2.ZERO],
 }
 const SPLIT_HINT := "Two step-ladders lead up from the hangar: the left one to the gun deck, the right one to the armoury, where the KUD wait for you. A room's fight starts when you go in, and its doors stay shut until it is won."
 const ADMIN_ART := "res://assets/art/flagship/admins/%s.png"
@@ -69,7 +95,7 @@ const ADMINS := {
 }
 ## Set when the boarding is over and the story goes back to Phoenix (not yet built).
 const DONE_FLAG := "flagship_done"
-const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK", "armoury": "FLAGSHIP · ARMOURY"}
+const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK", "armoury": "FLAGSHIP · ARMOURY", "brain": "FLAGSHIP · THE BRAIN"}
 const SOLDIER_ART := "res://assets/art/artichoke/objects/"
 ## The flagship's crew (GameData "flagship_*") and the art each wears.
 const FOE_ART := {
@@ -82,6 +108,10 @@ const FOE_ART := {
 const RANGED := ["flagship_rifleman"]
 ## Each fight: its flag, and its waves of [enemy id, marker].
 const FIGHTS := {
+	"brain": {"flag": BRAIN_FLAG, "area": "brain", "prefix": "brain_", "allies": ["malko", "stipki", "bojko", "dvornik"], "waves": [
+		[["admin_zvonko", "brain_a7_at"], ["admin_mladen", "brain_a8_at"], ["admin_gunner", "brain_a1_at"], ["admin_samurai", "brain_a3_at"],
+			["admin_bosun", "brain_a5_at"], ["admin_shieldmaiden", "brain_a4_at"], ["admin_warden", "brain_a2_at"], ["admin_fencer", "brain_a6_at"]],
+	]},
 	"armoury": {"flag": ARMOURY_FLAG, "area": "armoury", "prefix": "arm_", "allies": ["malko", "stipki", "bojko", "dvornik"], "waves": [
 		[["flagship_marine", "arm_w1_at"], ["flagship_marine", "arm_w1_at"], ["flagship_lancer", "arm_w2_at"],
 			["flagship_lancer", "arm_w2_at"], ["flagship_sergeant", "arm_w1_at"], ["flagship_rifleman", "arm_w2_at"]],
@@ -195,6 +225,33 @@ const ARMOURY_INTRO := [
 	["Malko", "There you are. We go in together, as promised."],
 	["", "Boots on the deck: the armoury's guard comes running from the back."],
 ]
+## The Brain: Dvornik tells what it is; Sevina, at the top of the stairs to
+## the bridge, only talks.
+const BRAIN_INTRO := [
+	["", "The Brain: a platform over a pit full of turning gears, pistons and cables, lit by a wall of lamp blocks. At the lever bank Miško stands with his hands on the levers."],
+	["Dvornik", "This is the Brain, the most important room on the flagship. Every order she gives runs through it: the helm, the engines, her turrets. Wreck it, and the whole ship goes deaf and her guns go quiet."],
+	["Malko", "Then we wreck it."],
+	["Sevina", "(At the top of the stairs to the bridge.) Lastans. Malko. Bojko. And Dvornik, in Breecian company, telling them my secrets. I did say I'd want the receipt."],
+	["Dvornik", "You left me on a burning dock."],
+	["Sevina", "I left you where you were useful. You still are: you brought them all to one room for me."],
+	["Sevina", "Admins. All of you."],
+	["", "From every catwalk they come: Zvonko and Mladen, and the six who ran: the Gunner, the Samurai, the Bosun, the Shieldmaiden, the warden and the Fencing Master."],
+	["Zvonko", "And the crowd goes wild! Eight Admins, folks, EIGHT!"],
+	["Mladen", "Article 31: boarders are to be repelled. Article 31 is now in force."],
+	["Sevina", "Miško. The steam."],
+	["Miško", "(Pulling levers.) Venting authorised, sub-clause four. Venting."],
+	["Malko", "All of them at once. Good. Saves time."],
+]
+const BRAIN_WON_LINES := [
+	["", "The last Admin goes down on the deck plates. Miško lets go of the levers and runs up the stairs."],
+	["Sevina", "(From the stairs.) Hm. Expensive. (She turns and climbs out of sight, towards the bridge.)"],
+	["Bojko", "The Brain, then."],
+	["", "Bojko drives his lance into the lever bank, Malko tears the cables out by the armful, and Štipki puts an arrow into every lamp block still lit. The wall goes dark one block at a time; the great gears slow, shudder, and stop."],
+	["", "Far off, through the hull, the flagship's turrets fall silent."],
+	["Dvornik", "That's her ship deaf and her guns quiet. She's got the bridge and nothing to steer."],
+	["Malko", "She's going for the bridge. Lastan, after her. This one is yours."],
+	["Donat", "Go. We'll hold the stairs. Nobody follows you up."],
+]
 const LOST_LINES := [
 	["", "A rifle butt catches you on the jaw and the hangar spins round you."],
 	["Donat", "Up! Get up! If we lose this deck they'll cut the hooks and we'll all be floating home."],
@@ -221,6 +278,10 @@ var _spawned := 0
 ## The party's place in Phoenix (at the Lasta's door), kept for saves made aboard.
 var _phoenix_position := Vector2.ZERO
 var _camera_area := ""
+## Sevina and Miško in the Brain while its fight is on (they only watch and talk).
+var sevina_figure: Sprite2D
+var misko_figure: Sprite2D
+var _steam_left := STEAM_EVERY
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -404,6 +465,10 @@ func story_status_text() -> String:
 		return "Boarding Sevina's flagship. Clear the hangar with the Breecians: wave %d of %d." % [wave + 1, (FIGHTS["hangar"]["waves"] as Array).size()]
 	if fight == "gun_deck":
 		return story_deck_text()
+	if fight == "brain":
+		return "The Brain: every Admin Sevina has, and Miško venting steam through the grates. Watch for the white rings."
+	if has_flag(BRAIN_FLAG):
+		return "The Brain is wrecked and the flagship's guns are silent. Sevina went up the stairs to the bridge; the fight with her is not built yet."
 	if fight == "armoury":
 		return "Fighting beside the KUD in the armoury (wave %d of %d). Its doors open once it is won." % [wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
 	if has_flag(GUN_DECK_FLAG) and not has_flag(ARMOURY_FLAG):
@@ -411,7 +476,7 @@ func story_status_text() -> String:
 	if has_flag(ARMOURY_FLAG) and not has_flag(GUN_DECK_FLAG) and has_flag(HANGAR_FLAG):
 		return "The armoury is won. The gun deck is still the Republic's: through the armoury's left door, or up the left ladder in the hangar."
 	if has_flag(GUN_DECK_FLAG) and has_flag(ARMOURY_FLAG):
-		return "The gun deck is clear and the KUD have the armoury. The Brain is next; it is not built yet."
+		return "The gun deck and the armoury are won. The Brain is through the armoury's blast door, at the back."
 	if has_flag(HANGAR_FLAG):
 		return "The hangar is taken. " + SPLIT_HINT
 	return "Boarding Sevina's flagship."
@@ -445,7 +510,9 @@ func _open() -> void:
 		return
 	# A load between the rooms: the party in the hangar (on the gun deck if it
 	# is won); a room's fight starts when they go in.
-	if has_flag(GUN_DECK_FLAG):
+	if has_flag(BRAIN_FLAG):
+		_place_party("brain_")
+	elif has_flag(GUN_DECK_FLAG):
 		_place_party("gg_")
 	_refresh_status()
 	GameState.notify(story_status_text())
@@ -533,16 +600,30 @@ func _spawn_foes(id: String, at_wave: int) -> Array[Enemy]:
 		teams.register(foe, 1, true, String(foe.definition.get("name", foe.enemy_id)), foe.enemy_id)
 		actors_root.add_child(foe)
 		out.append(foe)
+	# Zvonko and Mladen fight as a pair (KizaruAdmin), with no Krešo here.
+	var pair_of := {}
+	for foe in out:
+		if foe is KizaruAdmin:
+			pair_of[foe.enemy_id] = foe
+	if pair_of.has("admin_zvonko") and pair_of.has("admin_mladen"):
+		KizaruAdmin.pair(pair_of["admin_zvonko"], pair_of["admin_mladen"], Vector2.INF)
 	_refresh_status()
 	return out
 
 func _make_foe(enemy_id: String, at: Vector2, id: String) -> Enemy:
 	_spawned += 1
+	if enemy_id in ["admin_zvonko", "admin_mladen"]:
+		var old := KizaruAdmin.create(enemy_id.trim_prefix("admin_"), at, "story_flagship_%s_%d" % [enemy_id, _spawned])
+		old.relentless = true
+		return old
 	if ADMINS.has(enemy_id):
 		var admin := FlagshipAdmin.new()
 		admin.configure(enemy_id, ADMIN_ART % ADMINS[enemy_id][0], at, "story_flagship_%s_%d" % [enemy_id, _spawned])
 		admin.escape_line = String(ADMINS[enemy_id][1])
 		admin.exit_point = _walkable(marker(String(FIGHTS[id]["prefix"]) + "exit_at"))
+		# In the Brain nobody runs: Sevina is watching.
+		if id == "brain":
+			admin.escape_share = 0.0
 		return admin
 	var foe := Enemy.new()
 	foe.configure(enemy_id, String(FOE_ART[enemy_id]), at, "story_flagship_%s_%d" % [enemy_id, _spawned])
@@ -670,8 +751,11 @@ func _fight_won(id: String) -> void:
 			_split())
 		return
 	var won_lines: Array = ARMOURY_WON_LINES if id == "armoury" else (GUN_DECK_WON_LINES if has_flag(ARMOURY_FLAG) else GUN_DECK_WON_EARLY)
+	if id == "brain":
+		won_lines = BRAIN_WON_LINES
 	_scene(_lines(won_lines), func() -> void:
 		_end_fight()
+		_show_brain_watchers(false)
 		_refresh_status()
 		GameState.notify(story_status_text()))
 
@@ -681,7 +765,65 @@ func _wave_lines(id: String) -> Array:
 			return GUN_DECK_WAVE_LINES
 		"armoury":
 			return ARMOURY_WAVE_LINES
+		"brain":
+			return []
 	return WAVE_LINES
+
+## Into the Brain: Dvornik, Sevina's words, Miško's steam, her Admins.
+func _to_brain() -> void:
+	player.respawn_position = marker("brain_mc_at")
+	player.respawn_location_name = "the Brain"
+	_show_brain_watchers(true)
+	_hold_party(true)
+	_scene(_lines(BRAIN_INTRO), func() -> void:
+		_hold_party(false)
+		_steam_left = STEAM_EVERY
+		start_fight("brain"))
+
+## Sevina at the top of the stairs and Miško at the lever bank.
+func _show_brain_watchers(on: bool) -> void:
+	if on and not is_instance_valid(sevina_figure):
+		sevina_figure = _figure(SEVINA_ART, marker("brain_stairs_at") + Vector2(6, -6))
+		misko_figure = _figure(MISKO_ART, marker("brain_rect_origin") + MISKO_AT)
+	for figure in [sevina_figure, misko_figure]:
+		if is_instance_valid(figure):
+			figure.visible = on
+
+func _figure(art: String, at: Vector2) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = load(art) as Texture2D
+	sprite.centered = false
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = at - Vector2(sprite.texture.get_width() * 0.5, sprite.texture.get_height() - 2)
+	sprite.z_index = 100 + int(at.y)
+	actors_root.add_child(sprite)
+	return sprite
+
+## Miško's steam in the Brain fight: two grates at a time.
+func _step_steam(delta: float) -> void:
+	if fight != "brain" or _fight_held or _fight_ending:
+		return
+	_steam_left -= delta
+	if _steam_left > 0.0:
+		return
+	_steam_left = STEAM_EVERY
+	var picks := GRATES.duplicate()
+	picks.shuffle()
+	for g: Vector2 in picks.slice(0, 2):
+		var at := marker("brain_rect_origin") + g
+		var ring := FlagshipAdmin.Ring.new(at, STEAM_RADIUS, Color(0.95, 0.95, 1.0, 0.55), self)
+		ring.add_to_group(FlagshipAdmin.FX_GROUP)
+		actors_root.add_child(ring)
+		get_tree().create_timer(STEAM_WARN, false, true).timeout.connect(_vent.bind(at, ring))
+
+func _vent(at: Vector2, ring: Node2D) -> void:
+	if is_instance_valid(ring):
+		ring.queue_free()
+	if fight != "brain" or _fight_held:
+		return
+	for body in SmokvaBrawler._hostiles_of(get_tree(), teams, 1):
+		if body.global_position.distance_to(at) <= STEAM_RADIUS:
+			body.take_damage(STEAM_DAMAGE, at)
 
 ## Into the armoury: the KUD are there; the scene, then its guard.
 func _to_armoury() -> void:
@@ -764,7 +906,7 @@ class Door extends Node2D:
 func _build_doors() -> void:
 	for id: String in DOORS:
 		var entry: Array = DOORS[id]
-		if markers.has(id) and markers.has(String(entry[0])):
+		if markers.has(id) and (String(entry[0]) == "" or markers.has(String(entry[0]))):
 			actors_root.add_child(Door.new("Door_" + id, String(entry[1]), marker(id), go_through.bind(id)))
 
 ## True while the room the party is in has its fight on: its doors stay shut.
@@ -776,6 +918,12 @@ func go_through(id: String) -> void:
 	if room_fight_on():
 		GameState.notify("Not while this room's fight is on. Finish it first.")
 		return
+	if id == "arm_exit_at" and not (has_flag(GUN_DECK_FLAG) and has_flag(ARMOURY_FLAG)):
+		GameState.notify("The blast door to the Brain stays shut until both the gun deck and the armoury are won.")
+		return
+	if id == "brain_stairs_at":
+		GameState.notify("Sevina is up there, on the bridge. That fight is not built yet." if has_flag(BRAIN_FLAG) else "Not with her Admins between you and the stairs.")
+		return
 	var entry: Array = DOORS[id]
 	move_player(_walkable(marker(String(entry[0])) + (entry[2] as Vector2)))
 	_refresh_status()
@@ -785,6 +933,8 @@ func go_through(id: String) -> void:
 		_to_gun_deck()
 	elif fight == "" and room == "armoury" and not has_flag(ARMOURY_FLAG):
 		_to_armoury()
+	elif fight == "" and room == "brain" and not has_flag(BRAIN_FLAG):
+		_to_brain()
 
 ## The warden's net holds whom it lands on.
 func movement_factor(_at: Vector2, mover: Node = null) -> float:
@@ -810,6 +960,7 @@ func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
 func _physics_process(delta: float) -> void:
 	if player != null and not get_tree().paused:
 		_check_wave()
+		_step_steam(delta)
 	if fight != "":
 		teams.step_shields(delta)
 	if _camera != null and player != null:

@@ -134,6 +134,50 @@ func _hangar(world: FlagshipWorld) -> void:
 	world = game.world as FlagshipWorld
 	await _frames(4)
 	_check(world != null and world.fight == "" and not ui.scene_playing() and world.area() == "gun_gallery", "a load after both opens the gun deck with no fight")
+	await _brain(world)
+
+## The Brain: through the armoury's blast door; Sevina talks, every Admin fights.
+func _brain(world: FlagshipWorld) -> void:
+	world.go_through("gg_exit_at")
+	await _frames(2)
+	world.go_through("arm_exit_at")
+	await _frames(4)
+	_check(world.area() == "brain" and ui.scene_playing() and _said() == FlagshipWorld.BRAIN_INTRO, "through the blast door into the Brain: Dvornik says what it is, Sevina talks")
+	_check(world.sevina_figure.visible and world.misko_figure.visible, "Sevina stands at the top of the stairs and Miško at the lever bank")
+	await _end_scenes()
+	await _frames(2)
+	await _end_scenes()
+	var admins := world.foes.filter(func(f: Enemy) -> bool: return f is FlagshipAdmin)
+	var old := world.foes.filter(func(f: Enemy) -> bool: return f is KizaruAdmin)
+	_check(world.fight == "brain" and admins.size() == 6 and old.size() == 2 and (old[0] as KizaruAdmin).partner == old[1],
+		"every Admin at once: the six, and Zvonko and Mladen as a pair")
+	_check(admins.all(func(a: FlagshipAdmin) -> bool: return a.escape_share == 0.0), "in the Brain nobody runs")
+	_check(world.allies.size() == 4 and world.allies.values().all(func(a: Enemy) -> bool: return world.teams.team_of(a) == 0), "the KUD and Dvornik fight beside the Lastans")
+	world.go_through("brain_entry_at")
+	world.go_through("brain_stairs_at")
+	await _frames(2)
+	_check(world.area() == "brain", "the Brain's ways out stay shut while its fight is on")
+	var steam := false
+	for i in 60 * 7:
+		await get_tree().physics_frame
+		if get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP).any(func(n: Node) -> bool: return n is FlagshipAdmin.Ring and (n as FlagshipAdmin.Ring).maker == world):
+			steam = true
+			break
+	_check(steam, "Miško vents steam: white rings over the grates")
+	await _beat_foes(world)
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if world.has_flag(FlagshipWorld.BRAIN_FLAG):
+			break
+	await _frames(4)
+	_check(world.has_flag(FlagshipWorld.BRAIN_FLAG) and _saved("phoenix_flagship_brain_won"), "every Admin down: the Brain is won and saved")
+	_check(ui.scene_playing() and _said() == FlagshipWorld.BRAIN_WON_LINES, "the Brain is wrecked, the guns fall silent, Sevina goes up to the bridge")
+	await _end_scenes()
+	_check(not world.sevina_figure.visible and world.fight == "" and world.story_status_text().contains("bridge"), "she is gone; the status points to the bridge: %s" % world.story_status_text())
+	await _load()
+	world = game.world as FlagshipWorld
+	await _frames(4)
+	_check(world != null and world.area() == "brain" and world.fight == "" and not ui.scene_playing(), "a load after the Brain opens it with no fight")
 
 ## The armoury first: up the right ladder, where the KUD wait; the fight starts as the Lastans come in.
 func _armoury(world: FlagshipWorld) -> void:
@@ -167,6 +211,9 @@ func _armoury(world: FlagshipWorld) -> void:
 	_check(ui.scene_playing() and _said() == FlagshipWorld.ARMOURY_WON_LINES, "the armoury's end plays")
 	await _end_scenes()
 	_check(world.fight == "" and world.story_status_text().contains("gun deck"), "the status points to the gun deck: %s" % world.story_status_text())
+	world.go_through("arm_exit_at")
+	await _frames(2)
+	_check(world.area() == "armoury" and not ui.scene_playing(), "the blast door to the Brain stays shut until the gun deck is won too")
 	# Then through the armoury's left door: the gun deck, and its fight starts.
 	world.go_through("arm_door_at")
 	await _frames(4)

@@ -3,8 +3,8 @@
   "version": "1.10",
   "name": "flagship_objects",
   "tilewidth": 704,
-  "tileheight": 1112,
-  "tilecount": 16,
+  "tileheight": 1504,
+  "tilecount": 17,
   "columns": 0,
   "tiles": [
     {
@@ -102,6 +102,12 @@
       "image": "../assets/art/flagship/area_armoury.png",
       "imagewidth": 560,
       "imageheight": 300
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/flagship/area_brain.png",
+      "imagewidth": 560,
+      "imageheight": 330
     }
   ]
 }
