@@ -152,7 +152,10 @@ func _brain(world: FlagshipWorld) -> void:
 	_check(world.fight == "brain" and admins.size() == 6 and old.size() == 2 and (old[0] as KizaruAdmin).partner == old[1],
 		"every Admin at once: the six, and Zvonko and Mladen as a pair")
 	_check(admins.all(func(a: FlagshipAdmin) -> bool: return a.escape_share == 0.0), "in the Brain nobody runs")
-	_check(world.allies.size() == 4 and world.allies.values().all(func(a: Enemy) -> bool: return world.teams.team_of(a) == 0), "the KUD and Dvornik fight beside the Lastans")
+	_check(world.allies.size() == 3 and not world.allies.has("dvornik") and world.allies.values().all(func(a: Enemy) -> bool: return world.teams.team_of(a) == 0), "the KUD fight beside the Lastans")
+	var turned := world.foes.filter(func(f: Enemy) -> bool: return f is KrpaFoes.KrpaDvornik)
+	_check(turned.size() == 1 and world.teams.team_of(turned[0]) == 1 and (turned[0] as Enemy).max_health == int(ArenaRoster.DVORNIK_PLAIN_STATS["max_health"]),
+		"Dvornik has turned: he fights for Sevina, as his arena self in the plain coat")
 	world.go_through("brain_entry_at")
 	world.go_through("brain_stairs_at")
 	await _frames(2)

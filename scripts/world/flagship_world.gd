@@ -41,8 +41,10 @@ extends GameWorld
 ##     (ARMOURY_FLAG, saved).
 ##  5. brain: through the blast door once both are won. Dvornik tells what the
 ##     Brain is (it runs the ship and her turrets); Sevina, at the top of the
-##     stairs to the bridge, only talks; every Admin she has (Zvonko and Mladen
-##     and the six) fight the Lastans and the KUD at once, to the end, while
+##     stairs to the bridge, only talks; Dvornik turns on the Breecians (Krpa
+##     was a show: he led them into her trap) and fights for her with every
+##     Admin she has (Zvonko and Mladen and the six) against the Lastans and the
+##     KUD at once, to the end, while
 ##     Miško vents steam through the grates. Won, the Brain is wrecked, the
 ##     guns fall silent, it saves (BRAIN_FLAG), and Sevina goes up to the bridge.
 ## Planned: the bridge, the MC alone against Sevina; at a third of her health
@@ -108,8 +110,8 @@ const FOE_ART := {
 const RANGED := ["flagship_rifleman"]
 ## Each fight: its flag, and its waves of [enemy id, marker].
 const FIGHTS := {
-	"brain": {"flag": BRAIN_FLAG, "area": "brain", "prefix": "brain_", "allies": ["malko", "stipki", "bojko", "dvornik"], "waves": [
-		[["admin_zvonko", "brain_a7_at"], ["admin_mladen", "brain_a8_at"], ["admin_gunner", "brain_a1_at"], ["admin_samurai", "brain_a3_at"],
+	"brain": {"flag": BRAIN_FLAG, "area": "brain", "prefix": "brain_", "allies": ["malko", "stipki", "bojko"], "waves": [
+		[["dvornik_turned", "brain_dvornik_at"], ["admin_zvonko", "brain_a7_at"], ["admin_mladen", "brain_a8_at"], ["admin_gunner", "brain_a1_at"], ["admin_samurai", "brain_a3_at"],
 			["admin_bosun", "brain_a5_at"], ["admin_shieldmaiden", "brain_a4_at"], ["admin_warden", "brain_a2_at"], ["admin_fencer", "brain_a6_at"]],
 	]},
 	"armoury": {"flag": ARMOURY_FLAG, "area": "armoury", "prefix": "arm_", "allies": ["malko", "stipki", "bojko", "dvornik"], "waves": [
@@ -231,10 +233,12 @@ const BRAIN_INTRO := [
 	["", "The Brain: a platform over a pit full of turning gears, pistons and cables, lit by a wall of lamp blocks. At the lever bank Miško stands with his hands on the levers."],
 	["Dvornik", "This is the Brain, the most important room on the flagship. Every order she gives runs through it: the helm, the engines, her turrets. Wreck it, and the whole ship goes deaf and her guns go quiet."],
 	["Malko", "Then we wreck it."],
-	["Sevina", "(At the top of the stairs to the bridge.) Lastans. Malko. Bojko. And Dvornik, in Breecian company, telling them my secrets. I did say I'd want the receipt."],
-	["Dvornik", "You left me on a burning dock."],
-	["Sevina", "I left you where you were useful. You still are: you brought them all to one room for me."],
-	["Sevina", "Admins. All of you."],
+	["Sevina", "(At the top of the stairs to the bridge.) Lastans. Malko. Bojko. And Dvornik. Right on time."],
+	["", "Dvornik walks out to the middle of the deck, and turns round to face the Breecians."],
+	["Dvornik", "As agreed, Kizaru. All of them, in one room."],
+	["Bojko", "You snake."],
+	["Dvornik", "Krpa was a show, Bojko. A shell, a dock, a sad face in a plain coat. You took me in, and I walked you up here."],
+	["Sevina", "I left him on that dock so you'd find him. You did. Admins. All of you."],
 	["", "From every catwalk they come: Zvonko and Mladen, and the six who ran: the Gunner, the Samurai, the Bosun, the Shieldmaiden, the warden and the Fencing Master."],
 	["Zvonko", "And the crowd goes wild! Eight Admins, folks, EIGHT!"],
 	["Mladen", "Article 31: boarders are to be repelled. Article 31 is now in force."],
@@ -244,11 +248,13 @@ const BRAIN_INTRO := [
 ]
 const BRAIN_WON_LINES := [
 	["", "The last Admin goes down on the deck plates. Miško lets go of the levers and runs up the stairs."],
+	["Dvornik", "(On his knees.) Kizaru! Kizaru, I did what you..."],
+	["Sevina", "(Not looking down.) You did. Thank you, Dvornik."],
 	["Sevina", "(From the stairs.) Hm. Expensive. (She turns and climbs out of sight, towards the bridge.)"],
 	["Bojko", "The Brain, then."],
 	["", "Bojko drives his lance into the lever bank, Malko tears the cables out by the armful, and Štipki puts an arrow into every lamp block still lit. The wall goes dark one block at a time; the great gears slow, shudder, and stop."],
 	["", "Far off, through the hull, the flagship's turrets fall silent."],
-	["Dvornik", "That's her ship deaf and her guns quiet. She's got the bridge and nothing to steer."],
+	["Bojko", "That's her ship deaf and her guns quiet. She's got the bridge and nothing to steer. (He looks at Dvornik.) And she's left you on the floor twice now."],
 	["Malko", "She's going for the bridge. Lastan, after her. This one is yours."],
 	["Donat", "Go. We'll hold the stairs. Nobody follows you up."],
 ]
@@ -612,6 +618,15 @@ func _spawn_foes(id: String, at_wave: int) -> Array[Enemy]:
 
 func _make_foe(enemy_id: String, at: Vector2, id: String) -> Enemy:
 	_spawned += 1
+	# Dvornik turns on the Breecians in the Brain: his fighter from Krpa, in his
+	# plain coat, at the arena's stats for it (ArenaRoster.DVORNIK_PLAIN_STATS).
+	if enemy_id == "dvornik_turned":
+		var turned := KrpaFoes.dvornik(self, at, "story_flagship_dvornik_%d" % _spawned)
+		turned.definition.merge(ArenaRoster.DVORNIK_PLAIN_STATS, true)
+		turned.max_health = int(ArenaRoster.DVORNIK_PLAIN_STATS["max_health"])
+		turned.health = turned.max_health
+		turned.relentless = true
+		return turned
 	if enemy_id in ["admin_zvonko", "admin_mladen"]:
 		var old := KizaruAdmin.create(enemy_id.trim_prefix("admin_"), at, "story_flagship_%s_%d" % [enemy_id, _spawned])
 		old.relentless = true
@@ -655,6 +670,7 @@ func _hold_fight(on: bool) -> void:
 			node.set_physics_process(not on)
 			if node is CharacterBody2D:
 				(node as CharacterBody2D).velocity = Vector2.ZERO
+	Dvornik.hold(actors_root, on)
 
 ## The Banishing knife landed on a hacker of the party: out of the rest of this
 ## fight (down, unseen, still). The fight's end or a new try brings them back.
@@ -682,6 +698,7 @@ func _unbanish() -> void:
 ## try), puts the party's bodies back as they were; `all` also forgets the
 ## fight and its wave.
 func _end_fight(all: bool = true) -> void:
+	Dvornik.clear_effects(actors_root)
 	for node in actors_root.get_children():
 		if node is Enemy or node is Projectile or node is OptoFighter.OptoShield or node is SlashArc or node.is_in_group(FlagshipAdmin.FX_GROUP):
 			node.queue_free()
