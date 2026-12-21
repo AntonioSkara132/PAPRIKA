@@ -103,7 +103,14 @@ The Republic's special unit of assassins (the author, 2026-12-21): soldiers who
 **use Banishing weapons** (deadly to hackers: Donat and Opto, unless they are
 glitching or under Opto's shield; the MC, a Brine, is safe), **wear Tvrdium
 armour** (a quarter of every melee blow goes back to the striker) and **drink
-invisibility potions**. They ambush the Lastans on the rock. The game already
+invisibility potions**. They ambush the Lastans on the rock.
+
+**Their leader is Greblo** (the author, 2026-12-21): the only Republic soldier
+who is not an Admin and still wears **Kizaru armour** (the Elite Armor of the
+game: what the MC took from Dvornik, what Bojko wore at Kalafat). The armour is
+what makes him about **level 12**; an Admin in it would be level 15 or more. As
+the game has it, Kizaru armour holds against Banishing, so the leader of a unit
+that kills with Banishing cannot be Banished himself, as the MC cannot. The game already
 has the pieces: Cena's invisibility (scripts/actors/cena_boss.gd), Martin's
 Tvrdium guards (republic_tvrdium_guard), and the Banishing knife and bolts
 (FlagshipAdmin, Dvornik).
