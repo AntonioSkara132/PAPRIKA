@@ -7,6 +7,8 @@ extends Node
 ##  - stepping out of the ring while it shows dodges the ball;
 ##  - the Samurai's fan of stars hits the MC;
 ##  - a held fight (the world stops the Admin) stops his ball in the air;
+##  - the Bosun's Banishing knife takes a hacker companion out of the fight,
+##    but not the MC, the Kizaru armor, a glitch or Opto's shield;
 ##  - at a third of his health an Admin shouts, runs for his exit and is gone
 ##    (`left`), and nothing more he throws is left behind.
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
@@ -169,6 +171,30 @@ func _bosun() -> void:
 	var evading := donat.glitch_evade()
 	bosun.try_banish(donat)
 	_check(evading and not world.banished.has(donat), "a glitching hacker lets it pass through")
+	world._unbanish()
+	# Opto's shield over Donat: a Banishing knife thrown at him stops at the bubble.
+	await _seconds(1.0)
+	donat.set_physics_process(false)
+	donat.global_position = world._walkable(spot + Vector2(40, 0))
+	var shield := OptoFighter.OptoShield.new()
+	shield.setup(donat.global_position, OptoFighter.SHIELD_RADIUS, 10.0)
+	world.actors_root.add_child(shield)
+	bosun.try_banish(donat)
+	_check(not world.banished.has(donat), "inside Opto's shield the Banishing knife does nothing")
+	bosun.set_physics_process(true)
+	bosun.global_position = world._walkable(spot + Vector2(40, -110))
+	bosun._throws = FlagshipAdmin.BANISH_EVERY - 1
+	bosun._power_cooldown = 0.0
+	var knife_seen := false
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		for node in get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP):
+			if node is FlagshipAdmin.Knife and (node as FlagshipAdmin.Knife).banishing:
+				knife_seen = true
+		if knife_seen and get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP).filter(func(n: Node) -> bool: return n is FlagshipAdmin.Knife).is_empty():
+			break
+	_check(knife_seen and not world.banished.has(donat) and not donat.down, "a Banishing knife thrown at him stops at the bubble")
+	shield.queue_free()
 	world._unbanish()
 	bosun.queue_free()
 

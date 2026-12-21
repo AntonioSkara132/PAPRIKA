@@ -28,6 +28,8 @@ extends SokolEnemy
 ##   throw is instead his Banishing knife: a violet line shows its way for
 ##   BANISH_WARN seconds, aimed at a hacker companion if one is in reach, and
 ##   the knife flies slower. What it does to whom it hits (try_banish):
+##   * anyone inside Opto's shield: the shield holds, nothing happens (and the
+##     knife stops at the bubble, as every knife and star does);
 ##   * the MC: nothing, he is a Brine (the words "Nothing happens");
 ##   * anyone wearing the Kizaru (Elite) Armor: the armor holds, a knife's hit;
 ##   * a hacker glitching as it lands (DonatFighter.glitching): it passes through;
@@ -209,6 +211,9 @@ func _hacker_in_reach() -> Node2D:
 ## The Banishing knife lands on `body`.
 func try_banish(body: Node2D) -> void:
 	var damage := int(definition.get("knife_damage", 14))
+	if OptoFighter.shielded(body):
+		_words(body, "The shield holds")
+		return
 	if body is Player:
 		_words(body, "Nothing happens")
 		body.take_damage(damage, global_position)
@@ -274,6 +279,14 @@ func _leave() -> void:
 		queue_free())
 
 # ---------- shots and rings ----------
+
+## True when a knife or star at `at` has reached one of Opto's shields (as
+## the shield stops hostile arrows: OptoShield._physics_process).
+static func at_shield(tree: SceneTree, at: Vector2) -> OptoFighter.OptoShield:
+	for shield in tree.get_nodes_in_group("opto_shield"):
+		if shield is OptoFighter.OptoShield and (shield as OptoFighter.OptoShield).covers(at + Vector2(0, 8)):
+			return shield
+	return null
 
 ## A ring on the floor: where a cannonball will land.
 class Ring extends Node2D:
@@ -385,6 +398,9 @@ class Shuriken extends Node2D:
 		travelled += step
 		spin += delta * 20.0
 		queue_redraw()
+		if FlagshipAdmin.at_shield(get_tree(), position) != null:
+			queue_free()
+			return
 		var feet := position + Vector2(0, 12)
 		for node in admin._hostiles():
 			if node.global_position.distance_to(feet) <= FlagshipAdmin.STAR_HIT or (node.global_position + Vector2(0, -10)).distance_to(position) <= FlagshipAdmin.STAR_HIT:
@@ -423,6 +439,12 @@ class Knife extends Node2D:
 		var step := (FlagshipAdmin.BANISH_SPEED if banishing else FlagshipAdmin.KNIFE_SPEED) * delta
 		position += direction * step
 		travelled += step
+		var shield := FlagshipAdmin.at_shield(get_tree(), position)
+		if shield != null:
+			if banishing:
+				admin._words(shield, "The shield holds")
+			queue_free()
+			return
 		for node in admin._hostiles():
 			if (node.global_position + Vector2(0, -10)).distance_to(position) <= FlagshipAdmin.STAR_HIT + 2.0:
 				if banishing:
