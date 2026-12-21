@@ -133,7 +133,8 @@ func _run() -> void:
 	# Setting off: the farewell, saved, and the raid opens.
 	world.aftermath.depart()
 	await _frames(2)
-	_check(ui.scene_playing() and _said() == PhoenixAftermath.DEPART_LINES, "the Lasta lifts off from Phoenix")
+	_check(ui.scene_playing() and _said() == PhoenixAftermath.DEPART_LINES, "the send-off at the Lasta's pad")
+	_check(not _line_of("Olgra").is_empty() and _line_of("Olgra")["focus"] == world.aftermath.figures["olgra"] and not _line_of("A girl from Krpa").is_empty() and _line_of("A girl from Krpa")["focus"] == world.aftermath.figures["kid"], "Olgra and the girl from Krpa are there on the pad")
 	ui._end_scene(Callable())
 	await _frames(10)
 	_check(_saved("phoenix_" + CoyoteRaidWorld.JOURNEY_FLAG) and game.world is CoyoteRaidWorld and (game.world as CoyoteRaidWorld).battle != null, "the journey is saved and the Coyotes attack")

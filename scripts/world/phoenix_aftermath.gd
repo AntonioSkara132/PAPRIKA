@@ -30,7 +30,10 @@ extends Node
 ##     Breecia's answer home to the Board, the fast way, through Republic space.
 ##     What Dvornik told of the Admins adds Malko's line.
 ##  4. The Lasta's door after the plan: Veki asks whether to set off
-##     (DEPART_ASK). Setting off plays DEPART_LINES, sets
+##     (DEPART_ASK). Setting off plays the send-off on her pad (DEPART_LINES:
+##     Olgra gives them Breecia's sealed answer for the Board, Bojko tells them
+##     to come back, Štipki gives Donat his coat, Zuckrov asks them to count
+##     the hulls at Papus, a girl from Krpa gives Opto a drawing), sets
 ##     CoyoteRaidWorld.JOURNEY_FLAG, saves, and asks Main for the raid
 ##     (PhoenixWorld.coyote_raid_requested): the journey home starts with the
 ##     Dust Coyotes. A Phoenix save with that flag opens the raid until it is won.
@@ -48,6 +51,7 @@ const FIGURES := {
 	"stipki": ["Štipki", ART + "stipki.png"],
 	"zuckrov": ["Zuckrov", ART + "council_zuckrov.png"],
 	"veki": ["Veki", "res://assets/art/iskra/npcs/veki.png"],
+	"kid": ["A girl from Krpa", "res://assets/art/krpa/kid_2.png"],
 }
 ## Where each stands, scene by scene: marker, and an offset from it.
 const PLACES := {
@@ -57,6 +61,9 @@ const PLACES := {
 		"stipki": ["seat_stipki", Vector2.ZERO], "zuckrov": ["seat_general", Vector2.ZERO], "veki": ["seat_veki", Vector2.ZERO]},
 	"plan": {"olgra": ["cn_empty_chair", Vector2.ZERO], "malko": ["cn_seat_malko", Vector2.ZERO], "bojko": ["cn_seat_bojko", Vector2.ZERO],
 		"stipki": ["cn_seat_stipki", Vector2.ZERO], "zuckrov": ["cn_zuckrov", Vector2.ZERO], "veki": ["cn_stairs", Vector2(0, -10)]},
+	"depart": {"olgra": ["party_pad", Vector2(44, -22)], "malko": ["party_pad", Vector2(74, 0)], "bojko": ["party_pad", Vector2(60, 30)],
+		"stipki": ["party_pad", Vector2(100, -14)], "zuckrov": ["party_pad", Vector2(104, 22)], "veki": ["lasta_door", Vector2(8, 18)],
+		"kid": ["party_pad", Vector2(30, 26)]},
 }
 ## After the feast, people to talk to: id -> [name, art, marker, offset]; what
 ## each says, a new thing each time (TALK_LINES).
@@ -200,10 +207,27 @@ const PLAN_LINES := [
 ## At the Lasta's door after the plan: Veki asks, then the farewell.
 const DEPART_ASK := ["Veki", "(At the top of the ramp.) Patched, fuelled and pointed at the Republic. Once we're up, it's their space all the way to Engineeria. Ready?"]
 const DEPART_LINES := [
+	["", "Word gets round faster than the Lasta's engines warm up. By the time the Lastans reach her pad, half the palace is standing on it."],
+	["Olgra", "You weren't going to slip off without a word. Not from my spaceport."],
+	["Olgra", "(She holds out a letter sealed in Breecian green.) Breecia's answer, for your Board. Every ship we have and every ship we'll build, beside theirs. Don't lose it in Republic space."],
+	["You", "We'll put it in their hands ourselves."],
+	["Olgra", "Davor brought you this far. He'd have wanted to see you finish it. (Quieter.) So would I."],
+	["Bojko", "My yard patched her overnight. If she falls apart over the Republic, that's your flying, not my welding."],
+	["Bojko", "(He grips your arm, too hard.) And you'd better come back. I'm not fighting the rest of this war with only Malko to argue with."],
+	["Malko", "He means he'll miss you. (Bojko glares at him.) So will I. And I still want the first hook."],
+	["Štipki", "(He hands Donat a folded coat.) Engineeria. No wind. Cold, though."],
+	["Donat", "...Thanks."],
+	["Štipki", "Bring it back. It's my good one."],
+	["Zuckrov", "The fast way runs past Papus. If you pass anywhere near it, look at the yards. Count the hulls. I want to know how much time we really have."],
+	["", "A small girl pushes between the grown-ups' legs: one of the children from Krpa. She holds up a crumpled drawing to Opto, a bubble coloured in very hard, with stick figures inside."],
+	["A girl from Krpa", "That's you. That's the shield. We were in it."],
+	["Opto", "(He takes it very carefully.) I'm keeping this. Forever. Possibly longer."],
 	["Donat", "Straight through Republic space in a little white ship. What could possibly go wrong."],
 	["Opto", "Everything. That's why we're going fast."],
-	["Veki", "Hold on to something."],
-	["", "The Lasta lifts off from Phoenix's pads. Below her the docks already ring with hammers. Ahead, the stars thin out where the Republic begins."],
+	["Veki", "(From the hatch.) Engines are warm and so is everyone's heart, lovely. Now get in before Bojko cries."],
+	["Bojko", "I don't cry. It's the engine smoke."],
+	["Olgra", "Go home, Lastans. Bring us Engineeria. And bring yourselves back."],
+	["", "The Lasta lifts off from Phoenix's pads. The Breecians stay on the pad until she is a speck, and then the hammers in the docks start ringing again. Ahead, the stars thin out where the Republic begins."],
 ]
 ## Added to the plan, after Malko's "Not alone", once the MC has heard Dvornik on the Admins.
 const PLAN_ADMINS_LINE := ["Malko", "And Dvornik talked. Fifty Admins left in the whole Republic, and no way to make more."]
@@ -342,8 +366,11 @@ func ask_depart() -> void:
 		{"label": "Not yet", "action": func() -> void: pass},
 	])
 
+## The send-off at the Lasta's pad: everyone comes down to see them go.
 func depart() -> void:
 	_scene_on = true
+	world.move_player(world._walkable(world.marker("party_pad")))
+	_place("depart")
 	await _say(DEPART_LINES)
 	if not is_inside_tree():
 		return
