@@ -105,6 +105,14 @@ hive kegs that burst into swarms; in ship battles the swarm boards first and
 chews through hull and crew; in the story, the buzzing that tells the Lastans
 he is close, and the swarm that finds Donat anywhere.
 
+**He is also a Glitching Master** (the author, 2026-12-21). In the game Donat
+teaches the MC Glitching on the Lasta; proposed, not yet decided: this pirate
+is where Donat learned it, in his years on the crew, so the master hunts the
+pupil who deserted him with everything he was taught, and meets the pupil's own
+pupil. Ideas: his glitching outdoes Donat's (moves the Lastans have not learned
+yet); the MC learns a new level (Glitching III) from facing him, or from Donat
+finally teaching what he held back; he glitches in and out of his locust cloud.
+
 ## 4. Back to the Tower: the mission's report
 
 The Lastans are not asking strangers for help: they are coming back to report
