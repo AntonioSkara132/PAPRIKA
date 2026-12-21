@@ -685,6 +685,9 @@ var storm: PhoenixStorm
 var council: PhoenixCouncil
 ## The fleet's return from Kalafat and the battle with Sevina's fleet.
 var fleet_home: PhoenixFleetHome
+## After the boarding of Sevina's flagship: the feast, Dvornik in the cells,
+## the plan to ally with Engineeria (PhoenixAftermath).
+var aftermath: PhoenixAftermath
 ## Test hook: an ArenaMcAi that drives the player's body (phoenix_confrontation_smoke).
 var fight_ai: ArenaMcAi
 var party_olgra: OlgraFighter
@@ -794,6 +797,9 @@ func _ready() -> void:
 	fleet_home = PhoenixFleetHome.new(self)
 	fleet_home.name = "FleetHome"
 	add_child(fleet_home)
+	aftermath = PhoenixAftermath.new(self)
+	aftermath.name = "Aftermath"
+	add_child(aftermath)
 	apply_loaded_state()
 
 func marker(id: String) -> Vector2:
@@ -890,6 +896,8 @@ func story_status_text() -> String:
 		return "Dinner with Gregorio and the KUD in the banquet hall: through the great hall's east door and the portrait corridor. Sit at your place to start. You are in %s." % body
 	if not back_from_rock77():
 		return "Gregorio is taking you to Rock 77 to meet the Sokoli. You are in %s." % body
+	if aftermath.started():
+		return aftermath.status() + " You are in %s." % body
 	if fleet_home.started():
 		return fleet_home.status() + " You are in %s." % body
 	if council.chamber_open():
@@ -942,6 +950,7 @@ func apply_loaded_state() -> void:
 	preparation.stop_training()
 	council.stop_flight()
 	fleet_home.stop()
+	aftermath.stop()
 	opto_leaves.stop()
 	player.global_position = _safe_loaded_position(GameState.player_position)
 	player.velocity = Vector2.ZERO
@@ -958,6 +967,8 @@ func apply_loaded_state() -> void:
 	refresh_camera()
 	if fleet_home.active():
 		fleet_home.resume.call_deferred()
+	elif aftermath.active():
+		aftermath.resume.call_deferred()
 	elif council.in_flight():
 		council.resume_flight.call_deferred()
 	elif not has_flag("greeted") and not has_flag("arrived"):
@@ -1063,6 +1074,8 @@ func _on_spot(id: String) -> void:
 	if id.begins_with("kbolt_") or id.begins_with("kshut_"):
 		storm.crater.try_door(id)
 		return
+	if aftermath.use_spot(id):
+		return
 	if fleet_home.use_spot(id):
 		return
 	if council.use_spot(id):
@@ -1124,6 +1137,10 @@ func _line(speaker: String, text: String) -> Dictionary:
 	# the story has them.
 	if fleet_home != null and fleet_home.scene_on():
 		focus = fleet_home.focus(speaker)
+		if focus != null:
+			return {"speaker": speaker, "text": text, "focus": focus}
+	if aftermath != null:
+		focus = aftermath.focus(speaker)
 		if focus != null:
 			return {"speaker": speaker, "text": text, "focus": focus}
 	match speaker:
@@ -1455,6 +1472,8 @@ func _sync_story() -> void:
 		council.sync()
 	if fleet_home != null:
 		fleet_home.sync()
+	if aftermath != null:
+		aftermath.sync()
 
 ## The parade point where Malko picks up the parade on a load: the one
 ## nearest the player, so a save halfway up the avenue goes on from there.

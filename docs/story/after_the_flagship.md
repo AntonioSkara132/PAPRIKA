@@ -1,4 +1,8 @@
-# After the flagship: outline (not built yet)
+# After the flagship: outline
+
+Built so far: sections 1-3 (PhoenixAftermath, scripts/world/phoenix_aftermath.gd,
+tested by tests/phoenix_aftermath_smoke.gd). Not built: the way home and the
+return to the Tower.
 
 The author's design for the chapter after the boarding of Sevina's flagship
 (FlagshipWorld, the bridge fight). Agreed in conversation on 2026-12-21; open

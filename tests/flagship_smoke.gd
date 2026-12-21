@@ -492,12 +492,12 @@ func _bridge(world: FlagshipWorld) -> void:
 	await _frames(4)
 	_check(world.has_flag(FlagshipWorld.BRIDGE_FLAG) and _saved("phoenix_flagship_bridge_won"), "the pod launches; the bridge is won and saved")
 	_check(ui.scene_playing() and _said() == FlagshipWorld.BRIDGE_WON_LINES, "the others come up; the flagship is Breecia's")
-	await _end_scenes()
-	_check(world.fight == "" and world.story_status_text().contains("Phoenix"), "the status points on to Phoenix: %s" % world.story_status_text())
+	ui._end_scene(Callable())
+	await _frames(12)
+	_check(game.world is PhoenixWorld and _saved("phoenix_flagship_done"), "the boarding is over: saved, and the story goes back to Phoenix")
+	_check(ui.scene_playing() and _said() == PhoenixAftermath.HOME_LINES, "the fleet comes home with its prize (tests/phoenix_aftermath_smoke.gd goes on from here)")
 	await _load()
-	world = game.world as FlagshipWorld
-	await _frames(4)
-	_check(world != null and world.fight == "" and not ui.scene_playing(), "a load after the bridge plays nothing")
+	_check(game.world is PhoenixWorld, "a load after the boarding opens Phoenix, not the flagship")
 
 func _fx_of(kind) -> Node:
 	var found: Node = null

@@ -121,7 +121,8 @@ const ADMINS := {
 	"admin_fencer": ["fencer", "A draw, Malko. We finish this at the Brain."],
 	"admin_misko": ["res://assets/art/republic/clerk_admin.png", "This will all be in my report!"],
 }
-## Set when the boarding is over and the story goes back to Phoenix (not yet built).
+## Set when the boarding is over (after the bridge) and the story goes back to
+## Phoenix (PhoenixAftermath); Main stops opening the flagship.
 const DONE_FLAG := "flagship_done"
 const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK", "armoury": "FLAGSHIP · ARMOURY", "brain": "FLAGSHIP · THE BRAIN", "bridge": "FLAGSHIP · THE BRIDGE"}
 const SOLDIER_ART := "res://assets/art/artichoke/objects/"
@@ -852,8 +853,19 @@ func _fight_won(id: String) -> void:
 	_scene(_lines(won_lines), func() -> void:
 		_end_fight()
 		_show_brain_watchers(false)
+		if id == "bridge":
+			_home_to_phoenix()
+			return
 		_refresh_status()
 		GameState.notify(story_status_text()))
+
+## The boarding is over: the flag, a save, and the story goes back to Phoenix
+## with the fleet and its prize (PhoenixAftermath).
+func _home_to_phoenix() -> void:
+	set_flag(DONE_FLAG)
+	capture_player_position()
+	GameState.save_game(false)
+	story_travel_requested.emit("phoenix")
 
 func _wave_lines(id: String) -> Array:
 	match id:
