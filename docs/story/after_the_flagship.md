@@ -113,6 +113,10 @@ pupil. Ideas: his glitching outdoes Donat's (moves the Lastans have not learned
 yet); the MC learns a new level (Glitching III) from facing him, or from Donat
 finally teaching what he held back; he glitches in and out of his locust cloud.
 
+**He has a very large Glitch meter** (the author): far more than Donat's or the
+MC's, so he can evade, dash and combo again and again where they must wait for
+their meters (GameData.GLITCH["meter_max"] is the usual size).
+
 ## 4. Back to the Tower: the mission's report
 
 The Lastans are not asking strangers for help: they are coming back to report
