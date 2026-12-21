@@ -18,7 +18,8 @@ the ship battle, seen from above facing right like the other ship_battle sprites
 No guns: the game's weapons are pre-modern (swords, spears, bows, crossbows,
 TNT) with hacker magic (light bolts, fireballs).
 
-Writes art/concepts/coyotes_concept.png and the sprites in art/concepts/coyotes/.
+Writes art/concepts/coyotes_concept.png and the sprites in art/concepts/coyotes/, and the
+game's: assets/art/coyotes/<key>.png (24 x 36) and assets/art/ship_battle/coyote_skiff_<key>.png.
 """
 from pathlib import Path
 
@@ -27,6 +28,8 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art/concepts/coyotes_concept.png"
 SPRITES = ROOT / "art/concepts/coyotes"
+GAME_SPRITES = ROOT / "assets/art/coyotes"
+SHIP_ART = ROOT / "assets/art/ship_battle"
 
 O = (28, 23, 48)
 SKIN = (234, 190, 156)
@@ -47,13 +50,13 @@ RED = (198, 62, 52)
 RED_D = (140, 40, 40)
 SPARK = (255, 226, 120)
 
-W, H = 24, 32
+W, H = 24, 36
 # Every Coyote is the player's own 16 x 24 figure (assets/art/player_plain.png)
 # re-dressed, so the head, face and body match the rest of the game: a 6 px head,
 # three rows of hair, a four-row face with one eye pixel, a 10 px torso with the
-# arms at its sides. The figure sits at FX, FY on a 24 x 32 canvas so hats,
-# rifles and ropes can stick out.
-FX, FY = 4, 8
+# arms at its sides. The figure sits at FX, FY on a 24 x 36 canvas (the size of
+# the other fighters, feet on the bottom row) so hats, bows and ropes can stick out.
+FX, FY = 4, 12
 EYE = (60, 40, 40)
 
 
@@ -237,7 +240,7 @@ def main():
     SPRITES.mkdir(parents=True, exist_ok=True)
     S = 7
     col = 30 * S
-    sheet = Image.new("RGBA", (col * len(CREW) + 20, 400), (64, 58, 54, 255))
+    sheet = Image.new("RGBA", (col * len(CREW) + 20, 430), (64, 58, 54, 255))
     d = ImageDraw.Draw(sheet)
     try:
         font = ImageFont.truetype("DejaVuSans.ttf", 15)
@@ -248,13 +251,16 @@ def main():
     for i, (key, name, role, fn, (hat_c, coat, paint, paint_d)) in enumerate(CREW):
         fig = fn()
         fig.save(SPRITES / f"{key}.png")
+        GAME_SPRITES.mkdir(parents=True, exist_ok=True)
+        fig.save(GAME_SPRITES / f"{key}.png")
         sk = skiff(paint, paint_d, hat_c, coat)
         sk.save(SPRITES / f"{key}_skiff.png")
+        sk.save(SHIP_ART / f"coyote_skiff_{key}.png")
         x = 10 + i * col
-        sheet.alpha_composite(fig.resize((W * S, H * S), Image.NEAREST), (x + (col - W * S) // 2, 34))
-        sheet.alpha_composite(sk.resize((34 * 4, 18 * 4), Image.NEAREST), (x + (col - 34 * 4) // 2, 316))
-        d.text((x + 12, 270), name, fill=GOLD, font=font)
-        d.text((x + 12, 290), role, fill=(214, 210, 190), font=small)
+        sheet.alpha_composite(fig.resize((W * S, H * S), Image.NEAREST), (x + (col - W * S) // 2, 10))
+        sheet.alpha_composite(sk.resize((34 * 4, 18 * 4), Image.NEAREST), (x + (col - 34 * 4) // 2, 336))
+        d.text((x + 12, 284), name, fill=GOLD, font=font)
+        d.text((x + 12, 304), role, fill=(214, 210, 190), font=small)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(OUT)
     print(OUT)

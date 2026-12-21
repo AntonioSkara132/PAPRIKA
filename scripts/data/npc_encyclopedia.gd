@@ -73,6 +73,11 @@ const HOSTILES := [
 	["ledomat_bailiff", "Other hostiles", "Ledomat", "assets/art/ledomat/bailiff.png", "A hacker in a powder-blue puffer suit and a fur hat, with handcuffs as big as dinner plates on a gold chain round his neck. He and two others were paid to wait for Donat by the fishing huts on Ledomat's harbour ice and take him to Phoenix. He glows gold for a moment, then throws his cuffs along a straight line, every 4.5 seconds. Stepping out of the line or dashing through it gets you clear; an evade does not, because the chain follows the evade. Whoever is caught cannot move for 2 seconds, and each press of the attack key breaks half a second off. With their employer dead and nobody paying them, the three came after Donat again as the IceVanillas, in a frosted powder-blue ship, on the Lasta's flight from Phoenix to Kalafat."],
 	["ledomat_two_tone", "Other hostiles", "Ledomat", "assets/art/ledomat/two_tone.png", "A hacker in a coat that is two coats sewn down the middle, with one ski boot and one slipper. Every 10 seconds two copies of him come out of a glitch around him and he swaps places with one of them. A copy looks the same and shows his health, but hits for 8, goes in one hit and lasts 9 seconds. Only the real Two-Tone leaves tracks in the snow."],
 	["ledomat_sleeper", "Other hostiles", "Ledomat", "assets/art/ledomat/sleeper.png", "A hacker in a dressing gown over a puffer, with a pillow under his arm. He carries a purple bubble of slow time round him: inside it Donat walks at under half speed, and an evade lasts a third as long, so it runs out before a blow lands. Every 7.5 seconds he yawns: the bubble drops for 1.8 seconds and he stands still."],
+	["coyote_sundown", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/sundown.png", "The leader of the Dust Coyotes, an outlaw gang of hackers who rob ships by riding alongside on one-man skiffs and jumping across. A long sand duster, a black flat hat and a bolt wand in each hand. Faint lines show his fan first, then six light bolts fly along it; after that his wands recharge and he stands open, taking half again as much from every hit. He came for Donat: BuboBrad has promised a place on his ship to whoever brings him his deserter. He yields rather than go down."],
+	["coyote_lasso", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/lasso.png", "A Dust Coyote in a red bandana and leather vest who ropes whoever he likes. A rope ring shows under his target; whoever is still in it when it closes is pulled to his feet and held there a moment. On a skiff he ropes whole ships."],
+	["coyote_dolly", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/dolly.png", "The Dust Coyotes' dynamiter, with a red braid, a feathered hat and dynamite across her chest. She throws a lit stick where her target stands; a red ring and a burning fuse show where it will blow, and the blast hits everyone inside, Coyotes too. On her skiff she rides ahead of a ship and drops dynamite on its course."],
+	["coyote_deadeye", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/deadeye.png", "The Dust Coyotes' sharpshooter, an archer in a striped poncho with his hat tipped over one eye. He keeps his distance. A red sight line follows his target, then holds still and brightens before one heavy arrow flies along it; step off the line once it holds."],
+	["coyote_rider", "Other hostiles", "The Lasta, flying home", "assets/art/coyotes/rider.png", "A plain rider of the Dust Coyotes, in a dusty duster and grey bandana, with a sabre. Every rider who gets his skiff alongside the Lasta long enough jumps across and joins the fight on her deck; one sunk on the way is one fewer."],
 ]
 
 const PEOPLE := [
@@ -305,6 +310,11 @@ const SUBGROUPS := {
 	"ledomat_bailiff": "IceVanillas",
 	"ledomat_two_tone": "IceVanillas",
 	"ledomat_sleeper": "IceVanillas",
+	"coyote_sundown": "Dust Coyotes",
+	"coyote_lasso": "Dust Coyotes",
+	"coyote_dolly": "Dust Coyotes",
+	"coyote_deadeye": "Dust Coyotes",
+	"coyote_rider": "Dust Coyotes",
 	"gregorio": "KUD",
 	"malko": "KUD",
 	"stipki": "KUD",
@@ -375,7 +385,7 @@ const ALSO_IN := {
 	"ledomat_sleeper": [["Breecia", "Ledomat"]],
 }
 
-const SUBGROUP_ORDER := ["Companions", "R-7", "Paprika & Brudet", "Paprika", "Brudet", "Chvarak", "Pomidor Council", "Army", "Engineering Board", "Iskra", "Green Squirrels", "Julius", "Sokoli", "Pajser palace", "Red Pelicans", "Engineeria", "Skoljka", "Otpornik", "Smokva", "Smokva, 22 years ago", "Bavarin", "Skamp", "Purple Parrots", "Bordeu Kiwis", "Snow Turtles", "KUD", "Phoenix palace", "Phoenix", "Lenovijan ghetto", "KinderYouth", "Ledomat", "Kalafat", "Republic army", "Martin's men", "Kizaru Dvornik", "Kizaru Sevina", "Sevina's flagship", "Debt collectors", "IceVanillas", "Hackers", "Bandits", "Undead", "Hired attackers"]
+const SUBGROUP_ORDER := ["Companions", "R-7", "Paprika & Brudet", "Paprika", "Brudet", "Chvarak", "Pomidor Council", "Army", "Engineering Board", "Iskra", "Green Squirrels", "Julius", "Sokoli", "Pajser palace", "Red Pelicans", "Engineeria", "Skoljka", "Otpornik", "Smokva", "Smokva, 22 years ago", "Bavarin", "Skamp", "Purple Parrots", "Bordeu Kiwis", "Snow Turtles", "KUD", "Phoenix palace", "Phoenix", "Lenovijan ghetto", "KinderYouth", "Ledomat", "Kalafat", "Republic army", "Martin's men", "Kizaru Dvornik", "Kizaru Sevina", "Sevina's flagship", "Debt collectors", "IceVanillas", "Dust Coyotes", "Hackers", "Bandits", "Undead", "Hired attackers"]
 
 static func entries() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

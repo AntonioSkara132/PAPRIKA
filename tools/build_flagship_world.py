@@ -17,7 +17,7 @@ Markers ("<name>" points, read by FlagshipWorld) are given in the area's own pix
   where each wave of the Republic's soldiers comes from.
 - hangar_rect_origin / hangar_rect_end: the area (the camera stays in it).
 Every "_at" marker must be on open ground, and the area must be one connected piece; the
-build fails otherwise. Run with --debug to write /dev/shm/flagship_hangar.png showing
+build fails otherwise. Run with --debug to write /dev/shm/flagship_map.png showing
 the blocked cells and the markers.
 """
 from __future__ import annotations
@@ -190,11 +190,19 @@ AREAS = {"hangar": hangar, "gun_gallery": gun_gallery, "armoury": armoury, "brai
 
 
 def main():
+    build_map(AREAS, ASSETS, "flagship")
+
+
+def build_map(makers, assets, name):
+    """Lays out the areas `makers` gives (name -> function returning an Area) one under
+    another and writes maps/<name>.tmj, <name>_terrain.tsj, <name>_objects.tsj and the art in
+    `assets` (cleared first). Other worlds' builders use it too (build_coyote_raid_world.py)."""
+    map_name = name
     debug = "--debug" in sys.argv
-    ASSETS.mkdir(parents=True, exist_ok=True)
-    for old in ASSETS.glob("*.png"):
+    assets.mkdir(parents=True, exist_ok=True)
+    for old in assets.glob("*.png"):
         old.unlink()
-    areas = {name: make() for name, make in AREAS.items()}
+    areas = {area_name: make() for area_name, make in makers.items()}
     origins, y = {}, MARGIN
     for name, a in areas.items():                 # one under another, cell-aligned
         origins[name] = (MARGIN, y)
@@ -270,8 +278,8 @@ def main():
     def gid(image_name, img):
         if image_name not in images:
             images[image_name] = len(images) + 100
-            img.save(ASSETS / image_name)
-            tiles.append(dict(id=len(images) - 1, image=f"../assets/art/flagship/{image_name}",
+            img.save(assets / image_name)
+            tiles.append(dict(id=len(images) - 1, image=f"../assets/art/{assets.name}/{image_name}",
                               imagewidth=img.width, imageheight=img.height))
         return images[image_name]
 
@@ -286,7 +294,7 @@ def main():
             obj("flagship_scenery", f"{name}_prop_{index:02d}.png", sprite, ox + x, oy + foot_y)
 
     blockers = [0 if walk[r][c] else 1 for r in range(H) for c in range(W)]
-    Image.new("RGBA", (CELL, CELL)).save(ASSETS / "collision.png")
+    Image.new("RGBA", (CELL, CELL)).save(assets / "collision.png")
     layers = [dict(id=1, name="Background", type="objectgroup", objects=[o for o in objects if o["name"] == "ground_backdrop"], visible=True, opacity=1),
               dict(id=2, name="Walls", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=blockers),
               dict(id=3, name="Town", type="objectgroup", objects=[o for o in objects if o["name"] != "ground_backdrop"], visible=True, opacity=1, draworder="topdown"),
@@ -294,16 +302,16 @@ def main():
     everything = [o for layer in layers if layer["type"] == "objectgroup" for o in layer["objects"]]
     for i, item in enumerate(everything, 1):
         item["id"] = i
-    terrain = dict(type="tileset", version="1.10", name="flagship_terrain", tilewidth=CELL, tileheight=CELL, tilecount=1, columns=1,
-                   image="../assets/art/flagship/collision.png", imagewidth=CELL, imageheight=CELL, margin=0, spacing=0)
-    objectset = dict(type="tileset", version="1.10", name="flagship_objects", tilewidth=map_w, tileheight=map_h,
+    terrain = dict(type="tileset", version="1.10", name=f"{map_name}_terrain", tilewidth=CELL, tileheight=CELL, tilecount=1, columns=1,
+                   image=f"../assets/art/{assets.name}/collision.png", imagewidth=CELL, imageheight=CELL, margin=0, spacing=0)
+    objectset = dict(type="tileset", version="1.10", name=f"{map_name}_objects", tilewidth=map_w, tileheight=map_h,
                      tilecount=len(tiles), columns=0, tiles=tiles)
     world = dict(type="map", version="1.10", tiledversion="1.11.0", orientation="orthogonal", renderorder="right-down",
                  infinite=False, width=W, height=H, tilewidth=CELL, tileheight=CELL, nextlayerid=5, nextobjectid=len(everything) + 1,
-                 layers=layers, tilesets=[dict(firstgid=1, source="flagship_terrain.tsj"), dict(firstgid=100, source="flagship_objects.tsj")])
-    for name, data in (("flagship.tmj", world), ("flagship_terrain.tsj", terrain), ("flagship_objects.tsj", objectset)):
-        (MAPS / name).write_text(json.dumps(data, indent=2) + "\n")
-    print(f"Flagship: {W}x{H} tiles of {CELL} px, {len(objects)} objects, {sum(blockers)} blocked cells, {len(markers)} markers")
+                 layers=layers, tilesets=[dict(firstgid=1, source=f"{map_name}_terrain.tsj"), dict(firstgid=100, source=f"{map_name}_objects.tsj")])
+    for file_name, data in ((f"{map_name}.tmj", world), (f"{map_name}_terrain.tsj", terrain), (f"{map_name}_objects.tsj", objectset)):
+        (MAPS / file_name).write_text(json.dumps(data, indent=2) + "\n")
+    print(f"{map_name}: {W}x{H} tiles of {CELL} px, {len(objects)} objects, {sum(blockers)} blocked cells, {len(markers)} markers")
 
     if debug:
         view = Image.new("RGBA", (map_w, map_h), (0, 0, 0, 255))
@@ -323,7 +331,7 @@ def main():
             if not m["name"].endswith(("_rect_origin", "_rect_end")):
                 ld.text((m["x"] + 3, m["y"] - 4), m["name"].replace("hangar_", ""), fill=(255, 255, 255, 255))
         view.alpha_composite(layer)
-        view.convert("RGB").resize((map_w * 2, map_h * 2), Image.NEAREST).save("/dev/shm/flagship_hangar.png")
+        view.convert("RGB").resize((map_w * 2, map_h * 2), Image.NEAREST).save(f"/dev/shm/{map_name}_map.png")
 
 
 if __name__ == "__main__":

@@ -20,6 +20,7 @@ const WORLD_SCRIPTS := {
 	"flashback": "res://scripts/world/flashback_world.gd",
 	"lasta_flight": "res://scripts/world/lasta_flight_world.gd",
 	"flagship": "res://scripts/world/flagship_world.gd",
+	"coyote_raid": "res://scripts/world/coyote_raid_world.gd",
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
@@ -144,6 +145,9 @@ func world_area(planet: String, area: String) -> String:
 		# Won the fleet battle, the boarding not over: Sevina's flagship.
 		if flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixFleetHome.WON_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + FlagshipWorld.DONE_FLAG):
 			return "flagship"
+		# On the way home through the Republic, the Coyotes not yet beaten.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.JOURNEY_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.DONE_FLAG):
+			return "coyote_raid"
 	return area
 
 func _on_station_area_requested(area: String) -> void:
@@ -209,6 +213,9 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	# Sevina's flagship, boarded after the fleet battle over Phoenix.
 	if area == "flagship":
 		location = "flagship"
+	# The Lasta's top deck, when the Dust Coyotes ride her down on the way home.
+	if area == "coyote_raid":
+		location = "coyote_raid"
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -244,6 +251,7 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"flashback": "FlashbackWorld",
 		"lasta_flight": "LastaFlightWorld",
 		"flagship": "FlagshipWorld",
+		"coyote_raid": "CoyoteRaidWorld",
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",

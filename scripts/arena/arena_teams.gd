@@ -161,6 +161,9 @@ func is_beaten(node: Node) -> bool:
 	if node is KudFighter:
 		# A KUD fighter stops at his floor health and gives up (KudFighter.take_damage).
 		return (node as KudFighter).health <= (node as KudFighter).floor_health()
+	if node is DustCoyote and (node as DustCoyote).has_yielded:
+		# Sundown yields at a fifth of his health and stands out of the fight.
+		return true
 	if node is KizaruAdmin:
 		# An Admin at 0 health sits down instead of dying.
 		return (node as KizaruAdmin).sitting or (node as KizaruAdmin).health <= 0

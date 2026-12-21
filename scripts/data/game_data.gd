@@ -421,6 +421,12 @@ const ENEMIES := {
 	"flagship_deckhand": {"name": "Hangar Deckhand", "level": 8, "max_health": 120, "damage": 10, "speed": 52.0, "reach": 24.0, "armor": 1, "attack_cooldown": 1.0, "event": "republic_soldier_defeated", "reward": 10},
 	# Sevina's new Admins on the flagship (scripts/actors/flagship_admin.gd), at Zvonko's and Mladen's level.
 	# They leave the fight at a third of their health; "power" is their own special.
+	# The Dust Coyotes on the Lasta's deck (CoyoteRaidWorld, DustCoyote): their powers in DustCoyote.
+	"coyote_sundown": {"name": "Sundown", "level": 14, "max_health": 1200, "damage": 24, "bolt_damage": 12, "power": "wands", "speed": 56.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"coyote_lasso": {"name": "Lasso", "level": 13, "max_health": 900, "damage": 22, "lasso_damage": 10, "power": "lasso", "speed": 54.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"coyote_dolly": {"name": "Dolly", "level": 12, "max_health": 760, "damage": 20, "dynamite_damage": 32, "power": "dynamite", "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"coyote_deadeye": {"name": "Deadeye", "level": 13, "max_health": 700, "damage": 18, "arrow_damage": 38, "power": "longbow", "speed": 52.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.1, "event": "", "reward": 0},
+	"coyote_rider": {"name": "Coyote Rider", "level": 11, "max_health": 300, "damage": 18, "speed": 54.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 15},
 	"admin_gunner": {"name": "Gunner", "level": 12, "max_health": 700, "damage": 22, "ball_damage": 30, "bounce_damage": 18, "power": "ball", "speed": 44.0, "reach": 28.0, "armor": 5, "attack_cooldown": 1.2, "event": "", "reward": 0},
 	"admin_bosun": {"name": "Bosun", "level": 12, "max_health": 650, "damage": 22, "knife_damage": 14, "power": "knives", "banishing": true, "speed": 54.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"admin_shieldmaiden": {"name": "Shieldmaiden", "level": 12, "max_health": 750, "damage": 22, "bash_damage": 30, "power": "shield", "speed": 46.0, "reach": 30.0, "armor": 6, "attack_cooldown": 1.1, "event": "", "reward": 0},
@@ -576,6 +582,15 @@ const SHIPS := {
 	# the Bailiff, Two-Tone and the Sleeper in one ship. It stands off the Lasta and fires pale
 	# bolts; its three crew powers (the cuff, the split, the bubble) are in IceVanillasBattle.
 	# At 0 hull its engine dies and the battle is won.
+	# The Dust Coyotes (CoyotesBattle): outlaw riders on one-man skiffs who ride the Lasta down
+	# like a train, on the way home through the Republic. Sundown's skiff is the battle's main
+	# ship; the others ride beside it. Every power is in CoyotesBattle; their bolts are Sundown's.
+	"coyote_skiff_sundown": {"name": "Sundown", "art": "res://assets/art/ship_battle/coyote_skiff_sundown.png", "hull": 45, "max_speed": 84.0, "accel": 56.0, "turn_rate": 2.4, "radius": 9.0,
+		"tactic": "standoff", "keep_distance": 130.0, "bolt_colour": "c8f0ff", "colour": "e0b070", "beaten_text": "THE COYOTES ARE ON THE DECK"},
+	"coyote_skiff_lasso": {"name": "Lasso", "art": "res://assets/art/ship_battle/coyote_skiff_lasso.png", "hull": 45, "max_speed": 86.0, "accel": 58.0, "turn_rate": 2.4, "radius": 9.0, "colour": "d6ba78"},
+	"coyote_skiff_dolly": {"name": "Dolly", "art": "res://assets/art/ship_battle/coyote_skiff_dolly.png", "hull": 40, "max_speed": 92.0, "accel": 60.0, "turn_rate": 2.4, "radius": 9.0, "colour": "e06a5a"},
+	"coyote_skiff_deadeye": {"name": "Deadeye", "art": "res://assets/art/ship_battle/coyote_skiff_deadeye.png", "hull": 40, "max_speed": 80.0, "accel": 50.0, "turn_rate": 2.2, "radius": 9.0, "colour": "a8b0bc"},
+	"coyote_skiff_rider": {"name": "Coyote rider", "art": "res://assets/art/ship_battle/coyote_skiff_rider.png", "hull": 16, "max_speed": 88.0, "accel": 60.0, "turn_rate": 2.5, "radius": 9.0, "colour": "b8a888"},
 	"icevanilla_ship": {"name": "IceVanillas", "art": "res://assets/art/ship_battle/icevanilla_ship.png", "hull": 175, "max_speed": 74.0, "accel": 46.0, "turn_rate": 1.8, "radius": 16.0,
 		"tactic": "standoff", "keep_distance": 130.0, "bolt_damage": 3, "bolt_cooldown": 3.2, "bolt_colour": "d8ecff",
 		"colour": "a4c6e8", "beaten_text": "THEIR ENGINE IS DEAD"},
