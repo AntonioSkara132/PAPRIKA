@@ -133,6 +133,13 @@ func _on_flagship() -> void:
 	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "flagship") and game_ui != null:
 		game_ui.refresh_location()
 
+func _on_coyote_raid() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "coyote_raid") and game_ui != null:
+		game_ui.refresh_location()
+
 ## The world a save of `planet` and `area` opens in. A Phoenix save made
 ## aboard the Lasta on the flight to Kalafat ("phoenix_kalafat_flight" without
 ## "phoenix_icevanillas_beaten" or "kalafat_arrived") opens in her control
@@ -294,6 +301,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		world.connect("lasta_flight_requested", _on_lasta_flight)
 	if world.has_signal("flagship_requested"):
 		world.connect("flagship_requested", _on_flagship)
+	if world.has_signal("coyote_raid_requested"):
+		world.connect("coyote_raid_requested", _on_coyote_raid)
 	# The new player reports its own prompt on its first update; drop the old world's.
 	if game_ui != null and game_ui.has_method("set_interaction_prompt"):
 		game_ui.set_interaction_prompt("")

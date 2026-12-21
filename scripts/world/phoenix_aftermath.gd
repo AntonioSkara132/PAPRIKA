@@ -28,8 +28,12 @@ extends Node
 ##     before the Second Fleet is rebuilt, ally with Engineeria and the
 ##     Cauliflower Confederation; the Breecians patch the ships; the Lastans take
 ##     Breecia's answer home to the Board, the fast way, through Republic space.
-##     What Dvornik told of the Admins adds Malko's line. The journey is not
-##     built yet: the Lasta's door says so.
+##     What Dvornik told of the Admins adds Malko's line.
+##  4. The Lasta's door after the plan: Veki asks whether to set off
+##     (DEPART_ASK). Setting off plays DEPART_LINES, sets
+##     CoyoteRaidWorld.JOURNEY_FLAG, saves, and asks Main for the raid
+##     (PhoenixWorld.coyote_raid_requested): the journey home starts with the
+##     Dust Coyotes. A Phoenix save with that flag opens the raid until it is won.
 
 const START := FlagshipWorld.DONE_FLAG
 const HOME_FLAG := "aftermath_feast_done"
@@ -193,6 +197,14 @@ const PLAN_LINES := [
 	["Bojko", "Then the Lastans fly, and we patch. Every dock in Breecia works day and night from tomorrow."],
 	["Olgra", "Go home, Lastans. Bring us Engineeria."],
 ]
+## At the Lasta's door after the plan: Veki asks, then the farewell.
+const DEPART_ASK := ["Veki", "(At the top of the ramp.) Patched, fuelled and pointed at the Republic. Once we're up, it's their space all the way to Engineeria. Ready?"]
+const DEPART_LINES := [
+	["Donat", "Straight through Republic space in a little white ship. What could possibly go wrong."],
+	["Opto", "Everything. That's why we're going fast."],
+	["Veki", "Hold on to something."],
+	["", "The Lasta lifts off from Phoenix's pads. Below her the docks already ring with hammers. Ahead, the stars thin out where the Republic begins."],
+]
 ## Added to the plan, after Malko's "Not alone", once the MC has heard Dvornik on the Admins.
 const PLAN_ADMINS_LINE := ["Malko", "And Dvornik talked. Fifty Admins left in the whole Republic, and no way to make more."]
 
@@ -249,7 +261,7 @@ func heard(topic: String) -> bool:
 
 func status() -> String:
 	if world.has_flag(PLAN_FLAG):
-		return "Breecia will ally with Engineeria. The Lastans are to fly home to the Board with Breecia's answer, the fast way, through Republic space; the journey is not built yet."
+		return "Breecia will ally with Engineeria. The Lastans are to fly home to the Board with Breecia's answer, the fast way, through Republic space: board the Lasta at her door when you are ready."
 	if world.has_flag(HOME_FLAG):
 		var left := DVORNIK_TOPICS.keys().filter(func(t: String) -> bool: return not heard(t)).size()
 		var cells := " Dvornik is in the cells under the arena (%d questions left)." % left if left > 0 else " Dvornik, in the cells under the arena, has nothing more to tell."
@@ -311,9 +323,35 @@ func use_spot(id: String) -> bool:
 		plan()
 		return true
 	if id == "lasta_door":
-		GameState.notify(status())
+		if world.has_flag(CoyoteRaidWorld.DONE_FLAG):
+			GameState.notify("The Coyotes are beaten and the Lasta needs a rock to patch her on. The rest of the journey home is not built yet.")
+		elif world.has_flag(PLAN_FLAG):
+			ask_depart()
+		else:
+			GameState.notify(status())
 		return true
 	return false
+
+## Veki at the ramp: set off for Engineeria through Republic space, or not yet.
+func ask_depart() -> void:
+	var ui := world._ui()
+	if _scene_on or (ui != null and ui.scene_playing()):
+		return
+	world._scene(world._lines([DEPART_ASK]), Callable(), [
+		{"label": "Set off for Engineeria", "action": depart},
+		{"label": "Not yet", "action": func() -> void: pass},
+	])
+
+func depart() -> void:
+	_scene_on = true
+	await _say(DEPART_LINES)
+	if not is_inside_tree():
+		return
+	_scene_on = false
+	world.set_flag(CoyoteRaidWorld.JOURNEY_FLAG)
+	world.capture_player_position()
+	GameState.save_game(false)
+	world.coyote_raid_requested.emit()
 
 ## Donat and Opto from the feast on. True when handled here.
 func talk_companion(id: String) -> bool:

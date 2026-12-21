@@ -122,6 +122,24 @@ func _run() -> void:
 	await _load()
 	await _frames(6)
 	_check(game.world is PhoenixWorld and not ui.scene_playing(), "a load after the plan plays nothing")
+	# The Lasta's door after the plan: Veki asks; "Not yet" stays.
+	world = game.world as PhoenixWorld
+	world._on_spot("lasta_door")
+	await _frames(2)
+	_check(ui.scene_playing() and _said() == [PhoenixAftermath.DEPART_ASK] and ui._scene_choices.size() == 2, "Veki asks at the Lasta's door: set off or not yet")
+	ui._end_scene(Callable())
+	await _frames(4)
+	_check(game.world == world, "not yet: still in Phoenix")
+	# Setting off: the farewell, saved, and the raid opens.
+	world.aftermath.depart()
+	await _frames(2)
+	_check(ui.scene_playing() and _said() == PhoenixAftermath.DEPART_LINES, "the Lasta lifts off from Phoenix")
+	ui._end_scene(Callable())
+	await _frames(10)
+	_check(_saved("phoenix_" + CoyoteRaidWorld.JOURNEY_FLAG) and game.world is CoyoteRaidWorld and (game.world as CoyoteRaidWorld).battle != null, "the journey is saved and the Coyotes attack")
+	await _load()
+	await _frames(6)
+	_check(game.world is CoyoteRaidWorld, "a load on the journey opens the raid again")
 	_finish()
 
 # ---------- helpers ----------

@@ -136,9 +136,10 @@ of the Republic are out hunting Donat for BuboBrad. The Lasta is damaged, which
 leads to the rock and the Krizmani (beat 3).
 
 **Built (2026-12-21):** CoyotesBattle (the skiff battle), DustCoyote (the four on
-deck), CoyoteRaidWorld (maps/coyote_raid.tmj, the Lasta's top deck). The journey's
-own start is not built, so a Phoenix save with "phoenix_journey_started" opens the
-raid; tools/godot/play_coyotes.tscn sets it. After the fight Donat tells who
+deck), CoyoteRaidWorld (maps/coyote_raid.tmj, the Lasta's top deck). After the plan, the
+Lasta's door in Phoenix asks to set off (PhoenixAftermath.depart): the farewell,
+"phoenix_journey_started" saved, and the raid opens; a Phoenix save with that flag
+opens the raid until it is won (tools/godot/play_coyotes.tscn jumps straight there). After the fight Donat tells who
 BuboBrad is (the author's lines): the Third Hacker Lord, the worst of the hackers,
 who raids and kills with no remorse; even the Republic has trouble stopping him: the
 last Kizaru sent to catch him was found with his head where his stomach should be.
