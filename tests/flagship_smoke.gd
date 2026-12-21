@@ -167,6 +167,14 @@ func _brain(world: FlagshipWorld) -> void:
 			steam = true
 			break
 	_check(steam, "Miško vents steam: white rings over the grates")
+	# Sevina's camera strike: a red line, then a spear down it.
+	world._camera_left = 0.0
+	await _frames(2)
+	var shots := get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP).filter(func(n: Node) -> bool: return n is FlagshipWorld.CameraSpear)
+	var newest: FlagshipWorld.CameraSpear = shots[-1] if not shots.is_empty() else null
+	_check(newest != null and newest.warn > 0.0, "Sevina aims a camera strike through the screen: the red line first")
+	await _seconds(FlagshipWorld.CAMERA_WARN + 1.2)
+	_check(not is_instance_valid(newest), "then the spear flies down it and is gone")
 	# Miško heals the most hurt of his side; a hit while he writes tears the form.
 	var misko: FlagshipAdmin = admins.filter(func(a: FlagshipAdmin) -> bool: return a.enemy_id == "admin_misko")[0]
 	# Alone with him for a moment: the boarders stand still, and he is whole.

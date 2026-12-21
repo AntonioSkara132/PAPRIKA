@@ -46,7 +46,8 @@ extends GameWorld
 ##     Admin she has (Zvonko and Mladen and the six) against the Lastans and the
 ##     KUD at once, to the end, while
 ##     Miško fights too, healing her side and venting steam through the
-##     grates from a hand-lever (the steam stops when he is down). Won, the Brain is wrecked, the
+##     grates from a hand-lever (the steam stops when he is down); Sevina
+##     herself strikes through the lamp screen (CameraSpear). Won, the Brain is wrecked, the
 ##     guns fall silent, it saves (BRAIN_FLAG), and Sevina goes up to the bridge.
 ## Planned: the bridge, the MC alone against Sevina; at a third of her health
 ## she flees in the escape pod.
@@ -70,6 +71,18 @@ const STEAM_EVERY := 5.0
 const STEAM_WARN := 1.0
 const STEAM_RADIUS := 22.0
 const STEAM_DAMAGE := 24
+## Sevina's camera strike in the Brain (as at Krpa, she aims through the
+## ship's eyes): every CAMERA_EVERY seconds a red line from the Brain's lamp
+## screen (CAMERA_AT, the Brain's own pixels) through one of the boarders for
+## CAMERA_WARN, then a spear down it that hits the first boarder it meets
+## within CAMERA_HIT of its point for CAMERA_DAMAGE. Step off the line.
+const CAMERA_EVERY := 7.0
+const CAMERA_WARN := 1.2
+const CAMERA_AT := Vector2(280, 70)
+const CAMERA_REACH := 320.0
+const CAMERA_SPEED := 360.0
+const CAMERA_HIT := 9.0
+const CAMERA_DAMAGE := 32
 ## The ways between rooms, an open map: marker -> [the marker it leads to,
 ## the prompt, where one comes out, from that marker]. The hangar's two
 ## step-ladders go up to the stairwells of the gun deck and the armoury, and
@@ -244,7 +257,7 @@ const BRAIN_INTRO := [
 	["", "From every catwalk they come: Zvonko and Mladen, and the six who ran: the Gunner, the Samurai, the Bosun, the Shieldmaiden, the warden and the Fencing Master."],
 	["Zvonko", "And the crowd goes wild! Eight Admins, folks, EIGHT!"],
 	["Mladen", "Article 31: boarders are to be repelled. Article 31 is now in force."],
-	["Sevina", "Miško. The steam. And then go down and keep them standing."],
+	["Sevina", "Miško. The steam. And then go down and keep them standing. I'll be watching through the screen."],
 	["Miško", "(He clips a hand-lever on a long cable to his belt, and comes down from the lever bank with his briefcase and a stack of forms.) Venting authorised, sub-clause four. And first aid, form 12-B."],
 	["Malko", "All of them at once. Good. Saves time."],
 ]
@@ -290,6 +303,7 @@ var _camera_area := ""
 var sevina_figure: Sprite2D
 var misko_figure: Sprite2D
 var _steam_left := STEAM_EVERY
+var _camera_left := CAMERA_EVERY
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -480,7 +494,7 @@ func story_status_text() -> String:
 	if fight == "gun_deck":
 		return story_deck_text()
 	if fight == "brain":
-		return "The Brain: Dvornik, every Admin Sevina has, and Miško healing them and venting the steam. Bring Miško down first: hit him while he writes his green form."
+		return "The Brain: Dvornik, every Admin Sevina has, and Miško healing them and venting the steam. Bring Miško down first: hit him while he writes his green form. Step off Sevina's red lines."
 	if has_flag(BRAIN_FLAG):
 		return "The Brain is wrecked and the flagship's guns are silent. Sevina went up the stairs to the bridge; the fight with her is not built yet."
 	if fight == "armoury":
@@ -804,6 +818,7 @@ func _to_brain() -> void:
 	_scene(_lines(BRAIN_INTRO), func() -> void:
 		_hold_party(false)
 		_steam_left = STEAM_EVERY
+		_camera_left = CAMERA_EVERY * 0.5
 		start_fight("brain"))
 
 ## Sevina at the top of the stairs and Miško at the lever bank.
@@ -823,6 +838,77 @@ func _figure(art: String, at: Vector2) -> Sprite2D:
 	sprite.z_index = 100 + int(at.y)
 	actors_root.add_child(sprite)
 	return sprite
+
+## Sevina's camera strike in the Brain fight.
+func _step_camera(delta: float) -> void:
+	if fight != "brain" or _fight_held or _fight_ending:
+		return
+	_camera_left -= delta
+	if _camera_left > 0.0:
+		return
+	_camera_left = CAMERA_EVERY
+	var targets := SmokvaBrawler._hostiles_of(get_tree(), teams, 1).filter(func(n: Node2D) -> bool: return n.visible and area(n.global_position) == "brain")
+	if targets.is_empty():
+		return
+	var target: Node2D = targets[randi() % targets.size()]
+	var shot := CameraSpear.new(self, marker("brain_rect_origin") + CAMERA_AT, target.global_position + Vector2(0, -8))
+	shot.add_to_group(FlagshipAdmin.FX_GROUP)
+	actors_root.add_child(shot)
+
+## The camera strike: the red line for CAMERA_WARN, then the spear down it.
+## It waits while the fight is held for a scene.
+class CameraSpear extends Node2D:
+	var world: FlagshipWorld
+	var from := Vector2.ZERO
+	var dir := Vector2.DOWN
+	var warn := FlagshipWorld.CAMERA_WARN
+	var travelled := 0.0
+	var spear: Sprite2D
+
+	func _init(owner_world: FlagshipWorld, start: Vector2, aim: Vector2) -> void:
+		world = owner_world
+		from = start
+		dir = (aim - start).normalized()
+		z_index = 899
+
+	func _ready() -> void:
+		spear = Sprite2D.new()
+		spear.texture = load("res://assets/art/republic/spear.png") as Texture2D
+		spear.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		spear.rotation = dir.angle() + PI / 2.0
+		spear.visible = false
+		add_child(spear)
+
+	func _physics_process(delta: float) -> void:
+		if not is_instance_valid(world) or world._fight_held:
+			return
+		if warn > 0.0:
+			warn -= delta
+			queue_redraw()
+			return
+		spear.visible = true
+		travelled += FlagshipWorld.CAMERA_SPEED * delta
+		var point := from + dir * travelled
+		spear.position = point - dir * 13.0
+		for body in SmokvaBrawler._hostiles_of(get_tree(), world.teams, 1):
+			if (body.global_position + Vector2(0, -8)).distance_to(point) <= FlagshipWorld.CAMERA_HIT:
+				body.take_damage(FlagshipWorld.CAMERA_DAMAGE, point)
+				queue_free()
+				return
+		if travelled >= FlagshipWorld.CAMERA_REACH:
+			queue_free()
+		queue_redraw()
+
+	func _draw() -> void:
+		if warn <= 0.0:
+			return
+		var to := from + dir * FlagshipWorld.CAMERA_REACH
+		# Dashed, as at Krpa; it brightens as the strike comes.
+		var a := 0.35 + 0.5 * (1.0 - warn / FlagshipWorld.CAMERA_WARN)
+		var n := 24
+		for i in n:
+			if i % 2 == 0:
+				draw_line(from.lerp(to, float(i) / n), from.lerp(to, float(i + 1) / n), Color(0.95, 0.2, 0.2, a), 2.0)
 
 ## Miško's steam in the Brain fight: two grates at a time.
 func _step_steam(delta: float) -> void:
@@ -989,6 +1075,7 @@ func _physics_process(delta: float) -> void:
 	if player != null and not get_tree().paused:
 		_check_wave()
 		_step_steam(delta)
+		_step_camera(delta)
 	if fight != "":
 		teams.step_shields(delta)
 	if _camera != null and player != null:
