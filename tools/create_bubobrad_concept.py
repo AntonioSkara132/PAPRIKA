@@ -4,7 +4,7 @@
 A real pirate after Blackbeard ("Bug-beard": buba, bug + brada, beard), a hacker who lives
 to raid and fight and fears nobody; he commands a swarm of locusts and is a Glitching
 Master. Version 2, after the author's reference for the look (a cartoon pirate captain):
-a big bulky man on a bigger boss body (28 x 40, over the usual 24 x 36), a huge battered
+a big bulky man on a bigger boss body (26 x 38, over the usual 24 x 36), a huge battered
 tricorn with a notched brim, an eyepatch and one wild eye, a shouting mouth with a gold
 tooth, a massive black beard in three braids with gold rings, a cutlass; where a pirate
 would have a parrot, a giant locust rides on his shoulder. His own colours: black beard,
@@ -24,7 +24,12 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art/concepts/bubobrad_concept.png"
 SPRITES = ROOT / "art/concepts/bubobrad"
-W, H = 28, 40
+W, H = 28, 40          # the canvas the grids are drawn on
+## The author asked for him a little smaller: one column out on each side and two
+## rows out of the middle, where nothing is lost, leaves him 26 x 38.
+DROP_COLS = (2, 25)
+DROP_ROWS = (3, 19)
+SW, SH = W - len(DROP_COLS), H - len(DROP_ROWS)
 
 PAL = {
     "o": (28, 23, 48),       # outline
@@ -130,6 +135,18 @@ def body(img):
         d.line((x0 + 1, 37, x0 + 4, 37), fill=c("H"))
 
 
+def shrink(img):
+    """Drops DROP_COLS and DROP_ROWS: the sprite at SW x SH."""
+    out = Image.new("RGBA", (SW, SH), (0, 0, 0, 0))
+    src, dst = img.load(), out.load()
+    xs = [x for x in range(W) if x not in DROP_COLS]
+    ys = [y for y in range(H) if y not in DROP_ROWS]
+    for j, y in enumerate(ys):
+        for i, x in enumerate(xs):
+            dst[i, j] = src[x, y]
+    return out
+
+
 def captain():
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     body(img)
@@ -137,7 +154,7 @@ def captain():
     put(img, 0, 10, FACE)
     put(img, 0, 0, HAT)
     put(img, 0, 11, LOCUST)
-    return img
+    return shrink(img)
 
 
 def swarm():
@@ -145,10 +162,10 @@ def swarm():
     px = img.load()
     rnd = random.Random(5)
     for x, y in ((3, 22), (1, 25), (26, 15), (25, 12), (2, 9), (26, 6), (14, 0), (9, 1), (19, 1), (1, 14), (27, 11), (0, 20)):
-        if not px[x, y][3]:
+        if x < SW and y < SH and not px[x, y][3]:
             px[x, y] = PAL[rnd.choice("LQM")] + (255,)
-    for y in range(4, 38, 3):                                       # his glitch
-        for x in range(W):
+    for y in range(4, SH - 2, 3):                                   # his glitch
+        for x in range(SW):
             if px[x, y][3]:
                 if x > 0 and not px[x - 1, y][3]:
                     px[x - 1, y] = PAL["Z"] + (255,)
@@ -166,7 +183,7 @@ TEXT = (236, 232, 222)
 TEXT_D = (160, 164, 180)
 GOLD = (246, 200, 64)
 SCALE = 7
-COL = W * SCALE + 50
+COL = SW * SCALE + 50
 
 
 def font(size):
@@ -183,7 +200,7 @@ def with_scale_ref():
     for art, x in (("assets/art/player_plain.png", 8), ("assets/art/republic/sevina.png", 30)):
         sprite = Image.open(ROOT / art).convert("RGBA")
         scene.alpha_composite(sprite, (x, h - 3 - sprite.height))
-    scene.alpha_composite(captain(), (58, h - 3 - H))
+    scene.alpha_composite(captain(), (58, h - 3 - SH))
     return scene.resize((w * 4, h * 4), Image.NEAREST)
 
 
@@ -192,7 +209,7 @@ def main():
     width = 40 + COL * len(FIGURES) + ref.width + 20
     img = Image.new("RGB", (width, 440), BG)
     d = ImageDraw.Draw(img)
-    d.text((20, 14), "BUBOBRAD, THE THIRD HACKER LORD  (v2)", fill=TEXT, font=font(18))
+    d.text((20, 14), "BUBOBRAD, THE THIRD HACKER LORD  (v3)", fill=TEXT, font=font(18))
     d.text((20, 38), "a bulky pirate captain: battered tricorn, eyepatch, gold tooth, braided beard, cutlass, a locust for a parrot",
            fill=TEXT_D, font=font(13))
     floor = 350
@@ -203,7 +220,7 @@ def main():
     for i, (build, key, name, note) in enumerate(FIGURES):
         sprite = build()
         sprite.save(SPRITES / f"bubobrad_{key.lower()}.png")
-        big = sprite.resize((W * SCALE, H * SCALE), Image.NEAREST)
+        big = sprite.resize((SW * SCALE, SH * SCALE), Image.NEAREST)
         x = 20 + i * COL + (COL - big.width) // 2
         img.paste(big, (x, floor + 6 - big.height), big)
         cx = 20 + i * COL + COL // 2
