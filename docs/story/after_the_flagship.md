@@ -84,6 +84,17 @@ out from, its yards already rebuilding the fleet; Republic checkpoints and the
 Police Fleet; refugees or a glimpse of the First Fleet from the Saint
 Confederation; slipping past the War Fleet on Engineeria's border.
 
+### The Third Hacker Lord
+
+The author's design (2026-12-21): a real pirate, **inspired by Blackbeard**
+(Edward Teach: the huge black beard with lit slow-match fuses woven into it, so
+he went into a fight in smoke like a devil; three braces of pistols across his
+chest; ruling by terror and theatre; he once blockaded a harbour and held its
+people to ransom). A hacker whose whole life is raiding, stealing, robbing,
+killing and fighting; he fears no one, not even the Republic, and believes that
+is the true way of hackers. He comes after the Lastans for the challenge, and
+to find **Donat, who deserted him**. His powers are not decided yet.
+
 ## 4. Back to the Tower: the mission's report
 
 The Lastans are not asking strangers for help: they are coming back to report
@@ -115,8 +126,10 @@ The report answers each objection:
   hidden there).
 - Sevina's attack: in what ship, and with whom (what is left of the Second
   Fleet, the escaped Admins)?
-- The Third Hacker Lord: name, look, crew; why Donat left him, and why he
-  comes after them now (a bounty, revenge, the Republic hiring him).
+- The Third Hacker Lord's name, crew and ship; his powers (the author is still
+  thinking about them); exactly why Donat deserted him (proposed: Donat sailed
+  with him as a young hacker and deserted when a raid went too far, then hid in
+  Krešo's bar on Smokva, which is why he wanted no part of anyone's fight).
 - Who is the second Hacker Lord, if Julius is one and this is the third?
 - Does Dvornik reveal more on later visits (one mystery per visit)?
 - The Board says "Breece" and the later chapters "Breecia": which is right?
