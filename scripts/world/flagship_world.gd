@@ -56,7 +56,7 @@ const DOORS := {
 	"gg_exit_at": ["arm_door_at", "Go through to the armoury", Vector2(30, 0)],
 	"arm_door_at": ["gg_exit_at", "Go through to the gun deck", Vector2(-30, 0)],
 }
-const SPLIT_HINT := "Two step-ladders lead up from the hangar: the left one to the gun deck, the right one to the armoury, where the KUD are fighting. Go where you like; a room's doors stay shut until its fight is won."
+const SPLIT_HINT := "Two step-ladders lead up from the hangar: the left one to the gun deck, the right one to the armoury, where the KUD wait for you. A room's fight starts when you go in, and its doors stay shut until it is won."
 const ADMIN_ART := "res://assets/art/flagship/admins/%s.png"
 ## The Admins' sprites and what each shouts as he runs off.
 const ADMINS := {
@@ -151,8 +151,8 @@ const WON_LINES := [
 const SPLIT_LINES := [
 	["Malko", "Two ways up from here: the armoury and the gun deck. The KUD takes the armoury."],
 	["Bojko", "Dvornik, with us. You know where they keep the good locks."],
-	["Malko", "Lastans, the gun deck is yours. Or come up and help us first, if you'd rather. We meet at the Brain."],
-	["", "Malko, Štipki, Bojko and Dvornik climb the right-hand ladder to the armoury."],
+	["Malko", "Lastans, the gun deck is yours, and the armoury is ours together: we wait for you there. Do them in whatever order you like."],
+	["", "Malko, Štipki, Bojko and Dvornik climb the right-hand ladder to wait in the armoury."],
 ]
 const GUN_DECK_INTRO := [
 	["", "The gun deck: five cannons at their ports, the battle flashing outside. Crew turn from the guns as the Lastans climb in."],
@@ -189,8 +189,12 @@ const ARMOURY_WON_LINES := [
 	["Malko", "That's the armoury. The Brain is through that door, and their Admins ran straight for it."],
 	["Bojko", "All of them, the same way. Someone is calling them in."],
 ]
-const ARMOURY_RADIO := "Malko (on the radio): The armoury is ours. Their Admins ran for the Brain."
-const ARMOURY_ADMINS_RADIO := "Malko (on the radio): Three Admins just came into the armoury. We'll hold them."
+## The Lastans come into the armoury, where the KUD wait for them.
+const ARMOURY_INTRO := [
+	["", "The Lastans climb into the armoury. The KUD are waiting among the racks, weapons out."],
+	["Malko", "There you are. We go in together, as promised."],
+	["", "Boots on the deck: the armoury's guard comes running from the back."],
+]
 const LOST_LINES := [
 	["", "A rifle butt catches you on the jaw and the hangar spins round you."],
 	["Donat", "Up! Get up! If we lose this deck they'll cut the hooks and we'll all be floating home."],
@@ -207,14 +211,7 @@ var fight := ""
 var wave := 0
 var foes: Array[Enemy] = []
 var allies: Dictionary = {}
-## The fight on in another room at the same time (the KUD's armoury), on its
-## own: its wave, foes and allies. The MC may go and join it.
-var side_fight := ""
-var side_wave := 0
-var side_foes: Array[Enemy] = []
-var side_allies: Dictionary = {}
-var _side_ending := false
-var _confine_left := 0.0
+
 var _fight_held := false
 var _fight_ending := false
 var _saved_bodies: Dictionary = {}
@@ -405,16 +402,12 @@ func location_title() -> String:
 func story_status_text() -> String:
 	if fight == "hangar":
 		return "Boarding Sevina's flagship. Clear the hangar with the Breecians: wave %d of %d." % [wave + 1, (FIGHTS["hangar"]["waves"] as Array).size()]
-	if fight == "gun_deck" and side_fight == "":
+	if fight == "gun_deck":
 		return story_deck_text()
-	if side_fight == "armoury" and area() == "armoury":
-		return "Fighting beside the KUD in the armoury (wave %d of %d). Its doors open once it is won." % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
-	if side_fight == "armoury":
-		if fight == "gun_deck":
-			return story_deck_text() + " The KUD are fighting in the armoury next door (wave %d of %d)." % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
-		return "The KUD are fighting in the armoury (wave %d of %d). Go and help them, or leave it to them. %s" % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size(), "" if has_flag(GUN_DECK_FLAG) else "The gun deck is up the left ladder in the hangar."]
+	if fight == "armoury":
+		return "Fighting beside the KUD in the armoury (wave %d of %d). Its doors open once it is won." % [wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
 	if has_flag(GUN_DECK_FLAG) and not has_flag(ARMOURY_FLAG):
-		return "The gun deck is clear. The KUD's armoury is through the far door."
+		return "The gun deck is clear. The KUD wait for you in the armoury, through the far door."
 	if has_flag(ARMOURY_FLAG) and not has_flag(GUN_DECK_FLAG) and has_flag(HANGAR_FLAG):
 		return "The armoury is won. The gun deck is still the Republic's: through the armoury's left door, or up the left ladder in the hangar."
 	if has_flag(GUN_DECK_FLAG) and has_flag(ARMOURY_FLAG):
@@ -434,10 +427,9 @@ func capture_player_position() -> void:
 
 ## A knockout in a fight never reloads: the fight starts again from its wave.
 func fight_blocks_reload() -> bool:
-	return fight != "" or side_fight != ""
+	return fight != ""
 
 func apply_loaded_state() -> void:
-	_end_side()
 	_end_fight()
 	_place_party()
 	# Main cancels any scene after this call when it leaves the old world, so
@@ -451,12 +443,10 @@ func _open() -> void:
 			_hold_party(false)
 			start_fight("hangar"))
 		return
-	# A load between the rooms: the party in the hangar, the KUD at it if
-	# the armoury is not won; the gun deck starts when they go up to it.
+	# A load between the rooms: the party in the hangar (on the gun deck if it
+	# is won); a room's fight starts when they go in.
 	if has_flag(GUN_DECK_FLAG):
 		_place_party("gg_")
-	if not has_flag(ARMOURY_FLAG) and markers.has("arm_door_at"):
-		start_side("armoury")
 	_refresh_status()
 	GameState.notify(story_status_text())
 
@@ -611,20 +601,6 @@ func _unbanish() -> void:
 ## try), puts the party's bodies back as they were; `all` also forgets the
 ## fight and its wave.
 func _end_fight(all: bool = true) -> void:
-	if side_fight != "":
-		# The other room's fight goes on: only this one's people leave.
-		for node in foes + allies.values():
-			if is_instance_valid(node):
-				node.queue_free()
-		foes.clear()
-		allies.clear()
-		_unbanish()
-		_fight_held = false
-		_fight_ending = false
-		if all:
-			fight = ""
-			wave = 0
-		return
 	for node in actors_root.get_children():
 		if node is Enemy or node is Projectile or node is OptoFighter.OptoShield or node is SlashArc or node.is_in_group(FlagshipAdmin.FX_GROUP):
 			node.queue_free()
@@ -693,19 +669,32 @@ func _fight_won(id: String) -> void:
 			_end_fight()
 			_split())
 		return
-	_scene(_lines(GUN_DECK_WON_LINES if has_flag(ARMOURY_FLAG) else GUN_DECK_WON_EARLY), func() -> void:
+	var won_lines: Array = ARMOURY_WON_LINES if id == "armoury" else (GUN_DECK_WON_LINES if has_flag(ARMOURY_FLAG) else GUN_DECK_WON_EARLY)
+	_scene(_lines(won_lines), func() -> void:
 		_end_fight()
 		_refresh_status()
 		GameState.notify(story_status_text()))
 
 func _wave_lines(id: String) -> Array:
-	return GUN_DECK_WAVE_LINES if id == "gun_deck" else WAVE_LINES
+	match id:
+		"gun_deck":
+			return GUN_DECK_WAVE_LINES
+		"armoury":
+			return ARMOURY_WAVE_LINES
+	return WAVE_LINES
 
-## After the hangar: the KUD go to the armoury and fight it; the Lastans may
-## go up either ladder.
+## Into the armoury: the KUD are there; the scene, then its guard.
+func _to_armoury() -> void:
+	player.respawn_position = marker("arm_door_at")
+	player.respawn_location_name = "the armoury"
+	_hold_party(true)
+	_scene(_lines(ARMOURY_INTRO), func() -> void:
+		_hold_party(false)
+		start_fight("armoury"))
+
+## After the hangar: the KUD go to wait in the armoury; the Lastans may go
+## up either ladder.
 func _split() -> void:
-	if not has_flag(ARMOURY_FLAG) and markers.has("arm_door_at"):
-		start_side("armoury")
 	_refresh_status()
 	GameState.notify(SPLIT_HINT)
 
@@ -721,12 +710,6 @@ func _to_gun_deck() -> void:
 func _on_health_changed(health: int, max_health: int) -> void:
 	if health > 0:
 		return
-	# Down in the KUD's room: they never leave anyone on the floor.
-	if side_fight != "" and area() == String(FIGHTS[side_fight]["area"]):
-		GameState.health = maxi(1, max_health / 2)
-		GameState.health_changed.emit.call_deferred(GameState.health, max_health)
-		GameState.notify("Malko hauls you up by the collar: \"On your feet, Lastan. The KUD leaves nobody on the floor.\"")
-		return
 	if fight == "" or _fight_ending:
 		return
 	GameState.health = 1
@@ -741,80 +724,6 @@ func _fight_lost() -> void:
 	_hold_fight(true)
 	_scene(_lines(LOST_LINES), func() -> void: start_fight(id))
 
-# ---------- the side fight (the KUD's armoury) ----------
-
-
-## Starts the fight in another room that goes on at the same time as the
-## party's own: its allies fight it alone unless the MC comes.
-func start_side(id: String) -> void:
-	if not FIGHTS.has(id) or has_flag(String(FIGHTS[id]["flag"])) or side_fight == id:
-		return
-	side_fight = id
-	side_wave = 0
-	_side_ending = false
-	teams.mc = player
-	_join_team(player)
-	for companion in _companions():
-		_join_team(companion)
-	var info: Dictionary = FIGHTS[id]
-	side_allies = _spawn_allies(info["allies"], String(info["prefix"]))
-	side_foes = _spawn_foes(id, 0)
-	_refresh_status()
-
-func _check_side() -> void:
-	if side_fight == "" or _fight_held or _side_ending:
-		return
-	if _standing(side_foes) > 0:
-		return
-	var info: Dictionary = FIGHTS[side_fight]
-	var waves: Array = info["waves"]
-	if side_wave + 1 < waves.size():
-		side_wave += 1
-		for foe in side_foes:
-			if is_instance_valid(foe):
-				foe.queue_free()
-		side_foes = _spawn_foes(side_fight, side_wave)
-		if area() == String(info["area"]):
-			_hold_fight(true)
-			_scene(_lines(ARMOURY_WAVE_LINES[side_wave]), func() -> void:
-				_hold_fight(false)
-				_refresh_status())
-		else:
-			GameState.notify(ARMOURY_ADMINS_RADIO)
-		return
-	_side_ending = true
-	_side_won.call_deferred()
-
-func _side_won() -> void:
-	var id := side_fight
-	if id == "":
-		return
-	set_flag(String(FIGHTS[id]["flag"]))
-	capture_player_position()
-	GameState.save_game(false)
-	var here := area() == String(FIGHTS[id]["area"])
-	_end_side()
-	if fight == "":
-		_end_fight()
-	if here:
-		_scene(_lines(ARMOURY_WON_LINES), func() -> void:
-			_refresh_status()
-			GameState.notify(story_status_text()))
-	else:
-		GameState.notify(ARMOURY_RADIO)
-	_refresh_status()
-
-## The side fight's people leave the map.
-func _end_side() -> void:
-	for node in side_foes + side_allies.values():
-		if is_instance_valid(node):
-			node.queue_free()
-	side_foes.clear()
-	side_allies.clear()
-	side_fight = ""
-	side_wave = 0
-	_side_ending = false
-
 func _standing(list: Array) -> int:
 	var count := 0
 	for f in list:
@@ -822,49 +731,6 @@ func _standing(list: Array) -> int:
 		if is_instance_valid(f) and not (f as Node).is_queued_for_deletion() and (f as Enemy).health > 0:
 			count += 1
 	return count
-
-## Each fight stays in its own room: a fighter goes for the nearest of the
-## other side in its room, and with nobody there it holds its ground.
-func _confine() -> void:
-	for id: String in [fight, side_fight]:
-		if id == "":
-			continue
-		var room := String(FIGHTS[id]["area"])
-		var ours: Array = [player] + _companions() + allies.values() + side_allies.values()
-		var here: Array = []
-		for n in ours:
-			if is_instance_valid(n) and (n as Node2D).visible and n.get("down") != true and (not n is Enemy or (n as Enemy).health > 0) and area((n as Node2D).global_position) == room:
-				here.append(n)
-		ours = here
-		var theirs: Array = []
-		for f in (foes if id == fight else side_foes):
-			if is_instance_valid(f) and (f as Enemy).health > 0 and not (f is SokolEnemy and (f as SokolEnemy).has_escaped):
-				theirs.append(f)
-		for foe: Enemy in theirs:
-			_aim_at(foe, _nearest(foe, ours))
-		for ally in (allies if id == fight else side_allies).values():
-			if is_instance_valid(ally):
-				_aim_at(ally, _nearest(ally, theirs))
-
-func _aim_at(fighter: Enemy, target: Node2D) -> void:
-	if target == null:
-		if fighter.guard_radius != 1.0:
-			fighter.guard_radius = 1.0
-			fighter.spawn_position = fighter.global_position
-		fighter.focus_target = null
-		return
-	fighter.guard_radius = 0.0
-	fighter.focus_target = target
-
-func _nearest(from: Node2D, among: Array) -> Node2D:
-	var best: Node2D = null
-	var best_distance := INF
-	for node: Node2D in among:
-		var distance := from.global_position.distance_to(node.global_position)
-		if distance < best_distance:
-			best = node
-			best_distance = distance
-	return best
 
 # ---------- doors ----------
 
@@ -904,7 +770,7 @@ func _build_doors() -> void:
 ## True while the room the party is in has its fight on: its doors stay shut.
 func room_fight_on() -> bool:
 	var room := area()
-	return (fight != "" and room == String(FIGHTS[fight]["area"])) or (side_fight != "" and room == String(FIGHTS[side_fight]["area"]))
+	return fight != "" and room == String(FIGHTS[fight]["area"])
 
 func go_through(id: String) -> void:
 	if room_fight_on():
@@ -914,13 +780,11 @@ func go_through(id: String) -> void:
 	move_player(_walkable(marker(String(entry[0])) + (entry[2] as Vector2)))
 	_refresh_status()
 	var room := area()
-	# Onto the gun deck: its fight starts. Into the armoury: Donat and Opto join the KUD.
-	if room == "gun_gallery" and fight == "" and not has_flag(GUN_DECK_FLAG):
+	# Into a room not yet won: its fight starts.
+	if fight == "" and room == "gun_gallery" and not has_flag(GUN_DECK_FLAG):
 		_to_gun_deck()
-	elif room == String(FIGHTS["armoury"]["area"]) and side_fight == "armoury":
-		for companion in _companions():
-			_join_team(companion)
-			companion.set_order("attack")
+	elif fight == "" and room == "armoury" and not has_flag(ARMOURY_FLAG):
+		_to_armoury()
 
 ## The warden's net holds whom it lands on.
 func movement_factor(_at: Vector2, mover: Node = null) -> float:
@@ -933,7 +797,7 @@ func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
 	for node in get_tree().get_nodes_in_group("damageable"):
 		if not node is Enemy or not node.visible or node.is_queued_for_deletion():
 			continue
-		if (fight != "" or side_fight != "") and teams.team_of(node) == 0:
+		if fight != "" and teams.team_of(node) == 0:
 			continue
 		if area((node as Node2D).global_position) != area(origin):
 			continue
@@ -946,12 +810,7 @@ func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
 func _physics_process(delta: float) -> void:
 	if player != null and not get_tree().paused:
 		_check_wave()
-		_check_side()
-		_confine_left -= delta
-		if _confine_left <= 0.0 and not _fight_held:
-			_confine_left = 0.2
-			_confine()
-	if fight != "" or side_fight != "":
+	if fight != "":
 		teams.step_shields(delta)
 	if _camera != null and player != null:
 		var id := area()
@@ -982,10 +841,9 @@ func _line(speaker: String, text: String) -> Dictionary:
 			focus = party_opto
 		_:
 			for id: String in ALLIES:
-				for group: Dictionary in [allies, side_allies]:
-					if ALLIES[id][0] == speaker and group.has(id) and is_instance_valid(group[id]):
-						focus = group[id]
-			for foe in foes + side_foes:
+				if ALLIES[id][0] == speaker and allies.has(id) and is_instance_valid(allies[id]):
+					focus = allies[id]
+			for foe in foes:
 				if is_instance_valid(foe) and String(foe.definition.get("name", "")) == speaker:
 					focus = foe
 	return {"speaker": speaker, "text": text, "focus": focus}
