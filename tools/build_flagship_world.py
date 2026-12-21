@@ -32,6 +32,7 @@ from PIL import Image, ImageDraw
 
 import create_armoury_gpt_concept as ar
 import create_brain_gpt_concept as br
+import create_bridge_gpt_concept as bg
 import create_gun_gallery_gpt_concept as gg
 import create_hangar_concept as hc
 
@@ -159,7 +160,33 @@ def brain() -> Area:
     return Area(img, walk, points, [])
 
 
-AREAS = {"hangar": hangar, "gun_gallery": gun_gallery, "armoury": armoury, "brain": brain}
+def bridge() -> Area:
+    """The bridge (tools/create_bridge_gpt_concept.py, approved): the floor inside the
+    cream galleries, the stairs up from the Brain at the bottom; the dais with the command
+    table, the two big screens with their consoles, the console desks, the spear racks,
+    the escape pod's hatch and the breach shut the way."""
+    img = bg.build().convert("RGBA")
+    walk = Image.new("L", img.size, 0)
+    wd = ImageDraw.Draw(walk)
+    half = [(123, 72), (20, 122), (20, 280), (82, 314)]
+    wd.polygon(half + [(bg.W - x, y) for x, y in reversed(half)], fill=255)
+    wd.rectangle((252, 300, 308, bg.H - 1), fill=255)                  # the stairs from the Brain
+    for box in ((190, 56, 370, 148),                                   # the dais and command table
+                (16, 96, 96, 166), (464, 96, 544, 166),                # the big screens
+                (112, 104, 180, 136), (380, 104, 448, 136),            # top consoles and stools
+                (140, 252, 182, 276), (378, 252, 420, 276),            # lower consoles
+                (58, 248, 112, 288), (486, 186, 540, 228),             # spear racks
+                (446, 228, 548, 300),                                  # the escape pod's hatch (and the nook beside it)
+                (0, 166, 48, 248)):                                    # the breach
+        wd.rectangle(box, fill=0)
+    points = {
+        "bridge_entry_at": (280, 326), "bridge_mc_at": (280, 288), "bridge_sevina_at": (280, 166),
+        "bridge_pod_at": (432, 226), "bridge_exit_at": (280, 334),
+    }
+    return Area(img, walk, points, [])
+
+
+AREAS = {"hangar": hangar, "gun_gallery": gun_gallery, "armoury": armoury, "brain": brain, "bridge": bridge}
 
 
 def main():

@@ -135,6 +135,7 @@ func _hangar(world: FlagshipWorld) -> void:
 	await _frames(4)
 	_check(world != null and world.fight == "" and not ui.scene_playing() and world.area() == "gun_gallery", "a load after both opens the gun deck with no fight")
 	await _brain(world)
+	await _bridge(game.world as FlagshipWorld)
 
 ## The Brain: through the armoury's blast door; Sevina talks, every Admin fights.
 func _brain(world: FlagshipWorld) -> void:
@@ -332,6 +333,101 @@ func _check_teams(world: FlagshipWorld, wave: int) -> void:
 # ---------- helpers ----------
 
 ## Beats the wave that is on now (and only it: the next wave may come in between).
+## The bridge: the MC alone against Sevina.
+func _bridge(world: FlagshipWorld) -> void:
+	world.go_through("brain_stairs_at")
+	await _frames(4)
+	_check(world.area() == "bridge" and world.area(world.party_donat.global_position) == "brain" and world.area(world.party_opto.global_position) == "brain",
+		"up the stairs the MC goes alone; Donat and Opto stay in the Brain")
+	_check(ui.scene_playing() and _said() == FlagshipWorld.BRIDGE_INTRO, "Sevina waits on the bridge")
+	await _end_scenes()
+	await _frames(2)
+	await _end_scenes()
+	var sevina: SevinaBoss = world.foes[0] if not world.foes.is_empty() and world.foes[0] is SevinaBoss else null
+	_check(world.fight == "bridge" and sevina != null and world.foes.size() == 1 and world.allies.is_empty() and sevina.screens.size() == 2, "the fight: Sevina alone, with the bridge's two screens to aim through")
+	if sevina == null:
+		return
+	world.go_through("bridge_entry_at")
+	await _frames(2)
+	_check(world.area() == "bridge", "the bridge's stairs stay shut while she fights")
+	# Her powers, one by one: the ring lands on whoever stays in it.
+	sevina.set_physics_process(false)
+	sevina.global_position = world._walkable(world.player.global_position + Vector2(0, -80))
+	sevina.set_physics_process(true)
+	GameState.health = GameState.max_health
+	sevina.powers_used = 0
+	sevina._gap_left = 0.0
+	await _frames(2)
+	var ring := _fx_of(SevinaBoss.SpearRing)
+	_check(ring != null and ring.position.distance_to(world.player.global_position) < 4.0, "the spear ring: a gold ring under the MC")
+	var before := GameState.health
+	await _seconds(SevinaBoss.RING_WARN + 0.3)
+	_check(GameState.health < before, "spears rise in it (%d -> %d)" % [before, GameState.health])
+	sevina._gap_left = 0.0
+	await _frames(2)
+	_check(_fx_of(SevinaBoss.Phalanx) != null, "the phalanx forms up, its lane marked")
+	await _seconds(SevinaBoss.PHALANX_WARN + 1.5)
+	sevina._gap_left = 0.0
+	await _frames(2)
+	var shot := _fx_of(FlagshipWorld.CameraSpear) as FlagshipWorld.CameraSpear
+	_check(shot != null and sevina.screens.has(shot.from), "the camera strike comes through one of the screens")
+	await _seconds(FlagshipWorld.CAMERA_WARN + 1.2)
+	# From half her health, the spear field: a ripple out from her, with clear paths.
+	sevina.health = sevina.max_health / 2
+	sevina.powers_used = SevinaBoss.FIELD_EVERY - 1
+	sevina._gap_left = 0.0
+	await _frames(2)
+	var field := _fx_of(SevinaBoss.SpearField) as SevinaBoss.SpearField
+	_check(field != null and field.spots.size() > 60, "below half her health: the spear field (%d spears)" % (field.spots.size() if field != null else 0))
+	if field != null:
+		var early := field.standing()
+		await _seconds(0.6)
+		var later := field.standing()
+		_check(later > early, "it ripples out: more spears up as it spreads (%d, then %d)" % [early, later])
+		var gap_clear := true
+		var axis := Vector2.from_angle(field.spots.size() * 0.0 + (world.player.global_position - field.global_position).angle())
+		for spot in field.spots:
+			var flat := Vector2(spot.x, spot.y / SevinaBoss.FLAT)
+			if flat.dot(axis) > 0.0 and absf(flat.dot(axis.orthogonal())) < SevinaBoss.FIELD_GAP_WIDTH - 1.0:
+				gap_clear = false
+		_check(gap_clear, "a clear path runs through it towards the MC")
+	await _seconds(4.0)
+	# A knockout: the fight again, the MC back at the top of the stairs.
+	GameState.health = 0
+	GameState.health_changed.emit(0, GameState.max_health)
+	await _frames(4)
+	await _end_scenes()
+	await _frames(2)
+	await _end_scenes()
+	var again: SevinaBoss = world.foes[0] if not world.foes.is_empty() else null
+	_check(world.fight == "bridge" and again != null and again != sevina and again.health == again.max_health and world.player.global_position.distance_to(world.marker("bridge_mc_at")) < 30.0,
+		"a knockout starts it again: the MC at the top of the stairs, Sevina whole")
+	# At a third of her health she runs for the pod, and that wins it.
+	again.take_damage(again.max_health)
+	await _frames(4)
+	_check(again.has_escaped and ui.scene_playing() and _said() == FlagshipWorld.BRIDGE_ESCAPE_LINES, "at a third of her health she runs for the escape pod")
+	ui._end_scene(Callable())
+	for i in 60 * 5:
+		await get_tree().physics_frame
+		if world.has_flag(FlagshipWorld.BRIDGE_FLAG):
+			break
+	await _frames(4)
+	_check(world.has_flag(FlagshipWorld.BRIDGE_FLAG) and _saved("phoenix_flagship_bridge_won"), "the pod launches; the bridge is won and saved")
+	_check(ui.scene_playing() and _said() == FlagshipWorld.BRIDGE_WON_LINES, "the others come up; the flagship is Breecia's")
+	await _end_scenes()
+	_check(world.fight == "" and world.story_status_text().contains("Phoenix"), "the status points on to Phoenix: %s" % world.story_status_text())
+	await _load()
+	world = game.world as FlagshipWorld
+	await _frames(4)
+	_check(world != null and world.fight == "" and not ui.scene_playing(), "a load after the bridge plays nothing")
+
+func _fx_of(kind) -> Node:
+	var found: Node = null
+	for node in get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP):
+		if is_instance_of(node, kind):
+			found = node
+	return found
+
 func _beat_foes(world: FlagshipWorld) -> void:
 	var wave := world.foes.duplicate()
 	for round in 2:

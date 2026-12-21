@@ -49,8 +49,11 @@ extends GameWorld
 ##     grates from a hand-lever (the steam stops when he is down); Sevina
 ##     herself strikes through the lamp screen (CameraSpear). Won, the Brain is wrecked, the
 ##     guns fall silent, it saves (BRAIN_FLAG), and Sevina goes up to the bridge.
-## Planned: the bridge, the MC alone against Sevina; at a third of her health
-## she flees in the escape pod.
+##  6. bridge: up the Brain's stairs, the MC alone (the others hold the stairs)
+##     against Sevina (SevinaBoss: spear ring, phalanx, camera strike through
+##     the two big screens, and from half her health the rippling spear field).
+##     At a third of her health she runs to the escape pod and launches; that
+##     wins it (BRIDGE_FLAG, saved), and the others come up.
 
 const FLAGSHIP_MAP := "res://maps/flagship.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
@@ -59,6 +62,13 @@ const HANGAR_FLAG := "flagship_hangar_won"
 const GUN_DECK_FLAG := "flagship_gun_deck_won"
 const ARMOURY_FLAG := "flagship_armoury_won"
 const BRAIN_FLAG := "flagship_brain_won"
+const BRIDGE_FLAG := "flagship_bridge_won"
+## The bridge's two big screens (Sevina's camera strike) and its pod hatch, in
+## the bridge's own pixels (tools/create_bridge_gpt_concept.py).
+const BRIDGE_SCREENS := [Vector2(56, 118), Vector2(504, 118)]
+const BRIDGE_HATCH := Vector2(480, 262)
+const POD_ART := "res://assets/art/flagship/sevina/escape_pod.png"
+const POD_LAUNCH_ART := "res://assets/art/flagship/sevina/escape_pod_launch.png"
 const SEVINA_ART := "res://assets/art/republic/sevina.png"
 const MISKO_ART := "res://assets/art/republic/clerk_admin.png"
 ## Miško at the lever bank, in the Brain's own pixels (he cannot be reached).
@@ -96,7 +106,8 @@ const DOORS := {
 	"arm_door_at": ["gg_exit_at", "Go through to the gun deck", Vector2(-30, 0)],
 	"arm_exit_at": ["brain_entry_at", "Through the blast door, to the Brain", Vector2(0, -10)],
 	"brain_entry_at": ["arm_exit_at", "Back through the blast door", Vector2(0, 16)],
-	"brain_stairs_at": ["", "Up the stairs, to the bridge", Vector2.ZERO],
+	"brain_stairs_at": ["bridge_entry_at", "Up the stairs, to the bridge", Vector2(0, -16)],
+	"bridge_entry_at": ["brain_stairs_at", "Down the stairs, to the Brain", Vector2(-16, 0)],
 }
 const SPLIT_HINT := "Two step-ladders lead up from the hangar: the left one to the gun deck, the right one to the armoury, where the KUD wait for you. A room's fight starts when you go in, and its doors stay shut until it is won."
 const ADMIN_ART := "res://assets/art/flagship/admins/%s.png"
@@ -112,7 +123,7 @@ const ADMINS := {
 }
 ## Set when the boarding is over and the story goes back to Phoenix (not yet built).
 const DONE_FLAG := "flagship_done"
-const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK", "armoury": "FLAGSHIP · ARMOURY", "brain": "FLAGSHIP · THE BRAIN"}
+const AREAS := {"hangar": "FLAGSHIP · HANGAR", "gun_gallery": "FLAGSHIP · GUN DECK", "armoury": "FLAGSHIP · ARMOURY", "brain": "FLAGSHIP · THE BRAIN", "bridge": "FLAGSHIP · THE BRIDGE"}
 const SOLDIER_ART := "res://assets/art/artichoke/objects/"
 ## The flagship's crew (GameData "flagship_*") and the art each wears.
 const FOE_ART := {
@@ -125,6 +136,9 @@ const FOE_ART := {
 const RANGED := ["flagship_rifleman"]
 ## Each fight: its flag, and its waves of [enemy id, marker].
 const FIGHTS := {
+	"bridge": {"flag": BRIDGE_FLAG, "area": "bridge", "prefix": "bridge_", "allies": [], "solo": true, "waves": [
+		[["boss_sevina", "bridge_sevina_at"]],
+	]},
 	"brain": {"flag": BRAIN_FLAG, "area": "brain", "prefix": "brain_", "allies": ["malko", "stipki", "bojko"], "waves": [
 		[["dvornik_turned", "brain_dvornik_at"], ["admin_misko", "brain_misko_at"], ["admin_zvonko", "brain_a7_at"], ["admin_mladen", "brain_a8_at"], ["admin_gunner", "brain_a1_at"], ["admin_samurai", "brain_a3_at"],
 			["admin_bosun", "brain_a5_at"], ["admin_shieldmaiden", "brain_a4_at"], ["admin_warden", "brain_a2_at"], ["admin_fencer", "brain_a6_at"]],
@@ -272,6 +286,26 @@ const BRAIN_WON_LINES := [
 	["Bojko", "That's her ship deaf and her guns quiet. She's got the bridge and nothing to steer. (He looks at Dvornik.) And she's left you on the floor twice now."],
 	["Malko", "She's going for the bridge. Lastan, after her. This one is yours."],
 	["Donat", "Go. We'll hold the stairs. Nobody follows you up."],
+]
+## The bridge: the MC alone with Sevina.
+const BRIDGE_INTRO := [
+	["", "The bridge. Through the great window the battle burns over Phoenix, and every console is dark. Sevina stands at her command table with her back to the stairs."],
+	["Sevina", "The Brine. Alone. They sent up the one I can't banish."],
+	["", "She turns. Gold spears slide out of the racks along the walls and hang in the air round her."],
+	["Sevina", "Gregorio kept one like you. On a leash. Let's see who holds yours."],
+]
+const BRIDGE_ESCAPE_LINES := [
+	["Sevina", "(She staggers back against the command table and looks at the dead screens.) Deaf, blind and boarded. My ship."],
+	["Sevina", "Keep her, Brine. I'll be back for her, and for you."],
+	["", "She runs for the hatch in the corner. Before you can reach her the escape pod's lid slams shut."],
+]
+const BRIDGE_WON_LINES := [
+	["", "The pod drops out of the flagship's belly and streaks away towards the Republic's fleeing ships."],
+	["Veki", "(On the radio.) Pod away! I can't go after it, not with both hooks in her. She's gone."],
+	["", "Boots on the stairs: Malko, Bojko and Štipki come up onto the bridge, Donat and Opto behind them."],
+	["Malko", "She ran."],
+	["Bojko", "She ran, and left us her flagship. (He runs a hand along the command table.) Gregorio always wanted one of these."],
+	["Donat", "(To you.) Still standing? ...Of course you are."],
 ]
 const LOST_LINES := [
 	["", "A rifle butt catches you on the jaw and the hangar spins round you."],
@@ -493,10 +527,14 @@ func story_status_text() -> String:
 		return "Boarding Sevina's flagship. Clear the hangar with the Breecians: wave %d of %d." % [wave + 1, (FIGHTS["hangar"]["waves"] as Array).size()]
 	if fight == "gun_deck":
 		return story_deck_text()
+	if fight == "bridge":
+		return "Sevina, one on one. Gold ring under you: step out. Gold lane: leave it. Red line: step off it. From half her health spears ripple out of the floor round her; take the clear paths in."
+	if has_flag(BRIDGE_FLAG):
+		return "Sevina escaped in her pod, and her flagship is Breecia's. The story goes on in Phoenix; that part is not built yet."
 	if fight == "brain":
 		return "The Brain: Dvornik, every Admin Sevina has, and Miško healing them and venting the steam. Bring Miško down first: hit him while he writes his green form. Step off Sevina's red lines."
 	if has_flag(BRAIN_FLAG):
-		return "The Brain is wrecked and the flagship's guns are silent. Sevina went up the stairs to the bridge; the fight with her is not built yet."
+		return "The Brain is wrecked and the flagship's guns are silent. Sevina went up the stairs to the bridge: go after her, alone."
 	if fight == "armoury":
 		return "Fighting beside the KUD in the armoury (wave %d of %d). Its doors open once it is won." % [wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
 	if has_flag(GUN_DECK_FLAG) and not has_flag(ARMOURY_FLAG):
@@ -567,12 +605,16 @@ func start_fight(id: String) -> void:
 	teams.mc = player
 	teams.mc_beaten = false
 	_join_team(player)
-	for companion in _companions():
-		companion.revive(companion.max_health)
-		_join_team(companion)
-		companion.set_order("attack")
 	var info: Dictionary = FIGHTS[id]
-	if again:
+	var solo := bool(info.get("solo", false))
+	if not solo:
+		for companion in _companions():
+			companion.revive(companion.max_health)
+			_join_team(companion)
+			companion.set_order("attack")
+	if again and solo:
+		_move_mc(_walkable(marker(String(info["prefix"]) + "mc_at")))
+	elif again:
 		_place_party(String(info["prefix"]))
 		for companion in _companions():
 			companion.set_order("attack")
@@ -640,6 +682,13 @@ func _spawn_foes(id: String, at_wave: int) -> Array[Enemy]:
 
 func _make_foe(enemy_id: String, at: Vector2, id: String) -> Enemy:
 	_spawned += 1
+	if enemy_id == "boss_sevina":
+		var sevina := SevinaBoss.new()
+		sevina.configure(enemy_id, SevinaBoss.ART, at, "story_flagship_sevina_%d" % _spawned)
+		for screen: Vector2 in BRIDGE_SCREENS:
+			sevina.screens.append(marker("bridge_rect_origin") + screen)
+		sevina.escaped.connect(_sevina_escapes.bind(sevina))
+		return sevina
 	# Dvornik turns on the Breecians in the Brain: his fighter from Krpa, in his
 	# plain coat, at the arena's stats for it (ArenaRoster.DVORNIK_PLAIN_STATS).
 	if enemy_id == "dvornik_turned":
@@ -793,6 +842,8 @@ func _fight_won(id: String) -> void:
 	var won_lines: Array = ARMOURY_WON_LINES if id == "armoury" else (GUN_DECK_WON_LINES if has_flag(ARMOURY_FLAG) else GUN_DECK_WON_EARLY)
 	if id == "brain":
 		won_lines = BRAIN_WON_LINES
+	elif id == "bridge":
+		won_lines = BRIDGE_WON_LINES
 	_scene(_lines(won_lines), func() -> void:
 		_end_fight()
 		_show_brain_watchers(false)
@@ -805,9 +856,49 @@ func _wave_lines(id: String) -> Array:
 			return GUN_DECK_WAVE_LINES
 		"armoury":
 			return ARMOURY_WAVE_LINES
-		"brain":
+		"brain", "bridge":
 			return []
 	return WAVE_LINES
+
+## Up to the bridge, the MC alone: Sevina, then the fight.
+func _to_bridge() -> void:
+	player.respawn_position = marker("bridge_mc_at")
+	player.respawn_location_name = "the bridge"
+	_scene(_lines(BRIDGE_INTRO), func() -> void: start_fight("bridge"))
+
+## Moves the MC alone (Donat, Opto and the KUD hold the stairs below).
+func _move_mc(to: Vector2) -> void:
+	if party != null:
+		party.select(0)
+	player.global_position = to
+	player.velocity = Vector2.ZERO
+	refresh_camera()
+
+## A third of her health gone: her last words, the run to the pod, the launch.
+func _sevina_escapes(sevina: SevinaBoss) -> void:
+	if fight != "bridge" or _fight_ending:
+		return
+	_fight_ending = true
+	_hold_fight(true)
+	_scene(_lines(BRIDGE_ESCAPE_LINES), func() -> void: _launch_pod(sevina))
+
+func _launch_pod(sevina: SevinaBoss) -> void:
+	var hatch := marker("bridge_rect_origin") + BRIDGE_HATCH
+	var pod := _figure(POD_ART, hatch + Vector2(0, 4))
+	pod.z_index = 100 + int(hatch.y)
+	var run := create_tween()
+	if is_instance_valid(sevina):
+		run.tween_property(sevina, "global_position", _walkable(marker("bridge_pod_at")), 0.9)
+		run.tween_callback(func() -> void:
+			if is_instance_valid(sevina):
+				sevina.visible = false)
+	run.tween_callback(func() -> void: pod.texture = load(POD_LAUNCH_ART) as Texture2D)
+	run.tween_interval(0.4)
+	run.tween_property(pod, "position:y", pod.position.y - 70.0, 1.2)
+	run.parallel().tween_property(pod, "modulate:a", 0.0, 1.2)
+	run.tween_callback(func() -> void:
+		pod.queue_free()
+		_fight_won("bridge"))
 
 ## Into the Brain: Dvornik, Sevina's words, Miško's steam, her Admins.
 func _to_brain() -> void:
@@ -1035,11 +1126,18 @@ func go_through(id: String) -> void:
 	if id == "arm_exit_at" and not (has_flag(GUN_DECK_FLAG) and has_flag(ARMOURY_FLAG)):
 		GameState.notify("The blast door to the Brain stays shut until both the gun deck and the armoury are won.")
 		return
-	if id == "brain_stairs_at":
-		GameState.notify("Sevina is up there, on the bridge. That fight is not built yet." if has_flag(BRAIN_FLAG) else "Not with her Admins between you and the stairs.")
+	if id == "brain_stairs_at" and not has_flag(BRAIN_FLAG):
+		GameState.notify("Not with her Admins between you and the stairs.")
 		return
 	var entry: Array = DOORS[id]
-	move_player(_walkable(marker(String(entry[0])) + (entry[2] as Vector2)))
+	var to := _walkable(marker(String(entry[0])) + (entry[2] as Vector2))
+	# Up to the bridge the MC goes alone; the others hold the stairs.
+	if id == "brain_stairs_at" and not has_flag(BRIDGE_FLAG):
+		_move_mc(to)
+		_refresh_status()
+		_to_bridge()
+		return
+	move_player(to)
 	_refresh_status()
 	var room := area()
 	# Into a room not yet won: its fight starts.

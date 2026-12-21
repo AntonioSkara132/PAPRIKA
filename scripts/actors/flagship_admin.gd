@@ -497,9 +497,10 @@ class Ring extends Node2D:
 	func _draw() -> void:
 		var flat := Vector2(1.0, 0.62)
 		var points := PackedVector2Array()
-		for i in 33:
+		for i in 32:
 			points.append(Vector2.from_angle(TAU * i / 32.0) * radius * flat)
 		draw_colored_polygon(points, Color(color, color.a * 0.35))
+		points.append(points[0])
 		draw_polyline(points, color, 1.0)
 
 ## The fan of the Samurai's throw, shown before the stars fly.

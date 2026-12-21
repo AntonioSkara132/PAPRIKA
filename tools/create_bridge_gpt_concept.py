@@ -591,9 +591,20 @@ def snap(image):
     return result.convert('RGB')
 
 
-if __name__ == '__main__':
+# Where the bridge's things are, in its own pixels (tools/build_flagship_world.py and
+# FlagshipWorld use them): the two big screens Sevina aims through, and the pod hatch.
+SCREENS = [(CX - 224, 118), (CX + 224, 118)]
+HATCH = (480, 266)
+
+
+def build():
+    """Draws the room (once) and returns it as RGB."""
     draw_bridge()
-    image = snap(art)
+    return snap(art)
+
+
+if __name__ == '__main__':
+    image = build()
     image.save(OUT / 'bridge_gpt_concept.png')
     image.resize((W*2,H*2), Image.Resampling.NEAREST).save(OUT / 'bridge_gpt_concept_x2.png')
     print(f'{W} x {H}: {len(image.getcolors())} distinct colours')
