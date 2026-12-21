@@ -57,9 +57,33 @@ Confederation) and Branko Stit (Defense, who did not trust Davor). The
 Republic keeps a War Fleet on Engineeria's border. Iskra is the natural place
 for the Lastans to land.
 
+## 4. Back to the Tower: the mission's report
+
+The Lastans are not asking strangers for help: they are coming back to report
+on the mission the Board itself gave them (scripts/world/iskra_investigation.gd,
+the Board's decision). There the Board refused military help (Defense: "a
+reason to guard our own doors, not to join a war"; Navy: "our ships carry
+freight and passengers"; Finance: a war "would empty the treasury in a
+season"), and on Davor's word ("It does not stop at a border because a board
+voted to stay out") Zvonimir Dom authorized "a visit to Breece, to learn how
+they fight and whether they would talk of an alliance". Iva Most paid for the
+journey.
+
+The report answers each objection:
+- How Breecia fights: it has just beaten the Second Fleet and taken its flagship.
+- Whether they would talk of an alliance: Olgra offers one.
+- The Republic's weakness and its threat, from Dvornik: about fifty Admins
+  left and no way to make more since the Block was destroyed, so there is a
+  window to strike; and the First Kizaru with his Light Sword, so waiting is
+  worse.
+- Davor: the MC must tell the Board he died on Ambar. Branko Stit, who did not
+  trust him, hears that Davor was right.
+
 ## Open questions
 
-- Why would the Board help: an old grudge against the Republic, or must the
-  Lastans win them over (and what does a nation with no war navy offer:
-  technology, cities, money)?
+- What can Engineeria, with no war navy, bring to the alliance: technology
+  (Nikola Struja and the City Computer), defended cities (Vedrana Luk),
+  money (Dubravka Riznic), or ships built in its yards?
+- Does the Cauliflower Confederation (Iva Most's Council) join too?
 - Does Dvornik reveal more on later visits (one mystery per visit)?
+- The Board says "Breece" and the later chapters "Breecia": which is right?
