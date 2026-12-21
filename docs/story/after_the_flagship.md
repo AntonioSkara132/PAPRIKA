@@ -44,10 +44,22 @@ player can talk to him. What he can reveal:
   (Engineeria is where the game began: Rudnik, the mining planet where the
   diplomatic ship came down and Davor joined the MC; Davor has since died).
 
+## Engineeria (already in the game, the Iskra chapter)
+
+Engineeria is ruled by the **Engineering Board**, which meets in **the Tower**
+in Iskra, where the embassy's letters were delivered. Its leader is **Zvonimir
+Dom, Head of Nation**, who coordinates the other Heads and leads the Board:
+Nikola Struja (Technology, the City Computer's records), Vedrana Luk
+(Architecture, wants to learn how Breece builds defended cities), Kresimir
+Sidro (Navy: Engineeria's ships carry freight and passengers, not war),
+Ljerka Popis (Demographics), Dubravka Riznic (Finance, trade with the
+Confederation) and Branko Stit (Defense, who did not trust Davor). The
+Republic keeps a War Fleet on Engineeria's border. Iskra is the natural place
+for the Lastans to land.
+
 ## Open questions
 
-- Who rules Engineeria, and why would they help (an old grudge against the
-  Republic, or must the Lastans win them over)?
-- Where do the Lastans land: Rudnik again, or another Engineerian planet
-  (its capital)?
+- Why would the Board help: an old grudge against the Republic, or must the
+  Lastans win them over (and what does a nation with no war navy offer:
+  technology, cities, money)?
 - Does Dvornik reveal more on later visits (one mystery per visit)?
