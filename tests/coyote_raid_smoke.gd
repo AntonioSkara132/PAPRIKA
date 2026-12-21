@@ -62,6 +62,17 @@ func _run() -> void:
 func _battle(world: CoyoteRaidWorld, battle: CoyotesBattle) -> void:
 	battle.paused = true
 	_check(battle.enemy.id == "coyote_skiff_sundown" and battle.skiffs.size() == 3 + CoyotesBattle.RIDERS and battle.riding().size() == CoyotesBattle.RIDERS, "Sundown's skiff, the three named skiffs and six riders")
+	# The approach: they start far out, ride in to a ring round the Lasta, and nobody runs or fires.
+	var far := battle.skiffs.all(func(skiff: Dictionary) -> bool: return Vector2(skiff["ship"].position).distance_to(battle.player.position) > CoyotesBattle.CIRCLE_DISTANCE + 100.0)
+	_check(battle.approaching() and far, "the Coyotes start far out and ride in")
+	for i in int((CoyotesBattle.APPROACH_SECONDS - 0.5) * 60.0):
+		battle.step(1.0 / 60.0)
+	var ringed := battle.skiffs.filter(func(skiff: Dictionary) -> bool: return absf(Vector2(skiff["ship"].position).distance_to(battle.player.position) - CoyotesBattle.CIRCLE_DISTANCE) < 90.0).size()
+	_check(battle.approaching() and ringed >= battle.skiffs.size() - 2 and battle.boarded_riders == 0 and battle.bolts.is_empty() and battle.riding().all(func(skiff: Dictionary) -> bool: return not skiff["run"]),
+		"they ring the Lasta (%d of %d on the ring) before anyone runs or fires" % [ringed, battle.skiffs.size()])
+	for i in 60:
+		battle.step(1.0 / 60.0)
+	_check(not battle.approaching(), "then the ring is closed and the fight starts")
 	# A rider sunk is out of the deck fight.
 	var riders := battle.riding()
 	var first: Dictionary = riders[0]

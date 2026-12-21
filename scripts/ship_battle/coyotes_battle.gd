@@ -10,7 +10,12 @@ extends ShipBattle
 ## Sundown's skiff is the main enemy (`enemy`); Lasso's, Dolly's and Deadeye's
 ## and RIDERS plain riders' skiffs ride with it (`skiffs`). The battle is a
 ## robbery, not a duel:
-## - Each plain rider circles the Lasta until its turn (RIDER_DELAYS), then
+## - First the approach (APPROACH_SECONDS): every skiff starts START_DISTANCE
+##   out and rides in to a ring round the Lasta (CIRCLE_DISTANCE, turning
+##   RING_SPIN), Sundown hails her, and nobody fires or runs yet. Then the
+##   fight starts ("encircled").
+## - Each plain rider circles the Lasta on the ring until its turn (RIDER_DELAYS, counted
+##   from the end of the approach), then
 ##   runs in and keeps alongside her, against one of her sides. After
 ##   BOARD_SECONDS alongside (a gold ring fills round the skiff) the rider
 ##   jumps across and the empty skiff drifts off. A skiff is small: one
@@ -48,6 +53,10 @@ const RIDERS := 6
 ## Seconds before each plain rider starts its run.
 const RIDER_DELAYS := [4.0, 6.0, 15.0, 17.0, 27.0, 29.0]
 const CIRCLE_DISTANCE := 250.0
+const APPROACH_SECONDS := 8.0
+const START_DISTANCE := 640.0
+## How fast the ring of skiffs turns round the Lasta, in radians a second.
+const RING_SPIN := 0.22
 const BOARD_SECONDS := 2.6
 ## How close to its spot alongside a rider must keep to count the time.
 const ALONGSIDE_REACH := 26.0
@@ -93,8 +102,11 @@ const ROPE := Color("d6ba78")
 const FUSE_SPARK := Color("ffe278")
 
 const LINES := {
-	"start": [["Veki", "Riders on the scope! A dozen little skiffs, coming up on both sides like they own the sky."],
-		["Donat", "Dusters and bandanas. The Dust Coyotes. They rob ships by jumping on them. Sink the small ones before they're alongside."]],
+	"start": [["Veki", "Something on the scope. Lots of somethings. Little skiffs, coming in from every side at once."],
+		["Donat", "Dusters and bandanas. The Dust Coyotes. They'll ring us first, they always do. Then they jump aboard."],
+		["Sundown", "(On the radio.) Afternoon, little white ship! Nice and easy now. Nobody's in a hurry."]],
+	"encircled": [["Sundown", "That's a nice ring. Coyotes... ride!"],
+		["Donat", "Here they come! Sink the small ones before they get alongside."]],
 	"side_open": [["Opto", "One's off our {side}! Fire!"]],
 	"rider_run": [["Opto", "One's making a run at us! Turn a side to him!"]],
 	"rider_aboard": [["Veki", "One's jumped across! He's on my deck!"]],
@@ -122,6 +134,10 @@ const CREW := ["You", "Donat", "Opto", "Veki"]
 ## wreck_time}.
 var skiffs: Array = []
 var boarded_riders := 0
+## Seconds left of the approach; nothing fires and nobody runs until it is over.
+var approach_left := APPROACH_SECONDS
+## How far the ring has turned.
+var ring_angle := 0.0
 var sunk_riders := 0
 var _ending := false
 var _ending_left := 0.0
@@ -170,17 +186,38 @@ func start(_ship_id: String = "coyote_skiff_sundown") -> void:
 	aim_state = ""
 	wands_warning = 0.0
 	wands_left = 0
-	var named := [["lasso", 0.9], ["dolly", -0.6], ["deadeye", 2.6]]
-	for pair: Array in named:
-		_add_skiff(String(pair[0]), float(pair[1]), 0.0)
-	for i in RIDERS:
-		_add_skiff("rider", -1.6 + TAU * float(i) / RIDERS, float(RIDER_DELAYS[i]))
+	approach_left = APPROACH_SECONDS
+	ring_angle = 0.0
+	# Ten places on the ring: Sundown at 0, the named three and the riders between.
+	var slots := 4 + RIDERS
+	enemy.position = _start_point(0.0)
+	enemy.heading = (player.position - enemy.position).angle()
+	var named := ["lasso", "dolly", "deadeye"]
+	for i in named.size():
+		_add_skiff(String(named[i]), TAU * float(1 + i * 3) / slots, 0.0)
+	var k := 0
+	for i in slots:
+		if i == 0 or i in [1, 4, 7]:
+			continue
+		_add_skiff("rider", TAU * float(i) / slots, float(RIDER_DELAYS[k]))
+		k += 1
+
+## Where a skiff on the ring at `angle` starts the approach, far out.
+func _start_point(angle: float) -> Vector2:
+	return (player.position + Vector2.from_angle(angle) * START_DISTANCE).clamp(ARENA.position + Vector2.ONE * 30.0, ARENA.end - Vector2.ONE * 30.0)
+
+## Its place on the turning ring round the Lasta.
+func _ring_spot(angle: float) -> Vector2:
+	return player.position + Vector2.from_angle(angle + ring_angle) * CIRCLE_DISTANCE
+
+func approaching() -> bool:
+	return approach_left > 0.0
 
 func _add_skiff(kind: String, angle: float, delay: float) -> void:
-	var at := (player.position + Vector2.from_angle(angle) * CIRCLE_DISTANCE).clamp(ARENA.position + Vector2.ONE * 40.0, ARENA.end - Vector2.ONE * 40.0)
-	var ship := BattleShip.new("coyote_skiff_" + kind, at, (player.position - at).angle() + PI / 2.0)
-	ship.speed = ship.max_speed * 0.5
-	skiffs.append({"ship": ship, "kind": kind, "delay": delay, "run": false, "alongside": 0.0,
+	var at := _start_point(angle)
+	var ship := BattleShip.new("coyote_skiff_" + kind, at, (player.position - at).angle())
+	ship.speed = ship.max_speed * 0.8
+	skiffs.append({"ship": ship, "kind": kind, "delay": delay, "run": false, "alongside": 0.0, "ring": angle,
 		"side": "left" if skiffs.size() % 2 == 0 else "right", "aboard": false, "sunk": false,
 		"limping": false, "spin": 0.0, "wreck_time": 0.0, "slot": float(skiffs.size() % 3 - 1)})
 
@@ -195,9 +232,19 @@ func step(delta: float) -> void:
 	if wands_recharge > 0.0:
 		enemy.max_speed *= 0.5
 		enemy.speed = minf(enemy.speed, enemy.max_speed)
+	ring_angle += RING_SPIN * delta
 	super.step(delta)
 	enemy.max_speed = kept_max
 	if is_over():
+		return
+	if approach_left > 0.0:
+		approach_left -= delta
+		for skiff: Dictionary in skiffs.duplicate():
+			_skiff_turn(skiff, delta)
+		_tick_drifting(delta)
+		if approach_left <= 0.0:
+			_radio_queue.clear()
+			_say("encircled")
 		return
 	if lasso_state == "pull":
 		var skiff := _named("lasso")
@@ -238,6 +285,11 @@ func _skiff_turn(skiff: Dictionary, delta: float) -> void:
 	var to_player := player.position - ship.position
 	var desired := to_player.angle()
 	var throttle := 1.0
+	if approach_left > 0.0 or (skiff["kind"] == "rider" and not skiff["run"] and float(skiff["delay"]) > 0.0):
+		if approach_left <= 0.0:
+			skiff["delay"] = float(skiff["delay"]) - delta
+		_ride_ring(ship, float(skiff["ring"]), skiff["limping"], delta)
+		return
 	match String(skiff["kind"]):
 		"rider":
 			skiff["delay"] = float(skiff["delay"]) - delta
@@ -256,12 +308,6 @@ func _skiff_turn(skiff: Dictionary, delta: float) -> void:
 				else:
 					desired = (spot - ship.position).angle()
 					skiff["alongside"] = maxf(0.0, float(skiff["alongside"]) - delta * 0.5)
-			else:
-				# Circling her at a distance, waiting for its turn.
-				var out := -to_player.normalized()
-				var spot := player.position + out.rotated(0.5) * CIRCLE_DISTANCE
-				desired = (spot - ship.position).angle()
-				throttle = 0.8
 		"lasso":
 			var spot := player.position + player.side_direction("left") * LASSO_KEEP
 			desired = (spot - ship.position).angle() if ship.position.distance_to(spot) > 30.0 else player.heading
@@ -281,6 +327,28 @@ func _skiff_turn(skiff: Dictionary, delta: float) -> void:
 		throttle = minf(throttle, 0.3)
 	ship.steer_and_move(clampf(angle_difference(ship.heading, desired) * 2.5, -1.0, 1.0), throttle, current_at(ship.position), delta)
 	_keep_in_arena(ship)
+
+## Rides to its place on the turning ring and keeps it.
+func _ride_ring(ship: BattleShip, angle: float, limping: bool, delta: float) -> void:
+	var spot := _ring_spot(angle)
+	var desired := (spot - ship.position).angle()
+	var throttle := 1.0
+	if ship.position.distance_to(spot) < 50.0:
+		# On its place: ride round with the ring.
+		var round := (spot - player.position).orthogonal().normalized()
+		desired = (spot + round * 40.0 - ship.position).angle()
+		throttle = 0.6
+	if limping:
+		throttle = minf(throttle, 0.3)
+	ship.steer_and_move(clampf(angle_difference(ship.heading, desired) * 2.5, -1.0, 1.0), throttle, current_at(ship.position), delta)
+	_keep_in_arena(ship)
+
+## Sundown rides in to the ring with the rest, then fights as a standoff ship.
+func _enemy_turn(delta: float) -> void:
+	if approach_left <= 0.0:
+		super._enemy_turn(delta)
+		return
+	_ride_ring(enemy, 0.0, false, delta)
 
 ## Where a running rider keeps: against the Lasta's side, a little forward or back.
 func _alongside_spot(skiff: Dictionary) -> Vector2:
