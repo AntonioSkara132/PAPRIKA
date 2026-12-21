@@ -110,7 +110,13 @@ who is not an Admin and still wears **Kizaru armour** (the Elite Armor of the
 game: what the MC took from Dvornik, what Bojko wore at Kalafat). The armour is
 what makes him about **level 12**; an Admin in it would be level 15 or more. As
 the game has it, Kizaru armour holds against Banishing, so the leader of a unit
-that kills with Banishing cannot be Banished himself, as the MC cannot. The game already
+that kills with Banishing cannot be Banished himself, as the MC cannot.
+- **Why he has it:** the armour was given to him for his many achievements in
+  the army and for showing amazing prospects.
+- **What he is like:** a proud soldier.
+- **His look:** neutral colours, not the gold of the Kizaru, so he can hide
+  better (his Kizaru armour dulled to match).
+- **He drinks the invisibility potions too**, like his men. The game already
 has the pieces: Cena's invisibility (scripts/actors/cena_boss.gd), Martin's
 Tvrdium guards (republic_tvrdium_guard), and the Banishing knife and bolts
 (FlagshipAdmin, Dvornik).
