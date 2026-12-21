@@ -51,11 +51,29 @@ in Iskra, where the embassy's letters were delivered. Its leader is **Zvonimir
 Dom, Head of Nation**, who coordinates the other Heads and leads the Board:
 Nikola Struja (Technology, the City Computer's records), Vedrana Luk
 (Architecture, wants to learn how Breece builds defended cities), Kresimir
-Sidro (Navy: Engineeria's ships carry freight and passengers, not war),
+Sidro (Navy),
 Ljerka Popis (Demographics), Dubravka Riznic (Finance, trade with the
 Confederation) and Branko Stit (Defense, who did not trust Davor). The
 Republic keeps a War Fleet on Engineeria's border. Iskra is the natural place
 for the Lastans to land.
+
+**Engineeria has a strong navy** (the author, 2026-12-21). This contradicts
+Sidro's line in the Board scene ("Our ships carry freight and passengers.
+Against Republic warships they would not last one battle") and his People
+entry; proposed fix, awaiting the author's word: keep the refusal but change
+its reason, e.g. "Our fleet is the strongest this side of the Republic, and it
+exists to keep the Republic off our planets, not to start its wars. I will not
+send it away from Engineeria on a hope."
+
+## 3b. The way home, through Republic territory
+
+The fastest way from Breecia to Engineeria runs through the Republic, and the
+Lastans take it. Ideas, not yet decided: travelling disguised as smugglers (the
+Board's Finance Head: what reaches the Republic and Breecia "goes through
+independent smugglers"); Papus, the old Lenovijan capital the Second Fleet set
+out from, its yards already rebuilding the fleet; Republic checkpoints and the
+Police Fleet; refugees or a glimpse of the First Fleet from the Saint
+Confederation; slipping past the War Fleet on Engineeria's border.
 
 ## 4. Back to the Tower: the mission's report
 
@@ -72,6 +90,9 @@ journey.
 The report answers each objection:
 - How Breecia fights: it has just beaten the Second Fleet and taken its flagship.
 - Whether they would talk of an alliance: Olgra offers one.
+- **The Cauliflower Confederation joins too**, with its small fleet (the author,
+  2026-12-21): Iva Most's Council, whose embassy the MC captained. The alliance
+  is Breecia, Engineeria and the Cauliflower Confederation.
 - The Republic's weakness and its threat, from Dvornik: about fifty Admins
   left and no way to make more since the Block was destroyed, so there is a
   window to strike; and the First Kizaru with his Light Sword, so waiting is
@@ -81,9 +102,7 @@ The report answers each objection:
 
 ## Open questions
 
-- What can Engineeria, with no war navy, bring to the alliance: technology
-  (Nikola Struja and the City Computer), defended cities (Vedrana Luk),
-  money (Dubravka Riznic), or ships built in its yards?
-- Does the Cauliflower Confederation (Iva Most's Council) join too?
+- Which Republic places the Lastans pass through on the way home, and whether
+  they sneak through or have to fight their way out.
 - Does Dvornik reveal more on later visits (one mystery per visit)?
 - The Board says "Breece" and the later chapters "Breecia": which is right?
