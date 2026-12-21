@@ -36,8 +36,26 @@ const FIELD_STAND := 0.95
 const FIELD_GAP_WIDTH := 22.0
 const FIELD_HIT := 8.0
 
+## What she says while she fights (the author asked for lines in the fight):
+## a line per move, taken in turn, at most one every LINE_GAP seconds; the
+## phase lines always; a line when a blow lands in her opening.
+const LINE_GAP := 3.0
+const LINES := {
+	"phase2": ["Not bad, Brine. Gregorio taught you something."],
+	"phase3": ["Enough. The whole deck answers to me."],
+	"ring": ["Stand still. It's easier.", "Gold, for a Brine."],
+	"phalanx": ["Ranks! Forward!", "The Second Fleet salutes you."],
+	"vault": ["Look up.", "Catch me, then."],
+	"lunge": ["Too close, Brine.", "On guard."],
+	"camera": ["My ship still has eyes.", "I see you."],
+	"hurt": ["Lucky.", "That one I felt.", "Hm. Again, and you'll regret it."],
+}
+
 var screens: Array[Vector2] = []
 var phase := 1
+var lines_said: Array[String] = []
+var _line_left := 0.0
+var _line_turn := {}
 var move := "ready"
 var _landed := false
 var _duration := 0.9
@@ -78,6 +96,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var target := targets[0].global_position
 	_elapsed += delta
+	_line_left -= delta
 	match move:
 		"ready", "step":
 			# Hold the dais for the first volley. Thereafter circle a close
@@ -118,6 +137,18 @@ func _begin(what: String, seconds: float) -> void:
 	_label.modulate = ICE if what == "open" else Color.WHITE
 	_refresh_label()
 
+## Says the next line for `key` over her head; `always` ignores the gap.
+func _say(key: String, always: bool = false) -> void:
+	if not LINES.has(key) or (_line_left > 0.0 and not always):
+		return
+	var options: Array = LINES[key]
+	var turn := int(_line_turn.get(key, 0))
+	_line_turn[key] = turn + 1
+	var text := String(options[turn % options.size()])
+	lines_said.append(text)
+	_line_left = LINE_GAP
+	shout(text)
+
 func _refresh_label() -> void:
 	var title := "OPEN" if move == "open" else "%s  Lv.%d" % [_display_name(), definition.level]
 	_label.text = "%s  %d/%d" % [title, health, max_health]
@@ -128,6 +159,7 @@ func _choose(target: Vector2) -> void:
 	var stage := 3 if health * 2 <= max_health else (2 if health * 4 <= max_health * 3 else 1)
 	if stage != phase:
 		phase = stage
+		_say("phase%d" % phase, true)
 		_hand.clear()
 		_field_due = phase == 3
 	if _field_due:
@@ -164,6 +196,8 @@ func _cast(power: String, target: Vector2) -> void:
 	_start = global_position
 	_dir = _start.direction_to(target) if target != _start else Vector2.DOWN
 	_sprite.flip_h = _dir.x < 0.0
+	if power in ["ring", "phalanx", "vault", "lunge", "camera"]:
+		_say(power)
 	match power:
 		"ring":
 			_begin(power, RING_WARN)
@@ -231,6 +265,8 @@ func _finish(target: Vector2) -> void:
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	if has_escaped or move == "bound" or (move == "vault" and _elapsed >= PLANT and _elapsed < _duration):
 		return
+	if move == "open" and amount > 0:
+		_say("hurt")
 	super.take_damage(roundi(amount * 1.5) if move == "open" else amount, source_position)
 	_refresh_label()
 	if has_escaped:

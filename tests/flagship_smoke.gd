@@ -462,6 +462,8 @@ func _bridge(world: FlagshipWorld) -> void:
 		mc.global_position = field.global_position + field.spots[field.times.find(field.last)]
 		await _seconds(field.last)
 		_check(GameState.health == after, "the wave cannot hit twice even after invulnerability ends")
+	_check(sevina.lines_said.size() >= 2 and sevina.lines_said.all(func(t: String) -> bool: return SevinaBoss.LINES.values().any(func(o: Array) -> bool: return o.has(t))),
+		"she talks while she fights: %s" % str(sevina.lines_said))
 	# A knockout: the fight again, the MC back at the top of the stairs.
 	GameState.health = 0
 	GameState.health_changed.emit(0, GameState.max_health)
