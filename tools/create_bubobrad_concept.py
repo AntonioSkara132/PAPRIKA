@@ -1,19 +1,18 @@
 #!/usr/bin/python3
 """Concept sheet: BuboBrad, the Third Hacker Lord (docs/story/after_the_flagship.md).
 
-A real pirate, inspired by Blackbeard ("Bug-beard": buba, bug + brada, beard): the huge
-black beard, the pistols across his chest, a captain who fears nobody, not even the
-Republic. He commands a swarm of locusts and is a Glitching Master. Three variants on the
-game's 24 x 36 body (Dvornik's plain coat, recoloured from Republic navy to a pirate's
-burgundy, with brass for gold), drawn as pixel grids like the approved Admins
-(tools/create_sevina_admins_concept.py):
+A real pirate after Blackbeard ("Bug-beard": buba, bug + brada, beard), a hacker who lives
+to raid and fight and fears nobody; he commands a swarm of locusts and is a Glitching
+Master. Version 2, after the author's reference for the look (a cartoon pirate captain):
+a big bulky man on a bigger boss body (28 x 40, over the usual 24 x 36), a huge battered
+tricorn with a notched brim, an eyepatch and one wild eye, a shouting mouth with a gold
+tooth, a massive black beard in three braids with gold rings, a cutlass; where a pirate
+would have a parrot, a giant locust rides on his shoulder. His own colours: black beard,
+charcoal hat, burgundy coat with brass.
 
-A. Captain: a black tricorn with brass trim, the beard spilling down his chest with
-   locusts crawling in it, a bandolier of three pistols.
-B. The Swarm: the captain with locusts lifting out of his beard like Blackbeard's smoke,
-   and his glitch: a sickly green flicker along one side.
-C. The Brute: a red bandana, a braided beard with brass beads, a gold hoop, a big locust
-   riding on his shoulder, a boarding hook.
+A. The Captain: the locust on his shoulder.
+B. The Swarm: locusts pouring off the beard and the hat like smoke, and his glitch, a
+   sickly green flicker down one side.
 
 Writes art/concepts/bubobrad_concept.png and the sprites in art/concepts/bubobrad/.
 """
@@ -22,157 +21,152 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-import create_sevina_admins_concept as ad
-
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art/concepts/bubobrad_concept.png"
 SPRITES = ROOT / "art/concepts/bubobrad"
+W, H = 28, 40
 
-PAL = ad.PAL
-PAL.update({
-    "L": (112, 150, 58),    # locust
-    "M": (70, 96, 38),      # locust shadow
-    "Q": (176, 200, 92),    # locust highlight / wing
-    "Z": (150, 236, 96),    # his glitch
-    "F": (46, 20, 26),      # burgundy shadow
-})
-# The Republic coat becomes a pirate's: navy to burgundy, gold to brass.
-RECOLOUR = {
-    (44, 52, 92): (92, 34, 40),
-    (30, 34, 64): (60, 22, 28),
-    (70, 82, 132): (128, 52, 56),
-    (246, 200, 64): (200, 150, 70),
-    (178, 128, 34): (140, 98, 40),
-    (255, 250, 222): (236, 206, 140),
+PAL = {
+    "o": (28, 23, 48),       # outline
+    "H": (62, 62, 74),       # hat
+    "J": (40, 40, 52),       # hat shadow
+    "j": (96, 96, 110),      # hat highlight
+    "x": (24, 20, 26),       # beard
+    "X": (62, 56, 72),       # beard highlight
+    "s": (234, 190, 156),    # skin
+    "S": (206, 156, 122),    # skin shade
+    "w": (246, 244, 236),    # white
+    "e": (28, 23, 48),       # pupil
+    "p": (150, 50, 48),      # mouth
+    "g": (246, 200, 64),     # gold
+    "G": (178, 128, 34),     # gold shadow
+    "U": (92, 34, 40),       # coat
+    "u": (128, 52, 56),      # coat light
+    "F": (60, 22, 28),       # coat shadow
+    "d": (110, 70, 42),      # leather
+    "t": (214, 220, 230),    # steel
+    "T": (130, 138, 152),    # steel shadow
+    "L": (112, 150, 58),     # locust
+    "M": (70, 96, 38),       # locust shadow
+    "Q": (176, 200, 92),     # locust wing
+    "Z": (150, 236, 96),     # his glitch
 }
 
 
-def body():
-    img = ad.coat(hands="sS")
+def put(img, x, y, rows):
     px = img.load()
-    for y in range(img.height):
-        for x in range(img.width):
-            r, g, b, a = px[x, y]
-            if a and (r, g, b) in RECOLOUR:
-                px[x, y] = RECOLOUR[(r, g, b)] + (a,)
-    return img
+    width = len(rows[0])
+    for j, row in enumerate(rows):
+        assert len(row) == width, (y + j, row)
+        for i, ch in enumerate(row):
+            if ch in ". ":
+                continue
+            X, Y = x + i, y + j
+            if 0 <= X < img.width and 0 <= Y < img.height:
+                px[X, Y] = PAL[ch] + (255,)
 
 
-def rows(*lines):
-    width = len(lines[0])
-    assert all(len(r) == width for r in lines), lines
-    return list(lines)
+HAT = [                                   # y 0: the battered tricorn, notched brim
+    "......oo....oooo....oo......",
+    ".....oHHo..oHHHHo..oHHo.....",
+    "....oHHjHooHHjjHHooHjHHo....",
+    "...oHHjjHHHHHHHHHHHHHjjHHo..",
+    "..oHHHHHHHHHHHHHHHHHHHHHHHo.",
+    ".oHHHHHHHHHHHLLHHHHHHHHHHHHo",
+    "oJHHHHHHHHHHMQQMHHHHHHHHHHJo",
+    "oJJHHHHHHHHHHHHHHHHHHHHHHJJo",
+    ".oJJJJooooooooooooooooJJJJo.",
+    "..oo...oxxxxxxxxxxxxo...oo..",
+]
+FACE = [                                  # y 10: eyepatch, wild eye, shouting gold tooth
+    ".......oxooosssssssxxo......",
+    ".......oxoooswwesSsxxo......",
+    ".......oxxssSSSSSssxxo......",
+    "......oxxxxpwgwwpxxxxxo.....",
+    ".....oxxxxxpppppppxxxxxo....",
+]
+BEARD = [                                 # y 15: the beard over the chest, three braids
+    "....oxxxxxxxxxxxxxxxxxxxo...",
+    "...oxxXxxxLxxxxxxxxQxxxxxo..",
+    "...oxxxxxxxxxxxXxxxxxxxxxo..",
+    "...oxxxxxLxxxxxxxxxxxXxxxo..",
+    "....oxxxxxxxxxxxxxxxxxxxo...",
+    ".....oxxxxxxxxxxxxxxxxxo....",
+    "......oxxo...oxxo...oxxo....",
+    "......oggo...oggo...oggo....",
+    "......oxxo...oxxo...oxxo....",
+    ".......oo.....oo.....oo.....",
+]
+LOCUST = [                                # the giant locust on his shoulder
+    "..QQ..",
+    ".QQoL.",
+    "oLLLLo",
+    "oMLMMo",
+    ".o.o..",
+]
 
 
-BEARD = rows(                    # x 6, y 11: brows, eyes, then the beard down the chest
-    "..oxxxxxxo..",
-    "..osesseso..",
-    "..oxsSSsxo..",
-    ".oxxxppxxxo.",
-    ".oxxLxxxxxo.",
-    ".oxxxxxQxxo.",
-    "..oxxLxxxo..",
-    "..oxxxxxxo..",
-    "...oxxLxo...",
-    "....oxxo....",
-)
-
-
-def bandolier(img):
-    """A strap from the right shoulder to the left hip, three pistol butts on it."""
+def body(img):
     d = ImageDraw.Draw(img)
-    for i in range(10):
-        d.point((16 - i, 21 + i), fill=PAL["D"] + (255,))
-        d.point((15 - i, 21 + i), fill=PAL["d"] + (255,))
-    for x, y in ((14, 23), (11, 26), (8, 29)):
-        ad.put(img, x - 1, y - 1, ["oio", "oIo"])
+    c = lambda k: PAL[k] + (255,)
+    d.polygon([(4, 14), (23, 14), (26, 30), (23, 36), (4, 36), (1, 30)], fill=c("U"), outline=c("o"))
+    d.line((3, 18, 3, 33), fill=c("u"))
+    d.line((24, 18, 24, 33), fill=c("F"))
+    d.rectangle((3, 30, 24, 31), fill=c("d"), outline=c("o"))
+    d.rectangle((12, 30, 15, 31), fill=c("g"))
+    for y in (26, 33):
+        d.point((13, y), fill=c("g"))
+        d.point((14, y), fill=c("G"))
+    d.rectangle((0, 17, 3, 29), fill=c("U"), outline=c("o"))       # left arm
+    d.rectangle((0, 29, 3, 31), fill=c("s"), outline=c("o"))
+    d.rectangle((24, 17, 27, 27), fill=c("U"), outline=c("o"))     # right arm
+    d.rectangle((24, 27, 27, 29), fill=c("s"), outline=c("o"))
+    # The cutlass, raised in the right hand.
+    for i, (x, y) in enumerate(((26, 26), (26, 25), (27, 24), (27, 23), (27, 22), (27, 21), (26, 20), (26, 19))):
+        d.point((x, y), fill=c("t") if i % 3 else c("T"))
+    d.rectangle((24, 26, 27, 26), fill=c("g"))
+    for x0 in (6, 16):                                              # boots
+        d.rectangle((x0, 36, x0 + 5, 39), fill=c("J"), outline=c("o"))
+        d.line((x0 + 1, 37, x0 + 4, 37), fill=c("H"))
 
 
 def captain():
-    img = body()
-    ad.put(img, 6, 6, rows(
-        "....oooo....",
-        "..ooxxxxoo..",
-        ".oxxxxxxxxo.",
-        "oGxxxxxxxxGo",
-        ".oooooooooo.",
-    ))
-    bandolier(img)
-    ad.put(img, 6, 11, BEARD)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    body(img)
+    put(img, 0, 15, BEARD)
+    put(img, 0, 10, FACE)
+    put(img, 0, 0, HAT)
+    put(img, 0, 11, LOCUST)
     return img
 
 
 def swarm():
     img = captain()
     px = img.load()
-    rnd = random.Random(7)
-    # Locusts lift out of the beard like smoke.
-    for x, y in ((5, 9), (4, 12), (17, 8), (18, 11), (6, 4), (16, 3), (3, 15), (19, 14), (11, 2), (20, 7)):
-        px[x, y] = PAL[rnd.choice("LQM")] + (255,)
-    for x, y in ((4, 9), (18, 8), (17, 4), (10, 1)):
-        px[x, y] = PAL["M"] + (255,)
-    # His glitch: a green flicker offset along his left side.
-    for y in range(8, 34, 3):
-        for x in range(img.width):
+    rnd = random.Random(5)
+    for x, y in ((3, 22), (1, 25), (26, 15), (25, 12), (2, 9), (26, 6), (14, 0), (9, 1), (19, 1), (1, 14), (27, 11), (0, 20)):
+        if not px[x, y][3]:
+            px[x, y] = PAL[rnd.choice("LQM")] + (255,)
+    for y in range(4, 38, 3):                                       # his glitch
+        for x in range(W):
             if px[x, y][3]:
-                if x - 1 >= 0 and not px[x - 1, y][3]:
+                if x > 0 and not px[x - 1, y][3]:
                     px[x - 1, y] = PAL["Z"] + (255,)
                 break
     return img
 
 
-def brute():
-    img = body()
-    ad.put(img, 6, 7, rows(
-        "...rrrrrr...",
-        "..rrrrrrrrr.",
-        "..oRRRRRRo.r",
-        "..oxxxxxxo.R",
-    ))
-    ad.put(img, 6, 11, rows(
-        "..osesseso..",
-        ".goxsSSsxo..",
-        ".oxxxppxxxo.",
-        ".oxxLxxxxxo.",
-        ".oxxxxxxxxo.",
-        "..oxo..oxo..",
-        "..oxo..oxo..",
-        "..ogo..ogo..",
-        "..........L.",
-        "............",
-    ))
-    # A big locust on the right shoulder.
-    ad.put(img, 15, 17, rows(
-        ".QQ..",
-        "oLLMo",
-        ".oMo.",
-    ))
-    # A boarding hook in the left hand.
-    ad.put(img, 3, 22, rows(
-        ".ot.",
-        "o..t",
-        "...t",
-        "..tT",
-        "..oT",
-        "...d",
-        "...d",
-    ))
-    return img
-
-
 FIGURES = (
-    (captain, "A", "Captain", "tricorn, beard, pistols"),
-    (swarm, "B", "The Swarm", "locusts from the beard, glitch"),
-    (brute, "C", "The Brute", "bandana, braids, a locust friend"),
+    (captain, "A", "The Captain", "the locust where a parrot would be"),
+    (swarm, "B", "The Swarm", "locusts like smoke, his green glitch"),
 )
-
 BG = (36, 40, 54)
 FLOOR = (58, 64, 84)
 TEXT = (236, 232, 222)
 TEXT_D = (160, 164, 180)
 GOLD = (246, 200, 64)
 SCALE = 7
-COL = 24 * SCALE + 30
+COL = W * SCALE + 50
 
 
 def font(size):
@@ -182,50 +176,43 @@ def font(size):
         return ImageFont.load_default()
 
 
-def in_the_fight(scale=4):
-    """BuboBrad (A) in his locust cloud, as he would stand in a fight."""
-    w, h = 90, 64
+def with_scale_ref():
+    """BuboBrad beside the MC and Sevina at game size, so his bulk shows."""
+    w, h = 90, 46
     scene = Image.new("RGBA", (w, h), FLOOR + (255,))
-    d = ImageDraw.Draw(scene)
-    for x in range(0, w, 8):
-        d.line((x, 0, x, h), fill=(50, 56, 76, 255))
-    rnd = random.Random(3)
-    cloud = []
-    for _ in range(140):
-        cloud.append((rnd.gauss(45, 18), rnd.gauss(32, 11)))
-    for x, y in cloud[:80]:
-        d.point((x, y), fill=PAL[rnd.choice("LMQ")] + (255,))
-    scene.alpha_composite(captain(), (33, 24))
-    for x, y in cloud[80:]:
-        if not (36 < x < 54 and 26 < y < 60):
-            d.point((x, y), fill=PAL[rnd.choice("LQ")] + (255,))
-    return scene.resize((w * scale, h * scale), Image.NEAREST)
+    for art, x in (("assets/art/player_plain.png", 8), ("assets/art/republic/sevina.png", 30)):
+        sprite = Image.open(ROOT / art).convert("RGBA")
+        scene.alpha_composite(sprite, (x, h - 3 - sprite.height))
+    scene.alpha_composite(captain(), (58, h - 3 - H))
+    return scene.resize((w * 4, h * 4), Image.NEAREST)
 
 
 def main():
-    fight = in_the_fight()
-    w = 40 + COL * len(FIGURES) + fight.width + 30
-    h = 420
-    img = Image.new("RGB", (w, h), BG)
+    ref = with_scale_ref()
+    width = 40 + COL * len(FIGURES) + ref.width + 20
+    img = Image.new("RGB", (width, 440), BG)
     d = ImageDraw.Draw(img)
-    d.text((20, 14), "BUBOBRAD, THE THIRD HACKER LORD", fill=TEXT, font=font(18))
-    d.text((20, 38), "a pirate after Blackbeard; master of a locust swarm and of Glitching", fill=TEXT_D, font=font(13))
-    floor = 330
+    d.text((20, 14), "BUBOBRAD, THE THIRD HACKER LORD  (v2)", fill=TEXT, font=font(18))
+    d.text((20, 38), "a bulky pirate captain: battered tricorn, eyepatch, gold tooth, braided beard, cutlass, a locust for a parrot",
+           fill=TEXT_D, font=font(13))
+    floor = 350
     d.rectangle((0, floor, 40 + COL * len(FIGURES), floor + 12), fill=FLOOR)
     SPRITES.mkdir(parents=True, exist_ok=True)
+    for old in SPRITES.glob("*.png"):
+        old.unlink()
     for i, (build, key, name, note) in enumerate(FIGURES):
         sprite = build()
         sprite.save(SPRITES / f"bubobrad_{key.lower()}.png")
-        big = sprite.resize((24 * SCALE, 36 * SCALE), Image.NEAREST)
+        big = sprite.resize((W * SCALE, H * SCALE), Image.NEAREST)
         x = 20 + i * COL + (COL - big.width) // 2
         img.paste(big, (x, floor + 6 - big.height), big)
         cx = 20 + i * COL + COL // 2
         for j, (txt, col, size) in enumerate(((key, GOLD, 15), (name, TEXT, 14), (note, TEXT_D, 12))):
             fnt = font(size)
-            d.text((cx - d.textlength(txt, font=fnt) / 2, 350 + j * 20), txt, fill=col, font=fnt)
+            d.text((cx - d.textlength(txt, font=fnt) / 2, 368 + j * 20), txt, fill=col, font=fnt)
     fx = 40 + COL * len(FIGURES)
-    img.paste(fight, (fx, 90), fight)
-    d.text((fx, 70), "in a fight: the locust cloud", fill=TEXT_D, font=font(13))
+    d.text((fx, 120), "at game size, beside the MC and Sevina", fill=TEXT_D, font=font(13))
+    img.paste(ref, (fx, 140), ref)
     img.save(OUT)
     print(OUT.relative_to(ROOT))
 
