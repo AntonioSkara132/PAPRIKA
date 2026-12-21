@@ -10,7 +10,11 @@ extends Node
 ##  - a knockout never reloads: the fight starts again from the same wave;
 ##  - a load during the fight opens the flagship again and starts the hangar;
 ##  - the third wave beaten sets phoenix_flagship_hangar_won and saves; the
-##    squad splits and the Lastans go up to the gun deck alone;
+##    squad splits: the KUD fight the armoury on their own, and the Lastans,
+##    in the hangar, may climb either ladder (an open map; a room's ways out
+##    stay shut while its fight is on);
+##  - the armoury first: the Lastans join the KUD; down there Malko hauls the
+##    MC up; its Admins, then the win, saved; then the gun deck through its door;
 ##  - the gun deck: the gun crew, then the Gunner, the Samurai and the Bosun,
 ##    who run for the far door at a third of their health; a load mid-fight
 ##    starts it again; with the Admins gone the deck is won and saved, and a
@@ -113,23 +117,74 @@ func _hangar(world: FlagshipWorld) -> void:
 	await _frames(4)
 	_check(world.has_flag(FlagshipWorld.HANGAR_FLAG) and _saved("phoenix_flagship_hangar_won"), "the third wave beaten sets phoenix_flagship_hangar_won and saves")
 	_check(ui.scene_playing() and _said() == FlagshipWorld.WON_LINES + FlagshipWorld.SPLIT_LINES, "the hangar's end and the split play")
-	ui._end_scene(Callable())
+	await _end_scenes()
 	await _frames(4)
-	_check(ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_INTRO and world.area() == "gun_gallery", "the Lastans are on the gun deck, with its scene")
-	_check(world.allies.is_empty(), "the Breecians did not come: they went to the armoury")
-	await _end_scenes()
-	await _frames(2)
-	await _end_scenes()
+	_check(world.area() == "hangar" and world.fight == "" and not ui.scene_playing(), "an open map: the Lastans stay in the hangar, free to go")
+	_check(world.side_fight == "armoury" and world.side_allies.size() == 4 and world.side_allies.values().all(func(a: Enemy) -> bool: return world.area(a.global_position) == "armoury"),
+		"the KUD fight the armoury on their own meanwhile")
+	_check(world.actors_root.get_children().filter(func(n: Node) -> bool: return n is FlagshipWorld.Door).size() == FlagshipWorld.DOORS.size(), "ladders and doors join the rooms")
+	# A load between the rooms: the hangar, the KUD at it again.
+	await _load()
+	world = game.world as FlagshipWorld
+	await _frames(6)
+	_check(world != null and world.area() == "hangar" and world.fight == "" and world.side_fight == "armoury" and not ui.scene_playing(), "a load between the rooms: the hangar, and the KUD at the armoury")
+	await _armoury(world)
 	await _gun_deck(world)
-	# A load after the gun deck: the flagship, no fight.
+	# A load after both: the gun deck, no fight.
 	await _load()
 	world = game.world as FlagshipWorld
 	await _frames(4)
-	_check(world != null and world.fight == "" and not ui.scene_playing() and world.area() == "gun_gallery", "a load after the gun deck opens it with no fight")
+	_check(world != null and world.fight == "" and world.side_fight == "" and not ui.scene_playing() and world.area() == "gun_gallery", "a load after both opens the gun deck with no fight")
+
+## The armoury first: up the right ladder to help the KUD.
+func _armoury(world: FlagshipWorld) -> void:
+	world.go_through("hangar_ladder_arm_at")
+	await _frames(15)
+	_check(world.area() == "armoury" and world.area(world.party_donat.global_position) == "armoury" and world.party_donat.order == "attack", "up the right ladder: the Lastans join the KUD in the armoury")
+	_check(world.fight == "", "the gun deck has not started")
+	world.go_through("arm_door_at")
+	world.go_through("arm_hatch_at")
+	await _frames(2)
+	_check(world.area() == "armoury", "the armoury's doors stay shut while its fight is on")
+	# Down in the armoury: Malko hauls the MC up; nothing starts again.
+	var side_before := world.side_foes.duplicate()
+	GameState.health = 0
+	GameState.health_changed.emit(0, GameState.max_health)
+	await _frames(4)
+	_check(GameState.health > 0 and world.side_fight == "armoury" and world.side_foes == side_before, "down in the armoury, Malko hauls the MC up; nothing starts again")
+	# Its waves: the Admins' scene, then the win.
+	if world.side_wave == 0:
+		await _beat(world, world.side_foes)
+		await _frames(6)
+		_check(world.side_wave == 1 and ui.scene_playing() and _said() == FlagshipWorld.ARMOURY_WAVE_LINES[1], "the armoury's Admins come with their scene")
+		await _end_scenes()
+	var admins := world.side_foes.filter(func(f: Enemy) -> bool: return is_instance_valid(f) and f is FlagshipAdmin)
+	_check(admins.size() == 3 and admins.all(func(a: FlagshipAdmin) -> bool: return a.exit_point.distance_to(world.marker("arm_exit_at")) < 20.0),
+		"the Shieldmaiden, the warden and the Fencing Master, with the blast door to run to")
+	await _beat(world, world.side_foes)
+	for i in 60 * 6:
+		await get_tree().physics_frame
+		if world.has_flag(FlagshipWorld.ARMOURY_FLAG):
+			break
+	await _frames(4)
+	_check(world.has_flag(FlagshipWorld.ARMOURY_FLAG) and _saved("phoenix_flagship_armoury_won") and world.side_fight == "", "with its Admins gone the armoury is won and saved")
+	_check(ui.scene_playing() and _said() == FlagshipWorld.ARMOURY_WON_LINES, "the armoury's end plays")
+	await _end_scenes()
+	_check(world.story_status_text().contains("gun deck"), "the status points to the gun deck: %s" % world.story_status_text())
+	# Then through the armoury's left door: the gun deck, and its fight starts.
+	world.go_through("arm_door_at")
+	await _frames(4)
+	_check(world.area() == "gun_gallery" and ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_INTRO, "through the left door onto the gun deck: its scene")
+	await _end_scenes()
+	await _frames(2)
+	await _end_scenes()
 
 func _gun_deck(world: FlagshipWorld) -> void:
 	_check(world.fight == "gun_deck" and world.wave == 0 and world.foes.size() == 6, "the gun deck fight starts with the gun crew")
 	_check(world.teams.team_of(world.party_donat) == 0 and world.allies.is_empty(), "only the Lastans fight it")
+	world.go_through("gg_hatch_at")
+	await _frames(2)
+	_check(world.area() == "gun_gallery", "the gun deck's ways out stay shut while its fight is on")
 	await _beat_foes(world)
 	await _frames(6)
 	_check(world.wave == 1 and ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_WAVE_LINES[1], "the three Admins step out with their lines")
@@ -137,15 +192,19 @@ func _gun_deck(world: FlagshipWorld) -> void:
 	_check(admins.size() == 3 and admins.all(func(a: FlagshipAdmin) -> bool: return a.exit_point.distance_to(world.marker("gg_exit_at")) < 20.0),
 		"the Gunner, the Samurai and the Bosun, each with the far door to run to")
 	await _end_scenes()
-	# A load mid-fight comes back to the gun deck, from its start.
+	# A load mid-fight: the hangar again (the gun deck starts when they climb back up).
 	world.capture_player_position()
 	GameState.save_game(false)
 	await _load()
 	world = game.world as FlagshipWorld
+	await _frames(4)
+	_check(world.fight == "" and world.area() == "hangar", "a load during the gun deck puts the Lastans in the hangar")
+	world.go_through("hangar_ladder_gg_at")
+	await _frames(4)
 	await _end_scenes()
 	await _frames(2)
 	await _end_scenes()
-	_check(world.fight == "gun_deck" and world.wave == 0 and world.area() == "gun_gallery", "a load during the gun deck starts it again on the gun deck")
+	_check(world.fight == "gun_deck" and world.wave == 0 and world.area() == "gun_gallery", "up the left ladder the gun deck starts again")
 	await _beat_foes(world)
 	await _frames(6)
 	await _end_scenes()
@@ -158,9 +217,17 @@ func _gun_deck(world: FlagshipWorld) -> void:
 			break
 	await _frames(4)
 	_check(world.has_flag(FlagshipWorld.GUN_DECK_FLAG) and _saved("phoenix_flagship_gun_deck_won"), "with the Admins gone the deck is won and saved")
-	_check(ui.scene_playing() and _said() == (FlagshipWorld.GUN_DECK_WON_LINES if world.has_flag(FlagshipWorld.ARMOURY_FLAG) else FlagshipWorld.GUN_DECK_WON_EARLY), "the gun deck's end plays")
+	_check(ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_WON_LINES, "the gun deck's end plays (the armoury already won)")
 	await _end_scenes()
-	_check(world.fight == "" and (world.story_status_text().contains("Brain") or world.story_status_text().contains("armoury")), "the status points on, to the armoury or the Brain: %s" % world.story_status_text())
+	_check(world.fight == "" and world.story_status_text().contains("Brain"), "the status points to the Brain: %s" % world.story_status_text())
+
+func _beat(world: FlagshipWorld, list: Array) -> void:
+	var those := list.duplicate()
+	for round in 2:
+		for foe in those:
+			if is_instance_valid(foe) and (foe as Enemy).health > 0:
+				foe.take_damage(100000, foe.global_position + Vector2(0, -10))
+		await _frames(4)
 
 func _check_teams(world: FlagshipWorld, wave: int) -> void:
 	var expected: Array = FlagshipWorld.FIGHTS["hangar"]["waves"][wave]

@@ -33,9 +33,6 @@ extends GameWorld
 ##     the crew is down the deck is won (GUN_DECK_FLAG) and saved. The KUD's
 ##     armoury is not built yet: they take it on their own.
 ## Planned (the user's design, 2026-12-20):
-##  - The armoury: the KUD (Malko, Štipki, Bojko, with Dvornik) against the
-##    Shieldmaiden, the Net & Trident warden and the Fencing Master; the player
-##    may go and help, or leave it to them and they win on their own.
 ##  - The Brain: Sevina ambushes both groups there with all her Admins, those
 ##    who ran off before among them.
 ##  - The bridge: after the Brain the MC chases Sevina up to it alone, for a
@@ -47,13 +44,19 @@ const HOOKED_FLAG := "flagship_hooked"
 const HANGAR_FLAG := "flagship_hangar_won"
 const GUN_DECK_FLAG := "flagship_gun_deck_won"
 const ARMOURY_FLAG := "flagship_armoury_won"
-## The doors between rooms: marker -> [the marker it leads to, the prompt,
-## where one comes out, from that marker]. The gun deck's far door is the
-## armoury's near door.
+## The ways between rooms, an open map: marker -> [the marker it leads to,
+## the prompt, where one comes out, from that marker]. The hangar's two
+## step-ladders go up to the stairwells of the gun deck and the armoury, and
+## the gun deck's far door is the armoury's near door.
 const DOORS := {
+	"hangar_ladder_gg_at": ["gg_hatch_at", "Climb up to the gun deck", Vector2(0, -16)],
+	"hangar_ladder_arm_at": ["arm_hatch_at", "Climb up to the armoury", Vector2(0, -16)],
+	"gg_hatch_at": ["hangar_ladder_gg_at", "Climb down to the hangar", Vector2(0, 14)],
+	"arm_hatch_at": ["hangar_ladder_arm_at", "Climb down to the hangar", Vector2(0, -14)],
 	"gg_exit_at": ["arm_door_at", "Go through to the armoury", Vector2(30, 0)],
 	"arm_door_at": ["gg_exit_at", "Go through to the gun deck", Vector2(-30, 0)],
 }
+const SPLIT_HINT := "Two step-ladders lead up from the hangar: the left one to the gun deck, the right one to the armoury, where the KUD are fighting. Go where you like; a room's doors stay shut until its fight is won."
 const ADMIN_ART := "res://assets/art/flagship/admins/%s.png"
 ## The Admins' sprites and what each shouts as he runs off.
 const ADMINS := {
@@ -148,8 +151,8 @@ const WON_LINES := [
 const SPLIT_LINES := [
 	["Malko", "Two ways up from here: the armoury and the gun deck. The KUD takes the armoury."],
 	["Bojko", "Dvornik, with us. You know where they keep the good locks."],
-	["Malko", "Lastans, the gun deck. Clear it and we meet at the Brain. Don't be late."],
-	["", "The Lastans climb the ladder behind the escorts to the gun deck."],
+	["Malko", "Lastans, the gun deck is yours. Or come up and help us first, if you'd rather. We meet at the Brain."],
+	["", "Malko, Štipki, Bojko and Dvornik climb the right-hand ladder to the armoury."],
 ]
 const GUN_DECK_INTRO := [
 	["", "The gun deck: five cannons at their ports, the battle flashing outside. Crew turn from the guns as the Lastans climb in."],
@@ -188,12 +191,6 @@ const ARMOURY_WON_LINES := [
 ]
 const ARMOURY_RADIO := "Malko (on the radio): The armoury is ours. Their Admins ran for the Brain."
 const ARMOURY_ADMINS_RADIO := "Malko (on the radio): Three Admins just came into the armoury. We'll hold them."
-## Donat and Opto both down on the gun deck while the MC is away.
-const DECK_LOST_LINES := [
-	["", "On the gun deck Donat and Opto go down, and the crew close round them."],
-	["Opto", "(On the radio, gasping.) We're down! We need you back here!"],
-	["", "The Lastans get up and go at the gun deck again."],
-]
 const LOST_LINES := [
 	["", "A rifle butt catches you on the jaw and the hangar spins round you."],
 	["Donat", "Up! Get up! If we lose this deck they'll cut the hooks and we'll all be floating home."],
@@ -408,17 +405,26 @@ func location_title() -> String:
 func story_status_text() -> String:
 	if fight == "hangar":
 		return "Boarding Sevina's flagship. Clear the hangar with the Breecians: wave %d of %d." % [wave + 1, (FIGHTS["hangar"]["waves"] as Array).size()]
-	if fight == "gun_deck":
-		return "The gun deck, the Lastans alone. Watch the Gunner's red rings, and keep Donat and Opto away from the Bosun's violet knife." if wave > 0 else "The gun deck, the Lastans alone. Clear the gun crew."
+	if fight == "gun_deck" and side_fight == "":
+		return story_deck_text()
+	if side_fight == "armoury" and area() == "armoury":
+		return "Fighting beside the KUD in the armoury (wave %d of %d). Its doors open once it is won." % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
 	if side_fight == "armoury":
-		return "The KUD are fighting in the armoury (wave %d of %d), through the gun deck's far door. Go and help them, or leave it to them." % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
+		if fight == "gun_deck":
+			return story_deck_text() + " The KUD are fighting in the armoury next door (wave %d of %d)." % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size()]
+		return "The KUD are fighting in the armoury (wave %d of %d). Go and help them, or leave it to them. %s" % [side_wave + 1, (FIGHTS["armoury"]["waves"] as Array).size(), "" if has_flag(GUN_DECK_FLAG) else "The gun deck is up the left ladder in the hangar."]
 	if has_flag(GUN_DECK_FLAG) and not has_flag(ARMOURY_FLAG):
 		return "The gun deck is clear. The KUD's armoury is through the far door."
+	if has_flag(ARMOURY_FLAG) and not has_flag(GUN_DECK_FLAG) and has_flag(HANGAR_FLAG):
+		return "The armoury is won. The gun deck is still the Republic's: through the armoury's left door, or up the left ladder in the hangar."
 	if has_flag(GUN_DECK_FLAG) and has_flag(ARMOURY_FLAG):
 		return "The gun deck is clear and the KUD have the armoury. The Brain is next; it is not built yet."
 	if has_flag(HANGAR_FLAG):
-		return "The hangar is taken. Up to the gun deck."
+		return "The hangar is taken. " + SPLIT_HINT
 	return "Boarding Sevina's flagship."
+
+func story_deck_text() -> String:
+	return "The gun deck, the Lastans alone. Watch the Gunner's red rings, and keep Donat and Opto away from the Bosun's violet knife." if wave > 0 else "The gun deck, the Lastans alone. Clear the gun crew."
 
 ## Saves made aboard keep the party's place in Phoenix; the flags say where the boarding is.
 func capture_player_position() -> void:
@@ -445,10 +451,10 @@ func _open() -> void:
 			_hold_party(false)
 			start_fight("hangar"))
 		return
-	if not has_flag(GUN_DECK_FLAG):
-		_to_gun_deck()
-		return
-	_place_party("gg_")
+	# A load between the rooms: the party in the hangar, the KUD at it if
+	# the armoury is not won; the gun deck starts when they go up to it.
+	if has_flag(GUN_DECK_FLAG):
+		_place_party("gg_")
 	if not has_flag(ARMOURY_FLAG) and markers.has("arm_door_at"):
 		start_side("armoury")
 	_refresh_status()
@@ -482,8 +488,7 @@ func start_fight(id: String) -> void:
 		companion.set_order("attack")
 	var info: Dictionary = FIGHTS[id]
 	if again:
-		# The MC away in another room stays there; Donat and Opto start again.
-		_place_party(String(info["prefix"]), area() == String(info["area"]))
+		_place_party(String(info["prefix"]))
 		for companion in _companions():
 			companion.set_order("attack")
 	allies = _spawn_allies(info["allies"], String(info["prefix"]))
@@ -686,7 +691,7 @@ func _fight_won(id: String) -> void:
 	if id == "hangar":
 		_scene(_lines(WON_LINES + SPLIT_LINES), func() -> void:
 			_end_fight()
-			_to_gun_deck())
+			_split())
 		return
 	_scene(_lines(GUN_DECK_WON_LINES if has_flag(ARMOURY_FLAG) else GUN_DECK_WON_EARLY), func() -> void:
 		_end_fight()
@@ -696,17 +701,22 @@ func _fight_won(id: String) -> void:
 func _wave_lines(id: String) -> Array:
 	return GUN_DECK_WAVE_LINES if id == "gun_deck" else WAVE_LINES
 
-## Up to the gun deck: the party at its near door, the scene, the fight.
+## After the hangar: the KUD go to the armoury and fight it; the Lastans may
+## go up either ladder.
+func _split() -> void:
+	if not has_flag(ARMOURY_FLAG) and markers.has("arm_door_at"):
+		start_side("armoury")
+	_refresh_status()
+	GameState.notify(SPLIT_HINT)
+
+## Onto the gun deck for its fight: the scene, then the crew.
 func _to_gun_deck() -> void:
-	_place_party("gg_")
 	player.respawn_position = marker("gg_mc_at")
 	player.respawn_location_name = "the gun deck"
 	_hold_party(true)
 	_scene(_lines(GUN_DECK_INTRO), func() -> void:
 		_hold_party(false)
-		start_fight("gun_deck")
-		if not has_flag(ARMOURY_FLAG) and markers.has("arm_door_at"):
-			start_side("armoury"))
+		start_fight("gun_deck"))
 
 func _on_health_changed(health: int, max_health: int) -> void:
 	if health > 0:
@@ -729,8 +739,7 @@ func _fight_lost() -> void:
 	if id == "":
 		return
 	_hold_fight(true)
-	var away := area() != String(FIGHTS[id]["area"])
-	_scene(_lines(DECK_LOST_LINES if away else LOST_LINES), func() -> void: start_fight(id))
+	_scene(_lines(LOST_LINES), func() -> void: start_fight(id))
 
 # ---------- the side fight (the KUD's armoury) ----------
 
@@ -857,17 +866,12 @@ func _nearest(from: Node2D, among: Array) -> Node2D:
 			best_distance = distance
 	return best
 
-## Donat and Opto both out of the fight on the gun deck while the MC is away.
-func _deck_lost_while_away() -> bool:
-	if fight == "" or _fight_ending or _fight_held or area() == String(FIGHTS[fight]["area"]):
-		return false
-	return _companions().all(func(c: RaidSoldier) -> bool: return c.down or banished.has(c))
-
 # ---------- doors ----------
 
 
-## A door between rooms (E): during a fight only the body played goes
-## through, so Donat and Opto keep fighting where they are.
+## A door between rooms (E). The gun deck must be won before its far door
+## opens (the user's call): the party fights its own room first, then may go
+## and help the KUD, whose armoury fight has gone on all along.
 class Door extends Node2D:
 	var title := ""
 	var action: Callable
@@ -897,17 +901,26 @@ func _build_doors() -> void:
 		if markers.has(id) and markers.has(String(entry[0])):
 			actors_root.add_child(Door.new("Door_" + id, String(entry[1]), marker(id), go_through.bind(id)))
 
+## True while the room the party is in has its fight on: its doors stay shut.
+func room_fight_on() -> bool:
+	var room := area()
+	return (fight != "" and room == String(FIGHTS[fight]["area"])) or (side_fight != "" and room == String(FIGHTS[side_fight]["area"]))
+
 func go_through(id: String) -> void:
-	var entry: Array = DOORS[id]
-	var to := _walkable(marker(String(entry[0])) + (entry[2] as Vector2))
-	if fight == "" and side_fight == "":
-		move_player(to)
+	if room_fight_on():
+		GameState.notify("Not while this room's fight is on. Finish it first.")
 		return
-	var body := controlled_actor()
-	body.global_position = to
-	body.velocity = Vector2.ZERO
-	refresh_camera()
+	var entry: Array = DOORS[id]
+	move_player(_walkable(marker(String(entry[0])) + (entry[2] as Vector2)))
 	_refresh_status()
+	var room := area()
+	# Onto the gun deck: its fight starts. Into the armoury: Donat and Opto join the KUD.
+	if room == "gun_gallery" and fight == "" and not has_flag(GUN_DECK_FLAG):
+		_to_gun_deck()
+	elif room == String(FIGHTS["armoury"]["area"]) and side_fight == "armoury":
+		for companion in _companions():
+			_join_team(companion)
+			companion.set_order("attack")
 
 ## The warden's net holds whom it lands on.
 func movement_factor(_at: Vector2, mover: Node = null) -> float:
@@ -934,9 +947,6 @@ func _physics_process(delta: float) -> void:
 	if player != null and not get_tree().paused:
 		_check_wave()
 		_check_side()
-		if _deck_lost_while_away():
-			_fight_ending = true
-			_fight_lost.call_deferred()
 		_confine_left -= delta
 		if _confine_left <= 0.0 and not _fight_held:
 			_confine_left = 0.2

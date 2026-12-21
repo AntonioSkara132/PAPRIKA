@@ -30,6 +30,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
+import create_armoury_gpt_concept as ar
 import create_gun_gallery_gpt_concept as gg
 import create_hangar_concept as hc
 
@@ -72,6 +73,9 @@ def hangar() -> Area:
         "hangar_w1_at": (300, 120), "hangar_w1b_at": (300, 196),
         "hangar_w2_at": (128, 194), "hangar_w2b_at": (300, 100),
         "hangar_w3_at": (472, 194), "hangar_w3b_at": (300, 100),
+        # The two step-ladders drawn in the hangar: the left one up to the gun deck,
+        # the right one up to the armoury.
+        "hangar_ladder_gg_at": (203, 178), "hangar_ladder_arm_at": (547, 290),
     }
     return Area(img, walk, points, scenery)
 
@@ -98,11 +102,39 @@ def gun_gallery() -> Area:
         "gg_mc_at": (44, 166), "gg_donat_at": (60, 150), "gg_opto_at": (60, 182),
         "gg_gunner_at": (470, 104), "gg_samurai_at": (390, 150), "gg_bosun_at": (540, 196),
         "gg_w1_at": (300, 104), "gg_w2_at": (560, 150), "gg_exit_at": (626, 166),
+        "gg_hatch_at": (300, 218),                                     # the stairwell up from the hangar
     }
     return Area(img, walk, points, [])
 
 
-AREAS = {"hangar": hangar, "gun_gallery": gun_gallery}
+def armoury() -> Area:
+    """The armoury (tools/create_armoury_gpt_concept.py, approved): weapon racks and the
+    blast door to the Brain along the back wall, the door to the gun deck on the left,
+    armour stands, stores, a workbench, a grindstone and a locked cage on the floor."""
+    img = ar.build().convert("RGBA")
+    walk = Image.new("L", img.size, 0)
+    wd = ImageDraw.Draw(walk)
+    wd.rectangle((22, 74, ar.W - 23, 266), fill=255)                  # the floor
+    wd.rectangle((0, 148, 30, 186), fill=255)                         # the door to the gun deck
+    for box in ((24, 74, 142, 134),                                    # the armour stands
+                (452, 84, 532, 132),                                   # barrels, crates, shells
+                (364, 132, 422, 152),                                  # sandbags
+                (132, 172, 190, 212),                                  # crates
+                (44, 222, 176, 264),                                   # the workbench
+                (190, 218, 232, 266),                                  # the grindstone
+                (420, 194, 532, 268)):                                 # the cage
+        wd.rectangle(box, fill=0)
+    points = {
+        "arm_door_at": (14, 166), "arm_exit_at": (280, 82),
+        "arm_hatch_at": (318, 256),                                    # the stairwell up from the hangar
+        "arm_malko_at": (230, 150), "arm_stipki_at": (196, 122), "arm_bojko_at": (250, 192), "arm_dvornik_at": (204, 236),
+        "arm_w1_at": (330, 104), "arm_w2_at": (410, 176),
+        "arm_maiden_at": (300, 100), "arm_warden_at": (360, 112), "arm_fencer_at": (258, 104),
+    }
+    return Area(img, walk, points, [])
+
+
+AREAS = {"hangar": hangar, "gun_gallery": gun_gallery, "armoury": armoury}
 
 
 def main():

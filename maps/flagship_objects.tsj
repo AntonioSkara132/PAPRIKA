@@ -3,8 +3,8 @@
   "version": "1.10",
   "name": "flagship_objects",
   "tilewidth": 704,
-  "tileheight": 752,
-  "tilecount": 15,
+  "tileheight": 1112,
+  "tilecount": 16,
   "columns": 0,
   "tiles": [
     {
@@ -96,6 +96,12 @@
       "image": "../assets/art/flagship/area_gun_gallery.png",
       "imagewidth": 640,
       "imageheight": 260
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/flagship/area_armoury.png",
+      "imagewidth": 560,
+      "imageheight": 300
     }
   ]
 }
