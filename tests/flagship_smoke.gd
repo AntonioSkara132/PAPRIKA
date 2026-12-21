@@ -350,48 +350,118 @@ func _bridge(world: FlagshipWorld) -> void:
 	world.go_through("bridge_entry_at")
 	await _frames(2)
 	_check(world.area() == "bridge", "the bridge's stairs stay shut while she fights")
-	# Her powers, one by one: the ring lands on whoever stays in it.
-	sevina.set_physics_process(false)
-	sevina.global_position = world._walkable(world.player.global_position + Vector2(0, -80))
-	sevina.set_physics_process(true)
-	GameState.health = GameState.max_health
-	sevina.powers_used = 0
-	sevina._gap_left = 0.0
-	await _frames(2)
-	var ring := _fx_of(SevinaBoss.SpearRing)
-	_check(ring != null and ring.position.distance_to(world.player.global_position) < 4.0, "the spear ring: a gold ring under the MC")
-	var before := GameState.health
-	await _seconds(SevinaBoss.RING_WARN + 0.3)
-	_check(GameState.health < before, "spears rise in it (%d -> %d)" % [before, GameState.health])
-	sevina._gap_left = 0.0
-	await _frames(2)
-	_check(_fx_of(SevinaBoss.Phalanx) != null, "the phalanx forms up, its lane marked")
-	await _seconds(SevinaBoss.PHALANX_WARN + 1.5)
-	sevina._gap_left = 0.0
-	await _frames(2)
+	# Let her start the duel herself. A scene must freeze both clocks.
+	var mc := world.player
+	var center := world.marker("bridge_rect_origin") + Vector2(280, 218)
+	var full := GameState.max_health
+	await _seconds(0.95)
+	var block := _fx_of(SevinaBoss.Phalanx) as SevinaBoss.Phalanx
+	_check(sevina.phase == 1 and block != null and block.warn > 0 and block.seconds_to(mc.global_position) < INF, "she opens from the dais with a marked lane through the MC")
+	world._hold_fight(true)
+	var clock := sevina._elapsed
+	await _seconds(0.35)
+	_check(sevina._elapsed == clock and block != null and block.warn > 0.7, "holding the fight holds both the wind-up and the phalanx")
+	world._hold_fight(false)
+	await _seconds(0.65)
+	_check(GameState.health == full, "no phalanx damage during the warning")
+	await _seconds(0.85)
+	_check(GameState.health < full and sevina.move == "open", "the ranks hit down their lane and leave her open")
+	var hp := sevina.health
+	sevina.take_damage(20)
+	_check(hp - sevina.health == GameData.armored_damage(30, 6), "an opening pays 50% extra before armor")
+	# A close lunge passes through its locked target; sidestepping works.
+	sevina.global_position = center
+	mc.global_position = center + Vector2(44, 0)
+	GameState.restore_health()
+	sevina._cast("lunge", mc.global_position)
+	await _seconds(0.42)
+	_check(GameState.health == full and sevina.global_position == center and sevina.seconds_until_hit(mc) < 0.3, "she coils behind the arrow without hitting")
+	await _seconds(0.45)
+	_check(GameState.health < full and sevina.global_position.x > mc.global_position.x and sevina.move == "open", "the lunge strikes and carries her past the MC")
+	GameState.restore_health()
+	sevina._cast("lunge", mc.global_position)
+	mc.global_position.y += 24
+	await _seconds(0.9)
+	_check(GameState.health == full, "a step across the arrow dodges the lunge")
+	# Vault: the dark eye and outside edge are safe, not the gold band.
+	sevina.global_position = center - Vector2(50, 0)
+	mc.global_position = center
+	sevina._cast("vault", center)
+	var landing := sevina._end
+	await _seconds(0.52)
+	_check(sevina._in_crown(center) and not sevina._in_crown(landing) and not sevina._in_crown(landing + Vector2(70, 0)) and GameState.health == full, "the vault marks a hollow crown before impact")
+	_check(sevina._sprite.position.y < sevina._rest.y - 20 and world.tiled_loader.is_walkable_position(landing), "she actually leaves the deck and picks a walkable landing")
+	await _seconds(0.55)
+	_check(sevina.global_position.is_equal_approx(landing) and GameState.health < full and sevina.move == "open", "the crown hits on landing; she is stuck recovering")
+	GameState.restore_health()
+	sevina._cast("vault", center)
+	mc.global_position = sevina._end + Vector2(0, 14)
+	await _seconds(1.05)
+	_check(GameState.health == full, "following into the eye avoids the landing")
+	# Three quarters: the second screen re-aims, with its own full warning.
+	sevina.health = sevina.max_health * 3 / 4
+	sevina.global_position = center
+	mc.global_position = center + Vector2(88, 0)
+	sevina._choose(mc.global_position)
 	var shot := _fx_of(FlagshipWorld.CameraSpear) as FlagshipWorld.CameraSpear
-	_check(shot != null and sevina.screens.has(shot.from), "the camera strike comes through one of the screens")
-	await _seconds(FlagshipWorld.CAMERA_WARN + 1.2)
-	# From half her health, the spear field: a ripple out from her, with clear paths.
+	_check(sevina.phase == 2 and shot != null and shot.from == sevina.screens[1] and shot.warn > 0.0, "at three quarters the nearer screen paints a red line")
+	await _seconds(0.95)
+	var second := _fx_of(FlagshipWorld.CameraSpear) as FlagshipWorld.CameraSpear
+	_check(second != null and second != shot and second.from == sevina.screens[0] and second.warn > 1.0 and GameState.health == full, "the far screen marks a second shot before the first launches")
+	await _seconds(0.95)
+	_check(GameState.health < full, "the first camera spear hits on its red line")
+	GameState.restore_health()
+	await _seconds(1.15)
+	_check(GameState.health < full, "crossfire reaches even from the far screen")
+	# The ring locks once. Her follow-up reads where the MC dodged to.
+	GameState.restore_health()
+	mc.global_position = center + Vector2(48, 0)
+	sevina._choose(mc.global_position)
+	var ring := _fx_of(SevinaBoss.SpearRing) as SevinaBoss.SpearRing
+	await _seconds(0.7)
+	_check(ring != null and ring.position == mc.global_position and ring.warn > 0 and GameState.health == full, "gold ring under the MC, no early hit")
+	await _seconds(0.2)
+	_check(GameState.health < full and sevina.move == "lunge" and sevina._elapsed < SevinaBoss.LUNGE_WARN, "spears rise in the ring, then a new lunge warning at close range")
+	mc.global_position = center - Vector2(100, 0)
+	await _seconds(0.9)
+	GameState.restore_health()
+	sevina._follow = "pursue"
+	sevina._cast("ring", mc.global_position)
+	mc.global_position.y -= 32
+	await _seconds(0.9)
+	_check(GameState.health == full and sevina.move == "phalanx" and sevina._dir.is_equal_approx(sevina.global_position.direction_to(mc.global_position)), "a long dodge beats the ring and draws a freshly aimed phalanx instead")
+	mc.global_position = center + Vector2(0, 60)
+	await _seconds(1.95)
+	_check(GameState.health == full, "off the marked lane the ranks pass harmlessly")
+	# From half health: continuous travel times and three truly safe paths.
 	sevina.health = sevina.max_health / 2
-	sevina.powers_used = SevinaBoss.FIELD_EVERY - 1
-	sevina._gap_left = 0.0
-	await _frames(2)
+	sevina.global_position = center
+	mc.global_position = center + Vector2(32, 0)
+	sevina._choose(mc.global_position)
+	_check(sevina.phase == 3 and sevina.move == "bound" and sevina._end.distance_to(mc.global_position) > 100.0, "at half health she breaks contact to make room for the ripple")
+	await _seconds(0.52)
 	var field := _fx_of(SevinaBoss.SpearField) as SevinaBoss.SpearField
-	_check(field != null and field.spots.size() > 60, "below half her health: the spear field (%d spears)" % (field.spots.size() if field != null else 0))
-	if field != null:
-		var early := field.standing()
-		await _seconds(0.6)
-		var later := field.standing()
-		_check(later > early, "it ripples out: more spears up as it spreads (%d, then %d)" % [early, later])
-		var gap_clear := true
-		var axis := Vector2.from_angle(field.spots.size() * 0.0 + (world.player.global_position - field.global_position).angle())
-		for spot in field.spots:
-			var flat := Vector2(spot.x, spot.y / SevinaBoss.FLAT)
-			if flat.dot(axis) > 0.0 and absf(flat.dot(axis.orthogonal())) < SevinaBoss.FIELD_GAP_WIDTH - 1.0:
-				gap_clear = false
-		_check(gap_clear, "a clear path runs through it towards the MC")
-	await _seconds(4.0)
+	_check(sevina.phase == 3 and field != null and field.t < 0 and field.spots.size() > 60, "at half health the deck sparks before the wave")
+	if field != null and not field.spots.is_empty():
+		var clear := field.gaps.size() == 3
+		var continuous: bool = field.times.min() == 0.0 and field.last > 1.0
+		for i in field.spots.size():
+			var flat := field.spots[i] / Vector2(1, SevinaBoss.FLAT)
+			for axis in field.gaps:
+				if flat.dot(axis) > 0 and absf(flat.dot(axis.orthogonal())) < SevinaBoss.FIELD_GAP_WIDTH:
+					clear = false
+			if not is_equal_approx(field.times[i], (flat.length() - field.first_radius) / SevinaBoss.FIELD_SPEED):
+				continuous = false
+		_check(clear and continuous, "three paths stay clear and exact distance, not discrete rings, sets every firing time")
+		mc.global_position = field.global_position + field.spots[field.times.find(field.times.min())]
+		await _seconds(SevinaBoss.FIELD_WARN - 0.1)
+		_check(GameState.health == full, "even the closest spear gives warning")
+		await _seconds(0.2)
+		var after := GameState.health
+		_check(after < full and field.t < field.last, "the nearest spear hits immediately on release, before the outside ones rise")
+		mc.global_position = field.global_position + field.spots[field.times.find(field.last)]
+		await _seconds(field.last)
+		_check(GameState.health == after, "the wave cannot hit twice even after invulnerability ends")
 	# A knockout: the fight again, the MC back at the top of the stairs.
 	GameState.health = 0
 	GameState.health_changed.emit(0, GameState.max_health)
@@ -402,10 +472,16 @@ func _bridge(world: FlagshipWorld) -> void:
 	var again: SevinaBoss = world.foes[0] if not world.foes.is_empty() else null
 	_check(world.fight == "bridge" and again != null and again != sevina and again.health == again.max_health and world.player.global_position.distance_to(world.marker("bridge_mc_at")) < 30.0,
 		"a knockout starts it again: the MC at the top of the stairs, Sevina whole")
-	# At a third of her health she runs for the pod, and that wins it.
-	again.take_damage(again.max_health)
+	_check(again.phase == 1 and _fx_of(SevinaBoss.SpearField) == null, "a retry resets her patterns and clears the old wave")
+	# One point above the escape threshold she still fights. A phased
+	# blow down to the exact threshold cancels even a pending strike.
+	again.health = again.escape_health() + 1
+	again._cast("camera", mc.global_position)
+	_check(not again.has_escaped and _fx_of(FlagshipWorld.CameraSpear) != null, "just above a third she is still fighting")
+	Player.land_blow(again, 1, mc.global_position, true)
 	await _frames(4)
-	_check(again.has_escaped and ui.scene_playing() and _said() == FlagshipWorld.BRIDGE_ESCAPE_LINES, "at a third of her health she runs for the escape pod")
+	_check(again.has_escaped and again.health == again.escape_health() and ui.scene_playing() and _said() == FlagshipWorld.BRIDGE_ESCAPE_LINES, "at a third of her health she runs for the escape pod")
+	_check(_fx_of(FlagshipWorld.CameraSpear) == null and again._sprite.texture == again._base_art, "the warning and casting pose clear before the pod run")
 	ui._end_scene(Callable())
 	for i in 60 * 5:
 		await get_tree().physics_frame

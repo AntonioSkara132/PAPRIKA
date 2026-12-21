@@ -621,6 +621,10 @@ func start_fight(id: String) -> void:
 	allies = _spawn_allies(info["allies"], String(info["prefix"]))
 	foes = _spawn_foes(id, wave)
 	_hold_fight(true)
+	if id == "bridge" and not again:
+		_hold_fight(false)
+		_refresh_status()
+		return
 	var lines := [_line("", "Back on your feet. The fight goes on.")] if again else [_line("", "Wave %d. The marines come on." % (wave + 1))]
 	if not again and wave > 0 and wave < _wave_lines(id).size():
 		lines = _lines(_wave_lines(id)[wave])
@@ -684,7 +688,8 @@ func _make_foe(enemy_id: String, at: Vector2, id: String) -> Enemy:
 	_spawned += 1
 	if enemy_id == "boss_sevina":
 		var sevina := SevinaBoss.new()
-		sevina.configure(enemy_id, SevinaBoss.ART, at, "story_flagship_sevina_%d" % _spawned)
+		# A solo entrance, not the first slot of a wave formation.
+		sevina.configure(enemy_id, SevinaBoss.ART, _walkable(marker("bridge_sevina_at")), "story_flagship_sevina_%d" % _spawned)
 		for screen: Vector2 in BRIDGE_SCREENS:
 			sevina.screens.append(marker("bridge_rect_origin") + screen)
 		sevina.escaped.connect(_sevina_escapes.bind(sevina))
@@ -874,12 +879,15 @@ func _move_mc(to: Vector2) -> void:
 	player.velocity = Vector2.ZERO
 	refresh_camera()
 
-## A third of her health gone: her last words, the run to the pod, the launch.
+## A third of her health left: her last words, the run to the pod, the launch.
 func _sevina_escapes(sevina: SevinaBoss) -> void:
 	if fight != "bridge" or _fight_ending:
 		return
 	_fight_ending = true
 	_hold_fight(true)
+	for fx in actors_root.get_children():
+		if fx.is_in_group(FlagshipAdmin.FX_GROUP):
+			fx.queue_free()
 	_scene(_lines(BRIDGE_ESCAPE_LINES), func() -> void: _launch_pod(sevina))
 
 func _launch_pod(sevina: SevinaBoss) -> void:
@@ -953,6 +961,8 @@ class CameraSpear extends Node2D:
 	var from := Vector2.ZERO
 	var dir := Vector2.DOWN
 	var warn := FlagshipWorld.CAMERA_WARN
+	# The far screen on the bridge needs to reach across the whole room.
+	var reach := FlagshipWorld.CAMERA_REACH
 	var travelled := 0.0
 	var spear: Sprite2D
 
@@ -986,14 +996,14 @@ class CameraSpear extends Node2D:
 				body.take_damage(FlagshipWorld.CAMERA_DAMAGE, point)
 				queue_free()
 				return
-		if travelled >= FlagshipWorld.CAMERA_REACH:
+		if travelled >= reach:
 			queue_free()
 		queue_redraw()
 
 	func _draw() -> void:
 		if warn <= 0.0:
 			return
-		var to := from + dir * FlagshipWorld.CAMERA_REACH
+		var to := from + dir * reach
 		# Dashed, as at Krpa; it brightens as the strike comes.
 		var a := 0.35 + 0.5 * (1.0 - warn / FlagshipWorld.CAMERA_WARN)
 		var n := 24
