@@ -97,7 +97,7 @@ The Lastans mean to reach Engineeria without stopping. Ideas so far, in order:
 (Proposed and not decided: a three-way battle with Sevina near the border; the
 final fight with BuboBrad at the journey's end; Glitching III as its reward.)
 
-### The air attack: the Dust Coyotes (proposed, 2026-12-21)
+### The air attack: the Dust Coyotes (approved, 2026-12-21)
 
 Beat 2 of the journey. The author wants a rugged crew that is not
 pirate-themed (BuboBrad's own crew will be the pirates) and chose a **Wild
@@ -132,6 +132,9 @@ shoots along a red sight line.
 **After:** beaten, Sundown lets slip why they came: half the crews this side
 of the Republic are out hunting Donat for BuboBrad. The Lasta is damaged, which
 leads to the rock and the Krizmani (beat 3).
+
+Concept: tools/create_coyotes_concept.py (the four, a plain rider and their
+skiffs, hover-bikes with steer horns on the nose).
 
 Levels: riders about 11, the named Coyotes 12 to 13, Sundown 14.
 
