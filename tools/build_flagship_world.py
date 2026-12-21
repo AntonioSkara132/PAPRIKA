@@ -145,14 +145,15 @@ def brain() -> Area:
     wd = ImageDraw.Draw(walk)
     wd.polygon(br.RIM, fill=255)
     wd.line(br.RIM + [br.RIM[0]], fill=0, width=9)                     # the rail all round
-    wd.rectangle((262, 240, 298, br.H - 1), fill=255)                  # the bottom catwalk, through its gap
-    wd.rectangle((440, 158, 552, 188), fill=255)                       # the right catwalk, through its gap
+    wd.rectangle((262, br.PB - 8, 298, br.H - 1), fill=255)            # the bottom catwalk, through its gap
+    wd.rectangle((br.PR - 8, 158, 552, 188), fill=255)                 # the right catwalk, through its gap
     wd.rectangle((186, 84, 374, 118), fill=0)                          # the lever bank
+    b = br.PB
     points = {
-        "brain_entry_at": (280, 318), "brain_mc_at": (280, 262), "brain_donat_at": (262, 236), "brain_opto_at": (298, 236),
-        "brain_malko_at": (228, 226), "brain_stipki_at": (190, 236), "brain_bojko_at": (334, 226), "brain_dvornik_at": (372, 236),
-        "brain_a1_at": (160, 128), "brain_a2_at": (400, 128), "brain_a3_at": (220, 150), "brain_a4_at": (340, 150),
-        "brain_a5_at": (150, 180), "brain_a6_at": (410, 176), "brain_a7_at": (250, 130), "brain_a8_at": (310, 130),
+        "brain_entry_at": (280, 318), "brain_mc_at": (280, b + 18), "brain_donat_at": (258, b - 14), "brain_opto_at": (302, b - 14),
+        "brain_malko_at": (214, b - 18), "brain_stipki_at": (160, b - 14), "brain_bojko_at": (346, b - 18), "brain_dvornik_at": (400, b - 14),
+        "brain_a1_at": (120, 130), "brain_a2_at": (440, 130), "brain_a3_at": (210, 160), "brain_a4_at": (350, 160),
+        "brain_a5_at": (112, 196), "brain_a6_at": (448, 196), "brain_a7_at": (250, 132), "brain_a8_at": (310, 132),
         "brain_stairs_at": (530, 172),
     }
     return Area(img, walk, points, [])

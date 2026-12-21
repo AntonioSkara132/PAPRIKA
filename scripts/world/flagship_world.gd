@@ -60,9 +60,9 @@ const MISKO_ART := "res://assets/art/republic/clerk_admin.png"
 ## Miško at the lever bank, in the Brain's own pixels (he cannot be reached).
 const MISKO_AT := Vector2(280, 104)
 ## The Brain's steam: every STEAM_EVERY seconds Miško vents two of its grates
-## (GRATES, the Brain's own pixels): a ring for STEAM_WARN, then the burst
+## (GRATES, the Brain's own pixels, as tools/create_brain_gpt_concept.py has them): a ring for STEAM_WARN, then the burst
 ## hurts the boarders within STEAM_RADIUS.
-const GRATES := [Vector2(184, 134), Vector2(184, 208), Vector2(376, 134), Vector2(376, 208)]
+const GRATES := [Vector2(154, 136), Vector2(154, 238), Vector2(406, 136), Vector2(406, 238)]
 const STEAM_EVERY := 5.0
 const STEAM_WARN := 1.0
 const STEAM_RADIUS := 22.0

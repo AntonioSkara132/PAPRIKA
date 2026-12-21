@@ -202,9 +202,12 @@ def machine():
 
 
 # Separate floor and upright faces. The catwalks pass through breaks in the rail.
-RIM = [(258,H+12),(258,247),(136,247),(112,223),(112,108),(136,84),
-       (424,84),(448,108),(448,151),(553,151),(553,194),(448,194),
-       (448,223),(424,247),(302,247),(302,H+12)]
+# The platform's edges (the user asked for a bigger platform, 2026-12-20): left,
+# right, top, bottom, and the cut of its corners.
+PL, PR, PT, PB, CUT = 72, 488, 84, 278, 24
+RIM = [(258,H+12),(258,PB),(PL+CUT,PB),(PL,PB-CUT),(PL,PT+CUT),(PL+CUT,PT),
+       (PR-CUT,PT),(PR,PT+CUT),(PR,151),(553,151),(553,194),(PR,194),
+       (PR,PB-CUT),(PR-CUT,PB),(302,PB),(302,H+12)]
 
 
 def deck():
@@ -212,7 +215,7 @@ def deck():
         if x > u:
             d.polygon([(x,y),(u,v),(u,v+18),(x,y+18)],DEEP,INK)
             line([(x,y+11),(u,v+11)],OCHRE)
-    for x,u,y in [(136,258,247),(302,423,247),(448,553,194)]:
+    for x,u,y in [(PL+CUT,258,PB),(302,PR-CUT-1,PB),(PR,553,194)]:
         box(x, y+2, u, y+14, NAVY, INK)
         box(x, y+11, u, y+12, OCHRE)
         for a in range(x+4,u-5,16):
@@ -220,24 +223,24 @@ def deck():
             d.point((a+5,y+6), BLUE)
     d.polygon(RIM, NAVY, INK)
     # Fine repeat of the Republic ship's brass floor tacks.
-    for y in range(91,246,12):
-        for x in range(118,448,12):
-            if abs(x-280)+abs(y+4-165) <= 219:
+    for y in range(PT+7,PB-1,12):
+        for x in range(PL+6,PR,12):
+            if abs(x-280)+abs(y+4-(PT+PB)//2) <= (PR-PL)//2+CUT+30:
                 d.point((x,y), GOLD)
                 d.point((x+4,y+4), BLUE)
                 d.point((x-4,y+4), BLUE)
                 d.point((x,y+8), BLUE)
-    for x,y,u,v in [(258,247,302,H),(448,151,553,194)]:
+    for x,y,u,v in [(258,PB,302,H),(PR,151,553,194)]:
         box(x,y,u,v,IVORY)
         for j in range(y+5,v-1,8):
             for i in range(x+10 if v == H else x+4,u,12):
                 d.point((i,j),SAND)
     for x in (261,299):
-        line([(x,247),(x,H)],OCHRE)
+        line([(x,PB),(x,H)],OCHRE)
     for y in (154,191):
-        line([(448,y),(553,y)],OCHRE)
+        line([(PR,y),(553,y)],OCHRE)
     # Gold compass inlay on the foreshortened floor.
-    x,y = 280,173
+    x,y = 280,(PT+PB)//2+8
     oval(x,y,40,28,None,OCHRE)
     for k in range(8):
         a = k*pi/4
@@ -259,10 +262,10 @@ def rails():
     line(shift(RIM,dy=-10), GOLD)
     # Seen end-on, the south rail needs visible post caps along each side.
     for x in (258,302):
-        for y in range(238,H,32):
+        for y in range(PB-9,H,32):
             box(x-2,y-2,x+2,y+5,OCHRE,INK)
             box(x-1,y-1,x+1,y+1,GOLD)
-    for x,y in [(136,84),(424,84),(136,247),(424,247)]:
+    for x,y in [(PL+CUT,PT),(PR-CUT,PT),(PL+CUT,PB),(PR-CUT,PB)]:
         cabinet(x-4,y-8,8,2,7,GREY,DEEP)
         oval(x,y-12,7,7,OCHRE,INK)
         oval(x,y-13,5,5,GOLD)
@@ -352,7 +355,7 @@ def snap_to_palette():
 
 
 # The four steam grates on the deck (the Brain's hazards, FlagshipWorld).
-GRATES = [(184, 134), (184, 208), (376, 134), (376, 208)]
+GRATES = [(PL+82, PT+52), (PL+82, PB-40), (PR-82, PT+52), (PR-82, PB-40)]
 
 
 def build():
@@ -363,7 +366,7 @@ def build():
     exits()
     for x, y in GRATES:
         grating(x, y)
-    steam(376,206)
+    steam(GRATES[3][0], GRATES[3][1]-2)
     controls()
     snap_to_palette()
     return im
