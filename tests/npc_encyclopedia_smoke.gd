@@ -32,7 +32,10 @@ func _run() -> void:
 	for enemy_id in GameData.ENEMIES:
 		check(ids.has(enemy_id) or enemy_id in ["bandit", "camp_bandit", "parrot_ruff_decoy", "donat_duel", "martin_admin", "ledomat_two_tone_copy",
 				# The KUD in the council-room fight: the person entries (Malko, Bojko, Štipki, Olgra) describe them.
-				"kud_malko", "kud_bojko", "kud_stipki", "kud_olgra"], "Missing hostile " + enemy_id)
+				"kud_malko", "kud_bojko", "kud_stipki", "kud_olgra",
+				# The flagship (FlagshipWorld): Sevina's, Miško's and Dvornik's person entries
+				# describe their fights there; the Breecian soldiers fight on the player's side.
+				"boss_sevina", "admin_misko", "flagship_dvornik", "flagship_breecian"], "Missing hostile " + enemy_id)
 	for id in ["donat", "kreso", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "martin", "voice_in_the_dark", "otpornik_foreman", "klara_rog", "opto", "dalibor", "skamp_villager", "bavarin_villager"]:
 		check(ids.has(id), "Missing person " + id)
 	check(NpcEncyclopedia.subgroups("Julius Organization").has("Purple Parrots"), "Purple Parrots under Julius")
