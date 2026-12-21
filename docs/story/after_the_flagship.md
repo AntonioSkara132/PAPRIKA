@@ -58,12 +58,11 @@ Republic keeps a War Fleet on Engineeria's border. Iskra is the natural place
 for the Lastans to land.
 
 **Engineeria has a strong navy** (the author, 2026-12-21). This contradicts
-Sidro's line in the Board scene ("Our ships carry freight and passengers.
-Against Republic warships they would not last one battle") and his People
-entry; proposed fix, awaiting the author's word: keep the refusal but change
-its reason, e.g. "Our fleet is the strongest this side of the Republic, and it
-exists to keep the Republic off our planets, not to start its wars. I will not
-send it away from Engineeria on a hope."
+Sidro's line in the Board scene now says so (changed with the author's
+approval): "Our fleet is the strongest this side of the Republic, and it exists
+to keep the Republic off our planets, not to start its wars. I will not send it
+away from Engineeria on a hope." The Board's refusal stands; the report is
+what must win that fleet over.
 
 ## 3b. The way home, through Republic territory
 
