@@ -10,9 +10,10 @@ tooth, a massive black beard in three braids with gold rings, a cutlass; where a
 would have a parrot, a giant locust rides on his shoulder. His own colours: black beard,
 charcoal hat, burgundy coat with brass.
 
-A. The Captain: the locust on his shoulder.
+A. The Captain: the locust on his shoulder. His usual look (the author).
 B. The Swarm: locusts pouring off the beard and the hat like smoke, and his glitch, a
-   sickly green flicker down one side.
+   sickly green flicker down one side. What he looks like while he makes a move (the
+   author): the warning that a power is coming, as Sevina's casting pose is hers.
 
 Writes art/concepts/bubobrad_concept.png and the sprites in art/concepts/bubobrad/.
 """
@@ -174,8 +175,8 @@ def swarm():
 
 
 FIGURES = (
-    (captain, "A", "The Captain", "the locust where a parrot would be"),
-    (swarm, "B", "The Swarm", "locusts like smoke, his green glitch"),
+    (captain, "A", "The Captain", "his usual look"),
+    (swarm, "B", "The Swarm", "while he makes a move"),
 )
 BG = (36, 40, 54)
 FLOOR = (58, 64, 84)

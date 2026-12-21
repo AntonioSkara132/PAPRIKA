@@ -116,6 +116,13 @@ pupil. Ideas: his glitching outdoes Donat's (moves the Lastans have not learned
 yet); the MC learns a new level (Glitching III) from facing him, or from Donat
 finally teaching what he held back; he glitches in and out of his locust cloud.
 
+**His look** (concept approved 2026-12-21, tools/create_bubobrad_concept.py,
+26 x 38): a bulky pirate captain in a huge battered tricorn, eyepatch, a
+shouting mouth with a gold tooth, a black beard in three braids with gold
+rings, a cutlass, a giant locust on his shoulder in place of a parrot. Sprite A
+is his usual look; sprite B, with locusts pouring off him like smoke and his
+green glitch, is what he looks like while he makes a move.
+
 **He has a very large Glitch meter** (the author): far more than Donat's or the
 MC's, so he can evade, dash and combo again and again where they must wait for
 their meters (GameData.GLITCH["meter_max"] is the usual size).
