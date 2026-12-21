@@ -115,19 +115,21 @@ lets its rider jump aboard. **Every rider who gets aboard joins the deck fight**
 so the better the ship battle goes, the easier the deck. The four named
 Coyotes always make it aboard in the end, as the Snow Turtles always hook.
 Each named Coyote adds a power, with a warning first:
-- **Sundown**, the leader: a long duster, a flat hat, two light revolvers. His
-  skiff circles and fans six quick bolts, then has to reload.
+- **Sundown**, the leader: a long duster, a flat hat, two bolt wands (short
+  sticks that fire light bolts; the game has no guns). His skiff circles and
+  fans six quick bolts, then his wands have to recharge.
 - **Lasso**: a loop shows round the Lasta, then tightens. If it catches her,
   she is **pulled towards the pack** (the IceVanillas' cuff only held her).
 - **Dolly**, the dynamiter: rides ahead and drops dynamite on the Lasta's course,
   each bundle with a burning fuse.
-- **Deadeye**, the sharpshooter: hangs far back. A crosshair tracks the Lasta,
-  then he fires one long, heavy shot. Changing course late makes it miss.
+- **Deadeye**, the sharpshooter, an archer with a longbow: hangs far back. A
+  crosshair tracks the Lasta, then he looses one long, heavy arrow. Changing
+  course late makes it miss.
 
 **The deck fight** on the Lasta: MC, Donat and Opto against the four and
-whoever else boarded. Sundown fans six shots and is open while he reloads;
+whoever else boarded. Sundown fans six bolts from his wands and is open while they recharge;
 Lasso pulls a fighter to him; Dolly throws dynamite on a visible fuse; Deadeye
-shoots along a red sight line.
+shoots arrows along a red sight line.
 
 **After:** beaten, Sundown lets slip why they came: half the crews this side
 of the Republic are out hunting Donat for BuboBrad. The Lasta is damaged, which

@@ -7,13 +7,16 @@ each the player's 16 x 24 figure re-dressed (on a 24 x 32 canvas), and their ski
 the ship battle, seen from above facing right like the other ship_battle sprites.
 
 - Sundown, the leader: flat black hat, sand duster, red neckerchief, moustache,
-  a light revolver in each hand.
+  a bolt wand in each hand (a short stick that fires light bolts).
 - Lasso: brown hat, red bandana over the face, leather vest, chaps, a rope loop.
 - Dolly, the dynamiter: wide hat with a feather, red braid, a bandolier of
   dynamite across the chest, a lit stick in her hand.
 - Deadeye, the sharpshooter: hat tipped over one eye, striped poncho, a long
   rifle taller than he is.
-- A plain rider: dust duster, grey bandana, one revolver.
+- A plain rider: dust duster, grey bandana, a sabre.
+
+No guns: the game's weapons are pre-modern (swords, spears, bows, crossbows,
+TNT) with hacker magic (light bolts, fireballs).
 
 Writes art/concepts/coyotes_concept.png and the sprites in art/concepts/coyotes/.
 """
@@ -107,10 +110,11 @@ def sundown():
     f.p(7, 10, RED); f.p(8, 10, RED); f.p(8, 11, RED_D)  # neckerchief
     hat(f, (52, 46, 58), (34, 30, 40), band=(150, 146, 124))
     f.p(7, 8, (70, 44, 34)); f.p(8, 8, (70, 44, 34)); f.p(9, 8, (70, 44, 34))  # moustache
-    for x, c in ((0, BOLT), (1, STEEL), (2, STEEL)):
-        f.p(x, 15, c)
-    for x, c in ((13, STEEL), (14, STEEL), (15, BOLT)):
-        f.p(x, 15, c)
+    wood = (122, 84, 56)
+    # a bolt wand in each hand, pointing out and down, the tip lit
+    for (x, y), c in (((2, 15), wood), ((1, 16), wood), ((0, 17), BOLT)):
+        f.p(x, y, c); f.p(15 - x, y, c)
+    f.p(0, 18, (255, 250, 222)); f.p(15, 18, (255, 250, 222))
     return f.img
 
 
@@ -155,11 +159,14 @@ def deadeye():
     f.r(7, 5, 11, 5, (70, 60, 50))  # tipped over the eye
     f.p(8, 6, O)  # squinting
     f.r(6, 8, 9, 8, (88, 66, 50))  # stubble
-    # the long rifle, taller than he is
-    for y in range(-7, 21):
-        f.p(13, y, (122, 84, 56) if y > 3 else STEEL)
-    f.p(13, -8, BOLT)
-    f.p(14, 17, (96, 62, 40)); f.p(14, 18, (96, 62, 40))
+    # a longbow, as tall as he is, held at his side
+    bow = (122, 84, 56)
+    for y in range(-3, 20):
+        bend = 0 if y in (-3, -2, 18, 19) else (1 if y in (-1, 0, 16, 17) else 2)
+        f.p(13 + bend, y, bow)
+    for y in range(-2, 19):
+        f.p(13, y, (226, 214, 190))  # the string
+    f.p(12, 13, bow)
     return f.img
 
 
@@ -169,7 +176,9 @@ def rider():
     dress(f, (130, 120, 110), sleeves=coat, legs=JEANS, tails=coat)
     hat(f, (110, 90, 70), (80, 64, 50))
     f.r(6, 7, 9, 8, (120, 120, 124))  # grey bandana
-    f.p(13, 15, STEEL); f.p(14, 15, STEEL); f.p(15, 15, BOLT)
+    for y in range(8, 15):  # a sabre
+        f.p(13, y, STEEL)
+    f.p(14, 9, STEEL); f.p(12, 15, GOLD_D); f.p(13, 15, BOOT_D); f.p(14, 15, GOLD_D)
     return f.img
 
 
