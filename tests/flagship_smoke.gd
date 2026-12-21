@@ -158,9 +158,9 @@ func _gun_deck(world: FlagshipWorld) -> void:
 			break
 	await _frames(4)
 	_check(world.has_flag(FlagshipWorld.GUN_DECK_FLAG) and _saved("phoenix_flagship_gun_deck_won"), "with the Admins gone the deck is won and saved")
-	_check(ui.scene_playing() and _said() == FlagshipWorld.GUN_DECK_WON_LINES, "the gun deck's end plays")
+	_check(ui.scene_playing() and _said() == (FlagshipWorld.GUN_DECK_WON_LINES if world.has_flag(FlagshipWorld.ARMOURY_FLAG) else FlagshipWorld.GUN_DECK_WON_EARLY), "the gun deck's end plays")
 	await _end_scenes()
-	_check(world.fight == "" and world.story_status_text().contains("Brain"), "the status points to the Brain: %s" % world.story_status_text())
+	_check(world.fight == "" and (world.story_status_text().contains("Brain") or world.story_status_text().contains("armoury")), "the status points on, to the armoury or the Brain: %s" % world.story_status_text())
 
 func _check_teams(world: FlagshipWorld, wave: int) -> void:
 	var expected: Array = FlagshipWorld.FIGHTS["hangar"]["waves"][wave]
