@@ -93,7 +93,17 @@ chest; ruling by terror and theatre; he once blockaded a harbour and held its
 people to ransom). A hacker whose whole life is raiding, stealing, robbing,
 killing and fighting; he fears no one, not even the Republic, and believes that
 is the true way of hackers. He comes after the Lastans for the challenge, and
-to find **Donat, who deserted him**. His powers are not decided yet.
+to find **Donat, who deserted him**.
+
+**His power: he controls a swarm of locusts** (the author, 2026-12-21): a
+plague that strips everything, fitting his plunder. Proposed, not yet decided:
+the swarm pours out of his beard like the smoke of Blackbeard's legend (from
+afar it looks like smoke; up close it moves); in a fight a stripping cloud
+round him that wears down and hides him, a thrown stream of locusts that
+follows its target, locusts eating armour (more damage taken for a while), and
+hive kegs that burst into swarms; in ship battles the swarm boards first and
+chews through hull and crew; in the story, the buzzing that tells the Lastans
+he is close, and the swarm that finds Donat anywhere.
 
 ## 4. Back to the Tower: the mission's report
 
@@ -126,8 +136,8 @@ The report answers each objection:
   hidden there).
 - Sevina's attack: in what ship, and with whom (what is left of the Second
   Fleet, the escaped Admins)?
-- The Third Hacker Lord's name, crew and ship; his powers (the author is still
-  thinking about them); exactly why Donat deserted him (proposed: Donat sailed
+- The Third Hacker Lord's name, crew and ship; which locust moves he has;
+  exactly why Donat deserted him (proposed: Donat sailed
   with him as a young hacker and deserted when a raid went too far, then hid in
   Krešo's bar on Smokva, which is why he wanted no part of anyone's fight).
 - Who is the second Hacker Lord, if Julius is one and this is the third?
