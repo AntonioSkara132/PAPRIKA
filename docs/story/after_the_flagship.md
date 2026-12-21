@@ -84,6 +84,30 @@ out from, its yards already rebuilding the fleet; Republic checkpoints and the
 Police Fleet; refugees or a glimpse of the First Fleet from the Saint
 Confederation; slipping past the War Fleet on Engineeria's border.
 
+### The journey, as the author sees it (2026-12-21; not final)
+
+The Lastans mean to reach Engineeria without stopping. Ideas so far, in order:
+1. They set off straight through Republic space with Olgra's offer.
+2. In the air, a new hacker group attacks them; beaten, they let slip that
+   BuboBrad is after the Lasta and Donat.
+3. Damaged, they put down on a rock to repair, and are ambushed there by the
+   **Krizmani** (below).
+4. They land on a Republic planet looking for something they need, and
+   BuboBrad, on his way to them, burns the whole city.
+(Proposed and not decided: a three-way battle with Sevina near the border; the
+final fight with BuboBrad at the journey's end; Glitching III as its reward.)
+
+### The Krizmani
+
+The Republic's special unit of assassins (the author, 2026-12-21): soldiers who
+**use Banishing weapons** (deadly to hackers: Donat and Opto, unless they are
+glitching or under Opto's shield; the MC, a Brine, is safe), **wear Tvrdium
+armour** (a quarter of every melee blow goes back to the striker) and **drink
+invisibility potions**. They ambush the Lastans on the rock. The game already
+has the pieces: Cena's invisibility (scripts/actors/cena_boss.gd), Martin's
+Tvrdium guards (republic_tvrdium_guard), and the Banishing knife and bolts
+(FlagshipAdmin, Dvornik).
+
 ### The Third Hacker Lord: BuboBrad
 
 His name is **BuboBrad** (the author, 2026-12-21): "Bug-beard", from *buba*
