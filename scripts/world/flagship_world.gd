@@ -45,7 +45,8 @@ extends GameWorld
 ##     was a show: he led them into her trap) and fights for her with every
 ##     Admin she has (Zvonko and Mladen and the six) against the Lastans and the
 ##     KUD at once, to the end, while
-##     Miško vents steam through the grates. Won, the Brain is wrecked, the
+##     Miško fights too, healing her side and venting steam through the
+##     grates from a hand-lever (the steam stops when he is down). Won, the Brain is wrecked, the
 ##     guns fall silent, it saves (BRAIN_FLAG), and Sevina goes up to the bridge.
 ## Planned: the bridge, the MC alone against Sevina; at a third of her health
 ## she flees in the escape pod.
@@ -94,6 +95,7 @@ const ADMINS := {
 	"admin_shieldmaiden": ["shieldmaiden", "Hold the line at the Brain! Fall back!"],
 	"admin_warden": ["warden", "The net will find you again."],
 	"admin_fencer": ["fencer", "A draw, Malko. We finish this at the Brain."],
+	"admin_misko": ["res://assets/art/republic/clerk_admin.png", "This will all be in my report!"],
 }
 ## Set when the boarding is over and the story goes back to Phoenix (not yet built).
 const DONE_FLAG := "flagship_done"
@@ -111,7 +113,7 @@ const RANGED := ["flagship_rifleman"]
 ## Each fight: its flag, and its waves of [enemy id, marker].
 const FIGHTS := {
 	"brain": {"flag": BRAIN_FLAG, "area": "brain", "prefix": "brain_", "allies": ["malko", "stipki", "bojko"], "waves": [
-		[["dvornik_turned", "brain_dvornik_at"], ["admin_zvonko", "brain_a7_at"], ["admin_mladen", "brain_a8_at"], ["admin_gunner", "brain_a1_at"], ["admin_samurai", "brain_a3_at"],
+		[["dvornik_turned", "brain_dvornik_at"], ["admin_misko", "brain_misko_at"], ["admin_zvonko", "brain_a7_at"], ["admin_mladen", "brain_a8_at"], ["admin_gunner", "brain_a1_at"], ["admin_samurai", "brain_a3_at"],
 			["admin_bosun", "brain_a5_at"], ["admin_shieldmaiden", "brain_a4_at"], ["admin_warden", "brain_a2_at"], ["admin_fencer", "brain_a6_at"]],
 	]},
 	"armoury": {"flag": ARMOURY_FLAG, "area": "armoury", "prefix": "arm_", "allies": ["malko", "stipki", "bojko", "dvornik"], "waves": [
@@ -242,12 +244,12 @@ const BRAIN_INTRO := [
 	["", "From every catwalk they come: Zvonko and Mladen, and the six who ran: the Gunner, the Samurai, the Bosun, the Shieldmaiden, the warden and the Fencing Master."],
 	["Zvonko", "And the crowd goes wild! Eight Admins, folks, EIGHT!"],
 	["Mladen", "Article 31: boarders are to be repelled. Article 31 is now in force."],
-	["Sevina", "Miško. The steam."],
-	["Miško", "(Pulling levers.) Venting authorised, sub-clause four. Venting."],
+	["Sevina", "Miško. The steam. And then go down and keep them standing."],
+	["Miško", "(He clips a hand-lever on a long cable to his belt, and comes down from the lever bank with his briefcase and a stack of forms.) Venting authorised, sub-clause four. And first aid, form 12-B."],
 	["Malko", "All of them at once. Good. Saves time."],
 ]
 const BRAIN_WON_LINES := [
-	["", "The last Admin goes down on the deck plates. Miško lets go of the levers and runs up the stairs."],
+	["", "The last Admin goes down on the deck plates, Miško among them, his forms all over the floor."],
 	["Dvornik", "(On his knees.) Kizaru! Kizaru, I did what you..."],
 	["Sevina", "(Not looking down.) You did. Thank you, Dvornik."],
 	["Sevina", "(From the stairs.) Hm. Expensive. (She turns and climbs out of sight, towards the bridge.)"],
@@ -418,7 +420,13 @@ func attack_as(actor: CharacterBody2D) -> void:
 		return
 	super.attack_as(actor)
 
+## A bot that plays the MC (ArenaMcAi), for simulations; null in play.
+var bot: ArenaMcAi
+
 func drive_player_body(body: Player, delta: float) -> bool:
+	if bot != null and body == player and (party == null or party.controlled_actor() == player):
+		bot.step(body, self, delta)
+		return true
 	return party != null and party.drive_player_body(body, delta)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -472,7 +480,7 @@ func story_status_text() -> String:
 	if fight == "gun_deck":
 		return story_deck_text()
 	if fight == "brain":
-		return "The Brain: every Admin Sevina has, and Miško venting steam through the grates. Watch for the white rings."
+		return "The Brain: Dvornik, every Admin Sevina has, and Miško healing them and venting the steam. Bring Miško down first: hit him while he writes his green form."
 	if has_flag(BRAIN_FLAG):
 		return "The Brain is wrecked and the flagship's guns are silent. Sevina went up the stairs to the bridge; the fight with her is not built yet."
 	if fight == "armoury":
@@ -633,7 +641,8 @@ func _make_foe(enemy_id: String, at: Vector2, id: String) -> Enemy:
 		return old
 	if ADMINS.has(enemy_id):
 		var admin := FlagshipAdmin.new()
-		admin.configure(enemy_id, ADMIN_ART % ADMINS[enemy_id][0], at, "story_flagship_%s_%d" % [enemy_id, _spawned])
+		var art := String(ADMINS[enemy_id][0])
+		admin.configure(enemy_id, art if art.begins_with("res://") else ADMIN_ART % art, at, "story_flagship_%s_%d" % [enemy_id, _spawned])
 		admin.escape_line = String(ADMINS[enemy_id][1])
 		admin.exit_point = _walkable(marker(String(FIGHTS[id]["prefix"]) + "exit_at"))
 		# In the Brain nobody runs: Sevina is watching.
@@ -801,8 +810,7 @@ func _to_brain() -> void:
 func _show_brain_watchers(on: bool) -> void:
 	if on and not is_instance_valid(sevina_figure):
 		sevina_figure = _figure(SEVINA_ART, marker("brain_stairs_at") + Vector2(6, -6))
-		misko_figure = _figure(MISKO_ART, marker("brain_rect_origin") + MISKO_AT)
-	for figure in [sevina_figure, misko_figure]:
+	for figure in [sevina_figure]:
 		if is_instance_valid(figure):
 			figure.visible = on
 
@@ -819,6 +827,9 @@ func _figure(art: String, at: Vector2) -> Sprite2D:
 ## Miško's steam in the Brain fight: two grates at a time.
 func _step_steam(delta: float) -> void:
 	if fight != "brain" or _fight_held or _fight_ending:
+		return
+	# The steam comes from Miško's hand-lever: with him down it stops.
+	if not foes.any(func(f) -> bool: return is_instance_valid(f) and (f as Enemy).enemy_id == "admin_misko" and (f as Enemy).health > 0):
 		return
 	_steam_left -= delta
 	if _steam_left > 0.0:

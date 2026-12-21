@@ -143,14 +143,14 @@ func _brain(world: FlagshipWorld) -> void:
 	world.go_through("arm_exit_at")
 	await _frames(4)
 	_check(world.area() == "brain" and ui.scene_playing() and _said() == FlagshipWorld.BRAIN_INTRO, "through the blast door into the Brain: Dvornik says what it is, Sevina talks")
-	_check(world.sevina_figure.visible and world.misko_figure.visible, "Sevina stands at the top of the stairs and Miško at the lever bank")
+	_check(world.sevina_figure.visible, "Sevina stands at the top of the stairs")
 	await _end_scenes()
 	await _frames(2)
 	await _end_scenes()
 	var admins := world.foes.filter(func(f: Enemy) -> bool: return f is FlagshipAdmin)
 	var old := world.foes.filter(func(f: Enemy) -> bool: return f is KizaruAdmin)
-	_check(world.fight == "brain" and admins.size() == 6 and old.size() == 2 and (old[0] as KizaruAdmin).partner == old[1],
-		"every Admin at once: the six, and Zvonko and Mladen as a pair")
+	_check(world.fight == "brain" and admins.size() == 7 and old.size() == 2 and (old[0] as KizaruAdmin).partner == old[1],
+		"every Admin at once: the six, Miško, and Zvonko and Mladen as a pair")
 	_check(admins.all(func(a: FlagshipAdmin) -> bool: return a.escape_share == 0.0), "in the Brain nobody runs")
 	_check(world.allies.size() == 3 and not world.allies.has("dvornik") and world.allies.values().all(func(a: Enemy) -> bool: return world.teams.team_of(a) == 0), "the KUD fight beside the Lastans")
 	var turned := world.foes.filter(func(f: Enemy) -> bool: return f is KrpaFoes.KrpaDvornik)
@@ -167,6 +167,42 @@ func _brain(world: FlagshipWorld) -> void:
 			steam = true
 			break
 	_check(steam, "Miško vents steam: white rings over the grates")
+	# Miško heals the most hurt of his side; a hit while he writes tears the form.
+	var misko: FlagshipAdmin = admins.filter(func(a: FlagshipAdmin) -> bool: return a.enemy_id == "admin_misko")[0]
+	# Alone with him for a moment: the boarders stand still, and he is whole.
+	for body in [world.party_donat, world.party_opto] + world.allies.values():
+		body.set_physics_process(false)
+	misko.health = misko.max_health
+	var hurt: FlagshipAdmin = admins.filter(func(a: FlagshipAdmin) -> bool: return a.enemy_id == "admin_gunner")[0]
+	hurt.global_position = world._walkable(misko.global_position + Vector2(30, 0))
+	hurt.health = hurt.max_health / 2
+	misko._power_cooldown = 0.0
+	misko._warn_left = 0.0
+	var before := hurt.health
+	var heals0 := misko.heals_done
+	for i in 60 * 3:
+		await get_tree().physics_frame
+		if misko.heals_done > heals0:
+			break
+	_check(misko.heals_done > heals0 and hurt.health > before, "Miško heals a hurt Admin (%d -> %d)" % [before, hurt.health])
+	misko._power_cooldown = 0.0
+	hurt.health = hurt.max_health / 2
+	for i in 60 * 2:
+		await get_tree().physics_frame
+		if misko._warn_left > 0.0:
+			break
+	var heals := misko.heals_done
+	misko.take_damage(5, misko.global_position + Vector2(0, 10))
+	await _seconds(FlagshipAdmin.HEAL_WARN + 0.2)
+	_check(misko.heals_done == heals, "a hit while he writes his form stops the heal")
+	for body in [world.party_donat, world.party_opto] + world.allies.values():
+		body.set_physics_process(true)
+	# With Miško down the steam stops.
+	misko.take_damage(100000, misko.global_position)
+	await _frames(4)
+	world._steam_left = 0.0
+	await _frames(2)
+	_check(world._steam_left == 0.0, "with Miško down the steam stops")
 	await _beat_foes(world)
 	for i in 60 * 3:
 		await get_tree().physics_frame
@@ -312,6 +348,9 @@ func _said() -> Array:
 
 func _saved(key: String) -> bool:
 	return FileAccess.get_file_as_string(GameState.SAVE_PATH).contains(key)
+
+func _seconds(t: float) -> void:
+	await _frames(int(t * 60.0))
 
 func _frames(count: int) -> void:
 	for i in count:

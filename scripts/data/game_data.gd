@@ -426,6 +426,7 @@ const ENEMIES := {
 	"admin_shieldmaiden": {"name": "Shieldmaiden", "level": 12, "max_health": 750, "damage": 22, "bash_damage": 30, "power": "shield", "speed": 46.0, "reach": 30.0, "armor": 6, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	"admin_warden": {"name": "Warden", "level": 12, "max_health": 680, "damage": 20, "trident_damage": 34, "power": "net", "speed": 50.0, "reach": 40.0, "armor": 4, "attack_cooldown": 1.2, "event": "", "reward": 0},
 	"admin_fencer": {"name": "Fencing Master", "level": 12, "max_health": 620, "damage": 20, "sabre_damage": 18, "power": "sabres", "banishing": true, "speed": 60.0, "reach": 30.0, "armor": 3, "attack_cooldown": 0.8, "event": "", "reward": 0},
+	"admin_misko": {"name": "Miško", "level": 10, "max_health": 520, "damage": 18, "power": "heal", "speed": 50.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	"admin_samurai": {"name": "Samurai", "level": 12, "max_health": 650, "damage": 24, "star_damage": 12, "power": "stars", "speed": 58.0, "reach": 30.0, "armor": 4, "attack_cooldown": 0.9, "event": "", "reward": 0},
 	# The Breecians who board with the party, on its side: soldiers of Bojko's warship, and Dvornik, who
 	# left the Republic after Sevina abandoned him on Krpa (in his plain coat, without his Elite Armor).

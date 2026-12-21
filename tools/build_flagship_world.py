@@ -154,7 +154,7 @@ def brain() -> Area:
         "brain_malko_at": (214, b - 18), "brain_stipki_at": (160, b - 14), "brain_bojko_at": (346, b - 18), "brain_dvornik_at": (400, b - 14),
         "brain_a1_at": (120, 130), "brain_a2_at": (440, 130), "brain_a3_at": (210, 160), "brain_a4_at": (350, 160),
         "brain_a5_at": (112, 196), "brain_a6_at": (448, 196), "brain_a7_at": (250, 132), "brain_a8_at": (310, 132),
-        "brain_stairs_at": (530, 172),
+        "brain_stairs_at": (530, 172), "brain_misko_at": (280, 128),
     }
     return Area(img, walk, points, [])
 

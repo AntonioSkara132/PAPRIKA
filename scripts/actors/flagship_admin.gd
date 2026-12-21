@@ -51,6 +51,12 @@ extends SokolEnemy
 ##   SABRE_REACH); every BANISH_EVERY-th one is instead a Banishing slash, a
 ##   lavender arc for BANISH_SLASH_WARN, that does to each it lands on what
 ##   the Bosun's knife does (try_banish).
+## - "heal" (Miško): every HEAL_EVERY seconds he patches up the most hurt of
+##   his own side within HEAL_REACH (below HEAL_BELOW of its health): a green
+##   ring on it for HEAL_WARN while he stands still filling in the form, then
+##   it gets HEAL_SHARE of its whole health back (SokolEnemy.heal). A hit on
+##   him while he fills it in tears the form: no heal. Between heals, his
+##   briefcase.
 ## Their shots and rings pause with the fight: they move only while the Admin
 ## who made them is processing (the world's _hold_fight stops him).
 
@@ -97,6 +103,12 @@ const SABRES_EVERY := 2.6
 const SABRE_REACH := 36.0
 const SABRE_GAP := 0.15
 const BANISH_SLASH_WARN := 0.5
+const HEAL_EVERY := 6.0
+const HEAL_WARN := 1.0
+const HEAL_REACH := 170.0
+const HEAL_SHARE := 0.15
+const HEAL_BELOW := 0.9
+const HEAL_COLOR := Color(0.45, 1.0, 0.5, 0.6)
 ## How far each power reaches (beyond it he walks in first).
 const REACH := {"ball": 180.0, "stars": 180.0, "knives": 180.0, "shield": 130.0, "net": 140.0, "sabres": 40.0}
 ## The power reaches this far: beyond it he walks in first.
@@ -124,6 +136,8 @@ var _charge_dir := Vector2.ZERO
 var _charge_hit := false
 var _thrust_target: Node2D
 var _second_strike := 0.0
+var _heal_target: Enemy
+var heals_done := 0
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
@@ -158,7 +172,12 @@ func _physics_process(delta: float) -> void:
 			_release()
 		return
 	_power_cooldown -= delta
-	if _power_cooldown <= 0.0 and power != "":
+	if _power_cooldown <= 0.0 and power == "heal":
+		var hurt := _most_hurt_ally()
+		if hurt != null:
+			_begin_heal(hurt)
+			return
+	if _power_cooldown <= 0.0 and power != "" and power != "heal":
 		var target := _power_target()
 		if target != null:
 			_begin_power(target)
@@ -236,6 +255,11 @@ func _begin_power(target: Node2D) -> void:
 func _release() -> void:
 	_clear_warning()
 	match power:
+		"heal":
+			if is_instance_valid(_heal_target) and _heal_target.health > 0:
+				SokolEnemy.heal(_heal_target, ceili(_heal_target.max_health * HEAL_SHARE))
+				heals_done += 1
+			_heal_target = null
 		"shield":
 			_charge_left = CHARGE_LENGTH
 			_charge_hit = false
@@ -325,8 +349,38 @@ func _strike(banishing: bool) -> void:
 	if arc != null and banishing:
 		arc.modulate = VIOLET
 
+## The most hurt of his own side within reach, below HEAL_BELOW of its health.
+func _most_hurt_ally() -> Enemy:
+	var best: Enemy = null
+	var best_share := HEAL_BELOW
+	for ally in _allies():
+		if ally is SokolEnemy and (ally as SokolEnemy).has_escaped:
+			continue
+		var share := float(ally.health) / float(maxi(1, ally.max_health))
+		if share < best_share and global_position.distance_to(ally.global_position) <= HEAL_REACH:
+			best = ally
+			best_share = share
+	return best
+
+func _begin_heal(ally: Enemy) -> void:
+	_heal_target = ally
+	_warn_left = HEAL_WARN
+	_power_cooldown = HEAL_EVERY
+	velocity = Vector2.ZERO
+	var ring := Ring.new(Vector2.ZERO, 14.0, HEAL_COLOR, self)
+	ring.add_to_group(FX_GROUP)
+	ally.add_child(ring)
+	_warn_nodes.append(ring)
+	shout("Form 12-B: first aid!")
+
 ## The Shieldmaiden takes hits from in front on her shield.
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
+	# A hit while Miško fills in his form tears it: no heal.
+	if power == "heal" and _warn_left > 0.0 and amount > 0:
+		_warn_left = 0.0
+		_heal_target = null
+		_clear_warning()
+		shout("My form!")
 	if power == "shield" and source_position != Vector2.ZERO and (source_position - global_position).normalized().dot(facing) > 0.3:
 		amount = maxi(1, int(amount * SHIELD_FRONT_SHARE))
 	super.take_damage(amount, source_position)
