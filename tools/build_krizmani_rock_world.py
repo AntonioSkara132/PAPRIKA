@@ -16,8 +16,14 @@ the build if one is not):
   at her engine;
 - rock_fire_at: the camp's fire; rock_seat_mc_at, rock_seat_donat_at, rock_seat_opto_at: the
   stones the three sit on (and where a try at the fight starts);
-- rock_greblo_at, rock_k1_at .. rock_k7_at: where Greblo and his seven Krizmani start, out among
-  the boulders (they creep in towards the fire from there);
+- rock_greblo_at, rock_k1_at .. rock_k5_at: where Greblo and five of his Krizmani start, all
+  round the camp (north, behind the Lasta, south-west, south, south-east, east), out among the
+  boulders; they creep in towards the fire from there;
+- rock_statue_2_at, rock_statue_5_at: the tops of the two empty plinths of the old Republic
+  memorial (six plinths in an arc east of the fire; 1, 3, 4 and 6 hold weathered stone statues
+  of hooded soldiers, the Krizmani's own figures in stone, assets/art/krizmani/*_stone.png).
+  Two Krizmani stand on 2 and 5 as statues (the world puts them there); those two plinths
+  are open ground;
 - rock_rect_origin / rock_rect_end.
 Run with --debug to write /dev/shm/krizmani_rock_map.png.
 """
@@ -44,6 +50,11 @@ LASTA_PAD = (150, 300, 104, 58)
 BASIN = (450, 272, 160, 100)
 LASTA_AT = (70, 318)          # the sprite's left and foot
 FIRE = (300, 352)
+# The memorial's plinths, (x, foot), in an arc east of the fire; the kind of statue on each, or
+# None for the two the Krizmani stand on.
+PLINTHS = [((326, 284), "crossbow"), ((372, 296), None), ((410, 318), "blade"), ((446, 352), "knives"),
+           ((372, 414), None), ((326, 426), "blade")]
+STATUES = ROOT / "assets/art/krizmani"
 SEATS = {"mc": (276, 346), "donat": (324, 344), "opto": (300, 372)}
 TRACKS = [(318, 268), (338, 262), (356, 270), (376, 262), (396, 270), (416, 262), (436, 270), (456, 262),
           (476, 252), (496, 244), (516, 232), (532, 222)]
@@ -111,6 +122,17 @@ def ground(poly):
     return img, mask
 
 
+def plinth_sprite():
+    """A low square stone plinth, its top face and its front, worn at the edges."""
+    img = Image.new("RGBA", (18, 11), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rectangle((0, 3, 17, 10), fill=r77.ROCK_DARK, outline=r77.INK)
+    d.rectangle((0, 0, 17, 4), fill=r77.ROCK_LIGHT, outline=r77.INK)
+    d.line((2, 7, 15, 7), fill=r77.ROCK_DEEP)
+    d.point((4, 5), fill=r77.ROCK)
+    return img
+
+
 def area() -> bf.Area:
     poly = rock_poly()
     img, mask = ground(poly)
@@ -145,16 +167,31 @@ def area() -> bf.Area:
     prop(beacon, 676, 262, (690, 248, 722, 262))
     scrap = r77.scrap_heap(21)
     prop(scrap, 330, 462)
+    # The old memorial: stone plinths, and weathered statues of hooded soldiers on four of them.
+    for (px, foot), kind in PLINTHS:
+        plinth = plinth_sprite()
+        top = plinth.height - 6
+        if kind:
+            statue = Image.open(STATUES / f"{kind}_stone.png").convert("RGBA")
+            both = Image.new("RGBA", (plinth.width, plinth.height + statue.height - 4), (0, 0, 0, 0))
+            both.alpha_composite(statue, ((plinth.width - statue.width) // 2, 0))
+            both.alpha_composite(plinth, (0, both.height - plinth.height))
+            plinth = both
+        # The two empty ones stay open ground: a Krizman stands on each (rock_statue_N_at, its top).
+        prop(plinth, px - plinth.width // 2, foot, (px - 8, foot - 6, px + 8, foot) if kind else (-9, -9, -9, -9))
     walk = Image.composite(walk, Image.new("L", (W, H), 0), mask)
     points = {
         "rock_mc_at": (226, 318), "rock_donat_at": (210, 336), "rock_opto_at": (240, 338),
         "rock_veki_at": (104, 330), "rock_fire_at": FIRE,
         "rock_seat_mc_at": (SEATS["mc"][0], SEATS["mc"][1] + 2), "rock_seat_donat_at": (SEATS["donat"][0], SEATS["donat"][1] + 2),
         "rock_seat_opto_at": (SEATS["opto"][0], SEATS["opto"][1] + 2),
-        "rock_greblo_at": (530, 236),
-        "rock_k1_at": (470, 186), "rock_k2_at": (470, 330), "rock_k3_at": (604, 330), "rock_k4_at": (520, 360),
-        "rock_k5_at": (420, 360), "rock_k6_at": (380, 196), "rock_k7_at": (540, 280),
+        "rock_greblo_at": (540, 280),
+        "rock_k1_at": (300, 165), "rock_k2_at": (90, 240), "rock_k3_at": (140, 420), "rock_k4_at": (250, 462),
+        "rock_k5_at": (470, 450),
     }
+    for i, ((px, foot), kind) in enumerate(PLINTHS):
+        if kind is None:
+            points["rock_statue_%d_at" % (i + 1)] = (px, foot - 5)
     return bf.Area(img, walk, points, scenery)
 
 

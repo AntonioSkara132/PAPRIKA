@@ -58,25 +58,34 @@ func _run() -> void:
 	await _frames(4)
 	_check(world.has_flag(KrizmaniRockWorld.LANDED_FLAG) and _saved("phoenix_krizmani_landed") and world.fight == "", "the landing is saved; no fight yet")
 	# The camp: the three by the fire, talking, while the Krizmani creep in.
-	_check(ui.scene_playing() and _said() == KrizmaniRockWorld.CAMP_LINES.map(func(pair: Array) -> Array: return ["" if pair[0] == "*" else pair[0], pair[1]]), "the Lastans talk by the fire")
+	_check(ui.scene_playing() and _said() == KrizmaniRockWorld.CAMP_LINES.map(func(pair: Array) -> Array: return ["" if String(pair[0]).begins_with("*") else pair[0], pair[1]]), "the Lastans talk by the fire")
 	var fire := world.marker("rock_fire_at")
 	_check(world.player.global_position.distance_to(fire) < 40.0 and world.party_donat.global_position.distance_to(fire) < 40.0 and is_instance_valid(world.fire), "they sit on the stones round the fire")
-	_check(world.foes.size() == 8 and world.foes.all(func(foe: Enemy) -> bool: return is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "the Krizmani are on the rock already, very hard to see")
+	var creeping := world.foes.filter(func(foe: Enemy) -> bool: return not foe.has_meta("plinth"))
+	var statues := world.foes.filter(func(foe: Enemy) -> bool: return foe.has_meta("plinth"))
+	_check(world.foes.size() == 8 and creeping.size() == 6 and creeping.all(func(foe: Enemy) -> bool: return is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "six of them are on the rock already, a tenth seen")
+	_check(statues.size() == 2 and statues.all(func(foe: Enemy) -> bool: return (foe as Krizman).statue and foe.modulate.a == 1.0 and foe.global_position.distance_to(world.marker("rock_statue_2_at")) < 3.0 or foe.global_position.distance_to(world.marker("rock_statue_5_at")) < 3.0), "two stand on the memorial's plinths as stone statues")
 	var far := world.foes.map(func(foe: Enemy) -> float: return foe.global_position.distance_to(fire))
 	var shimmer_focus: Array = ui._scene_lines.filter(func(line: Dictionary) -> bool: return line["speaker"] == "" and line["focus"] is Krizman).map(func(line: Dictionary) -> Node: return line["focus"])
-	_check(shimmer_focus.size() == 3, "the narrator catches their shimmer three times")
+	_check(shimmer_focus.size() == 2 and (shimmer_focus[1] as Krizman).statue and not (shimmer_focus[0] as Krizman).statue, "the narrator catches a shimmer, then a statue facing the wrong way")
 	await _frames(int(KrizmaniRockWorld.CREEP_SECONDS * 0.5 * 60.0))
 	var closer := 0
+	var directions := {}
 	for k in world.foes.size():
-		if world.foes[k].global_position.distance_to(fire) < float(far[k]) - 20.0:
+		var foe: Enemy = world.foes[k]
+		if not foe.has_meta("plinth") and foe.global_position.distance_to(fire) < float(far[k]) - 20.0:
 			closer += 1
-	_check(closer == 8 and world.fight == "", "while they talk, all eight creep in towards the fire (and nobody fights)")
+			var to: Vector2 = foe.global_position - fire
+			directions[str(Vector2(signf(roundf(to.x / 60.0)), signf(roundf(to.y / 60.0))))] = true
+	_check(closer == 6 and world.fight == "", "while they talk, the six creep in towards the fire (and nobody fights)")
+	_check(directions.size() >= 4, "from all round the camp (%d directions)" % directions.size())
 	ui._end_scene(Callable())
 	await _frames(4)
 	_check(world.fight == "rock" and ui.scene_playing() and _said() == KrizmaniRockWorld.AMBUSH_LINES, "then the bolt at Donat: the ambush")
 	_check(_saved("phoenix_krizmani_ambush"), "the ambush is saved")
 	var greblo_line: Dictionary = ui._scene_lines.filter(func(line: Dictionary) -> bool: return line["speaker"] == "Greblo")[0]
 	_check(greblo_line["focus"] == world.greblo and world.greblo.modulate.a == 1.0, "Greblo steps out of the shimmer")
+	_check(statues.all(func(foe: Enemy) -> bool: return not (foe as Krizman).statue), "the statues step down off their plinths")
 	await _end_scenes()
 	_check(world.foes.size() == 8 and world.foes.all(func(foe: Enemy) -> bool: return foe is Krizman and world.teams.team_of(foe) == 1), "Greblo and seven Krizmani, team 1")
 	_check(world.greblo.power == "lunge" and world.greblo.escape_share > 0.0, "Greblo lunges and withdraws when beaten")

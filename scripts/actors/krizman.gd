@@ -6,7 +6,7 @@ extends FlagshipAdmin
 ## tools/create_krizmani_concept.py, sprites in assets/art/krizmani/.
 ##
 ## - Invisibility potions: they are not gone like Cena, only very hard to see.
-##   While the potion works the whole figure shows at HIDDEN_ALPHA, without
+##   While the potion works the whole figure shows at HIDDEN_ALPHA (a tenth), without
 ##   its name, and the party's fighters do not pick them (group "unseen",
 ##   ArenaTeams); the MC's swings land on them all the same. A hit shows one
 ##   fully for SEEN_SECONDS, then he drinks again (a violet puff) and fades.
@@ -30,7 +30,7 @@ extends FlagshipAdmin
 ##     he is proud: at WITHDRAW_SHARE of his health he calls his men off and
 ##     withdraws (escape_line), and the fight is won when his men are down.
 
-const HIDDEN_ALPHA := 0.2
+const HIDDEN_ALPHA := 0.1
 const SEEN_SECONDS := 2.5
 const CROSSBOW_EVERY := 4.5
 const CROSSBOW_WARN := 0.8
@@ -46,6 +46,10 @@ const LUNGE_HIT := 14.0
 const WITHDRAW_SHARE := 0.25
 
 var _seen_left := 0.0
+## Standing still on a plinth as one of the memorial's stone statues (set_statue):
+## his stone sprite, fully shown, until the ambush.
+var statue := false
+var _art := ""
 var _lunge_left := 0.0
 var _lunge_dir := Vector2.ZERO
 var _lunge_hit: Array = []
@@ -53,6 +57,7 @@ var _lunge_hit_bodies: Array = []
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
+	_art = texture_path
 	escape_share = WITHDRAW_SHARE if power == "lunge" else 0.0
 	escape_line = "Krizmani, back! ...This isn't finished, Brine. The Republic remembers."
 	_show()
@@ -72,9 +77,21 @@ func _physics_process(delta: float) -> void:
 		return
 	super._physics_process(delta)
 
+## Posing as a statue (his "_stone" sprite, as the memorial's statues are drawn), or not.
+func set_statue(on: bool) -> void:
+	statue = on
+	if _sprite != null:
+		_sprite.texture = load(_art.replace(".png", "_stone.png") if on else _art) as Texture2D
+	_show()
+
 ## How much of him shows, and whether the party's fighters can pick him.
 func _show() -> void:
 	if _gone:
+		return
+	if statue:
+		modulate.a = 1.0
+		if _label != null:
+			_label.visible = false
 		return
 	modulate.a = 1.0 if seen() else HIDDEN_ALPHA
 	if _label != null:

@@ -8,9 +8,12 @@ extends GameWorld
 ## 1. Landing (LAND_LINES). LANDED_FLAG, saved.
 ## 2. The camp: the three sit on the stones round a fire (CampFire, at
 ##    rock_fire_at) while Veki patches the Lasta, and talk (CAMP_LINES). Greblo
-##    and his seven are already on the rock: while the talk goes on they creep
-##    in from the boulders towards the fire, hard to see (CREEP_SECONDS, to
-##    CREEP_SHARE of the way), and the lines marked "*" catch their shimmer.
+##    and his seven are already on the rock: while the talk goes on five of
+##    them and Greblo creep in from all round the camp towards the fire, a
+##    tenth seen (CREEP_SECONDS, to CREEP_SHARE of the way), and two stand on
+##    the old memorial's empty plinths as stone statues (Krizman.set_statue)
+##    until the ambush, when they step down. The lines marked "*" and
+##    "*statue" catch them.
 ##    Then the ambush (AMBUSH_LINES): a Banishing bolt at Donat, Greblo. The
 ##    AMBUSH_FLAG is saved: a load from here on starts the fight (LOAD_LINES).
 ## 3. The fight, in the Ambar style (AmbarTeams; the party team 0): Greblo
@@ -35,11 +38,12 @@ const ART := "res://assets/art/krizmani/%s.png"
 const VEKI_ART := "res://assets/art/iskra/npcs/veki.png"
 ## How long the Krizmani take to creep in during the camp's talk, and how far
 ## of the way from their boulders to the fire they come.
-const CREEP_SECONDS := 30.0
+const CREEP_SECONDS := 20.0
 const CREEP_SHARE := 0.62
 ## The seven and where they stand: [marker, sprite and kind].
-const KRIZMANI := [["rock_k1_at", "blade"], ["rock_k2_at", "crossbow"], ["rock_k3_at", "knives"], ["rock_k4_at", "blade"],
-	["rock_k5_at", "crossbow"], ["rock_k6_at", "knives"], ["rock_k7_at", "blade"]]
+## Five creep in from all round the camp; two stand on the memorial's empty plinths as statues.
+const KRIZMANI := [["rock_k1_at", "blade"], ["rock_k2_at", "crossbow"], ["rock_k3_at", "knives"], ["rock_k4_at", "crossbow"],
+	["rock_k5_at", "blade"], ["rock_statue_2_at", "blade", true], ["rock_statue_5_at", "knives", true]]
 
 const LAND_LINES := [
 	["", "The Lasta comes down hard on a bare grey rock, coughing smoke from her port engine. Then everything is very quiet."],
@@ -48,28 +52,22 @@ const LAND_LINES := [
 	["Veki", "Then sit down, keep your heads down, and let me work."],
 ]
 ## At the fire. A "*" line is the narrator, looking at the nearest Krizman creeping in.
+## At the fire. A "*" line is the narrator, looking at a Krizman creeping in; "*statue" at one
+## standing on a plinth as a statue.
 const CAMP_LINES := [
-	["", "Opto finds a ring of flat stones by the pad and a few broken planks off the Lasta, and soon there is a small fire. Veki's hammer rings from the engine."],
+	["", "Opto makes a small fire out of a few of the Lasta's broken planks, by an old Republic memorial: a ring of stone statues of hooded soldiers, worn smooth by the dust. Veki's hammer rings from the engine."],
 	["Opto", "There. Now it's a camp."],
-	["Donat", "It's Veki's spare planks on fire. She'll kill you."],
-	["Opto", "She said don't touch anything that hums. Planks don't hum."],
 	["*", "Out past the firelight, something shimmers between the boulders. Then there is nothing there."],
-	["Opto", "(He unfolds a crumpled drawing and holds it up to the fire: a bubble coloured in very hard, with stick figures inside.) I'm going to frame it. When we get home."],
-	["Donat", "(He pulls Štipki's coat tighter round himself.) It isn't cold. I just like the coat."],
-	["You", "What will you do in Engineeria, when this is over?"],
-	["Opto", "Sleep for a week. Then eat something that isn't from a tin. Then sleep again."],
-	["Donat", "Find a bar where nobody knows my face. Sit in the corner. Be nobody for a while."],
-	["*", "A pebble rolls down the side of a boulder, all by itself."],
-	["Opto", "Did you hear that?"],
-	["Donat", "The rock settling. Rocks settle."],
+	["Opto", "(He holds the drawing from Krpa up to the fire.) I'm going to frame it. When we get home."],
+	["Donat", "(He pulls Štipki's coat tighter.) It isn't cold. I just like the coat."],
+	["*statue", "One of the statues faces the fire. You are almost sure it faced the other way."],
 	["Opto", "Davor would have liked this. A fire, and nobody shooting at us."],
-	["Donat", "Don't say that. Every time somebody says that..."],
-	["*", "Just past the fire the air bends, the way it does over the flames. Except it is on the wrong side of the fire."],
-	["Donat", "(He stops poking the fire. Very quietly.) Opto. Don't look up. When I say now: shield."],
+	["Donat", "Don't say that. Every time somebody says that... (He stops. Very quietly.) Opto. Don't look up. When I say now: shield."],
 ]
 const AMBUSH_LINES := [
 	["", "A violet bolt comes out of nothing, straight at Donat's chest. He glitches, and it passes through where he sat."],
 	["Donat", "Now! Banishing!"],
+	["", "Two of the statues step down off their plinths, and the stone runs off them like dust."],
 	["Greblo", "(A grey figure steps out of the shimmer, in dulled Kizaru armour.) Quick. They told me you were quick."],
 	["Greblo", "Greblo, of the Krizmani. Two hackers and a Brine, by order of the Republic. The hackers we banish. The Brine we bring home."],
 	["Opto", "I'd rather not be banished, thank you."],
@@ -362,6 +360,8 @@ func camp() -> void:
 	for foe in foes:
 		foe.set_physics_process(false)
 		(foe as Krizman)._show()
+		if foe.has_meta("plinth"):
+			continue
 		var tween := foe.create_tween()
 		tween.tween_property(foe, "global_position", _creep_spot(foe), CREEP_SECONDS).set_trans(Tween.TRANS_SINE)
 		_creeping.append(tween)
@@ -374,9 +374,12 @@ func _stop_creeping() -> void:
 			tween.kill()
 	_creeping.clear()
 
-## Where a Krizman creeping in from `foe`'s boulder stops: CREEP_SHARE of the way to the fire.
+## Where a Krizman creeping in from `foe`'s boulder stops: CREEP_SHARE of the way to the fire;
+## for one on a plinth, the ground in front of it.
 func _creep_spot(foe: Node2D) -> Vector2:
 	var from: Vector2 = foe.get_meta("start", foe.global_position)
+	if foe.has_meta("plinth"):
+		return _walkable(from + Vector2(0, 12))
 	return _walkable(from.lerp(marker("rock_fire_at"), CREEP_SHARE))
 
 ## The bolt at Donat: the fight starts where they crept to. Saved.
@@ -388,6 +391,10 @@ func ambush() -> void:
 	for foe in foes:
 		if is_instance_valid(foe):
 			foe.global_position = _creep_spot(foe)
+			# The statues step down, seen a moment before they drink.
+			if (foe as Krizman).statue:
+				(foe as Krizman).set_statue(false)
+				(foe as Krizman)._seen_left = 1.5
 	greblo._seen_left = 2.5
 	greblo._show()
 	_begin(AMBUSH_LINES, false)
@@ -445,14 +452,20 @@ func _spawn_foes(close: bool) -> Array[Enemy]:
 	for pair: Array in KRIZMANI:
 		_spawned += 1
 		var krizman := Krizman.new()
-		krizman.configure("krizman_" + String(pair[1]), ART % String(pair[1]), _walkable(marker(String(pair[0]))), "story_krizman_%d" % _spawned)
+		var on_plinth := pair.size() > 2
+		var at := marker(String(pair[0])) if on_plinth else _walkable(marker(String(pair[0])))
+		krizman.configure("krizman_" + String(pair[1]), ART % String(pair[1]), at, "story_krizman_%d" % _spawned)
 		krizman.exit_point = greblo.exit_point
+		if on_plinth:
+			krizman.set_meta("plinth", true)
 		out.append(krizman)
 	for foe in out:
 		foe.set_meta("start", foe.global_position)
 		actors_root.add_child(foe)
 		if close:
 			foe.global_position = _creep_spot(foe)
+		elif foe.has_meta("plinth"):
+			(foe as Krizman).set_statue(true)
 	return out
 
 ## Greblo calls his men off: those still standing withdraw with him.
@@ -650,12 +663,14 @@ func _line(speaker: String, text: String) -> Dictionary:
 			focus = veki_figure
 		"Greblo":
 			focus = greblo if is_instance_valid(greblo) else null
-		"*":
-			# The narrator, on one of the Krizmani creeping in (another each time).
+		"*", "*statue":
+			# The narrator: on one of the Krizmani creeping in (another each time), or on one
+			# standing as a statue.
+			var statues := speaker == "*statue"
 			speaker = ""
-			var creeping := foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe != greblo)
-			if not creeping.is_empty():
-				focus = creeping[(_shimmers * 3) % creeping.size()]
+			var them := foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe != greblo and foe.has_meta("plinth") == statues)
+			if not them.is_empty():
+				focus = them[(_shimmers * 3) % them.size()]
 				_shimmers += 1
 	return {"speaker": speaker, "text": text, "focus": focus}
 

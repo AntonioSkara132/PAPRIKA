@@ -138,6 +138,26 @@ def unseen(img):
     return out
 
 
+STONE = [(46, 42, 50), (92, 88, 92), (134, 128, 124), (172, 166, 156), (206, 200, 188)]
+
+
+def stone(img):
+    """As a weathered stone statue: every colour, the violet too, turned to grey stone by how
+    bright it is (the rock's own greys), so a Krizman standing still passes for one of the old
+    memorial statues on the rock (KrizmaniRockWorld)."""
+    out = img.copy()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            lum = (r * 3 + g * 6 + b) / 10
+            k = min(len(STONE) - 1, int(lum / 256 * len(STONE) * 1.7))
+            px[x, y] = STONE[k] + (255,)
+    return out
+
+
 FIGURES = [
     ("greblo", "Greblo", "dulled Kizaru armour", greblo),
     ("blade", "Krizman", "Banishing blade", lambda: krizman("blade")),
@@ -178,6 +198,8 @@ def main():
             sprite.save(SPRITES / f"{key}{'_unseen' if row else ''}.png")
             GAME.mkdir(parents=True, exist_ok=True)
             sprite.save(GAME / f"{key}{'_unseen' if row else ''}.png")
+            if row == 0:
+                stone(sprite).save(GAME / f"{key}_stone.png")
             big = sprite.resize((sprite.width * SCALE, sprite.height * SCALE), Image.NEAREST)
             x = 20 + i * col + (col - big.width) // 2
             img.paste(big, (x, y_floor + 4 - big.height), big)
