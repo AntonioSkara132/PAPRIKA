@@ -97,6 +97,7 @@ func _show() -> void:
 		modulate.a = 1.0
 		if _label != null:
 			_label.visible = false
+		remove_from_group("unseen")
 		return
 	modulate.a = 1.0 if seen() else HIDDEN_ALPHA
 	if _label != null:

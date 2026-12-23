@@ -123,6 +123,99 @@ def stele():
     return img
 
 
+WOOD = (122, 86, 56)
+WOOD_LIGHT = (164, 122, 78)
+WOOD_DARK = (78, 54, 40)
+
+
+def brazier():
+    """The Senate's Flame: a great stone bowl on a pedestal over three steps, the Old Republic's
+    star in relief on its front. Cold for years; fresh dry wood is stacked in it (the trap).
+    The world draws the flames over the bowl (rock_fire_at, FLAME_RISE above)."""
+    img = Image.new("RGBA", (48, 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s0, s1, s2, s3, s4 = STONE
+    # the dry wood first, sticking up out of the bowl
+    for x0, y0, x1, y1 in ((12, 12, 22, 3), (18, 13, 30, 4), (26, 12, 36, 5), (15, 11, 33, 8)):
+        d.line((x0, y0, x1, y1), fill=WOOD_DARK, width=3)
+        d.line((x0, y0 - 1, x1, y1 - 1), fill=WOOD_LIGHT)
+    # the bowl: a wide rim, the belly, the star
+    d.ellipse((6, 8, 41, 15), fill=s1, outline=INK)
+    d.ellipse((9, 9, 38, 13), fill=WOOD)
+    d.polygon([(6, 12), (41, 12), (36, 22), (11, 22)], fill=s2, outline=INK)
+    d.line((8, 13, 39, 13), fill=s3)
+    d.line((12, 21, 35, 21), fill=s1)
+    cx, cy = 23, 17
+    for p in ((cx, cy - 2), (cx - 2, cy - 1), (cx - 1, cy - 1), (cx, cy - 1), (cx + 1, cy - 1), (cx + 2, cy - 1),
+              (cx - 1, cy), (cx, cy), (cx + 1, cy), (cx - 1, cy + 1), (cx + 1, cy + 1)):
+        d.point(p, fill=s4)
+    # the pedestal and the three steps
+    d.rectangle((18, 22, 29, 27), fill=s2, outline=INK)
+    d.line((19, 23, 19, 26), fill=s3)
+    for k, (x0, x1) in enumerate(((12, 35), (6, 41), (0, 47))):
+        y0 = 27 + k * 4
+        d.rectangle((x0, y0, x1, y0 + 4), fill=(s2, s1, s2)[k], outline=INK)
+        d.line((x0 + 1, y0 + 1, x1 - 1, y0 + 1), fill=s3)
+    return img
+
+
+def column(broken=False):
+    """A fluted stone column on a square base; broken, it ends in a jagged stump."""
+    h = 26 if broken else 50
+    img = Image.new("RGBA", (14, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s0, s1, s2, s3, s4 = STONE
+    d.rectangle((0, h - 5, 13, h - 1), fill=s1, outline=INK)
+    top = 6 if broken else 5
+    d.rectangle((3, top, 10, h - 5), fill=s2, outline=INK)
+    for x in (5, 8):
+        d.line((x, top + 1, x, h - 6), fill=s1)
+    d.line((4, top + 1, 4, h - 6), fill=s3)
+    if broken:
+        d.polygon([(3, top), (5, 2), (7, 5), (9, 1), (10, top)], fill=s2, outline=INK)
+        d.point((6, top + 3), fill=s0)
+    else:
+        d.rectangle((0, 0, 13, 4), fill=s3, outline=INK)
+        d.line((1, 1, 12, 1), fill=s4)
+    return img
+
+
+def column_fallen():
+    """A column that came down long ago: its drums lying in a row, one rolled aside."""
+    img = Image.new("RGBA", (58, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s0, s1, s2, s3, s4 = STONE
+    for x, y in ((2, 6), (16, 5), (30, 6), (46, 3)):
+        d.rectangle((x, y, x + 12, y + 8), fill=s2, outline=INK)
+        d.line((x + 1, y + 1, x + 11, y + 1), fill=s3)
+        d.line((x + 1, y + 5, x + 11, y + 5), fill=s1)
+        d.ellipse((x + 10, y, x + 14, y + 8), fill=s3, outline=INK)
+    return img
+
+
+def ivo_fallen():
+    """Senator Ivo, toppled: on his back beside his plinth, his head broken off a step away."""
+    upright = stone(ivo(), GAIN)
+    upright = upright.crop(upright.getbbox())
+    lying = upright.rotate(90, expand=True)                  # head to the left
+    out = Image.new("RGBA", (lying.width + 4, lying.height + 1), (0, 0, 0, 0))
+    out.alpha_composite(lying.crop((8, 0, lying.width, lying.height)), (12, 1))
+    out.alpha_composite(lying.crop((0, 0, 8, lying.height)), (0, 0))
+    return out
+
+
+def plinth_broken():
+    """Ivo's plinth, empty but for his two stone feet, snapped off at the ankle."""
+    img = Image.new("RGBA", (18, 14), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s0, s1, s2, s3, s4 = STONE
+    d.rectangle((0, 6, 17, 13), fill=s1, outline=INK)
+    d.rectangle((0, 3, 17, 7), fill=s3, outline=INK)
+    for x in (5, 10):
+        d.rectangle((x, 0, x + 2, 4), fill=s2, outline=INK)
+    return img
+
+
 def sheet(figures):
     w, h = 960, 520
     img = Image.new("RGB", (w, h), (36, 40, 54))
@@ -158,11 +251,17 @@ def build():
     return figures
 
 
+PIECES = {"brazier": brazier, "column": column, "column_broken": lambda: column(True),
+          "column_fallen": column_fallen, "ivo_fallen": ivo_fallen, "plinth_broken": plinth_broken}
+
+
 def main():
     figures = build()
     GAME.mkdir(parents=True, exist_ok=True)
     for key, (_name, _note, im) in zip(("stele", "kristof", "mira", "ivo"), figures):
         im.save(GAME / f"{key}.png")
+    for key, make in PIECES.items():
+        make().save(GAME / f"{key}.png")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     sheet(figures).save(OUT)
     print(OUT.relative_to(ROOT))

@@ -190,11 +190,15 @@ withdraws at a quarter of his health and his men go with him. After: the beacon 
 that gave them away, and Veki's cracked engine coil: she needs a Republic city (part 4, not
 built). Saves on the journey open the raid until it is won and the rock from then on.
 
-**The memorial (2026-12-23):** east of the fire stands the Old Republic's monument to the
-Senate's last stand at the Fall (year 75), taken over by the New Republic: the stele (the old
+**The memorial (2026-12-23):** north of the pad the Senate's Way, a cracked flagstone road,
+climbs between statues to a plaza of columns round the Senate's Flame, a great stone brazier
+(cold 22 years, stacked with fresh wood: the trap; the Lastans' camp is its benches). It is
+the Old Republic's monument to the Senate's last stand at the Fall (year 75), taken over by the
+New Republic: the stele (the old
 star scraped, a gold triangle painted over it, the New Republic's account of the Fall, and the
 old words showing through: "who stood here so that others could get away"), Senator Kristof,
-Opto's father, his shield raised, Senators Mira and Ivo, and the stone Krizmani the New
+Opto's father, his shield raised, on the tall pedestal behind the flame, Senator Mira, Senator
+Ivo toppled with his head broken off, and the stone Krizmani the New
 Republic set up over them. After the landing the party looks round; the fire pit was laid for
 them (the trap: "We laid the fire, and you sat down"). Two of the stone Krizmani are living
 Krizmani: at the fire one is gone from his plinth, then the other turns his head. Art:

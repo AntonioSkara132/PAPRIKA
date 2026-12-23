@@ -6,16 +6,18 @@ extends GameWorld
 ## after_the_flagship.md, "The Krizmani"). Map: tools/build_krizmani_rock_world.py.
 ##
 ## 1. Landing (LAND_LINES). LANDED_FLAG, saved.
-## 2. Looking round (explore): the party walks the rock. East of the fire
-##    stands the Old Republic's memorial to the Senate's last stand at the Fall
-##    (year 75), taken over by the New Republic: the stele with the New
+## 2. Looking round (explore): the party walks the rock. North of the pad
+##    the Senate's Way climbs between statues to a plaza round the Senate's
+##    Flame, a great brazier: the Old Republic's memorial to the Senate's last
+##    stand at the Fall (year 75), taken over by the New Republic: the stele with the New
 ##    Republic's account (LOOKS "stele"), Senator Kristof, Opto's father, his
 ##    shield raised ("kristof"), Senators Mira and Ivo, and the stone Krizmani
 ##    the New Republic put up over them ("krizman"). Two of those Krizmani are
 ##    living Krizmani standing still on their plinths (Krizman.set_statue);
-##    the others wait out of sight. The fire pit was laid for the Lastans: a
-##    trap. "Sit by the fire" starts the camp.
-## 3. The camp: the three sit round the fire while Veki patches the Lasta,
+##    the others wait out of sight. The cold brazier was stacked with fresh
+##    wood for the Lastans: a trap. Lighting it starts the camp; nothing on the
+##    rock is anyone's to attack until the fight (nearest_hostile).
+## 3. The camp: the three sit on the benches round the flame while Veki patches the Lasta,
 ##    and talk (CAMP_LINES, short). Greblo and five Krizmani creep in from all
 ##    round the camp, a tenth seen (CREEP_SECONDS, to CREEP_SHARE of the way);
 ##    halfway through one stone Krizman is gone from his plinth ("*gone": he
@@ -47,27 +49,29 @@ const VEKI_ART := "res://assets/art/iskra/npcs/veki.png"
 ## of the way from their boulders to the fire they come.
 const CREEP_SECONDS := 20.0
 const CREEP_SHARE := 0.62
+## How far above rock_fire_at (in front of the brazier) the bowl's wood is.
+const FLAME_RISE := 41.0
 ## The seven and where they stand: [marker, sprite and kind].
 ## Five creep in from all round the camp; two stand on the memorial's empty plinths as statues.
 const KRIZMANI := [["rock_k1_at", "blade"], ["rock_k2_at", "crossbow"], ["rock_k3_at", "knives"], ["rock_k4_at", "crossbow"],
-	["rock_k5_at", "blade"], ["rock_statue_2_at", "blade", true], ["rock_statue_5_at", "knives", true]]
+	["rock_k5_at", "blade"], ["rock_statue_2_at", "blade", true], ["rock_statue_4_at", "knives", true]]
 
 const LAND_LINES := [
 	["", "The Lasta comes down hard on a bare grey rock, coughing smoke from her port engine. Then everything is very quiet."],
 	["Veki", "Home sweet rock. Air leaks first, then the engine. Give me an hour, and don't touch anything that hums."],
 	["Donat", "A Republic rock, in the middle of Republic space, the day after half the Republic heard about us. Lovely."],
-	["", "Past the pad stands an old stone memorial: a tall stele, and statues on plinths round it. Somebody has laid a fire pit beside it."],
-	["Veki", "Then look at the statues, sit by the fire, keep your heads down, and let me work."],
+	["", "From the pad an old paved road climbs between stone statues to a round plaza, where a great stone brazier stands among columns."],
+	["Veki", "Then go and look at the statues, light that big fire up there, keep your heads down, and let me work."],
 ]
 ## At the fire. A "*" line is the narrator, looking at a Krizman creeping in; "*gone" at the
 ## plinth one stone Krizman has just left (he creeps in too); "*turn" at the other, who turns his
 ## head to the fire.
 const CAMP_LINES := [
-	["", "Someone has left a ring of flat stones round the fire pit, and dry wood stacked beside it, as if guests were expected. Opto lights it. Veki's hammer rings from the engine."],
-	["Opto", "(He keeps looking up at the Senators.) I always thought my father just disappeared. They put him here, in stone, for people to look at."],
+	["", "The Senate's Flame has been cold for twenty-two years, but somebody has stacked its bowl with fresh dry wood, as if guests were expected. Opto lights it, and it roars up over the plaza. Far below, Veki's hammer rings from the engine."],
+	["Opto", "(He keeps looking up at his father, behind the flames.) I always thought he just disappeared. They put him here, in stone, for people to look at."],
 	["*", "Out past the firelight, something shimmers between the boulders. Then there is nothing there."],
 	["Donat", "Don't look at the stone Krizmani too long. I never saw a Krizman in all my years in the Republic. Nobody has, and lived to tell about it."],
-	["*gone", "Up on the memorial, one of the stone Krizmani is gone. His plinth is empty."],
+	["*gone", "Down by the road, one of the stone Krizmani is gone. His plinth is empty."],
 	["Opto", "Donat. Weren't there... two of them?"],
 	["*turn", "The other stone Krizman has turned his head. He is looking at the fire."],
 	["Donat", "(Very quietly.) Opto. Don't look up. When I say now: shield."],
@@ -83,7 +87,7 @@ const LOOKS := {
 		["Donat", "So that others could get away. That's the bit they tried to scrape off."],
 	]],
 	"kristof": ["Look at the statue", [
-		["", "A Senator in a long robe, a round shield raised in front of him with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR. Under it someone has chipped TRAITOR into the stone."],
+		["", "Behind the great brazier, on the tallest plinth, a Senator in a long robe raises a round shield with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR. Under it someone has chipped TRAITOR into the stone."],
 		["Opto", "Kristof. (He stands very still.) Dalibor said Kristof. And that's... that's my shield."],
 		["Donat", "Your father."],
 		["Opto", "He has my hair. (Quietly.) He's holding it up for somebody behind him. I wonder who."],
@@ -92,10 +96,10 @@ const LOOKS := {
 		["", "A Senator with a scroll held to her chest. The plinth reads: MIRA, SENATOR. The scroll is cracked across, as if someone took a hammer to it."],
 	]],
 	"ivo": ["Look at the statue", [
-		["", "An old Senator with a long beard and a staff. The plinth reads: IVO, SENATOR, THE ELDEST. A bird nested in the crook of his arm, long ago."],
+		["", "Old Senator Ivo lies on his back beside his plinth, his staff still in his hand and his head a step away from his shoulders. Only his stone feet are left up on the plinth: IVO, SENATOR, THE ELDEST."],
 	]],
 	"krizman": ["Look at the statue", [
-		["", "A hooded figure in stone, newer than the Senators and set up a step above them. Its plinth reads only: KRIZMANI."],
+		["", "A hooded figure in stone by the road, newer than the Senators and cut sharper. Its plinth reads only: KRIZMANI."],
 		["Donat", "Krizmani. (He frowns.) All my years in the Republic I never saw one. Nobody puts up statues of them. Nobody's supposed to know what they look like."],
 	]],
 }
@@ -104,7 +108,7 @@ const AMBUSH_LINES := [
 	["Donat", "Now! Banishing!"],
 	["", "The last stone Krizman steps down off his plinth, and the stone runs off him like dust."],
 	["Greblo", "(A grey figure steps out of the shimmer, in dulled Kizaru armour.) Quick. They told me you were quick."],
-	["Greblo", "A Senator's son, warming his hands at his father's feet. We laid the fire, and you sat down."],
+	["Greblo", "A Senator's son, warming his hands at his father's flame. We laid the fire, and you sat down."],
 	["Greblo", "Greblo, of the Krizmani. Two hackers and a Brine, by order of the Republic. The hackers we banish. The Brine we bring home."],
 	["Opto", "I'd rather not be banished, thank you."],
 	["Greblo", "Nobody would. Krizmani: drink."],
@@ -205,9 +209,11 @@ func _ready() -> void:
 	veki_figure.position = marker("rock_veki_at")
 	veki_figure.z_index = 100 + int(veki_figure.position.y)
 	actors_root.add_child(veki_figure)
+	# The Senate's Flame burns in the brazier's bowl, over its marker; cold until the camp.
 	fire = CampFire.new()
-	fire.position = marker("rock_fire_at")
-	fire.z_index = 100 + int(fire.position.y)
+	fire.position = marker("rock_fire_at") + Vector2(0, -FLAME_RISE)
+	fire.z_index = 100 + int(marker("rock_fire_at").y) + 1
+	fire.visible = false
 	actors_root.add_child(fire)
 	GameState.health_changed.connect(_on_health_changed)
 	# Main calls apply_loaded_state.
@@ -369,6 +375,7 @@ func apply_loaded_state() -> void:
 
 func _open() -> void:
 	if has_flag(DONE_FLAG):
+		fire.visible = true
 		_refresh_status()
 		return
 	if has_flag(AMBUSH_FLAG):
@@ -411,6 +418,7 @@ func explore() -> void:
 func camp() -> void:
 	_scene_on = true
 	_spots_on(false)
+	fire.visible = true
 	if foes.is_empty():
 		_end_fight()
 		foes = _spawn_foes(false)
@@ -454,12 +462,12 @@ func _statue_gone() -> void:
 	krizman.set_meta("start", krizman.global_position)
 	_creep(krizman, CREEP_SECONDS * 0.5)
 
-## "*turn": the other turns his head to the fire.
+## "*turn": the other turns his head (he faces the other way now).
 func _statue_turns() -> void:
 	for foe in _statues():
 		var krizman := foe as Krizman
 		if krizman._sprite != null:
-			krizman._sprite.flip_h = marker("rock_fire_at").x < krizman.global_position.x
+			krizman._sprite.flip_h = not krizman._sprite.flip_h
 
 # ---------- the memorial ----------
 
@@ -484,7 +492,7 @@ func _spots_on(on: bool) -> void:
 			var spot := RockSpot.new()
 			spot.name = "Spot_" + id
 			spot.spot_id = id
-			spot.text = "Sit by the fire" if id == "fire" else String(LOOKS[id][0])
+			spot.text = "Light the Senate's Flame and sit down" if id == "fire" else String(LOOKS[id][0])
 			spot.global_position = marker(String(at[id]))
 			spot.used.connect(_on_spot)
 			actors_root.add_child(spot)
@@ -548,6 +556,7 @@ func _physics_process(_delta: float) -> void:
 ## A try at the fight from the start: the party round the fire, the Krizmani
 ## close in, `lines` first (a knockout's, or a load's).
 func start_fight(lines: Array = LOST_LINES) -> void:
+	fire.visible = true
 	_end_fight()
 	_place_party(true)
 	foes = _spawn_foes(true)
@@ -760,6 +769,9 @@ func movement_factor(_at: Vector2, mover: Node = null) -> float:
 ## the Krizmani's shimmer: they are here as well (the companions pick through
 ## ArenaTeams, which skips them while they are unseen).
 func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
+	# Nothing on the rock is anyone's to attack outside the fight (the statues least of all).
+	if fight == "":
+		return null
 	var nearest: Enemy
 	var best := radius
 	var candidates := get_tree().get_nodes_in_group("damageable")
@@ -768,6 +780,8 @@ func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
 			candidates.append(node)
 	for node in candidates:
 		if not node is Enemy or not node.visible or node.is_queued_for_deletion():
+			continue
+		if node is Krizman and (node as Krizman).statue:
 			continue
 		if fight != "" and teams.team_of(node) == 0:
 			continue
@@ -837,8 +851,10 @@ func _scene(lines: Array, finished: Callable = Callable()) -> void:
 func _tell(speaker: String, text: String) -> void:
 	_scene([_line(speaker, text)])
 
-## The Lastans' fire by the pad: a few flames that flicker, and their glow on the ground.
+## The Senate's Flame, in the brazier's bowl: tall tongues across the bowl, flickering, embers
+## rising (drawn at the bowl's wood, FLAME_RISE above rock_fire_at).
 class CampFire extends Node2D:
+	const TONGUES := [[-11.0, 12.0], [-7.0, 17.0], [-3.0, 22.0], [1.0, 19.0], [5.0, 24.0], [9.0, 16.0], [12.0, 11.0]]
 	var t := 0.0
 
 	func _process(delta: float) -> void:
@@ -847,12 +863,16 @@ class CampFire extends Node2D:
 
 	func _draw() -> void:
 		var flicker := 0.85 + 0.15 * sin(t * 11.0) * sin(t * 7.3)
-		draw_circle(Vector2(0, -1), 26.0 * flicker, Color(1.0, 0.6, 0.25, 0.10))
-		draw_circle(Vector2(0, -1), 14.0 * flicker, Color(1.0, 0.65, 0.3, 0.14))
-		draw_line(Vector2(-5, 1), Vector2(5, -1), Color("5a3a28"), 2.0)
-		draw_line(Vector2(-4, -1), Vector2(5, 2), Color("6a4a32"), 2.0)
-		for k in 3:
-			var x := -3.0 + k * 3.0
-			var h := (6.0 + 3.0 * sin(t * (9.0 + k * 2.0) + k)) * flicker
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 2, 0), Vector2(x + 0.5, -h), Vector2(x + 2, 0)]), Color("f2a43a"))
-			draw_colored_polygon(PackedVector2Array([Vector2(x - 1, 0), Vector2(x + 0.5, -h * 0.55), Vector2(x + 1, 0)]), Color("ffe08a"))
+		draw_circle(Vector2(0, -8), 46.0 * flicker, Color(1.0, 0.6, 0.25, 0.07))
+		draw_circle(Vector2(0, -6), 26.0 * flicker, Color(1.0, 0.65, 0.3, 0.10))
+		for k in TONGUES.size():
+			var x: float = TONGUES[k][0]
+			var h: float = (float(TONGUES[k][1]) + 4.0 * sin(t * (8.0 + k * 1.7) + k * 2.1)) * flicker
+			var sway := 1.5 * sin(t * 5.0 + k)
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 3.5, 0), Vector2(x + sway, -h), Vector2(x + 3.5, 0)]), Color("d8562a"))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 2.5, 0), Vector2(x + sway * 0.7, -h * 0.75), Vector2(x + 2.5, 0)]), Color("f2a43a"))
+			draw_colored_polygon(PackedVector2Array([Vector2(x - 1.2, 0), Vector2(x + sway * 0.4, -h * 0.4), Vector2(x + 1.2, 0)]), Color("ffe08a"))
+		for k in 5:
+			var life := fmod(t * 0.7 + k * 0.23, 1.0)
+			var at := Vector2(-10.0 + k * 5.0 + 4.0 * sin(t * 2.0 + k), -18.0 - life * 30.0)
+			draw_rect(Rect2(at, Vector2(1, 1)), Color(1.0, 0.8, 0.4, 1.0 - life))
