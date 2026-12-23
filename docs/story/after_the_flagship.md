@@ -197,11 +197,14 @@ the Old Republic's monument to the Senate's last stand at the Fall (year 75), ta
 New Republic: the stele (the old
 star scraped, a gold triangle painted over it, the New Republic's account of the Fall, and the
 old words showing through: "who stood here so that others could get away"), Senator Kristof,
-Opto's father, his shield raised, on the tall pedestal behind the flame, Senator Mira, Senator
-Ivo toppled with his head broken off, and the stone Krizmani the New
+the Old Republic's stone star on the tall pedestal over the flame, Senator Kristof (Opto's
+father, one Senator among the others, his shield raised) and Senator Lada (the book of the
+laws) either side of it, Senator Mira, Senator Ivo toppled with his head broken off, and the
+three stone Krizmani the New
 Republic set up over them. After the landing the party looks round; the fire pit was laid for
-them (the trap: "We laid the fire, and you sat down"). Two of the stone Krizmani are living
-Krizmani: at the fire one is gone from his plinth, then the other turns his head. Art:
+them (the trap: "We laid the fire, and you sat down"). All three stone Krizmani are living
+Krizmani: at the fire one is gone from his plinth, then another turns his head, and the two
+left step down at the ambush. Art:
 tools/create_rock_monument_concept.py.
 
 ### The Third Hacker Lord: BuboBrad

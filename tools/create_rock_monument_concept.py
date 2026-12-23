@@ -4,9 +4,11 @@ Senate's last stand at the Fall, in year 75, taken over by the New Republic.
 
 - the stele: a tall stone tablet. The Old Republic's star is carved at the top, scraped and
   painted over with the New Republic's gold triangle; the new tablet's letters run under it;
-- the Senators, in stone, on plinths: Kristof (Opto's father, drawn from Opto's own sprite: the
+- the Old Republic's star in stone on a tall pedestal over the Senate's Flame, the triangle
+  daubed over it;
+- the Senators, in stone, on plinths (Kristof only one among them): Kristof (Opto's father, drawn from Opto's own sprite: the
   same hair and face) in a Senator's robe, his round shield raised with the old star on it;
-  Mira with a scroll; old Ivo with a staff and a beard;
+  Mira with a scroll; old Ivo with a staff and a beard; Lada with the book of the laws;
 - the Krizmani in stone that the New Republic put up over the fallen (from the Krizmani's own
   sprites, create_krizmani_concept.stone); two of them on the rock are living Krizmani.
 
@@ -95,6 +97,41 @@ def ivo():
     d.point((1, 3), fill=LIGHT)
     d.rectangle((2, 11, 3, 12), fill=(226, 196, 160))
     d.rectangle((3, 23, 12, 23), fill=INK)
+    return img
+
+
+def lada():
+    """Senator Lada: her hair up in a bun, a robe, a book of the laws open in her hands."""
+    img = sprite("assets/art/player_plain.png")
+    d = ImageDraw.Draw(img)
+    d.rectangle((3, 9, 12, 14), fill=ROBE, outline=INK)
+    robe(d, 3, 12, 14, 22)
+    d.rectangle((6, -1, 9, 1), fill=(120, 90, 70), outline=INK)         # the bun
+    d.rectangle((3, 11, 12, 15), fill=(60, 50, 70), outline=INK)        # the open book: its cover
+    d.rectangle((4, 11, 6, 13), fill=(250, 248, 240))                  # and its pages
+    d.rectangle((8, 11, 11, 13), fill=(250, 248, 240))
+    d.rectangle((3, 23, 12, 23), fill=INK)
+    return img
+
+
+def star():
+    """The Old Republic's star in stone, to stand on the tall pedestal over the Senate's Flame,
+    a gold triangle daubed over its heart by the New Republic."""
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    s0, s1, s2, s3, s4 = STONE
+    cx, cy, r, ri = 12, 12.5, 11.5, 5.0
+    import math
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        rr = r if k % 2 == 0 else ri
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+    d.polygon(pts, fill=s2, outline=INK)
+    d.line((cx, cy - r + 2, cx - 2, cy - 3), fill=s4)
+    d.line((cx - r + 3, cy - 3, cx - 4, cy - 1), fill=s3)
+    d.polygon([(cx - 4, cy + 3), (cx, cy - 4), (cx + 4, cy + 3)], fill=GOLD, outline=GOLD_DARK)
+    d.point((cx + 5, cy + 4), fill=GOLD)                   # a drip of the paint
     return img
 
 
@@ -217,7 +254,7 @@ def plinth_broken():
 
 
 def sheet(figures):
-    w, h = 960, 520
+    w, h = 1100, 520
     img = Image.new("RGB", (w, h), (36, 40, 54))
     d = ImageDraw.Draw(img)
     try:
@@ -246,19 +283,20 @@ def build():
         ("Senator Kristof", "Opto's father, his shield raised", stone(kristof(), GAIN)),
         ("Senator Mira", "a scroll", stone(mira(), GAIN)),
         ("Senator Ivo", "a staff", stone(ivo(), GAIN)),
+        ("Senator Lada", "the book of the laws", stone(lada(), GAIN)),
         ("A Krizman", "put up over the fallen", sprite("assets/art/krizmani/crossbow_stone.png")),
     ]
     return figures
 
 
-PIECES = {"brazier": brazier, "column": column, "column_broken": lambda: column(True),
+PIECES = {"brazier": brazier, "star": star, "column": column, "column_broken": lambda: column(True),
           "column_fallen": column_fallen, "ivo_fallen": ivo_fallen, "plinth_broken": plinth_broken}
 
 
 def main():
     figures = build()
     GAME.mkdir(parents=True, exist_ok=True)
-    for key, (_name, _note, im) in zip(("stele", "kristof", "mira", "ivo"), figures):
+    for key, (_name, _note, im) in zip(("stele", "kristof", "mira", "ivo", "lada"), figures):
         im.save(GAME / f"{key}.png")
     for key, make in PIECES.items():
         make().save(GAME / f"{key}.png")

@@ -12,7 +12,7 @@ extends GameWorld
 ##    stand at the Fall (year 75), taken over by the New Republic: the stele with the New
 ##    Republic's account (LOOKS "stele"), Senator Kristof, Opto's father, his
 ##    shield raised ("kristof"), Senators Mira and Ivo, and the stone Krizmani
-##    the New Republic put up over them ("krizman"). Two of those Krizmani are
+##    the New Republic put up over them ("krizman"): all three of those are
 ##    living Krizmani standing still on their plinths (Krizman.set_statue);
 ##    the others wait out of sight. The cold brazier was stacked with fresh
 ##    wood for the Lastans: a trap. Lighting it starts the camp; nothing on the
@@ -21,8 +21,8 @@ extends GameWorld
 ##    and talk (CAMP_LINES, short). Greblo and five Krizmani creep in from all
 ##    round the camp, a tenth seen (CREEP_SECONDS, to CREEP_SHARE of the way);
 ##    halfway through one stone Krizman is gone from his plinth ("*gone": he
-##    creeps in too), then the other has turned his head ("*turn"). The "*"
-##    lines catch them.
+##    creeps in too), then another has turned his head ("*turn"); the two left
+##    step down at the ambush. The "*" lines catch them.
 ##    Then the ambush (AMBUSH_LINES): a Banishing bolt at Donat, Greblo. The
 ##    AMBUSH_FLAG is saved: a load from here on starts the fight (LOAD_LINES).
 ## 4. The fight, in the Ambar style (AmbarTeams; the party team 0): Greblo
@@ -52,9 +52,10 @@ const CREEP_SHARE := 0.62
 ## How far above rock_fire_at (in front of the brazier) the bowl's wood is.
 const FLAME_RISE := 41.0
 ## The seven and where they stand: [marker, sprite and kind].
-## Five creep in from all round the camp; two stand on the memorial's empty plinths as statues.
-const KRIZMANI := [["rock_k1_at", "blade"], ["rock_k2_at", "crossbow"], ["rock_k3_at", "knives"], ["rock_k4_at", "crossbow"],
-	["rock_k5_at", "blade"], ["rock_statue_2_at", "blade", true], ["rock_statue_4_at", "knives", true]]
+## Four creep in from all round the plaza; three stand on plinths by the Way as stone Krizmani
+## (the first to go is the first here, then the second turns his head).
+const KRIZMANI := [["rock_k1_at", "blade"], ["rock_k2_at", "crossbow"], ["rock_k3_at", "knives"], ["rock_k4_at", "blade"],
+	["rock_statue_2_at", "blade", true], ["rock_statue_4_at", "knives", true], ["rock_statue_3_at", "crossbow", true]]
 
 const LAND_LINES := [
 	["", "The Lasta comes down hard on a bare grey rock, coughing smoke from her port engine. Then everything is very quiet."],
@@ -67,13 +68,13 @@ const LAND_LINES := [
 ## plinth one stone Krizman has just left (he creeps in too); "*turn" at the other, who turns his
 ## head to the fire.
 const CAMP_LINES := [
-	["", "The Senate's Flame has been cold for twenty-two years, but somebody has stacked its bowl with fresh dry wood, as if guests were expected. Opto lights it, and it roars up over the plaza. Far below, Veki's hammer rings from the engine."],
-	["Opto", "(He keeps looking up at his father, behind the flames.) I always thought he just disappeared. They put him here, in stone, for people to look at."],
+	["", "The Senate's Flame has been cold for twenty-two years, but somebody has stacked its bowl with fresh dry wood, as if guests were expected. Opto lights it, and it roars up under the old stone star. Far below, Veki's hammer rings from the engine."],
+	["Opto", "(He keeps looking across the flames at his father's statue.) I always thought he just disappeared. He's here, with the rest of them, for people to look at."],
 	["*", "Out past the firelight, something shimmers between the boulders. Then there is nothing there."],
 	["Donat", "Don't look at the stone Krizmani too long. I never saw a Krizman in all my years in the Republic. Nobody has, and lived to tell about it."],
 	["*gone", "Down by the road, one of the stone Krizmani is gone. His plinth is empty."],
-	["Opto", "Donat. Weren't there... two of them?"],
-	["*turn", "The other stone Krizman has turned his head. He is looking at the fire."],
+	["Opto", "Donat. Weren't there... three of them?"],
+	["*turn", "Another stone Krizman has turned his head. He is looking at the fire."],
 	["Donat", "(Very quietly.) Opto. Don't look up. When I say now: shield."],
 ]
 ## What there is to look at round the memorial: the prompt, then the lines (the first time; a
@@ -87,7 +88,7 @@ const LOOKS := {
 		["Donat", "So that others could get away. That's the bit they tried to scrape off."],
 	]],
 	"kristof": ["Look at the statue", [
-		["", "Behind the great brazier, on the tallest plinth, a Senator in a long robe raises a round shield with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR. Under it someone has chipped TRAITOR into the stone."],
+		["", "Beside the great brazier, one Senator among the others, a man in a long robe raises a round shield with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR. Under it someone has chipped TRAITOR into the stone."],
 		["Opto", "Kristof. (He stands very still.) Dalibor said Kristof. And that's... that's my shield."],
 		["Donat", "Your father."],
 		["Opto", "He has my hair. (Quietly.) He's holding it up for somebody behind him. I wonder who."],
@@ -95,18 +96,21 @@ const LOOKS := {
 	"mira": ["Look at the statue", [
 		["", "A Senator with a scroll held to her chest. The plinth reads: MIRA, SENATOR. The scroll is cracked across, as if someone took a hammer to it."],
 	]],
+	"lada": ["Look at the statue", [
+		["", "A Senator with her hair up, the book of the laws open in her hands. The plinth reads: LADA, SENATOR. The page she holds open has been chiselled smooth."],
+	]],
 	"ivo": ["Look at the statue", [
 		["", "Old Senator Ivo lies on his back beside his plinth, his staff still in his hand and his head a step away from his shoulders. Only his stone feet are left up on the plinth: IVO, SENATOR, THE ELDEST."],
 	]],
 	"krizman": ["Look at the statue", [
-		["", "A hooded figure in stone by the road, newer than the Senators and cut sharper. Its plinth reads only: KRIZMANI."],
+		["", "A hooded figure in stone by the road, newer than the Senators and cut sharper. There are three of them along the Way. The plinth reads only: KRIZMANI."],
 		["Donat", "Krizmani. (He frowns.) All my years in the Republic I never saw one. Nobody puts up statues of them. Nobody's supposed to know what they look like."],
 	]],
 }
 const AMBUSH_LINES := [
 	["", "A violet bolt comes out of nothing, straight at Donat's chest. He glitches, and it passes through where he sat."],
 	["Donat", "Now! Banishing!"],
-	["", "The last stone Krizman steps down off his plinth, and the stone runs off him like dust."],
+	["", "The two stone Krizmani left step down off their plinths, and the stone runs off them like dust."],
 	["Greblo", "(A grey figure steps out of the shimmer, in dulled Kizaru armour.) Quick. They told me you were quick."],
 	["Greblo", "A Senator's son, warming his hands at his father's flame. We laid the fire, and you sat down."],
 	["Greblo", "Greblo, of the Krizmani. Two hackers and a Brine, by order of the Republic. The hackers we banish. The Brine we bring home."],

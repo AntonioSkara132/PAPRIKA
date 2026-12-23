@@ -60,9 +60,9 @@ func _run() -> void:
 	# Looking round: the memorial, the two "statues" on their plinths, the rest out of sight.
 	var statues := world.foes.filter(func(foe: Enemy) -> bool: return foe.has_meta("plinth"))
 	var creeping := world.foes.filter(func(foe: Enemy) -> bool: return not foe.has_meta("plinth"))
-	_check(not ui.scene_playing() and world.spots.size() == 6 and world.spots.values().all(func(spot: Node) -> bool: return spot.is_in_group("interactable")), "free to look round the memorial, and to sit by the fire")
-	_check(statues.size() == 2 and statues.all(func(foe: Enemy) -> bool: return (foe as Krizman).statue and foe.modulate.a == 1.0 and not foe.is_in_group("damageable") and (foe.global_position.distance_to(world.marker("rock_statue_2_at")) < 3.0 or foe.global_position.distance_to(world.marker("rock_statue_4_at")) < 3.0)), "two Krizmani stand on the memorial's plinths as stone Krizmani, not to be hit")
-	_check(creeping.size() == 6 and creeping.all(func(foe: Enemy) -> bool: return not foe.visible and foe.collision_layer == 0 and not foe.is_in_group("damageable")), "the others wait out of sight, in nobody's way")
+	_check(not ui.scene_playing() and world.spots.size() == 7 and world.spots.values().all(func(spot: Node) -> bool: return spot.is_in_group("interactable")), "free to look round the memorial, and to sit by the fire")
+	_check(statues.size() == 3 and statues.all(func(foe: Enemy) -> bool: return (foe as Krizman).statue and foe.modulate.a == 1.0 and not foe.is_in_group("damageable") and ["rock_statue_2_at", "rock_statue_3_at", "rock_statue_4_at"].any(func(id: String) -> bool: return foe.global_position.distance_to(world.marker(id)) < 3.0)), "three Krizmani stand on plinths by the Way as stone Krizmani, not to be hit")
+	_check(creeping.size() == 5 and creeping.all(func(foe: Enemy) -> bool: return not foe.visible and foe.collision_layer == 0 and not foe.is_in_group("damageable")), "the others wait out of sight, in nobody's way")
 	await _frames(90)
 	_check(world.nearest_hostile(statues[0].global_position, 400.0) == null and world.party_donat.order == "follow" and world.party_opto.order == "follow" and statues.all(func(foe: Enemy) -> bool: return foe.health == foe.max_health), "Donat and Opto leave the statues alone (nothing to fight yet)")
 	_check(not world.fire.visible, "the Senate's Flame is cold")
@@ -84,7 +84,7 @@ func _run() -> void:
 	_check(world.fire.visible, "Opto lights the Senate's Flame")
 	var fire := world.marker("rock_fire_at")
 	_check(world.player.global_position.distance_to(fire) < 40.0 and world.party_donat.global_position.distance_to(fire) < 40.0 and is_instance_valid(world.fire), "they sit on the stones round the fire")
-	_check(world.foes.size() == 8 and creeping.all(func(foe: Enemy) -> bool: return foe.visible and foe.collision_layer != 0 and is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "six of them are on the rock already, a tenth seen")
+	_check(world.foes.size() == 8 and creeping.all(func(foe: Enemy) -> bool: return foe.visible and foe.collision_layer != 0 and is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "five of them are on the rock already, a tenth seen")
 	var far := world.foes.map(func(foe: Enemy) -> float: return foe.global_position.distance_to(fire))
 	var shimmer_focus: Array = ui._scene_lines.filter(func(line: Dictionary) -> bool: return line["speaker"] == "" and line["focus"] is Krizman).map(func(line: Dictionary) -> Node: return line["focus"])
 	_check(shimmer_focus.size() == 3 and creeping.has(shimmer_focus[0]) and shimmer_focus[1] == statues[0] and shimmer_focus[2] == statues[1], "the narrator catches a shimmer, then one stone Krizman, then the other")
@@ -97,7 +97,7 @@ func _run() -> void:
 			closer += 1
 			var to: Vector2 = foe.global_position - fire
 			directions[str(Vector2(signf(roundf(to.x / 60.0)), signf(roundf(to.y / 60.0))))] = true
-	_check(closer == 6 and world.fight == "", "while they talk, the six creep in towards the fire (and nobody fights)")
+	_check(closer == 5 and world.fight == "", "while they talk, the five creep in towards the fire (and nobody fights)")
 	_check(directions.size() >= 4, "from all round the camp (%d directions)" % directions.size())
 	for k in 4:
 		ui.advance_scene()
@@ -115,7 +115,7 @@ func _run() -> void:
 	_check(_saved("phoenix_krizmani_ambush"), "the ambush is saved")
 	var greblo_line: Dictionary = ui._scene_lines.filter(func(line: Dictionary) -> bool: return line["speaker"] == "Greblo")[0]
 	_check(greblo_line["focus"] == world.greblo and world.greblo.modulate.a == 1.0, "Greblo steps out of the shimmer")
-	_check(statues.all(func(foe: Enemy) -> bool: return not (foe as Krizman).statue), "the statues step down off their plinths")
+	_check(statues.all(func(foe: Enemy) -> bool: return not (foe as Krizman).statue), "the stone Krizmani left step down off their plinths: none stays a statue")
 	await _end_scenes()
 	_check(world.foes.size() == 8 and world.foes.all(func(foe: Enemy) -> bool: return foe is Krizman and world.teams.team_of(foe) == 1), "Greblo and seven Krizmani, team 1")
 	_check(world.greblo.power == "lunge" and world.greblo.escape_share > 0.0, "Greblo lunges and withdraws when beaten")

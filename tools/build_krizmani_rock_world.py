@@ -12,11 +12,12 @@ the basin's dust: the Krizmani's own.
 North of the pad, the Old Republic's memorial to the Senate's last stand at the Fall, taken over
 by the New Republic (sprites: tools/create_rock_monument_concept.py). The Senate's Way, a
 cracked flagstone road, climbs from the pad between statues set where they were put, not in a
-row: the stele at its foot, Senator Mira, a stone Krizman, Senator Ivo toppled off his plinth,
-his head broken off, and the two plinths the living Krizmani stand on. It ends in a round paved
+row: the stele at its foot, Senator Mira, Senator Ivo toppled off his plinth, his head broken
+off, and the three plinths the living Krizmani stand on as stone Krizmani. It ends in a round paved
 plaza ringed by columns (two standing, two broken, one fallen in drums) round the Senate's
-Flame, a great stone brazier, cold for years and stacked with fresh dry wood. Senator Kristof
-stands behind it on the tallest plinth; three stone benches face it: the Lastans' camp (the
+Flame, a great stone brazier, cold for years and stacked with fresh dry wood. The Old
+Republic's stone star stands over it on a tall pedestal, Senators Kristof and Lada either side
+of it; three stone benches face it: the Lastans' camp (the
 flame itself is the world's).
 
 Markers, in the area's pixels (build_flagship_world.build_map puts them on open ground and fails
@@ -26,14 +27,14 @@ the build if one is not):
 - rock_fire_at: just in front of the brazier (the world draws the flame over its bowl);
   rock_seat_mc_at, rock_seat_donat_at, rock_seat_opto_at: the benches the three sit on (and
   where a try at the fight starts);
-- rock_greblo_at, rock_k1_at .. rock_k5_at: where Greblo and five of his Krizmani start, all
-  round the plaza (north, west, behind the Lasta, south, south-east, east), out among the
-  boulders; they creep in towards the fire from there;
-- rock_statue_2_at, rock_statue_5_at: the tops of the two plinths by the Way that the living
-  Krizmani stand on as stone Krizmani (the world puts them there); those plinths are open
-  ground;
-- rock_look_stele_at, rock_look_kristof_at, rock_look_mira_at, rock_look_ivo_at,
-  rock_look_krizman_at: in front of each, where the player looks at it;
+- rock_greblo_at, rock_k1_at .. rock_k4_at: where Greblo and four of his Krizmani start, all
+  round the plaza (north, west, behind the Lasta, south-east, east), out among the boulders;
+  they creep in towards the fire from there;
+- rock_statue_2_at, rock_statue_3_at, rock_statue_4_at: the tops of the three plinths by the
+  Way that living Krizmani stand on as stone Krizmani (the world puts them there; there is no
+  Krizman in real stone); those plinths are open ground;
+- rock_look_<key>_at: in front of what the player looks at (the stele, Mira, Kristof, Lada,
+  Ivo, the stone Krizman on plinth 3);
 - rock_rect_origin / rock_rect_end.
 Run with --debug to write /dev/shm/krizmani_rock_map.png.
 """
@@ -70,12 +71,14 @@ STELE = (300, 298)
 # The statues by the Way and round the plaza: (x, foot), the sprite under assets/art/ (None: a
 # plinth a living Krizman stands on), the plinth's height, the look's key.
 STATUES = [((244, 258), "krizmani_rock/monument/mira.png", 11, "mira"),
-           ((312, 272), None, 11, ""),
-           ((342, 232), "krizmani/crossbow_stone.png", 11, "krizman"),
+           ((330, 262), None, 11, ""),
+           ((342, 232), None, 11, ""),
            ((298, 186), None, 11, ""),
-           ((360, 104), "krizmani_rock/monument/kristof.png", 36, "kristof")]
+           ((360, 104), "krizmani_rock/monument/star.png", 36, "star"),
+           ((326, 112), "krizmani_rock/monument/kristof.png", 11, "kristof"),
+           ((394, 112), "krizmani_rock/monument/lada.png", 11, "lada")]
 IVO = (260, 214)               # his broken plinth; he lies below it
-COLUMNS = [((306, 128), "column"), ((330, 108), "column_broken"), ((392, 108), "column_broken"), ((414, 128), "column")]
+COLUMNS = [((304, 126), "column"), ((304, 154), "column_broken"), ((416, 154), "column_broken"), ((416, 126), "column")]
 FALLEN_COLUMN = (446, 176)
 MONUMENT = ROOT / "assets/art/krizmani_rock/monument"
 ART = ROOT / "assets/art"
@@ -281,13 +284,12 @@ def area() -> bf.Area:
         "rock_seat_mc_at": (SEATS["mc"][0], SEATS["mc"][1] + 2), "rock_seat_donat_at": (SEATS["donat"][0], SEATS["donat"][1] + 2),
         "rock_seat_opto_at": (SEATS["opto"][0], SEATS["opto"][1] + 2),
         "rock_greblo_at": (548, 150),
-        "rock_k1_at": (414, 70), "rock_k2_at": (166, 168), "rock_k3_at": (214, 252), "rock_k4_at": (352, 300),
-        "rock_k5_at": (478, 236),
+        "rock_k1_at": (414, 70), "rock_k2_at": (166, 168), "rock_k3_at": (214, 252), "rock_k4_at": (478, 236),
     }
     for i, ((px, foot), kind, _high, _key) in enumerate(STATUES):
         if kind is None:
             points["rock_statue_%d_at" % (i + 1)] = (px, foot - 5)
-    looks = {"mira": (262, 262), "krizman": (324, 240), "kristof": (334, 126), "ivo": (288, 220), "stele": (300, 310)}
+    looks = {"mira": (262, 262), "krizman": (324, 240), "kristof": (326, 122), "lada": (394, 122), "ivo": (288, 220), "stele": (300, 310)}
     for key, at in looks.items():
         points["rock_look_%s_at" % key] = at
     return bf.Area(img, walk, points, scenery)
