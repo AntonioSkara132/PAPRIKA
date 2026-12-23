@@ -11,7 +11,7 @@ func _ready() -> void:
 	if FileAccess.file_exists(GameState.SAVE_PATH):
 		GameState.load_game()
 	for id in [CoyoteRaidWorld.JOURNEY_FLAG, CoyoteRaidWorld.BOARDED_FLAG, CoyoteRaidWorld.DONE_FLAG]:
-		var flag := PhoenixWorld.FLAG_PREFIX + id
+		var flag: String = PhoenixWorld.FLAG_PREFIX + String(id)
 		if not GameState.defeated_persistent_enemies.has(flag):
 			GameState.defeated_persistent_enemies.append(flag)
 	GameState.current_planet = "phoenix"
