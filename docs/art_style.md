@@ -22,3 +22,7 @@ What the author approves and rejects (learned on the flagship rooms, 2026-12-20/
 - Room concepts drawn by scripts in `tools/create_*_concept.py` should have a
   `build()` returning the image, so `tools/build_flagship_world.py` (or a
   world's builder) can use the approved drawing as the area itself.
+- **Town maps** (learned on Dijkhaven, 2026-12-23): buildings from the front, a quiet
+  16-pixel checkered ground, few windows, as on the Bavarin and Otpornik maps. Angled
+  houses and textured ground were rejected as another game's style. A happy town gets
+  bright, warm colours; muted ones were "too depressing", and all-teal was too watery.

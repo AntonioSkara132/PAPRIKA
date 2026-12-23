@@ -214,6 +214,22 @@ fire, and you sat down"). All three stone Krizmani are living Krizmani: at the f
 from his plinth, then another turns his head, and the two left step down at the ambush. Art:
 tools/create_rock_monument_concept.py.
 
+### Dijkhaven, the Republic city (map approved 2026-12-23)
+
+The city of part 4: a cheerful, prosperous canal city of the New Republic on
+**Nizina**, a flat green planet below its own sea. The approved map is
+`art/concepts/dijkhaven_map.png` (tools/create_dijkhaven_map.py);
+`dijkhaven_quay.png` is the mood picture. Four islands in a ring canal, ten bridges:
+
+- **West:** the Lasta's landing, the West Gate checkpoint, Mill Lane.
+- **Middle:** the market square under the town hall.
+- **South-west:** the tavern, **De Natte Eend** (the Wet Duck).
+- **East:** the engine works, where Veki's coil comes from, and the harbour.
+- **North:** the chapel, the sea dyke and the sea locks.
+
+It is bright on purpose (the author found a muted version depressing). It is not a
+level yet, and what happens here, up to BuboBrad's burning it, is still to be written.
+
 ### The Third Hacker Lord: BuboBrad
 
 His name is **BuboBrad** (the author, 2026-12-21): "Bug-beard", from *buba*
