@@ -192,19 +192,26 @@ built). Saves on the journey open the raid until it is won and the rock from the
 
 **The memorial (2026-12-23):** north of the pad the Senate's Way, a cracked flagstone road,
 climbs between statues to a plaza of columns round the Senate's Flame, a great stone brazier
-(cold 22 years, stacked with fresh wood: the trap; the Lastans' camp is its benches). It is
-the Old Republic's monument to the Senate's last stand at the Fall (year 75), taken over by the
-New Republic: the stele (the old
-star scraped, a gold triangle painted over it, the New Republic's account of the Fall, and the
-old words showing through: "who stood here so that others could get away"), Senator Kristof,
-the Old Republic's stone star on the tall pedestal over the flame, Senator Kristof (Opto's
-father, one Senator among the others, his shield raised) and Senator Lada (the book of the
-laws) either side of it, Senator Mira, Senator Ivo toppled with his head broken off, and the
-three stone Krizmani the New
-Republic set up over them. After the landing the party looks round; the fire pit was laid for
-them (the trap: "We laid the fire, and you sat down"). All three stone Krizmani are living
-Krizmani: at the fire one is gone from his plinth, then another turns his head, and the two
-left step down at the ambush. Art:
+(cold, stacked with fresh wood: the trap; the Lastans' camp is its benches). It is the Old
+Republic's monument to the Senate's last stand at the Fall (year 75).
+
+Lore it fixes: the New Republic cherishes the Old Republic and calls itself its heir. The
+Senators are not traitors but contested: to some in the Republic the great leaders of a great
+nation, while many now know of their crimes and their totalitarian rule. So the Republic keeps
+the monument (the old star whole, the gold triangle under it, "HONOUR TO THE SENATE", its own
+stone Krizmani as an honour guard), and others have answered it: ASK BREECIA HOW GREAT in red
+on the stele, TYRANT under Kristof among dried flowers, Ivo pulled down with a rope and NEVER
+AGAIN painted on his plinth, Mira's scroll hammered and a ribbon tied over the crack, the page
+of Lada's book of the laws chiselled smooth. Opto: "I don't know whose son I am." Donat:
+"Probably both. Most of them were."
+
+In it: the stele, with the Old Republic's own words under the new ones ("who stood here so
+that others could get away"); the Old Republic's stone star on the tall pedestal over the
+flame; Senator Kristof (Opto's father, one Senator among the others, his shield raised) and
+Senator Lada either side of it; Senator Mira; Senator Ivo, toppled; and the three stone
+Krizmani. After the landing the party looks round; the brazier was laid for them ("We laid the
+fire, and you sat down"). All three stone Krizmani are living Krizmani: at the fire one is gone
+from his plinth, then another turns his head, and the two left step down at the ambush. Art:
 tools/create_rock_monument_concept.py.
 
 ### The Third Hacker Lord: BuboBrad

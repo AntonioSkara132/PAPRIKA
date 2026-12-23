@@ -9,10 +9,13 @@ extends GameWorld
 ## 2. Looking round (explore): the party walks the rock. North of the pad
 ##    the Senate's Way climbs between statues to a plaza round the Senate's
 ##    Flame, a great brazier: the Old Republic's memorial to the Senate's last
-##    stand at the Fall (year 75), taken over by the New Republic: the stele with the New
-##    Republic's account (LOOKS "stele"), Senator Kristof, Opto's father, his
+##    stand at the Fall (year 75). The New Republic cherishes the Old Republic
+##    and keeps it; the Senators are contested (great leaders of a great
+##    nation to some, to many the rulers of a cruel, totalitarian state: red
+##    paint, a statue pulled down). In it: the stele with the New
+##    Republic's honour to the Senate and an answer in red paint (LOOKS "stele"), Senator Kristof, Opto's father, his
 ##    shield raised ("kristof"), Senators Mira and Ivo, and the stone Krizmani
-##    the New Republic put up over them ("krizman"): all three of those are
+##    the New Republic set over them as an honour guard ("krizman"): all three are
 ##    living Krizmani standing still on their plinths (Krizman.set_statue);
 ##    the others wait out of sight. The cold brazier was stacked with fresh
 ##    wood for the Lastans: a trap. Lighting it starts the camp; nothing on the
@@ -68,8 +71,8 @@ const LAND_LINES := [
 ## plinth one stone Krizman has just left (he creeps in too); "*turn" at the other, who turns his
 ## head to the fire.
 const CAMP_LINES := [
-	["", "The Senate's Flame has been cold for twenty-two years, but somebody has stacked its bowl with fresh dry wood, as if guests were expected. Opto lights it, and it roars up under the old stone star. Far below, Veki's hammer rings from the engine."],
-	["Opto", "(He keeps looking across the flames at his father's statue.) I always thought he just disappeared. He's here, with the rest of them, for people to look at."],
+	["", "The Senate's Flame is cold, but somebody has stacked its bowl with fresh dry wood, as if guests were expected. Opto lights it, and it roars up under the old stone star. Far below, Veki's hammer rings from the engine."],
+	["Opto", "(He keeps looking across the flames at his father's statue.) Half of them call him a great man, and somebody wrote tyrant under him. I don't know whose son I am."],
 	["*", "Out past the firelight, something shimmers between the boulders. Then there is nothing there."],
 	["Donat", "Don't look at the stone Krizmani too long. I never saw a Krizman in all my years in the Republic. Nobody has, and lived to tell about it."],
 	["*gone", "Down by the road, one of the stone Krizmani is gone. His plinth is empty."],
@@ -81,29 +84,30 @@ const CAMP_LINES := [
 ## look again shows the first line only).
 const LOOKS := {
 	"stele": ["Read the tablet", [
-		["", "A tall stone stele. At the top the Old Republic's star, scraped half away, with a gold triangle painted over it. The new letters below are sharp."],
-		["", "THE FALL, YEAR 75. Here the Senate of the Old Republic made its last stand, and here it fell. It had ruled from far away for too long, deaf to the worlds it ruled. The New Republic rose from its ruins, and the Krizmani made sure the Senate never stood again."],
-		["", "THE REPUBLIC REMEMBERS WHAT IT WAS SAVED FROM. Raised by the New Republic, year 76."],
-		["", "Under the new letters, older ones show where the stone wasn't scraped deep enough: ...OF THE SENATE, WHO STOOD HERE SO THAT OTHERS COULD GET AWAY."],
-		["Donat", "So that others could get away. That's the bit they tried to scrape off."],
+		["", "A tall stone stele, kept clean. At the top the Old Republic's star, and under it, smaller, the New Republic's gold triangle, as if the one had grown out of the other."],
+		["", "THE FALL, YEAR 75. Here the Senate of the great Republic made its last stand, and here it fell, to the last Senator. The New Republic carries its flame. HONOUR TO THE SENATE."],
+		["", "Under it, older and worn, the Old Republic's own words: ...OF THE SENATE, WHO STOOD HERE SO THAT OTHERS COULD GET AWAY."],
+		["", "Across the foot of the stele someone has painted, in red gone brown: ASK BREECIA HOW GREAT. Someone else has tried to scrub it off, and given up halfway."],
+		["Donat", "In the Republic they teach you the Senate were giants. Out here people remember the schools that wouldn't teach their language, and the sons sent off to die in other people's wars. Both lots are telling the truth."],
 	]],
 	"kristof": ["Look at the statue", [
-		["", "Beside the great brazier, one Senator among the others, a man in a long robe raises a round shield with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR. Under it someone has chipped TRAITOR into the stone."],
+		["", "Beside the great brazier, one Senator among the others, a man in a long robe raises a round shield with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR OF THE GREAT REPUBLIC. Dried flowers lie at his feet, and under his name someone has scratched TYRANT."],
 		["Opto", "Kristof. (He stands very still.) Dalibor said Kristof. And that's... that's my shield."],
 		["Donat", "Your father."],
-		["Opto", "He has my hair. (Quietly.) He's holding it up for somebody behind him. I wonder who."],
+		["Opto", "Flowers, and TYRANT, on the same stone. (Quietly.) Which one was he?"],
+		["Donat", "Probably both. Most of them were."],
 	]],
 	"mira": ["Look at the statue", [
-		["", "A Senator with a scroll held to her chest. The plinth reads: MIRA, SENATOR. The scroll is cracked across, as if someone took a hammer to it."],
+		["", "A Senator with a scroll held to her chest. The plinth reads: MIRA, SENATOR. Someone has taken a hammer to the scroll, and someone else has tied a ribbon over the crack."],
 	]],
 	"lada": ["Look at the statue", [
-		["", "A Senator with her hair up, the book of the laws open in her hands. The plinth reads: LADA, SENATOR. The page she holds open has been chiselled smooth."],
+		["", "A Senator with her hair up, the book of the laws open in her hands. The plinth reads: LADA, SENATOR, WHO WROTE THE LAWS. The page she holds open has been chiselled smooth."],
 	]],
 	"ivo": ["Look at the statue", [
-		["", "Old Senator Ivo lies on his back beside his plinth, his staff still in his hand and his head a step away from his shoulders. Only his stone feet are left up on the plinth: IVO, SENATOR, THE ELDEST."],
+		["", "Old Senator Ivo lies on his back beside his plinth, his staff still in his hand and his head a step away from his shoulders. A rope is still knotted round the stone feet left up on the plinth. In red paint over IVO, SENATOR, THE ELDEST: NEVER AGAIN."],
 	]],
 	"krizman": ["Look at the statue", [
-		["", "A hooded figure in stone by the road, newer than the Senators and cut sharper. There are three of them along the Way. The plinth reads only: KRIZMANI."],
+		["", "A hooded figure in stone by the road, newer than the Senators and cut sharper: an honour guard the New Republic set over them. There are three of them along the Way. The plinth reads only: KRIZMANI."],
 		["Donat", "Krizmani. (He frowns.) All my years in the Republic I never saw one. Nobody puts up statues of them. Nobody's supposed to know what they look like."],
 	]],
 }
@@ -358,7 +362,7 @@ func story_status_text() -> String:
 	if has_flag(DONE_FLAG):
 		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a Republic city to buy a new one. That part is not built yet."
 	if not _scene_on and not foes.is_empty() and fight == "":
-		return "The Lasta is down on a Republic rock for repairs. Look round the old memorial, then sit by the fire while Veki works."
+		return "The Lasta is down on a Republic rock for repairs. Look round the old memorial up the Senate's Way, then light the Senate's Flame and sit down while Veki works."
 	return "The Lasta is down on a bare Republic rock for repairs. The Lastans sit by a fire while Veki works."
 
 ## Saves made here keep the party's place in Phoenix; the flags say where the journey is.
@@ -447,7 +451,11 @@ func camp() -> void:
 
 func _creep(foe: Enemy, seconds: float = CREEP_SECONDS) -> void:
 	var tween := foe.create_tween()
-	tween.tween_property(foe, "global_position", _creep_spot(foe), seconds).set_trans(Tween.TRANS_SINE)
+	# His drawing depth follows him (his physics, which would keep it, is off while they talk).
+	var step := func(at: Vector2) -> void:
+		foe.global_position = at
+		foe.z_index = 100 + int(at.y)
+	tween.tween_method(step, foe.global_position, _creep_spot(foe), seconds).set_trans(Tween.TRANS_SINE)
 	_creeping.append(tween)
 
 func _statues() -> Array:
@@ -528,7 +536,7 @@ func _stop_creeping() -> void:
 func _creep_spot(foe: Node2D) -> Vector2:
 	var from: Vector2 = foe.get_meta("start", foe.global_position)
 	if foe.has_meta("plinth"):
-		return _walkable(from + Vector2(0, 12))
+		return _walkable(from + Vector2(0, 16))
 	return _walkable(from.lerp(marker("rock_fire_at"), CREEP_SHARE))
 
 ## The bolt at Donat: the fight starts where they crept to. Saved.

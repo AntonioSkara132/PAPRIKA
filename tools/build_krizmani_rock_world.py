@@ -9,8 +9,8 @@ shallow dusty basin ringed with boulders and crystal clusters the Krizmani hide 
 Republic survey beacon stands on the east rim and old scrap lies in the south. Bootprints cross
 the basin's dust: the Krizmani's own.
 
-North of the pad, the Old Republic's memorial to the Senate's last stand at the Fall, taken over
-by the New Republic (sprites: tools/create_rock_monument_concept.py). The Senate's Way, a
+North of the pad, the Old Republic's memorial to the Senate's last stand at the Fall, kept by the
+New Republic, which cherishes the Old Republic, and answered by those who remember its crimes (sprites: tools/create_rock_monument_concept.py). The Senate's Way, a
 cracked flagstone road, climbs from the pad between statues set where they were put, not in a
 row: the stele at its foot, Senator Mira, Senator Ivo toppled off his plinth, his head broken
 off, and the three plinths the living Krizmani stand on as stone Krizmani. It ends in a round paved
@@ -258,6 +258,9 @@ def area() -> bf.Area:
     prop(stele, STELE[0] - stele.width // 2, STELE[1], (STELE[0] - 13, STELE[1] - 8, STELE[0] + 13, STELE[1]))
     for (px, foot), kind, high, _key in STATUES:
         plinth = plinth_sprite(high)
+        if _key == "star":          # the New Republic's triangle on the Old Republic's pedestal
+            pd = ImageDraw.Draw(plinth)
+            pd.polygon([(5, 16), (9, 9), (13, 16)], fill=(246, 200, 64), outline=(178, 128, 34))
         if kind:
             statue = Image.open(ART / kind).convert("RGBA")
             both = Image.new("RGBA", (plinth.width, plinth.height + statue.height - 4), (0, 0, 0, 0))
@@ -288,7 +291,7 @@ def area() -> bf.Area:
     }
     for i, ((px, foot), kind, _high, _key) in enumerate(STATUES):
         if kind is None:
-            points["rock_statue_%d_at" % (i + 1)] = (px, foot - 5)
+            points["rock_statue_%d_at" % (i + 1)] = (px, foot - 9)     # his feet on its top face
     looks = {"mira": (262, 262), "krizman": (324, 240), "kristof": (326, 122), "lada": (394, 122), "ivo": (288, 220), "stele": (300, 310)}
     for key, at in looks.items():
         points["rock_look_%s_at" % key] = at

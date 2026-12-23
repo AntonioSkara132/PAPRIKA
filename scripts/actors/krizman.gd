@@ -49,6 +49,9 @@ var _seen_left := 0.0
 ## Standing still on a plinth as one of the memorial's stone statues (set_statue):
 ## his stone sprite, fully shown, until the ambush.
 var statue := false
+## As a statue he stands up on his plinth, drawn over it: his position is this far above the
+## plinth's foot (KrizmaniRockWorld puts him there), and he draws as if standing at its foot.
+const STATUE_RAISE := 12
 var _art := ""
 var _lunge_left := 0.0
 var _lunge_dir := Vector2.ZERO
@@ -85,6 +88,7 @@ func set_statue(on: bool) -> void:
 		_sprite.texture = load(_art.replace(".png", "_stone.png") if on else _art) as Texture2D
 	if on:
 		remove_from_group("damageable")
+		z_index = 100 + int(global_position.y) + STATUE_RAISE
 	elif health > 0 and not is_in_group("damageable"):
 		add_to_group("damageable")
 	_show()

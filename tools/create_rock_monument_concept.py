@@ -1,11 +1,13 @@
 #!/usr/bin/python3
 """The memorial on the Krizmani's rock (KrizmaniRockWorld): the Old Republic's monument to the
-Senate's last stand at the Fall, in year 75, taken over by the New Republic.
+Senate's last stand at the Fall, in year 75. The New Republic cherishes the Old Republic and keeps
+it (the old star whole, the gold triangle under it, its own stone Krizmani as an honour guard);
+the Senators are honoured by some as the great leaders of a great nation, while many now know
+of their crimes and their totalitarian rule, and have answered in red paint and with a rope.
 
-- the stele: a tall stone tablet. The Old Republic's star is carved at the top, scraped and
-  painted over with the New Republic's gold triangle; the new tablet's letters run under it;
-- the Old Republic's star in stone on a tall pedestal over the Senate's Flame, the triangle
-  daubed over it;
+- the stele: a tall stone tablet, the Old Republic's star at the top and the New Republic's
+  gold triangle under it; red letters across its foot;
+- the Old Republic's star in stone on a tall pedestal over the Senate's Flame;
 - the Senators, in stone, on plinths (Kristof only one among them): Kristof (Opto's father, drawn from Opto's own sprite: the
   same hair and face) in a Senator's robe, his round shield raised with the old star on it;
   Mira with a scroll; old Ivo with a staff and a beard; Lada with the book of the laws;
@@ -115,8 +117,8 @@ def lada():
 
 
 def star():
-    """The Old Republic's star in stone, to stand on the tall pedestal over the Senate's Flame,
-    a gold triangle daubed over its heart by the New Republic."""
+    """The Old Republic's star in stone, whole and kept clean, on the tall pedestal over the
+    Senate's Flame (the builder puts the New Republic's triangle on the pedestal under it)."""
     img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     s0, s1, s2, s3, s4 = STONE
@@ -130,14 +132,27 @@ def star():
     d.polygon(pts, fill=s2, outline=INK)
     d.line((cx, cy - r + 2, cx - 2, cy - 3), fill=s4)
     d.line((cx - r + 3, cy - 3, cx - 4, cy - 1), fill=s3)
-    d.polygon([(cx - 4, cy + 3), (cx, cy - 4), (cx + 4, cy + 3)], fill=GOLD, outline=GOLD_DARK)
-    d.point((cx + 5, cy + 4), fill=GOLD)                   # a drip of the paint
+    d.line((cx, cy - 1, cx, cy + 3), fill=s3)
     return img
 
 
+PAINT = (164, 44, 40)        # the red paint of those who remember the Old Republic's crimes
+
+
+def star_points(cx, cy, r, ri):
+    import math
+    pts = []
+    for k in range(10):
+        a = -math.pi / 2 + k * math.pi / 5
+        rr = r if k % 2 == 0 else ri
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+    return pts
+
+
 def stele():
-    """The tall stone tablet: a rounded top, the old star carved in it, scraped, a gold triangle
-    painted over it, and rows of letters."""
+    """The tall stone tablet, kept clean by the New Republic: a rounded top, the Old Republic's
+    star carved whole in it with the New Republic's gold triangle under it (the heir under the
+    old flag), rows of letters, and red letters scrawled across its foot."""
     img = Image.new("RGBA", (30, 44), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     s0, s1, s2, s3, s4 = STONE
@@ -147,16 +162,18 @@ def stele():
     d.pieslice((4, 0, 25, 20), 180, 360, fill=s2, outline=INK)
     d.line((5, 10, 24, 10), fill=s2)
     d.line((5, 6, 5, 36), fill=s3)
-    # the old star, scraped (a few lines of it left) and the triangle painted over it
-    cx, cy = 14, 9
-    for dx, dy in ((0, -5), (-4, -1), (4, -1), (-3, 4), (3, 4)):
-        d.line((cx, cy, cx + dx, cy + dy), fill=s1)
-    d.polygon([(cx - 4, cy + 3), (cx, cy - 4), (cx + 4, cy + 3)], fill=GOLD, outline=GOLD_DARK)
+    # the old star whole, and the triangle under it
+    d.polygon(star_points(14.5, 8, 5.5, 2.4), fill=s3, outline=s0)
+    d.polygon([(11, 17), (14.5, 12), (18, 17)], fill=GOLD, outline=GOLD_DARK)
     # the letters
-    for y in range(17, 34, 3):
+    for y in range(20, 34, 3):
         for x in range(7, 23, 2):
             if (x * 7 + y * 3) % 5:
                 d.point((x, y), fill=s0)
+    # ASK BREECIA HOW GREAT, in red across the foot, half scrubbed off
+    for x in range(4, 26):
+        if x % 4 != 3:
+            d.point((x, 39 + (x // 3) % 2), fill=PAINT if x < 19 else (120, 70, 66))
     return img
 
 
@@ -242,7 +259,8 @@ def ivo_fallen():
 
 
 def plinth_broken():
-    """Ivo's plinth, empty but for his two stone feet, snapped off at the ankle."""
+    """Ivo's plinth, empty but for his two stone feet, snapped off at the ankle where he was pulled
+    down: the rope still round them, NEVER AGAIN in red paint on its front."""
     img = Image.new("RGBA", (18, 14), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     s0, s1, s2, s3, s4 = STONE
@@ -250,6 +268,11 @@ def plinth_broken():
     d.rectangle((0, 3, 17, 7), fill=s3, outline=INK)
     for x in (5, 10):
         d.rectangle((x, 0, x + 2, 4), fill=s2, outline=INK)
+    d.line((4, 2, 13, 2), fill=WOOD_LIGHT)          # the rope
+    d.line((13, 2, 17, 5), fill=WOOD_LIGHT)
+    for x in range(2, 16):
+        if x % 3:
+            d.point((x, 9 + x % 2), fill=PAINT)
     return img
 
 
@@ -262,7 +285,7 @@ def sheet(figures):
     except TypeError:
         f = fs = ImageFont.load_default()
     d.text((20, 14), "THE MEMORIAL ON THE ROCK", fill=GOLD, font=f)
-    d.text((20, 38), "the Old Republic's monument to the Senate's last stand (year 75), taken over by the New Republic", fill=(160, 164, 180), font=fs)
+    d.text((20, 38), "the Old Republic's monument to the Senate's last stand (year 75), kept by the New Republic; contested", fill=(160, 164, 180), font=fs)
     d.rectangle((0, 330, w, 350), fill=(58, 64, 84))
     scale = 6
     col = w // len(figures)
@@ -279,12 +302,12 @@ def sheet(figures):
 
 def build():
     figures = [
-        ("The stele", "the old star under the gold triangle", stele()),
+        ("The stele", "the old star, the gold triangle under it", stele()),
         ("Senator Kristof", "Opto's father, his shield raised", stone(kristof(), GAIN)),
         ("Senator Mira", "a scroll", stone(mira(), GAIN)),
         ("Senator Ivo", "a staff", stone(ivo(), GAIN)),
         ("Senator Lada", "the book of the laws", stone(lada(), GAIN)),
-        ("A Krizman", "put up over the fallen", sprite("assets/art/krizmani/crossbow_stone.png")),
+        ("A Krizman", "the Republic's honour guard", sprite("assets/art/krizmani/crossbow_stone.png")),
     ]
     return figures
 
