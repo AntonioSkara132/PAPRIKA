@@ -19,11 +19,14 @@ the build if one is not):
 - rock_greblo_at, rock_k1_at .. rock_k5_at: where Greblo and five of his Krizmani start, all
   round the camp (north, behind the Lasta, south-west, south, south-east, east), out among the
   boulders; they creep in towards the fire from there;
-- rock_statue_2_at, rock_statue_5_at: the tops of the two empty plinths of the old Republic
-  memorial (six plinths in an arc east of the fire; 1, 3, 4 and 6 hold weathered stone statues
-  of hooded soldiers, the Krizmani's own figures in stone, assets/art/krizmani/*_stone.png).
-  Two Krizmani stand on 2 and 5 as statues (the world puts them there); those two plinths
-  are open ground;
+- the memorial east of the fire (tools/create_rock_monument_concept.py): the Old Republic's
+  monument to the Senate's last stand at the Fall, taken over by the New Republic. A stele in
+  the middle, six plinths in an arc round it: Senator Mira, an empty one, Senator Kristof
+  (Opto's father), a stone Krizman, an empty one, Senator Ivo;
+- rock_statue_2_at, rock_statue_5_at: the tops of the two empty plinths. Two living Krizmani
+  stand on them as stone Krizmani (the world puts them there); those plinths are open ground;
+- rock_look_stele_at, rock_look_kristof_at, rock_look_mira_at, rock_look_ivo_at,
+  rock_look_krizman_at: in front of each, where the player looks at it;
 - rock_rect_origin / rock_rect_end.
 Run with --debug to write /dev/shm/krizmani_rock_map.png.
 """
@@ -50,11 +53,14 @@ LASTA_PAD = (150, 300, 104, 58)
 BASIN = (450, 272, 160, 100)
 LASTA_AT = (70, 318)          # the sprite's left and foot
 FIRE = (300, 352)
-# The memorial's plinths, (x, foot), in an arc east of the fire; the kind of statue on each, or
-# None for the two the Krizmani stand on.
-PLINTHS = [((326, 284), "crossbow"), ((372, 296), None), ((410, 318), "blade"), ((446, 352), "knives"),
-           ((372, 414), None), ((326, 426), "blade")]
-STATUES = ROOT / "assets/art/krizmani"
+# The memorial: the stele (x, foot), and the plinths, (x, foot), in an arc round it; the statue
+# on each (a sprite under assets/art/), or None for the two the Krizmani stand on.
+STELE = (446, 350)
+PLINTHS = [((330, 282), "krizmani_rock/monument/mira.png"), ((374, 292), None),
+           ((414, 314), "krizmani_rock/monument/kristof.png"), ((414, 394), "krizmani/crossbow_stone.png"),
+           ((374, 416), None), ((330, 428), "krizmani_rock/monument/ivo.png")]
+LOOKS = {"mira": 0, "kristof": 2, "krizman": 3, "ivo": 5}
+ART = ROOT / "assets/art"
 SEATS = {"mc": (276, 346), "donat": (324, 344), "opto": (300, 372)}
 TRACKS = [(318, 268), (338, 262), (356, 270), (376, 262), (396, 270), (416, 262), (436, 270), (456, 262),
           (476, 252), (496, 244), (516, 232), (532, 222)]
@@ -155,7 +161,7 @@ def area() -> bf.Area:
     prop(lasta, LASTA_AT[0], LASTA_AT[1], (LASTA_AT[0] + 14, LASTA_AT[1] - 34, LASTA_AT[0] + lasta.width - 14, LASTA_AT[1]))
     # The boulders and crystals round the basin: cover, with gaps to walk through.
     ring = [(330, 190, 15, 1), (392, 166, 13, 2), (470, 158, 17, 3), (602, 196, 14, 5), (624, 300, 16, 6),
-            (588, 370, 13, 7), (500, 392, 17, 8), (410, 388, 14, 9), (338, 358, 12, 10), (250, 210, 12, 11),
+            (588, 370, 13, 7), (500, 392, 17, 8), (458, 410, 13, 9), (338, 358, 12, 10), (250, 210, 12, 11),
             (680, 352, 13, 12), (210, 400, 15, 13), (520, 120, 12, 14)]
     for x, y, rad, seed in ring:
         b = r77.boulder(seed + 40, rad)
@@ -167,12 +173,14 @@ def area() -> bf.Area:
     prop(beacon, 676, 262, (690, 248, 722, 262))
     scrap = r77.scrap_heap(21)
     prop(scrap, 330, 462)
-    # The old memorial: stone plinths, and weathered statues of hooded soldiers on four of them.
+    # The memorial: the stele, stone plinths round it, and statues on four of them.
+    stele = Image.open(ART / "krizmani_rock/monument/stele.png").convert("RGBA")
+    prop(stele, STELE[0] - stele.width // 2, STELE[1], (STELE[0] - 13, STELE[1] - 8, STELE[0] + 13, STELE[1]))
     for (px, foot), kind in PLINTHS:
         plinth = plinth_sprite()
         top = plinth.height - 6
         if kind:
-            statue = Image.open(STATUES / f"{kind}_stone.png").convert("RGBA")
+            statue = Image.open(ART / kind).convert("RGBA")
             both = Image.new("RGBA", (plinth.width, plinth.height + statue.height - 4), (0, 0, 0, 0))
             both.alpha_composite(statue, ((plinth.width - statue.width) // 2, 0))
             both.alpha_composite(plinth, (0, both.height - plinth.height))
@@ -192,6 +200,10 @@ def area() -> bf.Area:
     for i, ((px, foot), kind) in enumerate(PLINTHS):
         if kind is None:
             points["rock_statue_%d_at" % (i + 1)] = (px, foot - 5)
+    for key, i in LOOKS.items():
+        px, foot = PLINTHS[i][0]
+        points["rock_look_%s_at" % key] = (px - 14, foot + 6)
+    points["rock_look_stele_at"] = (STELE[0] - 20, STELE[1] + 6)
     return bf.Area(img, walk, points, scenery)
 
 

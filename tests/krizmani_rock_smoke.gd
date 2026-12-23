@@ -57,17 +57,33 @@ func _run() -> void:
 	ui._end_scene(Callable())
 	await _frames(4)
 	_check(world.has_flag(KrizmaniRockWorld.LANDED_FLAG) and _saved("phoenix_krizmani_landed") and world.fight == "", "the landing is saved; no fight yet")
+	# Looking round: the memorial, the two "statues" on their plinths, the rest out of sight.
+	var statues := world.foes.filter(func(foe: Enemy) -> bool: return foe.has_meta("plinth"))
+	var creeping := world.foes.filter(func(foe: Enemy) -> bool: return not foe.has_meta("plinth"))
+	_check(not ui.scene_playing() and world.spots.size() == 6 and world.spots.values().all(func(spot: Node) -> bool: return spot.is_in_group("interactable")), "free to look round the memorial, and to sit by the fire")
+	_check(statues.size() == 2 and statues.all(func(foe: Enemy) -> bool: return (foe as Krizman).statue and foe.modulate.a == 1.0 and not foe.is_in_group("damageable") and (foe.global_position.distance_to(world.marker("rock_statue_2_at")) < 3.0 or foe.global_position.distance_to(world.marker("rock_statue_5_at")) < 3.0)), "two Krizmani stand on the memorial's plinths as stone Krizmani, not to be hit")
+	_check(creeping.size() == 6 and creeping.all(func(foe: Enemy) -> bool: return not foe.visible and foe.collision_layer == 0 and not foe.is_in_group("damageable")), "the others wait out of sight, in nobody's way")
+	world._on_spot("kristof")
+	_check(ui.scene_playing() and _said() == (KrizmaniRockWorld.LOOKS["kristof"][1] as Array), "Opto finds his father's statue: Senator Kristof, his shield raised")
+	ui._end_scene(Callable())
+	world._on_spot("kristof")
+	_check(ui.scene_playing() and _said().size() == 1, "a second look is the description only")
+	ui._end_scene(Callable())
+	world._on_spot("stele")
+	_check(ui.scene_playing() and String(_said()[1][1]).begins_with("THE FALL, YEAR 75"), "the stele tells the New Republic's Fall")
+	ui._end_scene(Callable())
+	await _frames(2)
+	world._on_spot("fire")
+	await _frames(2)
 	# The camp: the three by the fire, talking, while the Krizmani creep in.
-	_check(ui.scene_playing() and _said() == KrizmaniRockWorld.CAMP_LINES.map(func(pair: Array) -> Array: return ["" if String(pair[0]).begins_with("*") else pair[0], pair[1]]), "the Lastans talk by the fire")
+	_check(ui.scene_playing() and _said() == KrizmaniRockWorld.CAMP_LINES.map(func(pair: Array) -> Array: return ["" if String(pair[0]).begins_with("*") else pair[0], pair[1]]), "sitting by the fire: the Lastans talk")
+	_check(world.spots.values().all(func(spot: Node) -> bool: return not spot.is_in_group("interactable")), "nothing else to use while they talk")
 	var fire := world.marker("rock_fire_at")
 	_check(world.player.global_position.distance_to(fire) < 40.0 and world.party_donat.global_position.distance_to(fire) < 40.0 and is_instance_valid(world.fire), "they sit on the stones round the fire")
-	var creeping := world.foes.filter(func(foe: Enemy) -> bool: return not foe.has_meta("plinth"))
-	var statues := world.foes.filter(func(foe: Enemy) -> bool: return foe.has_meta("plinth"))
-	_check(world.foes.size() == 8 and creeping.size() == 6 and creeping.all(func(foe: Enemy) -> bool: return is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "six of them are on the rock already, a tenth seen")
-	_check(statues.size() == 2 and statues.all(func(foe: Enemy) -> bool: return (foe as Krizman).statue and foe.modulate.a == 1.0 and foe.global_position.distance_to(world.marker("rock_statue_2_at")) < 3.0 or foe.global_position.distance_to(world.marker("rock_statue_5_at")) < 3.0), "two stand on the memorial's plinths as stone statues")
+	_check(world.foes.size() == 8 and creeping.all(func(foe: Enemy) -> bool: return foe.visible and foe.collision_layer != 0 and is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "six of them are on the rock already, a tenth seen")
 	var far := world.foes.map(func(foe: Enemy) -> float: return foe.global_position.distance_to(fire))
 	var shimmer_focus: Array = ui._scene_lines.filter(func(line: Dictionary) -> bool: return line["speaker"] == "" and line["focus"] is Krizman).map(func(line: Dictionary) -> Node: return line["focus"])
-	_check(shimmer_focus.size() == 2 and (shimmer_focus[1] as Krizman).statue and not (shimmer_focus[0] as Krizman).statue, "the narrator catches a shimmer, then a statue facing the wrong way")
+	_check(shimmer_focus.size() == 3 and creeping.has(shimmer_focus[0]) and shimmer_focus[1] == statues[0] and shimmer_focus[2] == statues[1], "the narrator catches a shimmer, then one stone Krizman, then the other")
 	await _frames(int(KrizmaniRockWorld.CREEP_SECONDS * 0.5 * 60.0))
 	var closer := 0
 	var directions := {}
@@ -79,6 +95,15 @@ func _run() -> void:
 			directions[str(Vector2(signf(roundf(to.x / 60.0)), signf(roundf(to.y / 60.0))))] = true
 	_check(closer == 6 and world.fight == "", "while they talk, the six creep in towards the fire (and nobody fights)")
 	_check(directions.size() >= 4, "from all round the camp (%d directions)" % directions.size())
+	for k in 4:
+		ui.advance_scene()
+	var gone := statues[0] as Krizman
+	_check(not gone.statue and is_equal_approx(gone.modulate.a, Krizman.HIDDEN_ALPHA) and gone.is_in_group("damageable"), "halfway through, one stone Krizman is gone from his plinth (unseen now)")
+	await _frames(180)
+	_check(gone.global_position.distance_to(world.marker("rock_statue_2_at")) > 2.0, "and he creeps in too")
+	for k in 2:
+		ui.advance_scene()
+	_check((statues[1] as Krizman).statue and (statues[1] as Krizman)._sprite.flip_h, "the other turns his head to the fire")
 	ui._end_scene(Callable())
 	await _frames(4)
 	_check(world.fight == "rock" and ui.scene_playing() and _said() == KrizmaniRockWorld.AMBUSH_LINES, "then the bolt at Donat: the ambush")
@@ -112,7 +137,11 @@ func _fight(world: KrizmaniRockWorld) -> void:
 	var donat_health := donat.health
 	krizman.take_damage(40, donat.global_position)
 	_check(donat.health < donat_health, "Tvrdium: Donat's blow comes back on him")
-	# Banishing.
+	# Banishing. (No shield over the MC, and no short invulnerability left from a hit.)
+	for node in world.actors_root.get_children():
+		if node is OptoFighter.OptoShield:
+			node.free()
+	world.player._invulnerability = 0.0
 	var mc_health := GameState.health
 	krizman.try_banish(world.player)
 	_check(not world.banished.has(world.player) and GameState.health < mc_health, "Banishing does nothing to the MC, a Brine (only the blow)")

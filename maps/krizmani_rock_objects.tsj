@@ -4,7 +4,7 @@
   "name": "krizmani_rock_objects",
   "tilewidth": 824,
   "tileheight": 632,
-  "tilecount": 27,
+  "tilecount": 28,
   "columns": 0,
   "tiles": [
     {
@@ -88,26 +88,26 @@
     {
       "id": 13,
       "image": "../assets/art/krizmani_rock/rock_prop_12.png",
-      "imagewidth": 165,
-      "imageheight": 84
+      "imagewidth": 18,
+      "imageheight": 31
     },
     {
       "id": 14,
       "image": "../assets/art/krizmani_rock/rock_prop_13.png",
-      "imagewidth": 18,
-      "imageheight": 31
+      "imagewidth": 165,
+      "imageheight": 84
     },
     {
       "id": 15,
       "image": "../assets/art/krizmani_rock/rock_prop_14.png",
-      "imagewidth": 32,
-      "imageheight": 26
+      "imagewidth": 30,
+      "imageheight": 44
     },
     {
       "id": 16,
       "image": "../assets/art/krizmani_rock/rock_prop_15.png",
-      "imagewidth": 18,
-      "imageheight": 31
+      "imagewidth": 32,
+      "imageheight": 26
     },
     {
       "id": 17,
@@ -124,14 +124,14 @@
     {
       "id": 19,
       "image": "../assets/art/krizmani_rock/rock_prop_18.png",
-      "imagewidth": 34,
-      "imageheight": 28
+      "imagewidth": 40,
+      "imageheight": 34
     },
     {
       "id": 20,
       "image": "../assets/art/krizmani_rock/rock_prop_19.png",
-      "imagewidth": 40,
-      "imageheight": 34
+      "imagewidth": 18,
+      "imageheight": 31
     },
     {
       "id": 21,
@@ -148,24 +148,30 @@
     {
       "id": 23,
       "image": "../assets/art/krizmani_rock/rock_prop_22.png",
-      "imagewidth": 18,
-      "imageheight": 11
+      "imagewidth": 32,
+      "imageheight": 26
     },
     {
       "id": 24,
       "image": "../assets/art/krizmani_rock/rock_prop_23.png",
       "imagewidth": 18,
-      "imageheight": 31
+      "imageheight": 11
     },
     {
       "id": 25,
       "image": "../assets/art/krizmani_rock/rock_prop_24.png",
-      "imagewidth": 44,
-      "imageheight": 50
+      "imagewidth": 18,
+      "imageheight": 31
     },
     {
       "id": 26,
       "image": "../assets/art/krizmani_rock/rock_prop_25.png",
+      "imagewidth": 44,
+      "imageheight": 50
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/krizmani_rock/rock_prop_26.png",
       "imagewidth": 60,
       "imageheight": 34
     }

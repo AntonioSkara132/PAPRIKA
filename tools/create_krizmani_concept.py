@@ -141,7 +141,7 @@ def unseen(img):
 STONE = [(46, 42, 50), (92, 88, 92), (134, 128, 124), (172, 166, 156), (206, 200, 188)]
 
 
-def stone(img):
+def stone(img, gain=1.7):
     """As a weathered stone statue: every colour, the violet too, turned to grey stone by how
     bright it is (the rock's own greys), so a Krizman standing still passes for one of the old
     memorial statues on the rock (KrizmaniRockWorld)."""
@@ -153,7 +153,7 @@ def stone(img):
             if not a:
                 continue
             lum = (r * 3 + g * 6 + b) / 10
-            k = min(len(STONE) - 1, int(lum / 256 * len(STONE) * 1.7))
+            k = min(len(STONE) - 1, int(lum / 256 * len(STONE) * gain))
             px[x, y] = STONE[k] + (255,)
     return out
 

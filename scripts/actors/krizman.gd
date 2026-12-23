@@ -78,10 +78,15 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 
 ## Posing as a statue (his "_stone" sprite, as the memorial's statues are drawn), or not.
+## A statue can't be hit (nobody knows he's there).
 func set_statue(on: bool) -> void:
 	statue = on
 	if _sprite != null:
 		_sprite.texture = load(_art.replace(".png", "_stone.png") if on else _art) as Texture2D
+	if on:
+		remove_from_group("damageable")
+	elif health > 0 and not is_in_group("damageable"):
+		add_to_group("damageable")
 	_show()
 
 ## How much of him shows, and whether the party's fighters can pick him.

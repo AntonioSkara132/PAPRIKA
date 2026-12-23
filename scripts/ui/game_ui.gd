@@ -901,6 +901,10 @@ func advance_scene() -> void:
 	scene_text_label.text = String(line.get("text", ""))
 	_mark_speaker(line.get("focus", null))
 	_show_scene_picture(String(line.get("picture", "")))
+	# A line may change the world as it shows (a statue gone from its plinth, say).
+	var on_show: Callable = line.get("on_show", Callable())
+	if on_show.is_valid():
+		on_show.call()
 	for child in scene_buttons.get_children():
 		scene_buttons.remove_child(child)
 		child.queue_free()

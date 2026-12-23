@@ -6,23 +6,30 @@ extends GameWorld
 ## after_the_flagship.md, "The Krizmani"). Map: tools/build_krizmani_rock_world.py.
 ##
 ## 1. Landing (LAND_LINES). LANDED_FLAG, saved.
-## 2. The camp: the three sit on the stones round a fire (CampFire, at
-##    rock_fire_at) while Veki patches the Lasta, and talk (CAMP_LINES). Greblo
-##    and his seven are already on the rock: while the talk goes on five of
-##    them and Greblo creep in from all round the camp towards the fire, a
-##    tenth seen (CREEP_SECONDS, to CREEP_SHARE of the way), and two stand on
-##    the old memorial's empty plinths as stone statues (Krizman.set_statue)
-##    until the ambush, when they step down. The lines marked "*" and
-##    "*statue" catch them.
+## 2. Looking round (explore): the party walks the rock. East of the fire
+##    stands the Old Republic's memorial to the Senate's last stand at the Fall
+##    (year 75), taken over by the New Republic: the stele with the New
+##    Republic's account (LOOKS "stele"), Senator Kristof, Opto's father, his
+##    shield raised ("kristof"), Senators Mira and Ivo, and the stone Krizmani
+##    the New Republic put up over them ("krizman"). Two of those Krizmani are
+##    living Krizmani standing still on their plinths (Krizman.set_statue);
+##    the others wait out of sight. The fire pit was laid for the Lastans: a
+##    trap. "Sit by the fire" starts the camp.
+## 3. The camp: the three sit round the fire while Veki patches the Lasta,
+##    and talk (CAMP_LINES, short). Greblo and five Krizmani creep in from all
+##    round the camp, a tenth seen (CREEP_SECONDS, to CREEP_SHARE of the way);
+##    halfway through one stone Krizman is gone from his plinth ("*gone": he
+##    creeps in too), then the other has turned his head ("*turn"). The "*"
+##    lines catch them.
 ##    Then the ambush (AMBUSH_LINES): a Banishing bolt at Donat, Greblo. The
 ##    AMBUSH_FLAG is saved: a load from here on starts the fight (LOAD_LINES).
-## 3. The fight, in the Ambar style (AmbarTeams; the party team 0): Greblo
+## 4. The fight, in the Ambar style (AmbarTeams; the party team 0): Greblo
 ##    and seven Krizmani (Krizman: hard to see, Banishing, Tvrdium). Banished
 ##    companions are out until the fight ends or starts again. When Greblo
 ##    withdraws (at Krizman.WITHDRAW_SHARE) his men still standing withdraw with
 ##    him; the fight is won when nobody of theirs is left on the rock. A
 ##    knockout starts it again (LOST_LINES).
-## 4. Won (WON_LINES): who they were, the beacon that gave the Lastans away,
+## 5. Won (WON_LINES): who they were, the beacon that gave the Lastans away,
 ##    and Veki's cracked engine coil: she needs a Republic city. DONE_FLAG,
 ##    saved. That part is not built yet.
 ## Saves keep the party's place in Phoenix (this is an area of the Phoenix
@@ -49,26 +56,55 @@ const LAND_LINES := [
 	["", "The Lasta comes down hard on a bare grey rock, coughing smoke from her port engine. Then everything is very quiet."],
 	["Veki", "Home sweet rock. Air leaks first, then the engine. Give me an hour, and don't touch anything that hums."],
 	["Donat", "A Republic rock, in the middle of Republic space, the day after half the Republic heard about us. Lovely."],
-	["Veki", "Then sit down, keep your heads down, and let me work."],
+	["", "Past the pad stands an old stone memorial: a tall stele, and statues on plinths round it. Somebody has laid a fire pit beside it."],
+	["Veki", "Then look at the statues, sit by the fire, keep your heads down, and let me work."],
 ]
-## At the fire. A "*" line is the narrator, looking at the nearest Krizman creeping in.
-## At the fire. A "*" line is the narrator, looking at a Krizman creeping in; "*statue" at one
-## standing on a plinth as a statue.
+## At the fire. A "*" line is the narrator, looking at a Krizman creeping in; "*gone" at the
+## plinth one stone Krizman has just left (he creeps in too); "*turn" at the other, who turns his
+## head to the fire.
 const CAMP_LINES := [
-	["", "Opto makes a small fire out of a few of the Lasta's broken planks, by an old Republic memorial: a ring of stone statues of hooded soldiers, worn smooth by the dust. Veki's hammer rings from the engine."],
-	["Opto", "There. Now it's a camp."],
+	["", "Someone has left a ring of flat stones round the fire pit, and dry wood stacked beside it, as if guests were expected. Opto lights it. Veki's hammer rings from the engine."],
+	["Opto", "(He keeps looking up at the Senators.) I always thought my father just disappeared. They put him here, in stone, for people to look at."],
 	["*", "Out past the firelight, something shimmers between the boulders. Then there is nothing there."],
-	["Opto", "(He holds the drawing from Krpa up to the fire.) I'm going to frame it. When we get home."],
-	["Donat", "(He pulls Štipki's coat tighter.) It isn't cold. I just like the coat."],
-	["*statue", "One of the statues faces the fire. You are almost sure it faced the other way."],
-	["Opto", "Davor would have liked this. A fire, and nobody shooting at us."],
-	["Donat", "Don't say that. Every time somebody says that... (He stops. Very quietly.) Opto. Don't look up. When I say now: shield."],
+	["Donat", "Don't look at the stone Krizmani too long. I never saw a Krizman in all my years in the Republic. Nobody has, and lived to tell about it."],
+	["*gone", "Up on the memorial, one of the stone Krizmani is gone. His plinth is empty."],
+	["Opto", "Donat. Weren't there... two of them?"],
+	["*turn", "The other stone Krizman has turned his head. He is looking at the fire."],
+	["Donat", "(Very quietly.) Opto. Don't look up. When I say now: shield."],
 ]
+## What there is to look at round the memorial: the prompt, then the lines (the first time; a
+## look again shows the first line only).
+const LOOKS := {
+	"stele": ["Read the tablet", [
+		["", "A tall stone stele. At the top the Old Republic's star, scraped half away, with a gold triangle painted over it. The new letters below are sharp."],
+		["", "THE FALL, YEAR 75. Here the Senate of the Old Republic made its last stand, and here it fell. It had ruled from far away for too long, deaf to the worlds it ruled. The New Republic rose from its ruins, and the Krizmani made sure the Senate never stood again."],
+		["", "THE REPUBLIC REMEMBERS WHAT IT WAS SAVED FROM. Raised by the New Republic, year 76."],
+		["", "Under the new letters, older ones show where the stone wasn't scraped deep enough: ...OF THE SENATE, WHO STOOD HERE SO THAT OTHERS COULD GET AWAY."],
+		["Donat", "So that others could get away. That's the bit they tried to scrape off."],
+	]],
+	"kristof": ["Look at the statue", [
+		["", "A Senator in a long robe, a round shield raised in front of him with the Old Republic's star on it, as if to cover someone behind him. The plinth reads: KRISTOF, SENATOR. Under it someone has chipped TRAITOR into the stone."],
+		["Opto", "Kristof. (He stands very still.) Dalibor said Kristof. And that's... that's my shield."],
+		["Donat", "Your father."],
+		["Opto", "He has my hair. (Quietly.) He's holding it up for somebody behind him. I wonder who."],
+	]],
+	"mira": ["Look at the statue", [
+		["", "A Senator with a scroll held to her chest. The plinth reads: MIRA, SENATOR. The scroll is cracked across, as if someone took a hammer to it."],
+	]],
+	"ivo": ["Look at the statue", [
+		["", "An old Senator with a long beard and a staff. The plinth reads: IVO, SENATOR, THE ELDEST. A bird nested in the crook of his arm, long ago."],
+	]],
+	"krizman": ["Look at the statue", [
+		["", "A hooded figure in stone, newer than the Senators and set up a step above them. Its plinth reads only: KRIZMANI."],
+		["Donat", "Krizmani. (He frowns.) All my years in the Republic I never saw one. Nobody puts up statues of them. Nobody's supposed to know what they look like."],
+	]],
+}
 const AMBUSH_LINES := [
 	["", "A violet bolt comes out of nothing, straight at Donat's chest. He glitches, and it passes through where he sat."],
 	["Donat", "Now! Banishing!"],
-	["", "Two of the statues step down off their plinths, and the stone runs off them like dust."],
+	["", "The last stone Krizman steps down off his plinth, and the stone runs off him like dust."],
 	["Greblo", "(A grey figure steps out of the shimmer, in dulled Kizaru armour.) Quick. They told me you were quick."],
+	["Greblo", "A Senator's son, warming his hands at his father's feet. We laid the fire, and you sat down."],
 	["Greblo", "Greblo, of the Krizmani. Two hackers and a Brine, by order of the Republic. The hackers we banish. The Brine we bring home."],
 	["Opto", "I'd rather not be banished, thank you."],
 	["Greblo", "Nobody would. Krizmani: drink."],
@@ -125,6 +161,8 @@ var _scene_on := false
 var _shimmers := 0
 var _creeping: Array[Tween] = []
 var fire: CampFire
+var spots: Dictionary = {}       # id -> RockSpot: the memorial's looks and the fire
+var _looked: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -309,6 +347,8 @@ func story_status_text() -> String:
 		return "The Krizmani ambush (%d left). %s" % [_standing(), AMBUSH_HINT]
 	if has_flag(DONE_FLAG):
 		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a Republic city to buy a new one. That part is not built yet."
+	if not _scene_on and not foes.is_empty() and fight == "":
+		return "The Lasta is down on a Republic rock for repairs. Look round the old memorial, then sit by the fire while Veki works."
 	return "The Lasta is down on a bare Republic rock for repairs. The Lastans sit by a fire while Veki works."
 
 ## Saves made here keep the party's place in Phoenix; the flags say where the journey is.
@@ -337,7 +377,7 @@ func _open() -> void:
 	if not has_flag(LANDED_FLAG):
 		land()
 		return
-	camp()
+	explore()
 
 func land() -> void:
 	_scene_on = true
@@ -345,28 +385,125 @@ func land() -> void:
 		set_flag(LANDED_FLAG)
 		capture_player_position()
 		GameState.save_game(false)
-		camp())
+		explore())
 
 # ---------- the camp and the ambush ----------
+
+## Free to look round: the two "statues" on their plinths, the others out of sight and still;
+## the memorial's looks and the fire to sit by.
+func explore() -> void:
+	_scene_on = false
+	_end_fight()
+	_place_party()
+	foes = _spawn_foes(false)
+	for foe in foes:
+		foe.set_physics_process(false)
+		if not foe.has_meta("plinth"):
+			foe.visible = false
+			foe.process_mode = Node.PROCESS_MODE_DISABLED
+			foe.remove_from_group("damageable")
+			foe.set_meta("layer", foe.collision_layer)
+			foe.collision_layer = 0
+	_spots_on(true)
+	_refresh_status()
 
 ## The three by the fire, talking, while the Krizmani creep in.
 func camp() -> void:
 	_scene_on = true
-	_end_fight()
+	_spots_on(false)
+	if foes.is_empty():
+		_end_fight()
+		foes = _spawn_foes(false)
 	_place_party(true)
 	for companion in _companions():
 		companion.set_order("hold")
-	foes = _spawn_foes(false)
 	for foe in foes:
+		foe.process_mode = Node.PROCESS_MODE_INHERIT
+		foe.visible = true
+		if foe.has_meta("layer"):
+			foe.collision_layer = int(foe.get_meta("layer"))
+			foe.remove_meta("layer")
 		foe.set_physics_process(false)
-		(foe as Krizman)._show()
 		if foe.has_meta("plinth"):
 			continue
-		var tween := foe.create_tween()
-		tween.tween_property(foe, "global_position", _creep_spot(foe), CREEP_SECONDS).set_trans(Tween.TRANS_SINE)
-		_creeping.append(tween)
+		if not foe.is_in_group("damageable"):
+			foe.add_to_group("damageable")
+		(foe as Krizman)._show()
+		_creep(foe)
 	_refresh_status()
 	_scene(_lines(CAMP_LINES), ambush)
+
+func _creep(foe: Enemy, seconds: float = CREEP_SECONDS) -> void:
+	var tween := foe.create_tween()
+	tween.tween_property(foe, "global_position", _creep_spot(foe), seconds).set_trans(Tween.TRANS_SINE)
+	_creeping.append(tween)
+
+func _statues() -> Array:
+	return foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe.has_meta("plinth"))
+
+## "*gone": the first stone Krizman leaves his plinth, unseen, and creeps in to the fire.
+func _statue_gone() -> void:
+	var them := _statues()
+	if them.is_empty():
+		return
+	var krizman := them[0] as Krizman
+	if not krizman.statue:
+		return
+	krizman.set_statue(false)
+	krizman.remove_meta("plinth")
+	krizman.set_meta("start", krizman.global_position)
+	_creep(krizman, CREEP_SECONDS * 0.5)
+
+## "*turn": the other turns his head to the fire.
+func _statue_turns() -> void:
+	for foe in _statues():
+		var krizman := foe as Krizman
+		if krizman._sprite != null:
+			krizman._sprite.flip_h = marker("rock_fire_at").x < krizman.global_position.x
+
+# ---------- the memorial ----------
+
+## Somewhere to use: a look at the memorial, or the fire.
+class RockSpot extends Node2D:
+	signal used(id: String)
+	var spot_id := ""
+	var text := ""
+
+	func get_interaction_text() -> String:
+		return text
+
+	func interact(_actor: Node) -> void:
+		used.emit(spot_id)
+
+func _spots_on(on: bool) -> void:
+	if spots.is_empty():
+		var at := {"fire": "rock_fire_at"}
+		for id: String in LOOKS:
+			at[id] = "rock_look_%s_at" % id
+		for id: String in at:
+			var spot := RockSpot.new()
+			spot.name = "Spot_" + id
+			spot.spot_id = id
+			spot.text = "Sit by the fire" if id == "fire" else String(LOOKS[id][0])
+			spot.global_position = marker(String(at[id]))
+			spot.used.connect(_on_spot)
+			actors_root.add_child(spot)
+			spots[id] = spot
+	for spot: RockSpot in spots.values():
+		if on and not spot.is_in_group("interactable"):
+			spot.add_to_group("interactable")
+		elif not on and spot.is_in_group("interactable"):
+			spot.remove_from_group("interactable")
+
+func _on_spot(id: String) -> void:
+	if _scene_on or fight != "":
+		return
+	if id == "fire":
+		camp()
+		return
+	var lines: Array = LOOKS[id][1]
+	_scene(_lines(lines if not _looked.has(id) else lines.slice(0, 1)))
+	_looked[id] = true
 
 func _stop_creeping() -> void:
 	for tween in _creeping:
@@ -663,15 +800,22 @@ func _line(speaker: String, text: String) -> Dictionary:
 			focus = veki_figure
 		"Greblo":
 			focus = greblo if is_instance_valid(greblo) else null
-		"*", "*statue":
-			# The narrator: on one of the Krizmani creeping in (another each time), or on one
-			# standing as a statue.
-			var statues := speaker == "*statue"
+		"*":
+			# The narrator, on one of the Krizmani creeping in (another each time).
 			speaker = ""
-			var them := foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe != greblo and foe.has_meta("plinth") == statues)
+			var them := foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe != greblo and not foe.has_meta("plinth"))
 			if not them.is_empty():
 				focus = them[(_shimmers * 3) % them.size()]
 				_shimmers += 1
+		"*gone", "*turn":
+			# The narrator, at the stone Krizmani: one gone from his plinth (as the line shows),
+			# then the other turning his head.
+			var gone := speaker == "*gone"
+			speaker = ""
+			var them := _statues()
+			if not them.is_empty():
+				focus = them[0] if gone or them.size() == 1 else them[1]
+			return {"speaker": "", "text": text, "focus": focus, "on_show": _statue_gone if gone else _statue_turns}
 	return {"speaker": speaker, "text": text, "focus": focus}
 
 func _lines(pairs: Array) -> Array:
@@ -683,6 +827,9 @@ func _scene(lines: Array, finished: Callable = Callable()) -> void:
 		ui.play_scene(lines, finished)
 	else:
 		for line: Dictionary in lines:
+			var on_show: Callable = line.get("on_show", Callable())
+			if on_show.is_valid():
+				on_show.call()
 			GameState.notify(String(line["text"]))
 		if finished.is_valid():
 			finished.call()
