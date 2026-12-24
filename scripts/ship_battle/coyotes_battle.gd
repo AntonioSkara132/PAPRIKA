@@ -4,7 +4,7 @@ extends ShipBattle
 ## The Dust Coyotes ride down the Lasta on her way home through the Republic
 ## (CoyoteRaidWorld; docs/story/after_the_flagship.md, beat 2). They are an
 ## outlaw gang, train robbers on one-man skiffs: they ride alongside her like
-## riders beside a train and jump across. BuboBrad has put the word out that
+## riders beside a train and jump across. BugBeard has put the word out that
 ## whoever brings him Donat gets a place on his ship.
 ##
 ## Sundown's skiff is the main enemy (`enemy`); Lasso's, Dolly's and Deadeye's

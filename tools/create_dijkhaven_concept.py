@@ -1,7 +1,7 @@
 #!/usr/bin/python3
 """Concept sheet for Dijkhaven, a canal city of the New Republic on Nizina, a flat green planet
 that lies below its own sea (Nizina is Croatian for lowland). The Lastans come here for a new
-engine coil for the Lasta (docs/story/after_the_flagship.md, part 4), and BuboBrad burns it.
+engine coil for the Lasta (docs/story/after_the_flagship.md, part 4), and BugBeard burns it.
 
 The look is a Dutch polder town:
 - north: the grey sea, higher than the land, held back by the great sea dyke; windmills stand

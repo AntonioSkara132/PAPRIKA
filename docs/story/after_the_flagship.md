@@ -74,7 +74,7 @@ The fastest way from Breecia to Engineeria runs through the Republic, and the
 Lastans take it. The author's design (2026-12-21): they travel through space
 and land on a few Republic planets when the Lasta needs repairs, and on the way
 they are attacked by both **Sevina** (escaped from her flagship, now hunting
-them) and **the Third Hacker Lord, BuboBrad**, **Donat's last captain**. (The game
+them) and **the Third Hacker Lord, BugBeard**, **Donat's last captain**. (The game
 already has the Hacker Lords: "The Republic calls its three worst hackers Hacker
 Lords. One of them, Julius, runs the Organisation", a Pomidor clerk's line in
 scripts/actors/villager.gd.) Ideas, not yet decided: travelling disguised as smugglers (the
@@ -89,23 +89,23 @@ Confederation; slipping past the War Fleet on Engineeria's border.
 The Lastans mean to reach Engineeria without stopping. Ideas so far, in order:
 1. They set off straight through Republic space with Olgra's offer.
 2. In the air, a new hacker group attacks them; beaten, they let slip that
-   BuboBrad is after the Lasta and Donat.
+   BugBeard is after the Lasta and Donat.
 3. Damaged, they put down on a rock to repair, and are ambushed there by the
    **Krizmani** (below).
 4. They land on a Republic planet looking for something they need, and
-   BuboBrad, on his way to them, burns the whole city.
+   BugBeard, on his way to them, burns the whole city.
 (Proposed and not decided: a three-way battle with Sevina near the border; the
-final fight with BuboBrad at the journey's end; Glitching III as its reward.)
+final fight with BugBeard at the journey's end; Glitching III as its reward.)
 
 ### The air attack: the Dust Coyotes (approved, 2026-12-21)
 
 Beat 2 of the journey. The author wants a rugged crew that is not
-pirate-themed (BuboBrad's own crew will be the pirates) and chose a **Wild
+pirate-themed (BugBeard's own crew will be the pirates) and chose a **Wild
 West outlaw gang**: train robbers who ride down the Lasta like riders chasing a
 train. Working name **the Dust Coyotes**: dusters, bandanas over the face,
 spurs, one-man **skiffs** instead of one big ship.
 
-**Why they come:** BuboBrad has put the word out that whoever brings him Donat
+**Why they come:** BugBeard has put the word out that whoever brings him Donat
 gets a place on his ship. The Coyotes want that place.
 
 **The ship battle, a robbery:** a pack of skiffs (the four named Coyotes and a
@@ -132,7 +132,7 @@ Lasso pulls a fighter to him; Dolly throws dynamite on a visible fuse; Deadeye
 shoots arrows along a red sight line.
 
 **After:** beaten, Sundown lets slip why they came: half the crews this side
-of the Republic are out hunting Donat for BuboBrad. The Lasta is damaged, which
+of the Republic are out hunting Donat for BugBeard. The Lasta is damaged, which
 leads to the rock and the Krizmani (beat 3).
 
 **Built (2026-12-21):** CoyotesBattle (the skiff battle), DustCoyote (the four on
@@ -140,7 +140,7 @@ deck), CoyoteRaidWorld (maps/coyote_raid.tmj, the Lasta's top deck). After the p
 Lasta's door in Phoenix asks to set off (PhoenixAftermath.depart): the farewell,
 "phoenix_journey_started" saved, and the raid opens; a Phoenix save with that flag
 opens the raid until it is won (tools/godot/play_coyotes.tscn jumps straight there). After the fight Donat tells who
-BuboBrad is (the author's lines): the Third Hacker Lord, the worst of the hackers,
+BugBeard is (the author's lines): the Third Hacker Lord, the worst of the hackers,
 who raids and kills with no remorse; even the Republic has trouble stopping him: the
 last Kizaru sent to catch him was found with his head where his stomach should be.
 
@@ -234,21 +234,61 @@ level yet.
 parts to Engineeria for the **Green Squirrels**. Veki says so at the end of the rock
 (WON_LINES in scripts/world/krizmani_rock_world.gd).
 
-**The direction** (agreed with the author, 2026-12-24; details open): the Lastans go in
-disguised, meet the friend in De Natte Eend, where Donat at last tells why he deserted
-BuboBrad; they get the coil from the engine works; BuboBrad attacks and burns the city,
-and they escape over the bridges. The big fight with him waits for the journey's end.
+**The gameplay** (the author, 2026-12-24): back to the old city chapters. The squad comes
+to a new city, explores it and does tasks for its people until they get the coil, while
+dealing with a **Republican officer**, the **Krizmani**, **BugBeard's men** and, in the
+end, **BugBeard** himself.
 
-Proposed, not decided: the friend's name and look; that the friend works at the engine
-works and ships the parts in cheese barrels; that the friend remembers how the player
-treated the Squirrels in Iskra (the save knows about the K-17 shipment, the rescue of
-Jana and Zel, and Sena's office) and is warm or wary to match; that the friend must flee
-with the Lastans when the city burns, and can speak for the Squirrels in Engineeria.
+#### The chapter plan (proposed 2026-12-24, not yet approved)
 
-### The Third Hacker Lord: BuboBrad
+**The people**
+- **Joost**, Veki's friend: a round, cheerful cheese merchant on the market square whom
+  nobody suspects. The Squirrels' parts leave the city inside his cheeses. He knows how the
+  player treated the Squirrels in Iskra (K-17, Jana and Zel, Sena's office).
+- **Captain Kroon**, the Republican officer: commands the Police Fleet post at the West
+  Gate. Honest, sharp and proud of her city; she loves the Old Republic and hates the
+  Krizmani, who give her orders and explain nothing. An opponent, not a villain.
+- **Greblo's Krizmani**, two or three of them, unseen: a shimmer on a roof, a statue on the
+  town hall that was not there yesterday. They watch for Donat.
+- **BugBeard's men**: pirates passing as sailors in the harbour, asking after a deserter
+  who glitches.
 
-His name is **BuboBrad** (the author, 2026-12-21): "Bug-beard", from *buba*
-(bug) and *brada* (beard), Blackbeard and his locust swarm in one word.
+**1. Arrival.** The squad comes in as cheese buyers. Kroon questions them at the gate; the
+answers the player gives are the cover story they must keep to. At De Natte Eend Joost says
+the works has one coil that fits, locked in the engine works, and nobody gets in without
+friends. So: make friends.
+
+**2. The city's jobs**, in any order; three of the five open the works, and each makes the
+night easier in its own way:
+- *Mill Lane:* the miller's sails have jammed. The gears are packed with dead locusts, the
+  first sign of BugBeard. Clear the mill of the live ones.
+- *The harbour:* sailors are squeezing the dockers. Talk them down, win it at darts or
+  fight: they are BugBeard's. The dockers then lend their crane.
+- *The Wet Duck's duck:* the tavern's real duck has gone. Follow her round the canals by
+  clog boat. She has been following a shimmer: she can smell a Krizman.
+- *The chapel:* somebody lays flowers for the Senators and somebody else smashes them.
+  Opto, a Senator's son, has to settle it. No fight.
+- *Captain Kroon's job:* she wants the parts smuggler found, and that is Joost. Give him
+  up, plant false proof, or give her the Krizmani hiding on her roofs instead.
+
+**3. The night of the coil.** Donat tells at the tavern why he deserted. Then the works:
+over the wall by the dockers' crane, through the gate on Kroon's pass, or sneaking past the
+guards, by the jobs done. The Krizmani spring their trap at the coil.
+
+**4. BugBeard.** The sky goes dark and it is not a cloud. His men come up out of the
+harbour, the city burns, and Krizmani, police and squad stop fighting each other. He comes
+for Donat in the market square. The way to save what is left is the sea locks: open them
+and the sea puts out the fire and drowns the swarm. Kroon has the key, and it is her city
+that will go under. The squad leaves over the last bridge with the coil and Joost.
+
+Open: whether BugBeard is fought to the end here or this is the first round and the last
+one waits for the journey's end (the plan so far); where the choices about Joost lead.
+
+### The Third Hacker Lord: BugBeard
+
+His name is **BugBeard** (the author's choice, 2026-12-24; before that BuboBrad, from
+*buba*, bug, and *brada*, beard, which the file names still use): Blackbeard and his
+locust swarm in one word.
 
 The author's design (2026-12-21): a real pirate, **inspired by Blackbeard**
 (Edward Teach: the huge black beard with lit slow-match fuses woven into it, so
@@ -319,7 +359,7 @@ The report answers each objection:
   hidden there).
 - Sevina's attack: in what ship, and with whom (what is left of the Second
   Fleet, the escaped Admins)?
-- BuboBrad's crew and ship; which locust moves he has;
+- BugBeard's crew and ship; which locust moves he has;
   exactly why Donat deserted him (proposed: Donat sailed
   with him as a young hacker and deserted when a raid went too far, then hid in
   Krešo's bar on Smokva, which is why he wanted no part of anyone's fight).

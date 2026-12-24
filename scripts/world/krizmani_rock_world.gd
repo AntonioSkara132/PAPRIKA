@@ -141,7 +141,7 @@ const WON_LINES := [
 	["Donat", "Republic space. Every rock has a beacon, and every beacon has ears. We landed in their front yard."],
 	["Veki", "(Coming over from the Lasta, wiping her hands.) The leaks are patched. The bad news is the port engine: the coil's cracked right through. She'll fly, but not far, and not fast."],
 	["Veki", "I need a new coil, and the only places this side of the Republic that sell one are Republic cities."],
-	["Donat", "A Republic city. With BuboBrad hunting me, the Coyotes' friends looking for us, and Greblo telling everyone what we look like."],
+	["Donat", "A Republic city. With BugBeard hunting me, the Coyotes' friends looking for us, and Greblo telling everyone what we look like."],
 	["Veki", "Then we go to Dijkhaven, on Nizina. I have a friend there who smuggles ship parts out to Engineeria, for the Green Squirrels."],
 	["Donat", "The Green Squirrels have somebody inside a Republic city?"],
 	["Veki", "Where did you think they got the parts? If there's a coil to be had, my friend knows which crate it's in. We ask at the tavern, De Natte Eend, and we're quick about it."],

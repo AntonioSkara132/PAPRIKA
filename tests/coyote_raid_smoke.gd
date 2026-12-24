@@ -15,7 +15,7 @@ extends Node
 ##    Dolly's blast hurts her own side; a knockout starts the fight again; a
 ##    load mid-fight goes back to the deck;
 ##  - the Coyotes' skiffs are roped alongside the deck until they win;
-##  - won: Sundown's and Donat's lines about BuboBrad, the done flag saved; the
+##  - won: Sundown's and Donat's lines about BugBeard, the done flag saved; the
 ##    skiffs ride off and the rock opens (KrizmaniRockWorld); a load after it
 ##    opens the rock.
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
@@ -201,7 +201,7 @@ func _deck(world: CoyoteRaidWorld) -> void:
 	await _frames(6)
 	_check(ui.scene_playing() and _said() == CoyoteRaidWorld.WON_LINES, "the win plays Sundown's and Donat's lines")
 	var all_text := " ".join(CoyoteRaidWorld.WON_LINES.map(func(pair: Array) -> String: return String(pair[1])))
-	_check(all_text.contains("Third Hacker Lord") and all_text.contains("head where his stomach should be"), "Donat tells who BuboBrad is")
+	_check(all_text.contains("Third Hacker Lord") and all_text.contains("head where his stomach should be"), "Donat tells who BugBeard is")
 	await _end_scenes()
 	_check(world.has_flag(CoyoteRaidWorld.DONE_FLAG) and _saved("phoenix_coyotes_done") and world.fight == "", "the raid is won and saved")
 	var leaving := world.get_tree().get_nodes_in_group("game_world").size() > 0 and world.skiffs.is_empty()

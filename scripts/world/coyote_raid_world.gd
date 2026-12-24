@@ -21,8 +21,8 @@ extends GameWorld
 ##    sabre). Veki watches from the hatch. Sundown yields at a fifth of his
 ##    health instead of going down; the fight is won when he has yielded and
 ##    the rest are down. A knockout starts the deck fight again.
-## 3. Won: Sundown lets slip why they came (BuboBrad wants Donat, and has put
-##    the word out across the Republic), and Donat tells who BuboBrad is
+## 3. Won: Sundown lets slip why they came (BugBeard wants Donat, and has put
+##    the word out across the Republic), and Donat tells who BugBeard is
 ##    (WON_LINES). DONE_FLAG, saved. The Coyotes' skiffs ride off (MOORED:
 ##    placed by this script, not drawn into the map, so they can go), and the
 ##    Lasta, damaged, puts down on the rock (rock_requested: KrizmaniRockWorld).
@@ -65,20 +65,20 @@ const WON_LINES := [
 	["Sundown", "Fine. Fine! You win. Don't sink my skiff, I only just stole it."],
 	["You", "Who sent you?"],
 	["Sundown", "Nobody sends the Coyotes. We heard, that's all. Everybody's heard."],
-	["Sundown", "BuboBrad has put the word out across the whole Republic: whoever brings him his deserter gets a place on his ship. (He nods at Donat.) That's you, sunshine."],
+	["Sundown", "BugBeard has put the word out across the whole Republic: whoever brings him his deserter gets a place on his ship. (He nods at Donat.) That's you, sunshine."],
 	["Sundown", "Half the crews this side of the Republic are out looking for a little white ship. We just found you first."],
 	["", "Donat has gone very still."],
-	["Opto", "Who's BuboBrad?"],
-	["Donat", "The Third Hacker Lord. The worst of us. Julius ran a business. BuboBrad doesn't run anything. He raids, he takes what he likes, he kills whoever is standing there, and he never loses a minute's sleep over any of it."],
+	["Opto", "Who's BugBeard?"],
+	["Donat", "The Third Hacker Lord. The worst of us. Julius ran a business. BugBeard doesn't run anything. He raids, he takes what he likes, he kills whoever is standing there, and he never loses a minute's sleep over any of it."],
 	["Donat", "He isn't afraid of the Republic. The Republic is the one with the problem. The last Kizaru they sent to bring him in was found on a rock with his head where his stomach should be."],
 	["Opto", "Where his stomach... how do you even..."],
 	["Donat", "Don't picture it."],
 	["You", "And you flew with him."],
-	["Donat", "I left. Nobody leaves BuboBrad. (He looks out past the rail, at the dark.) So now he's coming to tell me so himself."],
+	["Donat", "I left. Nobody leaves BugBeard. (He looks out past the rail, at the dark.) So now he's coming to tell me so himself."],
 	["Sundown", "Nothing personal, deserter. Just business. And if we found you, somebody worse will."],
 	["Veki", "(From the hatch.) Nobody's finding anybody until I patch her. She's leaking air in three places and the port engine's coughing. I'm putting her down on the first rock I see."],
 	["", "The Coyotes climb back over the rail to their skiffs. Sundown goes last, and tips his hat to Donat."],
-	["Sundown", "If BuboBrad gets to you first, it was nice knowing you."],
+	["Sundown", "If BugBeard gets to you first, it was nice knowing you."],
 ]
 const LOST_LINES := [
 	["", "You go down flat on the planks. Veki hauls you up by the collar."],
@@ -323,7 +323,7 @@ func story_status_text() -> String:
 	if fight == "deck":
 		return "The Dust Coyotes are on the deck (%d left). %s" % [_standing(), BOARD_HINT]
 	if has_flag(DONE_FLAG):
-		return "The Coyotes are beaten, and BuboBrad is hunting Donat. The Lasta is damaged: Veki is putting her down on the first rock she sees."
+		return "The Coyotes are beaten, and BugBeard is hunting Donat. The Lasta is damaged: Veki is putting her down on the first rock she sees."
 	if has_flag(BOARDED_FLAG):
 		return "The Dust Coyotes boarded the Lasta. Throw them off her deck."
 	return "Flying home through Republic space. Riders are coming up on both sides."

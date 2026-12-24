@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""Concept sheet: BuboBrad, the Third Hacker Lord (docs/story/after_the_flagship.md).
+"""Concept sheet: BugBeard, the Third Hacker Lord (docs/story/after_the_flagship.md).
 
 A real pirate after Blackbeard ("Bug-beard": buba, bug + brada, beard), a hacker who lives
 to raid and fight and fears nobody; he commands a swarm of locusts and is a Glitching
@@ -195,7 +195,7 @@ def font(size):
 
 
 def with_scale_ref():
-    """BuboBrad beside the MC and Sevina at game size, so his bulk shows."""
+    """BugBeard beside the MC and Sevina at game size, so his bulk shows."""
     w, h = 90, 46
     scene = Image.new("RGBA", (w, h), FLOOR + (255,))
     for art, x in (("assets/art/player_plain.png", 8), ("assets/art/republic/sevina.png", 30)):
@@ -210,7 +210,7 @@ def main():
     width = 40 + COL * len(FIGURES) + ref.width + 20
     img = Image.new("RGB", (width, 440), BG)
     d = ImageDraw.Draw(img)
-    d.text((20, 14), "BUBOBRAD, THE THIRD HACKER LORD  (v3)", fill=TEXT, font=font(18))
+    d.text((20, 14), "BUGBEARD, THE THIRD HACKER LORD  (v3)", fill=TEXT, font=font(18))
     d.text((20, 38), "a bulky pirate captain: battered tricorn, eyepatch, gold tooth, braided beard, cutlass, a locust for a parrot",
            fill=TEXT_D, font=font(13))
     floor = 350
