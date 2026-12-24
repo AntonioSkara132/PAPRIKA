@@ -768,7 +768,7 @@ const BOARD_REMARKS := {
 	"diplomatic_secretary": "Your credentials are registered in the Tower's records. Breece will be able to confirm them.",
 }
 
-## Veki's main menu shows these choices; the returned text replaces his greeting once he is hired.
+## Veki's main menu shows these choices; the returned text replaces her greeting once she is hired.
 func add_veki_choices(choices: Array, text: String) -> String:
 	if not _available() or not has("board_met"):
 		return text

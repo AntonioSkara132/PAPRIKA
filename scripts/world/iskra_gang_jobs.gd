@@ -282,7 +282,7 @@ func accept_shipment(faction: String) -> bool:
 	if faction not in SHIPMENT_REWARDS or _hostile(faction) or has("shipment_cancelled") or not near("red_pelican" if faction == "pelican" else "green_squirrel") or not side().is_empty():
 		return false
 	set_flag("shipment_" + faction)
-	_tell("Ves" if faction == "pelican" else "Toma", "Two crates, marked K-17 A and B. Meet Veki west of Punk Park's taxi pad. He will take you to freight. Nobody is paying you to hurt the warehouse staff.")
+	_tell("Ves" if faction == "pelican" else "Toma", "Two crates, marked K-17 A and B. Meet Veki west of Punk Park's taxi pad. She will take you to freight. Nobody is paying you to hurt the warehouse staff.")
 	return true
 
 func _veki_menu() -> void:
@@ -834,7 +834,7 @@ func _show(actor: Node2D, visible: bool) -> void:
 func sync() -> void:
 	veki.global_position = world.marker(STOPS[_veki_stop])
 	veki.z_index = 100 + int(veki.global_position.y)
-	# Once hired for Breece, Veki travels with the party instead of waiting at his ship.
+	# Once hired for Breece, Veki travels with the party instead of waiting at her ship.
 	_show(veki, not world.taxi_active and not (world.investigation != null and world.investigation.has("veki_hired")))
 	for suffix in ["a", "b"]:
 		_show(world.story_people["gang_freight_crate_" + suffix], not has("shipment_cancelled") and not has("shipment_loaded_" + suffix) and not has("shipment_carried_" + suffix))

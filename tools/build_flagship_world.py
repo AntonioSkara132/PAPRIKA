@@ -255,7 +255,7 @@ def build_map(makers, assets, name):
         start = min(cells, key=lambda q: (q[0] * CELL + 4 - ox - first[0]) ** 2 + (q[1] * CELL + 4 - oy - first[1]) ** 2)
         reached = flood(start)
         dropped = [c for c in cells if c not in reached]
-        if len(dropped) > 6:
+        if len(dropped) > 6 and not getattr(a, "pockets", False):
             problems.append(f"{name}: {len(dropped)} open cells are cut off from the rest")
         for c in dropped:
             walk[c[1]][c[0]] = False

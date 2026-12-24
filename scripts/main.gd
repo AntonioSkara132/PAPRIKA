@@ -22,6 +22,7 @@ const WORLD_SCRIPTS := {
 	"flagship": "res://scripts/world/flagship_world.gd",
 	"coyote_raid": "res://scripts/world/coyote_raid_world.gd",
 	"krizmani_rock": "res://scripts/world/krizmani_rock_world.gd",
+	"dijkhaven": "res://scripts/world/dijkhaven_world.gd",
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
@@ -148,6 +149,13 @@ func _on_krizmani_rock() -> void:
 	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "krizmani_rock") and game_ui != null:
 		game_ui.refresh_location()
 
+func _on_dijkhaven() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "dijkhaven") and game_ui != null:
+		game_ui.refresh_location()
+
 ## The world a save of `planet` and `area` opens in. A Phoenix save made
 ## aboard the Lasta on the flight to Kalafat ("phoenix_kalafat_flight" without
 ## "phoenix_icevanillas_beaten" or "kalafat_arrived") opens in her control
@@ -163,8 +171,10 @@ func world_area(planet: String, area: String) -> String:
 		# On the way home through the Republic, the Coyotes not yet beaten.
 		if flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.JOURNEY_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.DONE_FLAG):
 			return "coyote_raid"
+		# Flown on from the rock: Dijkhaven. (The journey ends there for now: the rest is not built.)
+		if flags.has(PhoenixWorld.FLAG_PREFIX + KrizmaniRockWorld.FLOWN_FLAG):
+			return "dijkhaven"
 		# The Coyotes beaten: the rock the Lasta put down on, and the Krizmani.
-		# (Their part ends there for now: the rest of the journey is not built.)
 		if flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.JOURNEY_FLAG) and flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.DONE_FLAG):
 			return "krizmani_rock"
 	return area
@@ -238,6 +248,9 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	# The bare Republic rock the Lasta puts down on after the raid.
 	if area == "krizmani_rock":
 		location = "krizmani_rock"
+	# The Republic city the Lasta flies on to for a new coil.
+	if area == "dijkhaven":
+		location = "dijkhaven"
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -275,6 +288,7 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"flagship": "FlagshipWorld",
 		"coyote_raid": "CoyoteRaidWorld",
 		"krizmani_rock": "KrizmaniRockWorld",
+		"dijkhaven": "DijkhavenWorld",
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",
@@ -321,6 +335,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		world.connect("coyote_raid_requested", _on_coyote_raid)
 	if world.has_signal("rock_requested"):
 		world.connect("rock_requested", _on_krizmani_rock)
+	if world.has_signal("dijkhaven_requested"):
+		world.connect("dijkhaven_requested", _on_dijkhaven)
 	# The new player reports its own prompt on its first update; drop the old world's.
 	if game_ui != null and game_ui.has_method("set_interaction_prompt"):
 		game_ui.set_interaction_prompt("")

@@ -239,7 +239,25 @@ to a new city, explores it and does tasks for its people until they get the coil
 dealing with a **Republican officer**, the **Krizmani**, **BugBeard's men** and, in the
 end, **BugBeard** himself.
 
-#### The chapter plan (proposed 2026-12-24, not yet approved)
+#### The chapter plan (approved 2026-12-24)
+
+The author approved the plan below with these decisions:
+- Captain Kroon, the mill, the harbour, the Wet Duck's duck and the night of the coil are in.
+  The chapel job was not mentioned either way: still open.
+- **BugBeard is not beaten here for now.** He survives this chapter.
+- **Veki is she.**
+- The city has a food market, a clothes shop (the Republic's navy and gold, and Dijkhaven's own
+  tulip yellow) and a forge, as buildings like in the earlier towns.
+- In the tavern the regulars argue about the Senators; townsfolk go about their daily work.
+- The Republic's propaganda calls the Lastans terrorists who ruin every place they go and who
+  beat even Julius, Martin and Dvornik; people hope they never come here, and some say the
+  player is the new Pirate Lord.
+
+**Built** (DijkhavenWorld, tools/build_dijkhaven_world.py): the whole city and the inside of the
+tavern to walk in, Veki's flight there from the rock, the landing, Kroon's questions and the
+cover story at the West Gate, the three shops, the townsfolk and their talk, the argument about
+the Senators, BugBeard's men in the harbour and the tavern, and Joost (part 1). **Not built:** the
+jobs, the night of the coil and BugBeard's attack (parts 2 to 4).
 
 **The people**
 - **Joost**, Veki's friend: a round, cheerful cheese merchant on the market square whom
@@ -281,8 +299,7 @@ for Donat in the market square. The way to save what is left is the sea locks: o
 and the sea puts out the fire and drowns the swarm. Kroon has the key, and it is her city
 that will go under. The squad leaves over the last bridge with the coil and Joost.
 
-Open: whether BugBeard is fought to the end here or this is the first round and the last
-one waits for the journey's end (the plan so far); where the choices about Joost lead.
+Open: the chapel job; where the choices about Joost lead.
 
 ### The Third Hacker Lord: BugBeard
 

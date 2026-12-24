@@ -236,7 +236,8 @@ func open_service(service_id: String, display_name: String) -> void:
 		"bavarin_food": _build_bavarin_food_shop()
 		"skamp_food": _build_skamp_food_shop()
 		"smokva_arms": _build_smokva_arms()
-		"skamp_clothing": _build_gear_shop(service_id)
+		"skamp_clothing", "dijkhaven_clothing", "dijkhaven_forge": _build_gear_shop(service_id)
+		"dijkhaven_food": _build_dijkhaven_food_shop()
 		"station_depot": _build_station_depot()
 		"station_barracks": _build_station_barracks()
 		"station_canteen": _build_station_canteen()
@@ -1072,6 +1073,17 @@ func _build_skamp_food_shop() -> void:
 	for item_id in ["river_fish", "grilled_langoustines", "smoked_fish", "fish_stew", "olive_bread", "dried_figs"]:
 		_add_food_sell_buttons(item_id)
 
+func _build_dijkhaven_food_shop() -> void:
+	_add_body("The covered market smells of cheese, brine and hot syrup. Everything is weighed twice, and the scales are the Republic's. Food restores health.")
+	var goods := ["dijkhaven_cheese", "pickled_herring", "syrup_waffle", "pea_soup", "rye_bread"]
+	_add_heading("Buy")
+	for item_id: String in goods:
+		var definition := GameData.item(item_id)
+		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
+	_add_heading("Sell food and catches")
+	for item_id: String in ["river_fish"] + goods:
+		_add_food_sell_buttons(item_id)
+
 func _build_skoljka_food_shop() -> void:
 	_add_body("Tala serves hot kelp broth and shellfish stew at the plaza. Food restores health. The company ordered meals for a night repair shift before anyone reported a leak.")
 	_add_heading("Buy")
@@ -1121,6 +1133,12 @@ func _build_gear_shop(service_id: String) -> void:
 		"skamp_clothing":
 			_add_body("Nedo dyes his cloth with what Skamp has: rust from the roof tiles and the autumn leaves, and pine green from the trees on the headland. Fishermen wear them because they hide tar and fish scales.")
 			sections = {"Clothing": ["russet_tunic", "pine_tunic"]}
+		"dijkhaven_clothing":
+			_add_body("The Republic's outfitter. Navy and gold for people who want to be left alone by the police, and tulip yellow for people from Dijkhaven, who don't care.")
+			sections = {"Clothing": ["navy_gold_tunic", "tulip_tunic"]}
+		"dijkhaven_forge":
+			_add_body("The smith does the engine works' small iron all week and blades on Saturdays. Tvrdium needs a paper from the capital, and nobody here has seen one.")
+			sections = {"Swords": ["iron_sword"], "Spears": ["iron_spear"], "Bows": ["iron_bow"], "Armor": ["iron_armor"]}
 		"skoljka_clothing":
 			_add_body("Lumi makes sea-glass and coral clothes for life below the waves. Workers need colors that look like home, not company overalls.")
 			sections = {"Clothing": ["sea_glass_tunic", "coral_tunic"]}
@@ -1138,7 +1156,7 @@ func _build_gear_shop(service_id: String) -> void:
 			var equip_button := _add_action_button(equip_text, func() -> void: GameState.equip_item(item_id); _reopen_service())
 			equip_button.disabled = equipped or available <= 0
 			_add_action_button("Buy another %s — %d gold" % [definition["name"], int(definition["buy"])], func() -> void: GameState.buy_item(item_id); _reopen_service())
-	if service_id in ["north_forge", "river_forge", "pomidor_forge", "iskra_forge", "bavarin_forge"]:
+	if service_id in ["north_forge", "river_forge", "pomidor_forge", "iskra_forge", "bavarin_forge", "dijkhaven_forge"]:
 		var arrow_id := "bronze_arrow" if service_id == "north_forge" else "iron_arrow"
 		var arrows := GameData.item(arrow_id)
 		_add_heading("Arrows")
@@ -1873,7 +1891,7 @@ func _equip_recruit(villager_id: String, slot: String, item_id: String) -> void:
 	_reopen_service()
 
 func _reopen_service() -> void:
-	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing"]:
+	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge"]:
 		open_service(_active_service_id, _active_service_name)
 	elif _active_service_id == "inventory":
 		_refresh_inventory_panel()

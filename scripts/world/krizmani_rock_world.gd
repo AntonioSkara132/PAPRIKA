@@ -36,16 +36,20 @@ extends GameWorld
 ##    knockout starts it again (LOST_LINES).
 ## 5. Won (WON_LINES): who they were, the beacon that gave the Lastans away,
 ##    and Veki's cracked engine coil: Veki has a friend in Dijkhaven. DONE_FLAG,
-##    saved. That part is not built yet.
+##    saved. Then Veki at the Lasta flies them there (fly_on): FLOWN_FLAG.
 ## Saves keep the party's place in Phoenix (this is an area of the Phoenix
 ## save, as the raid is); Main.world_area brings a save here from the raid's
 ## end on.
+
+## Veki is ready to fly on: Dijkhaven (Main opens DijkhavenWorld).
+signal dijkhaven_requested
 
 const MAP := "res://maps/krizmani_rock.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
 const LANDED_FLAG := "krizmani_landed"
 const AMBUSH_FLAG := "krizmani_ambush"
 const DONE_FLAG := "krizmani_done"
+const FLOWN_FLAG := "dijkhaven_journey"
 const ART := "res://assets/art/krizmani/%s.png"
 const VEKI_ART := "res://assets/art/iskra/npcs/veki.png"
 ## How long the Krizmani take to creep in during the camp's talk, and how far
@@ -145,6 +149,9 @@ const WON_LINES := [
 	["Veki", "Then we go to Dijkhaven, on Nizina. I have a friend there who smuggles ship parts out to Engineeria, for the Green Squirrels."],
 	["Donat", "The Green Squirrels have somebody inside a Republic city?"],
 	["Veki", "Where did you think they got the parts? If there's a coil to be had, my friend knows which crate it's in. We ask at the tavern, De Natte Eend, and we're quick about it."],
+]
+const FLY_LINES := [
+	["Veki", "One and a half engines. Strap in, sit still, and if anything falls off, tell me what colour it was."],
 ]
 const LOST_LINES := [
 	["", "You go down in the dust. A grey boot turns you over."],
@@ -362,7 +369,7 @@ func story_status_text() -> String:
 	if fight == "rock":
 		return "The Krizmani ambush (%d left). %s" % [_standing(), AMBUSH_HINT]
 	if has_flag(DONE_FLAG):
-		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a new one. Veki has a friend in Dijkhaven, a Republic city on Nizina, who smuggles ship parts to Engineeria for the Green Squirrels. That part is not built yet."
+		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a new one. Veki has a friend in Dijkhaven, a Republic city on Nizina, who smuggles ship parts to Engineeria for the Green Squirrels. Talk to Veki at the Lasta to fly there."
 	if not _scene_on and not foes.is_empty() and fight == "":
 		return "The Lasta is down on a Republic rock for repairs. Look round the old memorial up the Senate's Way, then light the Senate's Flame and sit down while Veki works."
 	return "The Lasta is down on a bare Republic rock for repairs. The Lastans sit by a fire while Veki works."
@@ -386,6 +393,7 @@ func apply_loaded_state() -> void:
 func _open() -> void:
 	if has_flag(DONE_FLAG):
 		fire.visible = true
+		_offer_flight()
 		_refresh_status()
 		return
 	if has_flag(AMBUSH_FLAG):
@@ -517,8 +525,30 @@ func _spots_on(on: bool) -> void:
 		elif not on and spot.is_in_group("interactable"):
 			spot.remove_from_group("interactable")
 
+## The Krizmani beaten: Veki, by the Lasta, waits for the word to fly on.
+func _offer_flight() -> void:
+	if spots.has("veki"):
+		return
+	var spot := RockSpot.new()
+	spot.name = "Spot_veki"
+	spot.spot_id = "veki"
+	spot.text = "Fly on to Dijkhaven with Veki"
+	spot.global_position = _walkable(marker("rock_veki_at"))
+	spot.used.connect(_on_spot)
+	actors_root.add_child(spot)
+	spot.add_to_group("interactable")
+	spots["veki"] = spot
+
+func fly_on() -> void:
+	_scene(_lines(FLY_LINES), func() -> void:
+		set_flag(FLOWN_FLAG)
+		dijkhaven_requested.emit())
+
 func _on_spot(id: String) -> void:
 	if _scene_on or fight != "":
+		return
+	if id == "veki":
+		fly_on()
 		return
 	if id == "fire":
 		camp()
@@ -759,6 +789,7 @@ func _fight_won() -> void:
 		_end_fight()
 		capture_player_position()
 		GameState.save_game(false)
+		_offer_flight()
 		_refresh_status()
 		GameState.notify(story_status_text()))
 

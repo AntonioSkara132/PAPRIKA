@@ -264,7 +264,7 @@ const KRESO_LINES := [
 	"Don't lean on the counter. The Republic can hear through wood. I read that somewhere. Or I dreamed it.",
 	"This is my fourth beer. The first three were quality control.",
 	"See the fig tree outside? Only one in the whole Sea. People have tried to steal it. I sleep with one eye on it.",
-	"Your pilot, Veki. He looked at my fridge like he knows something. Does he know something?",
+	"Your pilot, Veki. She looked at my fridge like she knows something. Does she know something?",
 	"A tab? No tabs. The last man with a tab turned into a space rock. That's how R-7 got there.",
 ]
 ## Krešo's greeting the first time the player talks to him.

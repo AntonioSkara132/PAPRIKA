@@ -403,6 +403,114 @@ def mill(angle, s=1.0, body=BRICK, cap=SLATE):
     return img
 
 
+# ---------- the shops: whole buildings with their name over the door, as in every other town ----------
+
+GLYPHS = {"F": "1111 1... 111. 1... 1...", "O": ".11. 1..1 1..1 1..1 .11.", "D": "111. 1..1 1..1 1..1 111.",
+          "C": ".111 1... 1... 1... .111", "L": "1... 1... 1... 1... 1111", "T": "111. .1.. .1.. .1.. .1..",
+          "H": "1..1 1..1 1111 1..1 1..1", "E": "1111 1... 111. 1... 1111", "S": ".111 1... .11. ...1 111.",
+          "R": "111. 1..1 111. 1.1. 1..1", "G": ".111 1... 1.11 1..1 .111"}
+
+
+def name_board(d, cx, y, text, fg=(255, 246, 222), rim=GOLD):
+    w = len(text) * 5 - 1
+    x = cx - w // 2
+    d.rectangle((x - 5, y, x + w + 4, y + 10), fill=INK, outline=rim)
+    for i, ch in enumerate(text):
+        for j, line in enumerate(GLYPHS[ch].split()):
+            for k, bit in enumerate(line):
+                if bit == "1":
+                    d.point((x + i * 5 + k, y + 3 + j), fill=fg)
+
+
+def shop_front(wall, roof, awning, text, gable="bell"):
+    """The shared body of a shop: a broad front, a hipped roof with one shaped gable, an awning."""
+    img, d = canvas(84, 92)
+    color, shade = roof
+    bs, cx = 88, 41
+    box(d, (6, 44, 77, bs), wall)
+    d.rectangle((7, bs - 7, 76, bs - 1), fill=dark(wall, 0.84))
+    d.polygon([(1, 46), (12, 24), (71, 24), (82, 46)], fill=color, outline=INK)
+    for y in range(29, 45, 5):
+        d.line((9, y, 74, y), fill=shade)
+    if gable == "bell":
+        left = [(cx - 20, 45), (cx - 20, 36), (cx - 14, 28), (cx - 10, 16), (cx - 5, 9)]
+    else:
+        left = [(cx - 20, 45), (cx - 20, 34), (cx - 14, 34), (cx - 14, 25), (cx - 8, 25), (cx - 8, 16), (cx - 4, 16), (cx - 4, 9)]
+    poly = left + [(2 * cx - x, y) for x, y in reversed(left)]
+    d.polygon(poly, fill=wall)
+    d.line(poly, fill=INK, width=3)
+    d.line(poly, fill=WHITE, width=1)
+    name_board(d, cx, 42, text)
+    for i, x in enumerate(range(6, 78, 6)):
+        d.rectangle((x, 55, min(77, x + 6), 61), fill=awning if i % 2 == 0 else WHITE, outline=INK)
+    return img, d
+
+
+def food_market():
+    """The covered food market: cheese and herring in the windows, a cheese over the door."""
+    img, d = shop_front((255, 232, 168), (TILES, TILES_DARK), TILES, "FOOD")
+    d.ellipse((34, 20, 48, 34), fill=CHEESE, outline=INK)
+    d.polygon([(41, 27), (48, 23), (48, 31)], fill=GOLD_DARK, outline=INK)
+    for x in (11, 51):
+        d.rectangle((x, 65, x + 21, 80), fill=WINDOW_LIT, outline=INK)
+        d.line((x + 1, 73, x + 20, 73), fill=WOOD_DARK)
+    for x, y in ((13, 67), (22, 67), (17, 74), (25, 74)):
+        d.ellipse((x, y, x + 6, y + 5), fill=CHEESE, outline=INK)
+    for x, y in ((53, 68), (62, 68), (57, 75), (65, 75)):
+        d.ellipse((x, y, x + 6, y + 3), fill=(168, 176, 196), outline=INK)
+    door(d, 42, 88, 13, 22)
+    return img
+
+
+def clothes_shop():
+    """The Republic's outfitter: navy and gold in one window, Dijkhaven's tulip yellow in the other."""
+    img, d = shop_front((252, 246, 228), (NAVY, NAVY_DARK), NAVY_LIGHT, "CLOTHES", "step")
+    d.ellipse((37, 21, 45, 29), fill=GOLD, outline=INK)
+    d.rectangle((39, 29, 43, 37), fill=TILES, outline=INK)     # a reel of thread
+    for x, c, trim in ((11, NAVY, GOLD), (51, CHEESE, TILES)):
+        d.rectangle((x, 64, x + 21, 81), fill=WINDOW_LIGHT, outline=INK)
+        d.polygon([(x + 7, 67), (x + 14, 67), (x + 18, 71), (x + 15, 73), (x + 15, 79), (x + 6, 79), (x + 6, 73), (x + 3, 71)], fill=c, outline=INK)
+        d.line((x + 10, 68, x + 10, 78), fill=trim)
+        d.line((x + 7, 76, x + 14, 76), fill=trim)
+    door(d, 42, 88, 13, 22, NAVY)
+    return img
+
+
+def forge():
+    """The smith by the engine works: brick, a chimney, the open hearth and an anvil outside."""
+    img, d = shop_front(BRICK, (SLATE, SLATE_DARK), COPPER, "FORGE", "step")
+    d.rectangle((62, 4, 72, 34), fill=BRICK_DARK, outline=INK)
+    d.rectangle((60, 2, 74, 7), fill=STONE_DARK, outline=INK)
+    d.line([(37, 24), (45, 32)], fill=WOOD, width=2)           # hammer over the door
+    d.rectangle((35, 21, 41, 25), fill=(168, 176, 196), outline=INK)
+    d.rectangle((50, 64, 73, 87), fill=INK)
+    d.polygon([(53, 86), (55, 73), (58, 79), (61, 68), (65, 78), (69, 72), (71, 86)], fill=(232, 98, 44))
+    d.polygon([(57, 86), (59, 79), (62, 75), (65, 81), (67, 86)], fill=CHEESE)
+    d.rectangle((9, 65, 27, 78), fill=WINDOW_LIT, outline=INK)
+    d.line((13, 68, 13, 77), fill=(118, 126, 150), width=2)    # a sword and a shield for sale
+    d.line((11, 74, 16, 74), fill=INK)
+    d.ellipse((18, 68, 25, 76), fill=NAVY, outline=INK)
+    door(d, 38, 88, 13, 22)
+    d.polygon([(3, 78), (19, 78), (15, 82), (13, 82), (14, 88), (7, 88), (8, 82), (5, 82)], fill=(118, 126, 150), outline=INK)
+    return img
+
+
+def notice_board():
+    """The town's notice board: the Republic's warning about the Lastans."""
+    img, d = canvas(34, 34)
+    for x in (4, 27):
+        d.rectangle((x, 4, x + 2, 33), fill=WOOD_DARK, outline=INK)
+    d.rectangle((1, 5, 32, 25), fill=WOOD, outline=INK)
+    d.polygon([(0, 6), (16, 0), (33, 6)], fill=NAVY, outline=INK)
+    d.rectangle((4, 8, 14, 22), fill=WHITE, outline=INK)
+    d.rectangle((7, 11, 11, 15), fill=(220, 167, 120), outline=INK)
+    d.line((6, 18, 12, 18), fill=TILES)
+    d.line((6, 20, 12, 20), fill=INK)
+    d.rectangle((18, 9, 29, 15), fill=WHITE, outline=INK)
+    d.rectangle((19, 17, 27, 23), fill=CHEESE, outline=INK)
+    return img
+
+
 # ---------- small things ----------
 
 def willow():
@@ -841,24 +949,33 @@ def spans(x, y, horizontal):
     return a, b
 
 
-def build(labels=True):
+def town():
+    """The ground (with the decks and bridges on it) and everything standing on it, as
+    [foot, sprite, left, label, flat, solid]. flat: True lies on the ground or floats, "air" hangs
+    overhead. solid: how deep its base blocks the way (0: nothing), for build_dijkhaven_world.py;
+    None: a person."""
     rng.seed(75)
     img = ground()
     deck(img, (384, 806, 610, 868))
-    deck(img, (910, 790, 1120, 842))
+    deck(img, (910, 790, 1120, 856))
     for x in (934, 1006, 1078):
-        deck(img, (x, 842, x + 24, 890 if x != 1006 else 878))
+        deck(img, (x, 856, x + 24, 902 if x != 1006 else 890))
     sprites = []
 
-    def put(sprite, cx, foot, label=None, flat=False):
+    def put(sprite, cx, foot, label=None, flat=False, solid=6):
         if sprite is not None:
-            sprites.append((foot, sprite, int(cx - sprite.width / 2), label, flat))
+            sprites.append((foot, sprite, int(cx - sprite.width / 2), label, flat, 0 if flat else solid))
+
+    def keep_dice(houses):
+        """The door colours of houses a shop replaced: the trees after them stay as approved."""
+        for _ in range(houses):
+            rng.choice((0, 1, 2))
 
     def row(x, foot, specs, slope=0):
         """Houses wall to wall, the way a canal row stands."""
         for width, floors, gable, wall, roof, *more in specs:
             house = canal_house(width, floors, gable, WALLS[wall], ROOFS[roof], *more)
-            put(house, x + house.width / 2, foot)
+            put(house, x + house.width / 2, foot, solid=house.height * 2 // 3)
             x += width - 1
             foot += slope
 
@@ -882,28 +999,32 @@ def build(labels=True):
     put(lock_tower(), 1067, 140)
 
     # west: the gate and Mill Lane
-    put(gatehouse(), 300, 474, "WEST GATE")
-    put(police_post(), 412, 470)
+    put(gatehouse(), 300, 474, "WEST GATE", solid=56)
+    put(police_post(), 412, 470, solid=40)
     row(262, 368, [(36, 3, "step", 2, 1), (38, 3, "bell", 0, 0)], -14)
     row(338, 332, [(34, 3, "neck", 4, 1), (38, 2, "spout", 1, 0)], -14)
     row(394, 574, [(38, 2, "bell", 5, 1, TILES), (30, 2, "step", 3, 0)])
-    put(mill(.78, 1.15, (244, 226, 188), TILES), 484, 284, "MILL LANE")
+    put(mill(.78, 1.15, (244, 226, 188), TILES), 484, 284, "MILL LANE", solid=18)
     row(588, 232, [(38, 3, "step", 1, 1), (34, 2, "bell", 6, 0), (40, 3, "neck", 2, 1), (34, 3, "spout", 3, 2),
                    (44, 2, "bell", 0, 0, NAVY), (34, 3, "step", 4, 1)])
-    put(chapel(), 894, 246, "CHAPEL")
+    put(chapel(), 894, 246, "CHAPEL", solid=60)
 
     # the market square
-    put(town_hall(), 706, 436, "TOWN HALL")
-    row(528, 430, [(38, 3, "bell", 4, 0), (40, 2, "step", 1, 1, TILES)])
-    row(834, 428, [(36, 3, "neck", 5, 1), (40, 2, "bell", 3, 0, NAVY), (32, 3, "step", 2, 2)])
+    put(town_hall(), 706, 436, "TOWN HALL", solid=96)
+    keep_dice(1)
+    put(food_market(), 566, 430, solid=54)
+    keep_dice(1)
+    put(clothes_shop(), 872, 428, solid=54)
+    row(909, 428, [(32, 3, "step", 2, 2)])
+    put(notice_board(), 588, 456)
     row(532, 584, [(36, 2, "spout", 6, 0), (38, 3, "neck", 2, 1), (34, 2, "bell", 0, 2, NAVY)])
     row(806, 580, [(40, 2, "step", 1, 1, TILES), (36, 3, "bell", 4, 0)])
-    put(fountain(), 714, 522, "MARKET SQUARE")
+    put(fountain(), 714, 522, "MARKET SQUARE", solid=26)
     for x, y, c, g in ((634, 478, GOLD_DARK, "cheese"), (650, 548, TILES, "tulips"), (786, 540, COPPER, "herring"), (806, 480, TILES, "cheese")):
-        put(stall(c, g), x, y)
+        put(stall(c, g), x, y, solid=16)
 
     # the tavern island
-    put(tavern(), 486, 776, "TAVERN DE NATTE EEND")
+    put(tavern(), 486, 776, "TAVERN DE NATTE EEND", solid=76)
     row(588, 726, [(40, 2, "bell", 2, 1), (34, 3, "step", 6, 0)])
     row(716, 718, [(34, 3, "neck", 1, 2), (40, 2, "spout", 5, 1, NAVY), (32, 3, "bell", 3, 0)])
     row(640, 838, [(38, 2, "step", 4, 0), (36, 3, "bell", 0, 1)])
@@ -915,16 +1036,17 @@ def build(labels=True):
         put(barrel(), x, y)
 
     # the east: engine works, the workers' rows, the harbour
-    put(engine_works(), 1220, 392, "ENGINE WORKS")
+    put(engine_works(), 1220, 392, "ENGINE WORKS", solid=84)
     for x, y in ((1052, 300), (1080, 304), (1060, 326), (1146, 414), (1172, 418)):
         put(coil(), x, y)
-    row(1010, 424, [(36, 2, "spout", 7, 1), (38, 3, "step", 1, 0)])
+    keep_dice(2)
+    put(forge(), 1046, 424, solid=54)
     row(1270, 594, [(38, 3, "bell", 5, 1), (34, 2, "neck", 6, 0)])
     row(1124, 580, [(34, 2, "step", 3, 2), (38, 3, "spout", 2, 1), (34, 2, "bell", 0, 0)])
     row(952, 712, [(38, 2, "neck", 4, 0), (34, 3, "step", 2, 1), (40, 2, "bell", 1, 2, TILES), (36, 3, "spout", 3, 0), (36, 2, "step", 5, 1)])
     row(1216, 700, [(36, 3, "bell", 0, 1), (36, 2, "step", 7, 0)])
-    put(crane(), 966, 826, "HARBOUR")
-    put(crane(), 1088, 820)
+    put(crane(), 966, 826, "HARBOUR", solid=34)
+    put(crane(), 1088, 820, solid=34)
     for x, y in ((1010, 822), (1032, 826), (1021, 812), (1046, 808), (1296, 424), (1318, 420), (1306, 410)):
         put(crate(), x, y)
     for x, y in ((1122, 768), (1136, 772), (1286, 434), (930, 834)):
@@ -939,7 +1061,7 @@ def build(labels=True):
         put(mill(a, .95, rng.choice([BRICK, BROWN, (244, 226, 188)]), rng.choice([SLATE, TILES])), x, y)
     for x, y in ((40, 322), (76, 340), (150, 330), (1420, 780), (1456, 800), (1500, 776), (40, 816), (170, 346)):
         put(cow(), x, y)
-    put(lasta(), 100, 496, "LANDING (the Lasta)")
+    put(lasta(), 100, 496, "LANDING (the Lasta)", solid=30)
 
     for x, y in ((258, 420), (372, 412), (470, 340), (552, 280), (850, 246), (940, 230), (268, 566), (524, 470), (930, 500),
                  (650, 600), (760, 600), (320, 690), (640, 790), (780, 770), (1040, 480), (1064, 520), (1320, 520), (1330, 380),
@@ -957,7 +1079,7 @@ def build(labels=True):
     for i, (x, y) in enumerate(((272, 480), (330, 484), (560, 256), (690, 258), (640, 446), (774, 446), (690, 590), (726, 590),
                                 (420, 780), (548, 782), (880, 540), (1140, 400), (1300, 400), (1010, 740), (1230, 720))):
         put(flower_tub(TULIPS[i % len(TULIPS)]), x, y)
-    for i, (x, y) in enumerate(((410, 500 - 24), (662, 248), (560, 444), (870, 446), (1050, 440), (1180, 598), (1110, 730), (606, 742))):
+    for i, (x, y) in enumerate(((410, 500 - 24), (662, 248), (536, 444), (842, 446), (1050, 440), (1180, 598), (1110, 730), (606, 742))):
         put(bicycle([TILES, NAVY, COPPER_DARK][i % 3]), x, y)
     for x, y, s in ((484, 432, clog_boat()), (992, 572, barge(COPPER_DARK, "cheese")), (812, 960, barge(TILES_DARK, "tulips")),
                     (560, 640, barge(BROWN_DARK, "cheese")), (1050, 186, clog_boat()), (840, 40, barge(TILES_DARK, "cheese")),
@@ -967,25 +1089,31 @@ def build(labels=True):
 
     # people, at the size they have in the game
     for i, name in enumerate(("player_blue.png", "smokva/donat.png", "skamp/opto.png", "iskra/npcs/veki.png")):
-        put(load_sprite(ROOT / "assets/art" / name), 58 + 22 * i, 546)
+        put(load_sprite(ROOT / "assets/art" / name), 58 + 22 * i, 546, solid=None)
     for x, y in ((244, 506), (356, 506), (440, 486), (652, 452), (760, 452)):
-        put(police(), x, y)
+        put(police(), x, y, solid=None)
     folk = townsfolk() + base.npc_pool()
     for i, (x, y) in enumerate(((388, 520), (420, 392), (520, 312), (650, 272), (760, 268), (850, 276), (660, 500), (764, 506), (690, 556),
                                 (742, 560), (610, 514), (850, 500), (820, 430), (410, 850), (450, 850), (514, 868), (580, 850), (400, 730),
                                 (690, 744), (760, 756), (1010, 462), (1120, 440), (1180, 470), (1240, 540), (1210, 640), (1100, 748), (980, 752),
                                 (1056, 836), (944, 878), (1090, 420), (600, 1004), (1180, 430), (540, 812), (364, 660))):
-        put(folk[i % len(folk)], x, y)
+        put(folk[i % len(folk)], x, y, solid=None)
+
+    return img, sprites
+
+
+def build(labels=True):
+    img, sprites = town()
 
     # nothing but a boat or a duck may stand in the water, and no boat on land
-    for foot, s, x, label, flat in sprites:
+    for foot, s, x, label, flat, _solid in sprites:
         cx, y = min(W - 1, x + s.width // 2), min(H - 1, int(foot))
         wet = img.getpixel((cx, y))[:3] in (WATER, WATER_DARK, WATER_LIGHT)
         boat = (flat is True and s.height != 13) or s.width == LOCK[1] - LOCK[0] + 1   # the lock gates too
         if wet != boat:
             print("misplaced:", (cx, y), s.size, "in the water" if wet else "on land")
     signs = []
-    for foot, s, x, label, flat in sorted(sprites, key=lambda t: t[0]):
+    for foot, s, x, label, flat, _solid in sorted(sprites, key=lambda t: t[0]):
         if not flat:
             shadow(img, x + 2, foot - 4, x + s.width - 2, foot + 4)
         img.alpha_composite(s, (max(0, x), max(0, int(foot - s.height))), (max(0, -x), max(0, int(s.height - foot))))

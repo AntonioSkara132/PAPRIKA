@@ -9,7 +9,7 @@ extends GameWorld
 ## south, the dunes in the south-east and the walled base in the north and east.
 ##
 ## The story here:
-## 1. Veki gives the player two bombs he made ("bombs_given"). Each goes on the
+## 1. Veki gives the player two bombs she made ("bombs_given"). Each goes on the
 ##    hull of one of the two warships on the landing pads, so that they cannot
 ##    follow the Lasta once Davor is free. Nobody knows yet where Davor is held.
 ## 2. In the village the off-duty soldier talks only over a drink

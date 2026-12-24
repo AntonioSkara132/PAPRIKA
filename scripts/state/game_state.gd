@@ -210,6 +210,8 @@ var iskra_storage: Dictionary = {}
 ## reached in the ship on Otpornik and on Smokva.
 var lasta_storage: Dictionary = {}
 var iskra_gang_state: Dictionary = {}
+## Where the party stands in Dijkhaven ([x, y] on its map), or [] (DijkhavenWorld, an area of the Phoenix save).
+var dijkhaven_position: Array = []
 var iskra_investigation_state: Dictionary = {}
 var military_stored_equipment: Dictionary = {"weapon": "", "armor": "", "clothing": ""}
 var military_meal_credits := 0
@@ -296,6 +298,7 @@ func start_new_game() -> void:
 	iskra_storage.clear()
 	lasta_storage.clear()
 	iskra_gang_state.clear()
+	dijkhaven_position = []
 	iskra_investigation_state.clear()
 	davor_health = -1
 	olgra_health = -1
@@ -1688,6 +1691,7 @@ func save_game(announce: bool = true) -> bool:
 		"iskra_storage": iskra_storage,
 		"lasta_storage": lasta_storage,
 		"iskra_gang_state": iskra_gang_state,
+		"dijkhaven_position": dijkhaven_position,
 		"iskra_investigation_state": iskra_investigation_state,
 		"military_stored_equipment": military_stored_equipment,
 		"military_meal_credits": military_meal_credits,
@@ -1888,6 +1892,7 @@ func load_game() -> bool:
 	for item_id in military_storage:
 		military_storage[item_id] = int(military_storage[item_id])
 	iskra_gang_state = data.get("iskra_gang_state", {}).duplicate(true)
+	dijkhaven_position = data["dijkhaven_position"].duplicate() if _valid_point(data.get("dijkhaven_position", null)) else []
 	iskra_investigation_state = data.get("iskra_investigation_state", {}).duplicate(true)
 	davor_health = int(data.get("davor_health", -1))
 	donat_health = int(data.get("donat_health", -1))
