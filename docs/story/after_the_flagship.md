@@ -187,8 +187,8 @@ home. The fight: Greblo and seven Krizmani (Krizman, scripts/actors/krizman.gd):
 potion they show at a fifth of their opacity and Donat and Opto do not pick them until a
 hit shows them; Banishing as FlagshipAdmin.try_banish has it; Tvrdium armour. Greblo
 withdraws at a quarter of his health and his men go with him. After: the beacon on the rim
-that gave them away, and Veki's cracked engine coil: she needs a Republic city (part 4, not
-built). Saves on the journey open the raid until it is won and the rock from then on.
+that gave them away, and Veki's cracked engine coil: Veki has a friend in Dijkhaven (part 4,
+not built). Saves on the journey open the raid until it is won and the rock from then on.
 
 **The memorial (2026-12-23):** north of the pad the Senate's Way, a cracked flagstone road,
 climbs between statues to a plaza of columns round the Senate's Flame, a great stone brazier
@@ -228,7 +228,22 @@ The city of part 4: a cheerful, prosperous canal city of the New Republic on
 - **North:** the chapel, the sea dyke and the sea locks.
 
 It is bright on purpose (the author found a muted version depressing). It is not a
-level yet, and what happens here, up to BuboBrad's burning it, is still to be written.
+level yet.
+
+**Why this city** (the author, 2026-12-24): Veki has a friend here who smuggles ship
+parts to Engineeria for the **Green Squirrels**. Veki says so at the end of the rock
+(WON_LINES in scripts/world/krizmani_rock_world.gd).
+
+**The direction** (agreed with the author, 2026-12-24; details open): the Lastans go in
+disguised, meet the friend in De Natte Eend, where Donat at last tells why he deserted
+BuboBrad; they get the coil from the engine works; BuboBrad attacks and burns the city,
+and they escape over the bridges. The big fight with him waits for the journey's end.
+
+Proposed, not decided: the friend's name and look; that the friend works at the engine
+works and ships the parts in cheese barrels; that the friend remembers how the player
+treated the Squirrels in Iskra (the save knows about the K-17 shipment, the rescue of
+Jana and Zel, and Sena's office) and is warm or wary to match; that the friend must flee
+with the Lastans when the city burns, and can speak for the Squirrels in Engineeria.
 
 ### The Third Hacker Lord: BuboBrad
 

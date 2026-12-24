@@ -207,7 +207,7 @@ func _fight(world: KrizmaniRockWorld) -> void:
 	_check(ui.scene_playing() and _said() == KrizmaniRockWorld.WON_LINES, "the rock is theirs: the win plays")
 	await _end_scenes()
 	_check(world.has_flag(KrizmaniRockWorld.DONE_FLAG) and _saved("phoenix_krizmani_done") and world.fight == "", "the win is saved")
-	_check(world.story_status_text().contains("coil"), "the status: the cracked coil, a Republic city next")
+	_check(world.story_status_text().contains("coil") and world.story_status_text().contains("Dijkhaven"), "the status: the cracked coil, Dijkhaven next")
 	game._load_saved_game()
 	await _frames(8)
 	_check(game.world is KrizmaniRockWorld and (game.world as KrizmaniRockWorld).fight == "" and not ui.scene_playing(), "a load after it stays on the rock, no fight")

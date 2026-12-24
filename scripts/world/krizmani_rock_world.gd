@@ -35,7 +35,7 @@ extends GameWorld
 ##    him; the fight is won when nobody of theirs is left on the rock. A
 ##    knockout starts it again (LOST_LINES).
 ## 5. Won (WON_LINES): who they were, the beacon that gave the Lastans away,
-##    and Veki's cracked engine coil: she needs a Republic city. DONE_FLAG,
+##    and Veki's cracked engine coil: Veki has a friend in Dijkhaven. DONE_FLAG,
 ##    saved. That part is not built yet.
 ## Saves keep the party's place in Phoenix (this is an area of the Phoenix
 ## save, as the raid is); Main.world_area brings a save here from the raid's
@@ -142,7 +142,9 @@ const WON_LINES := [
 	["Veki", "(Coming over from the Lasta, wiping her hands.) The leaks are patched. The bad news is the port engine: the coil's cracked right through. She'll fly, but not far, and not fast."],
 	["Veki", "I need a new coil, and the only places this side of the Republic that sell one are Republic cities."],
 	["Donat", "A Republic city. With BuboBrad hunting me, the Coyotes' friends looking for us, and Greblo telling everyone what we look like."],
-	["Veki", "Then we'll be quick about it."],
+	["Veki", "Then we go to Dijkhaven, on Nizina. I have a friend there who smuggles ship parts out to Engineeria, for the Green Squirrels."],
+	["Donat", "The Green Squirrels have somebody inside a Republic city?"],
+	["Veki", "Where did you think they got the parts? If there's a coil to be had, my friend knows which crate it's in. We ask at the tavern, De Natte Eend, and we're quick about it."],
 ]
 const LOST_LINES := [
 	["", "You go down in the dust. A grey boot turns you over."],
@@ -360,7 +362,7 @@ func story_status_text() -> String:
 	if fight == "rock":
 		return "The Krizmani ambush (%d left). %s" % [_standing(), AMBUSH_HINT]
 	if has_flag(DONE_FLAG):
-		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a Republic city to buy a new one. That part is not built yet."
+		return "The Krizmani are beaten and Greblo has fled. The Lasta's engine coil is cracked: she needs a new one. Veki has a friend in Dijkhaven, a Republic city on Nizina, who smuggles ship parts to Engineeria for the Green Squirrels. That part is not built yet."
 	if not _scene_on and not foes.is_empty() and fight == "":
 		return "The Lasta is down on a Republic rock for repairs. Look round the old memorial up the Senate's Way, then light the Senate's Flame and sit down while Veki works."
 	return "The Lasta is down on a bare Republic rock for repairs. The Lastans sit by a fire while Veki works."
