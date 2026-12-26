@@ -80,6 +80,13 @@ func _run() -> void:
 	_touch(4, esc, false)
 	await get_tree().process_frame
 	_check(not get_tree().paused, "Esc resumes")
+	touch.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await get_tree().process_frame
+	_check(get_tree().paused, "Android back pauses instead of quitting")
+	touch.notification(NOTIFICATION_WM_GO_BACK_REQUEST)
+	await get_tree().process_frame
+	_check(not get_tree().paused, "Android back resumes")
+	_check(not ProjectSettings.get_setting("application/config/quit_on_go_back", true), "back does not quit the app")
 	_check(touch.hit(Vector2(320, 40)) == "", "the middle of the screen is left to the game")
 	_finish()
 

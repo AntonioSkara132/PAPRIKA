@@ -99,6 +99,13 @@ func _ready() -> void:
 	add_child(_root)
 	_layout_drawer()
 
+## Android's back gesture is Esc: it closes a menu or pauses instead of
+## quitting (project setting application/config/quit_on_go_back is off).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_send("pause", true)
+		_send("pause", false)
+
 func _process(_delta: float) -> void:
 	var ship := _ship_battle_on()
 	var pad := not _ui_blocks_pad()
