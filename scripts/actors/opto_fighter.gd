@@ -947,7 +947,7 @@ func _strike(target: Node2D) -> void:
 ## reads them here, with the same checks as Player._unhandled_input (a panel open, the
 ## game paused, the dream).
 func _input(event: InputEvent) -> void:
-	if not event is InputEventKey or event.is_echo():
+	if not (event is InputEventKey or event is InputEventAction) or event.is_echo():
 		return
 	if event.is_action_released("glitch_phase"):
 		if _ball_key_held:

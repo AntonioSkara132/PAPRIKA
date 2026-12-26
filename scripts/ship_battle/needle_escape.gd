@@ -100,7 +100,7 @@ func start(_ship_id: String = "breecia_escort") -> void:
 # ---------- the Needle's controls ----------
 
 func _input(event: InputEvent) -> void:
-	if not visible or paused or not (event is InputEventKey):
+	if not visible or paused or not (event is InputEventKey or event is InputEventAction):
 		super._input(event)
 		return
 	if event.is_action_pressed("ship_fire_left"):
