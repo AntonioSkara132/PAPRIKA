@@ -322,6 +322,14 @@ class Unit:
 
 static func ensure_input_actions() -> void:
 	ShipBattle.ensure_input_actions()
+	# 1-3 give the fleet ORDERS, Tab opens the map.
+	for pair in [["fleet_order_1", KEY_1], ["fleet_order_2", KEY_2], ["fleet_order_3", KEY_3], ["fleet_map", KEY_TAB]]:
+		if not InputMap.has_action(pair[0]):
+			InputMap.add_action(pair[0])
+		if InputMap.action_get_events(pair[0]).is_empty():
+			var key := InputEventKey.new()
+			key.physical_keycode = pair[1]
+			InputMap.action_add_event(pair[0], key)
 
 func _ready() -> void:
 	add_to_group("ui_modal")
@@ -443,9 +451,13 @@ func _input(event: InputEvent) -> void:
 		fire(side_toward_enemy())
 	elif event.is_action_pressed("ship_hook"):
 		fire_hook(side_toward_enemy())
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_1, KEY_2, KEY_3]:
-		set_order(ORDERS[event.physical_keycode - KEY_1])
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+	elif event.is_action_pressed("fleet_order_1"):
+		set_order(ORDERS[0])
+	elif event.is_action_pressed("fleet_order_2"):
+		set_order(ORDERS[1])
+	elif event.is_action_pressed("fleet_order_3"):
+		set_order(ORDERS[2])
+	elif event.is_action_pressed("fleet_map"):
 		map_open = not map_open
 	elif event is InputEventKey:
 		# Steering is read in step(); keep every other key from reaching the world and the HUD.

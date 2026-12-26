@@ -153,18 +153,17 @@ func _input(event: InputEvent) -> void:
 		# Keys go to the text box; Escape closes it, Tab completes a word, Up and
 		# Down step through earlier orders.
 		if event is InputEventKey and event.pressed:
-			match event.physical_keycode:
-				KEY_ESCAPE:
-					close_order_bar()
-				KEY_TAB:
-					complete_order_word()
-				KEY_UP:
-					step_order_history(-1)
-				KEY_DOWN:
-					step_order_history(1)
-				_:
-					_completion_index = -1
-					return
+			if event.is_action_pressed("pause", true):
+				close_order_bar()
+			elif event.is_action_pressed("order_complete", true):
+				complete_order_word()
+			elif event.is_action_pressed("order_history_prev", true):
+				step_order_history(-1)
+			elif event.is_action_pressed("order_history_next", true):
+				step_order_history(1)
+			else:
+				_completion_index = -1
+				return
 			get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("order_type") and not modal_overlay.visible and not get_tree().paused:

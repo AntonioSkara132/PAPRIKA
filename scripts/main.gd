@@ -317,6 +317,11 @@ func _ensure_input_actions() -> void:
 		"glitch_wave": [KEY_Y],
 		"glitch_wall": [KEY_B],
 		"toggle_hud": [KEY_TAB],
+		# While the order bar is open: Tab completes a word, Up and Down step
+		# through earlier orders, Escape (pause) closes it.
+		"order_complete": [KEY_TAB],
+		"order_history_prev": [KEY_UP],
+		"order_history_next": [KEY_DOWN],
 		"pause": [KEY_ESCAPE],
 		"quick_save": [KEY_F5],
 		"quick_load": [KEY_F9],
