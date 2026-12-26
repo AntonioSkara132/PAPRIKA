@@ -121,6 +121,25 @@ In a debug build, press **F6** to add testing gold, then **F5** if you want it i
 
 **Rabbit hunting and catching are different.** Catching a rabbit with **E** counts toward the five-rabbit work-office job; attacking a rabbit gives meat instead. The food shop buys rabbit meat. Rabbits respawn after a short interval, so the job remains possible. The on-screen interaction prompt appears within about 45 pixels of a rabbit.
 
+### Phone (Android)
+
+On a touch screen the game shows touch controls that send the same actions as the keys:
+
+- a joystick on the left (it starts wherever the thumb lands in the lower-left corner);
+- **Hit** (Space), **Use** (E), **Swap** (V), **Food** (H) and **Run** (Shift) on the right. In a ship battle these become **Fire**, **Fire R**, **Fire L**, **Hook** and **Turbo**;
+- **Esc** and a menu button in the top right. The menu opens a drawer with the other keys: bag, jobs, map, people, HUD, save/load, typed orders, party 1–4, Q/R/T/B orders, Dash and the Glitching moves. Drawer buttons are held like keys.
+
+The joystick and the right-hand buttons hide during dialogue, menus and the pause, so their own buttons can be tapped. The UI stays at full size on a phone, and the keyboard help line is hidden there. To try the touch layer on a desktop, run `godot --path . -- --touch` (the left mouse button acts as one finger).
+
+Build a debug APK with the `Android` preset in `export_presets.cfg` (arm64-v8a, landscape). It needs the 4.7.2 export templates, an Android SDK and JDK 17 set in Editor Settings:
+
+```bash
+godot --headless --path . --export-debug Android /home/antonio/PAPRIKA_builds/paprika-debug.apk
+adb install -r /home/antonio/PAPRIKA_builds/paprika-debug.apk
+```
+
+The text-order sandbox, typed orders on Artichoke, the hacker arena, the coder boss and the battle sandbox need a desktop. A phone has no local order service, so typed orders report that and the offline example still works.
+
 ### Planet map
 
 Press **M** to view the library's census of 49 worlds: Engineeria's five named planets are northwest, the Cauliflower Confederation's six are northeast, and the other 34 have **UNKNOWN** symbols. South of Engineeria, the Sea of Propuh holds the places of the arc after Otpornik: the independent planets Skamp (on its western edge) and Ambar, the Republic planet and base Bavarin, and the space rocks Smokva and R-7, which are not counted in the census. East of the Sea, the Breecia box holds Phoenix, Breecia's capital. Click a planet, or browse with arrows/Tab, for a brief description. **M**, **Escape**, or the close button returns to the game. The gold diamond marks your current planet. This is an informational chart, not a travel menu, and does not change your save or story progress.

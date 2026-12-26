@@ -4,6 +4,7 @@ extends CanvasLayer
 const NpcEncyclopedia = preload("res://scripts/data/npc_encyclopedia.gd")
 const PlanetMap = preload("res://scripts/ui/planet_map.gd")
 const InventoryViewScript = preload("res://scripts/ui/inventory_view.gd")
+const TouchControls = preload("res://scripts/ui/touch_controls.gd")
 
 signal travel_requested(destination: String)
 signal station_area_requested(area: String)
@@ -561,6 +562,8 @@ func _build_hud() -> void:
 
 	var controls := _label("WASD move  E interact  SPACE attack/mine  V weapon  I pack  J jobs  N people  M planets  H eat  1/2/3 party  Q/R/T orders  TAB hide HUD  F5/F9 save/load", 6, Color(0.92, 0.88, 0.78, 0.92))
 	_controls_label = controls
+	# On a touch screen the keys are on the touch buttons and in their drawer.
+	controls.visible = not TouchControls.wanted()
 	controls.position = Vector2(8, 349)
 	controls.size = Vector2(624, 10)
 	controls.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -645,7 +648,7 @@ func _apply_hud_visibility() -> void:
 	for panel in _top_panels:
 		panel.visible = _story_shows_top and not hud_hidden
 	if _controls_label != null:
-		_controls_label.visible = not hud_hidden
+		_controls_label.visible = not hud_hidden and not TouchControls.wanted()
 	squad_panel.visible = GameState.squad_deployed and not hud_hidden
 
 func refresh_location() -> void:
@@ -708,7 +711,7 @@ func _refresh_controls(body: Node) -> void:
 			if GameState.knows_glitch_move(String(pair[0])):
 				ground.append(pair[1])
 	_ground_keys_label.text = "  ".join(ground)
-	_ground_keys_label.visible = not ground.is_empty() and not hud_hidden
+	_ground_keys_label.visible = not ground.is_empty() and not hud_hidden and not TouchControls.wanted()
 
 ## The name and health of the companion or squad member the player controls,
 ## as [name, health, max_health, down], or [] while the player is in their own
@@ -1922,6 +1925,9 @@ func _label(text_value: String, font_size: int, color: Color) -> Label:
 func _fit_to_window() -> void:
 	var window := Vector2(get_window().size)
 	var stretch := minf(window.x / BASE_SIZE.x, window.y / BASE_SIZE.y)
+	# A phone screen is small however many pixels it has: keep the UI at full size there.
+	if TouchControls.wanted():
+		stretch = minf(stretch, UI_PIXEL_SCALE)
 	apply_ui_scale(minf(1.0, UI_PIXEL_SCALE / stretch) if stretch > 0.0 else 1.0)
 	# A wrapping label briefly asks for a tall box while the window resizes, and a
 	# box never shrinks back by itself, so the boxes are placed again a frame later.

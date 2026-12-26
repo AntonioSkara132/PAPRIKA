@@ -27,6 +27,7 @@ const WORLD_SCRIPTS := {
 	"kalafat": "res://scripts/world/kalafat_world.gd",
 }
 const DEBUG_GOLD_AMOUNT := 100_000
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 
 var world: Node
 var game_ui: CanvasLayer
@@ -53,6 +54,10 @@ func _ready() -> void:
 			game_ui.connect("station_action_requested", _on_station_action_requested)
 		if game_ui.has_signal("world_action_requested"):
 			game_ui.connect("world_action_requested", _on_world_action_requested)
+	if TouchControls.wanted():
+		var touch := TouchControls.new()
+		touch.name = "TouchControls"
+		add_child(touch)
 	GameState.notify("Welcome to Paprika. Visit the JOBS center to find work.")
 
 func _unhandled_input(event: InputEvent) -> void:

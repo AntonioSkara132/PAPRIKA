@@ -1,0 +1,114 @@
+extends Node
+## The touch layer sends the same actions as the keys: the joystick walks the
+## player, buttons hold their action while touched, the drawer opens menus,
+## Esc closes them, and the pad hides while a menu is open.
+
+const TouchControlsScript := preload("res://scripts/ui/touch_controls.gd")
+
+var game: Node
+var touch: Node
+var checks := 0
+var failures := 0
+
+func _ready() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var data_home := OS.get_environment("XDG_DATA_HOME")
+	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
+		_check(false, "touch tests require an isolated save directory")
+		_finish()
+		return
+	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	add_child(game)
+	await get_tree().process_frame
+	touch = game.get_node_or_null("TouchControls")
+	if touch == null:
+		touch = TouchControlsScript.new()
+		game.add_child(touch)
+	await get_tree().process_frame
+	_check(touch.pad_visible, "the pad shows while walking")
+
+	var player: Player = game.world.player
+	var start := player.global_position
+	_touch(0, touch.STICK_HOME, true)
+	_drag(0, touch.STICK_HOME + Vector2(60, 0))
+	_check(Input.get_vector("move_left", "move_right", "move_up", "move_down").x > 0.9, "the joystick pushed right is move_right")
+	for frame in 8:
+		await get_tree().physics_frame
+	_check(player.global_position.x > start.x, "the joystick walks the player")
+	_touch(0, touch.STICK_HOME + Vector2(60, 0), false)
+	_check(Input.get_vector("move_left", "move_right", "move_up", "move_down") == Vector2.ZERO, "lifting the finger stops")
+
+	var attack: Vector2 = touch.FOOT_BUTTONS[0][3]
+	_check(touch.hit(attack) == "attack", "the big button is attack")
+	_touch(1, attack, true)
+	_check(Input.is_action_pressed("attack"), "attack is held while touched")
+	_touch(1, attack, false)
+	_check(not Input.is_action_pressed("attack"), "attack is released on lift")
+
+	_touch(2, touch.MENU_CENTER, true)
+	_touch(2, touch.MENU_CENTER, false)
+	_check(touch.drawer_open, "the menu button opens the drawer")
+	var bag := Vector2.ZERO
+	for entry: Array in touch._drawer_rects:
+		if entry[0] == "inventory":
+			bag = (entry[2] as Rect2).get_center()
+	_touch(3, bag, true)
+	await get_tree().process_frame
+	_touch(3, bag, false)
+	await get_tree().process_frame
+	_check(game.game_ui.modal_overlay.visible, "Bag in the drawer opens the inventory")
+	_check(not touch.pad_visible, "the pad hides while the inventory is open")
+	_touch(2, touch.MENU_CENTER, true)
+	_touch(2, touch.MENU_CENTER, false)
+	_check(not touch.drawer_open, "the menu button closes the drawer")
+	var esc: Vector2 = touch.ESC_BUTTON[3]
+	_touch(4, esc, true)
+	await get_tree().process_frame
+	_touch(4, esc, false)
+	await get_tree().process_frame
+	_check(not game.game_ui.modal_overlay.visible and not get_tree().paused, "Esc closes the inventory without pausing")
+	_check(touch.pad_visible, "the pad comes back")
+	_touch(4, esc, true)
+	await get_tree().process_frame
+	_touch(4, esc, false)
+	await get_tree().process_frame
+	_check(get_tree().paused and not touch.pad_visible, "Esc pauses and the pad hides")
+	_touch(4, esc, true)
+	await get_tree().process_frame
+	_touch(4, esc, false)
+	await get_tree().process_frame
+	_check(not get_tree().paused, "Esc resumes")
+	_check(touch.hit(Vector2(320, 40)) == "", "the middle of the screen is left to the game")
+	_finish()
+
+func _touch(index: int, point: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index = index
+	event.position = _to_window(point)
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+func _drag(index: int, point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index = index
+	event.position = _to_window(point)
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+## Touches arrive in window pixels; the layer works in the 640x360 view.
+func _to_window(point: Vector2) -> Vector2:
+	return get_viewport().get_final_transform() * point
+
+func _check(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL " + description)
+
+func _finish() -> void:
+	get_tree().paused = false
+	print("Touch controls smoke: %d checks, %d failures" % [checks, failures])
+	get_tree().quit(0 if failures == 0 else 1)
