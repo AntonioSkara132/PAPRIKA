@@ -14,6 +14,7 @@ config/quit_on_go_back=false
 
 [autoload]
 
+StartupReport="*res://scripts/ui/startup_report.gd"
 GameState="*res://scripts/state/game_state.gd"
 
 [display]
@@ -25,6 +26,10 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
 window/handheld/orientation=4
+
+[debug]
+
+file_logging/enable_file_logging=true
 
 [gui]
 

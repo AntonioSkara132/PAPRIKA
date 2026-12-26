@@ -33,14 +33,26 @@ var world: Node
 var game_ui: CanvasLayer
 var _world_planet := ""
 var _world_area := "exterior"
+## Phones only: the StartupReport autoload, with the loading text and the
+## error report while the game starts.
+var _startup: Node
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_startup = get_node_or_null("/root/StartupReport")
+	if _startup != null and (_startup.is_queued_for_deletion() or _startup.finished):
+		_startup = null
+	if _startup != null:
+		await _startup_step("input actions")
 	_ensure_input_actions()
 	GameState.start_new_game()
 	GameState.player_defeated.connect(_on_player_defeated)
+	if _startup != null:
+		await _startup_step("loading the world of Paprika")
 	if not _switch_world("paprika"):
 		return
+	if _startup != null:
+		await _startup_step("building the HUD")
 	var ui_script := load("res://scripts/ui/game_ui.gd")
 	if ui_script != null:
 		game_ui = ui_script.new()
@@ -59,6 +71,15 @@ func _ready() -> void:
 		touch.name = "TouchControls"
 		add_child(touch)
 	GameState.notify("Welcome to Paprika. Visit the JOBS center to find work.")
+	if _startup != null:
+		await _startup_step("first frame")
+		_startup.finish()
+
+## Names the next startup step on the phone's loading screen and lets one
+## frame draw it, so a step that hangs or fails can be seen.
+func _startup_step(text: String) -> void:
+	_startup.stage(text)
+	await get_tree().process_frame
 
 func _unhandled_input(event: InputEvent) -> void:
 	if game_ui != null and game_ui.has_method("text_prompt_open") and game_ui.call("text_prompt_open"):
