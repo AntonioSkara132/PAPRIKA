@@ -15,9 +15,9 @@ extends Node
 ## The touch button size is TouchControls.SCALE.
 
 ## The phone zoom. Change it here.
-const ZOOM := 1.25
+const ZOOM := 1.5
 const MIN_ZOOM := 1.0
-const MAX_ZOOM := 1.6
+const MAX_ZOOM := 2.0
 
 ## The world zoom in use: 1.0 on a desktop, `zoom` while this node runs.
 ## Story camera moves that return to the normal view tween to this, so the

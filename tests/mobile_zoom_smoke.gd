@@ -1,7 +1,7 @@
 extends Node
 ## The phone zoom: the world camera gets MobileCameraZoom.ZOOM, still clamps to
 ## the map's edges, leaves deliberate story zooms alone, and pinch stays in range.
-## It also walks the zoom through every planet the game can switch to.
+## It also walks the zoom, and the pinch maximum, through every planet the game can switch to.
 
 const MobileCameraZoomScript := preload("res://scripts/ui/mobile_camera_zoom.gd")
 const PLANETS := ["paprika", "brudet", "station", "artichoke", "pomidor", "chvarak", "engineeria", "skoljka", "iskra", "otpornik", "rock", "smokva", "bavarin", "skamp", "ambar", "phoenix", "rock77", "transfer_station", "ledomat", "skrapa", "kalafat"]
@@ -59,6 +59,13 @@ func _run() -> void:
 		var current := get_viewport().get_camera_2d()
 		_check(current != null and current.zoom == Vector2.ONE * MobileCameraZoomScript.ZOOM, "%s: the world camera is zoomed in (%s)" % [planet, str(current.zoom) if current != null else "no camera"])
 		await _check_corners(planet)
+		zoom.zoom = MobileCameraZoomScript.MAX_ZOOM
+		zoom.apply()
+		await get_tree().process_frame
+		_check(get_viewport().get_camera_2d().zoom == Vector2.ONE * MobileCameraZoomScript.MAX_ZOOM, "%s: pinching to MAX_ZOOM zooms the world camera" % planet)
+		await _check_corners(planet + " at MAX_ZOOM")
+		zoom.zoom = MobileCameraZoomScript.ZOOM
+		zoom.apply()
 	_finish()
 
 ## Puts the player in each corner of the camera's limits and checks the view
