@@ -138,6 +138,15 @@ godot --headless --path . --export-debug Android /home/antonio/PAPRIKA_builds/pa
 adb install -r /home/antonio/PAPRIKA_builds/paprika-debug.apk
 ```
 
+For a release build, the keystore and its passwords live outside the repository, in `~/.local/share/paprika-keystore/`. Load them as environment variables, then export:
+
+```bash
+set -a; . ~/.local/share/paprika-keystore/passwords.env; set +a
+godot --headless --path . --export-release Android /home/antonio/PAPRIKA_builds/paprika-release.apk
+```
+
+The preset leaves out tests, tools, reports, book, docs and the concept sheets in `art/concepts/` (by first letter, so new sheets are left out too). It keeps `art/concepts/source/`, which the game and the Tiled maps use. The game reads the Tiled maps (`maps/*.tmj`, `*.tsj`) with FileAccess, so they are listed in `include_filter`; a new data file read that way must be added there too. A new top-level `art/concepts/so*` file is not excluded automatically.
+
 The text-order sandbox, typed orders on Artichoke, the hacker arena, the coder boss and the battle sandbox need a desktop. A phone has no local order service, so typed orders report that and the offline example still works.
 
 ### Planet map
