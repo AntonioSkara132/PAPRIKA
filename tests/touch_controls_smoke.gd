@@ -40,7 +40,7 @@ func _run() -> void:
 	_touch(0, touch.STICK_HOME + Vector2(60, 0), false)
 	_check(Input.get_vector("move_left", "move_right", "move_up", "move_down") == Vector2.ZERO, "lifting the finger stops")
 
-	var attack: Vector2 = touch.FOOT_BUTTONS[0][3]
+	var attack: Vector2 = touch.pad_buttons()[0][3]
 	_check(touch.hit(attack) == "attack", "the big button is attack")
 	_touch(1, attack, true)
 	_check(Input.is_action_pressed("attack"), "attack is held while touched")
@@ -50,6 +50,7 @@ func _run() -> void:
 	_touch(2, touch.MENU_CENTER, true)
 	_touch(2, touch.MENU_CENTER, false)
 	_check(touch.drawer_open, "the menu button opens the drawer")
+	_check(touch.hit(attack) == "", "the right-hand buttons give way to the open drawer")
 	var bag := Vector2.ZERO
 	for entry: Array in touch._drawer_rects:
 		if entry[0] == "inventory":

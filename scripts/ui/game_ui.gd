@@ -538,6 +538,12 @@ func _build_hud() -> void:
 
 	squad_panel = _panel_at(Vector2(8, 290), Vector2(624, 33), CYAN)
 	squad_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if TouchControls.wanted():
+		# Between the joystick and the touch buttons, growing upward as the text wraps.
+		var band := TouchControls.free_band()
+		squad_panel.position = Vector2(band.x, 290)
+		squad_panel.size = Vector2(band.y - band.x, 33)
+		squad_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	root.add_child(squad_panel)
 	squad_label = _label("", 9, CREAM)
 	squad_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

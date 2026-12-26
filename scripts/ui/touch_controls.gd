@@ -16,37 +16,49 @@ extends CanvasLayer
 
 const LAYER := 1001
 const VIEW := Vector2(640, 360)
-const STICK_ZONE := Rect2(0, 150, 230, 210)
-const STICK_HOME := Vector2(70, 288)
-const STICK_RADIUS := 38.0
-const KNOB_RADIUS := 15.0
+## The size of the touch controls: 1.0 is the first layout, 1.3 is what
+## Antonio asked for ("a little bit larger"). Button positions, radii, hit
+## areas, labels and the drawer all follow it. The phone camera zoom is
+## MobileCameraZoom.ZOOM.
+const SCALE := 1.3
+const STICK_ZONE := Rect2(0, 140, 250, 220)
+const STICK_RADIUS := 38.0 * SCALE
+## The joystick ring ends at y 330, above the ship battles' bottom bars.
+const STICK_HOME := Vector2(12.0 + STICK_RADIUS, 330.0 - STICK_RADIUS)
+const KNOB_RADIUS := 15.0 * SCALE
+## Extra touch margin around each round button.
+const HIT_MARGIN := 4.0 * SCALE
 const INK := Color(0.07, 0.065, 0.12, 0.55)
 const DRAWER_INK := Color(0.07, 0.065, 0.12, 0.9)
 const LINE := Color(0.97, 0.95, 0.87, 0.55)
 const GOLD := Color(0.96, 0.76, 0.3, 0.85)
 const TEXT := Color(0.97, 0.95, 0.87, 0.95)
 
-## Right-hand buttons on foot: [action, label, key hint, centre, radius].
+## Right-hand buttons on foot: [action, label, key hint, offset from the
+## bottom-right corner, radius], both at SCALE 1.0. Use pad_buttons() for
+## the scaled ones. None of them overlap at any SCALE, and all stay above the
+## interaction prompt at the bottom centre.
 const FOOT_BUTTONS := [
-	["attack", "Hit", "Space", Vector2(596, 300), 26.0],
-	["interact", "Use", "E", Vector2(542, 322), 20.0],
-	["switch_weapon", "Swap", "V", Vector2(548, 268), 15.0],
-	["use_food", "Food", "H", Vector2(604, 244), 15.0],
-	["station_sprint", "Run", "Shift", Vector2(494, 336), 15.0],
+	["attack", "Hit", "Space", Vector2(-40, -49), 26.0],
+	["interact", "Use", "E", Vector2(-92, -29), 20.0],
+	["switch_weapon", "Swap", "V", Vector2(-85, -82), 15.5],
+	["use_food", "Food", "H", Vector2(-31, -108), 15.5],
+	["station_sprint", "Run", "Shift", Vector2(-128, -62), 15.5],
 ]
-## Right-hand buttons while a ship battle is on screen.
-## Right-hand buttons while a ship battle is on screen, kept above its
-## bottom bars.
+## Right-hand buttons while a ship battle is on screen, kept above its bottom
+## bars and to the right of its radio line.
 const SHIP_BUTTONS := [
-	["attack", "Fire", "Space", Vector2(600, 292), 22.0],
-	["ship_fire_right", "Fire R", "E", Vector2(560, 306), 16.0],
-	["ship_fire_left", "Fire L", "Q", Vector2(556, 262), 16.0],
-	["ship_hook", "Hook", "R", Vector2(604, 240), 15.0],
-	["ship_turbo", "Turbo", "Shift", Vector2(514, 278), 15.0],
+	["attack", "Fire", "Space", Vector2(-35, -54), 23.0],
+	["ship_fire_left", "Fire L", "Q", Vector2(-71, -92), 16.0],
+	["ship_fire_right", "Fire R", "E", Vector2(-28, -103), 16.0],
+	["ship_hook", "Hook", "R", Vector2(-108, -75), 15.5],
+	["ship_turbo", "Turbo", "Shift", Vector2(-65, -134), 15.5],
 ]
-const ESC_BUTTON := ["pause", "Esc", "", Vector2(584, 90), 13.0]
-const MENU_CENTER := Vector2(618, 90)
-const MENU_RADIUS := 13.0
+## Esc and the menu button sit below the jobs panel, with their tops at y 75.
+const CORNER_RADIUS := 13.0 * SCALE
+const MENU_CENTER := Vector2(VIEW.x - 7.0 - CORNER_RADIUS, 75.0 + CORNER_RADIUS)
+const MENU_RADIUS := CORNER_RADIUS
+const ESC_BUTTON := ["pause", "Esc", "", MENU_CENTER - Vector2(2.0 * CORNER_RADIUS + 4.0, 0), CORNER_RADIUS]
 
 ## The drawer, in reading order: [action, label]. Ship pages replace the
 ## party, order and power rows while a ship battle is on screen.
@@ -62,10 +74,12 @@ const DRAWER_FOOT := [
 const DRAWER_SHIP := [
 	["fleet_order_1", "Follow  1"], ["fleet_order_2", "Attack  2"], ["fleet_order_3", "Cover  3"], ["fleet_map", "Fleet map"],
 ]
-const DRAWER_ORIGIN := Vector2(236, 106)
-const DRAWER_CELL := Vector2(78, 22)
-const DRAWER_GAP := 2.0
 const DRAWER_COLUMNS := 5
+const DRAWER_GAP := 2.0
+const DRAWER_CELL := Vector2(78, 22) * SCALE
+## Right-aligned under the menu button. While it is open the right-hand
+## buttons hide, so the two never overlap; the joystick stays.
+const DRAWER_ORIGIN := Vector2(VIEW.x - 6.0 - DRAWER_COLUMNS * DRAWER_CELL.x - (DRAWER_COLUMNS - 1) * DRAWER_GAP, MENU_CENTER.y + MENU_RADIUS + 4.0)
 
 var pad_visible := true
 var ship_mode := false
@@ -147,8 +161,24 @@ func _ship_battle_on() -> bool:
 			return true
 	return false
 
-func _pad_buttons() -> Array:
-	return SHIP_BUTTONS if ship_mode else FOOT_BUTTONS
+## The screen's x range between the joystick ring and the on-foot buttons,
+## where HUD boxes can sit without going under the touch controls.
+static func free_band() -> Vector2:
+	var right := VIEW.x
+	for button: Array in FOOT_BUTTONS:
+		right = minf(right, VIEW.x + (button[3] as Vector2).x * SCALE - float(button[4]) * SCALE)
+	return Vector2(STICK_HOME.x + STICK_RADIUS + 6.0, right - 6.0)
+
+## The right-hand buttons in screen coordinates: [action, label, hint, centre, radius].
+func pad_buttons() -> Array:
+	var scaled := []
+	for button: Array in (SHIP_BUTTONS if ship_mode else FOOT_BUTTONS):
+		scaled.append([button[0], button[1], button[2], VIEW + (button[3] as Vector2) * SCALE, float(button[4]) * SCALE])
+	return scaled
+
+## True while a finger holds the joystick or a button, so a pinch is not a zoom.
+func fingers_busy() -> bool:
+	return not _fingers.is_empty()
 
 func _drawer_entries() -> Array:
 	return DRAWER_COMMON + (DRAWER_SHIP if ship_mode else DRAWER_FOOT)
@@ -163,9 +193,9 @@ func _layout_drawer() -> void:
 
 ## What a touch at `point` lands on: "stick", "menu", an action name, or "".
 func hit(point: Vector2) -> String:
-	if point.distance_to(MENU_CENTER) <= MENU_RADIUS + 4.0:
+	if point.distance_to(MENU_CENTER) <= MENU_RADIUS + HIT_MARGIN:
 		return "menu"
-	if point.distance_to(ESC_BUTTON[3]) <= float(ESC_BUTTON[4]) + 4.0:
+	if point.distance_to(ESC_BUTTON[3]) <= float(ESC_BUTTON[4]) + HIT_MARGIN:
 		return String(ESC_BUTTON[0])
 	if drawer_open:
 		for entry: Array in _drawer_rects:
@@ -173,9 +203,10 @@ func hit(point: Vector2) -> String:
 				return String(entry[0])
 	if not pad_visible:
 		return ""
-	for button: Array in _pad_buttons():
-		if point.distance_to(button[3]) <= float(button[4]) + 4.0:
-			return String(button[0])
+	if not drawer_open:
+		for button: Array in pad_buttons():
+			if point.distance_to(button[3]) <= float(button[4]) + HIT_MARGIN:
+				return String(button[0])
 	if STICK_ZONE.has_point(point):
 		return "stick"
 	return ""
@@ -222,6 +253,8 @@ func _touch(index: int, point: Vector2, pressed: bool) -> void:
 		_fingers[index] = target
 		if target == "menu":
 			drawer_open = not drawer_open
+			if drawer_open:
+				_release_pad_buttons()
 		elif target == "stick":
 			_stick_center = point
 			_move_stick(point)
@@ -299,6 +332,17 @@ func _release_buttons() -> void:
 	_stick_center = STICK_HOME
 	_move_stick(STICK_HOME)
 
+## Lets go of the right-hand buttons only, as when the drawer covers them.
+func _release_pad_buttons() -> void:
+	var pad_actions := {}
+	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS:
+		pad_actions[String(button[0])] = true
+	for index: int in _fingers.keys():
+		var target: String = _fingers[index]
+		if pad_actions.has(target):
+			_fingers.erase(index)
+			_release(target)
+
 func _exit_tree() -> void:
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
@@ -313,7 +357,7 @@ func _draw_controls() -> void:
 	var font := ThemeDB.fallback_font
 	_round_button(MENU_CENTER, MENU_RADIUS, "", "", drawer_open, font)
 	for row in [-4.0, 0.0, 4.0]:
-		_root.draw_line(MENU_CENTER + Vector2(-6, row), MENU_CENTER + Vector2(6, row), INK if drawer_open else TEXT, 1.5)
+		_root.draw_line(MENU_CENTER + Vector2(-6, row) * SCALE, MENU_CENTER + Vector2(6, row) * SCALE, INK if drawer_open else TEXT, 1.5)
 	_round_button(ESC_BUTTON[3], ESC_BUTTON[4], ESC_BUTTON[1], "", _held.has("pause"), font)
 	if drawer_open:
 		for entry: Array in _drawer_rects:
@@ -321,7 +365,7 @@ func _draw_controls() -> void:
 			var held := _held.has(entry[0])
 			_root.draw_rect(rect, GOLD if held else DRAWER_INK)
 			_root.draw_rect(rect, LINE, false, 1.0)
-			_text(rect.get_center() + Vector2(0, 4), String(entry[1]), 10, font, INK if held else TEXT)
+			_text(rect.get_center() + Vector2(0, 4.0 * SCALE), String(entry[1]), roundi(10 * SCALE), font, INK if held else TEXT)
 	if not pad_visible:
 		return
 	var stick_held := _fingers.values().has("stick")
@@ -329,19 +373,21 @@ func _draw_controls() -> void:
 	_root.draw_circle(center, STICK_RADIUS, INK)
 	_root.draw_arc(center, STICK_RADIUS, 0.0, TAU, 48, LINE, 1.5)
 	_root.draw_circle(center + _stick_vector * STICK_RADIUS, KNOB_RADIUS, GOLD if stick_held else LINE)
-	for button: Array in _pad_buttons():
+	if drawer_open:
+		return
+	for button: Array in pad_buttons():
 		_round_button(button[3], button[4], button[1], button[2], _held.has(button[0]), font)
 
 func _round_button(center: Vector2, radius: float, label: String, hint: String, held: bool, font: Font) -> void:
 	_root.draw_circle(center, radius, GOLD if held else INK)
 	_root.draw_arc(center, radius, 0.0, TAU, 32, LINE, 1.5)
-	var size := 12 if radius >= 20.0 else 10
+	var size := roundi((12 if radius >= 20.0 * SCALE else 10) * SCALE)
 	var colour := INK if held else TEXT
-	if hint.is_empty() or radius < 16.0:
+	if hint.is_empty():
 		_text(center + Vector2(0, size * 0.35), label, size, font, colour)
 	else:
 		_text(center + Vector2(0, 1), label, size, font, colour)
-		_text(center + Vector2(0, 10), hint, 8, font, colour)
+		_text(center + Vector2(0, roundi(8 * SCALE) + 1.0), hint, roundi(8 * SCALE), font, colour)
 
 func _text(baseline_center: Vector2, text: String, size: int, font: Font, colour: Color) -> void:
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x

@@ -5,6 +5,7 @@ const Encounters = preload("res://scripts/world/iskra_investigation_encounters.g
 ## During the meeting the camera zooms out until the dome's copper ring is in view and all nine seated people
 ## fit above the dialogue box. The top HUD panels are hidden for the same reason.
 const BOARD_ZOOM := 0.56
+const MobileCameraZoom := preload("res://scripts/ui/mobile_camera_zoom.gd")
 ## Centre of the dome inside the Board chamber, matching BOARD_CENTRE in the art script at twice its scale.
 const BOARD_CENTRE := Vector2(544, 352)
 ## The meeting view is lowered from the dome's centre so the ring's top edge sits at the top of the screen.
@@ -707,7 +708,7 @@ func _board_camera(wide: bool) -> void:
 		ui.set_top_panels_visible(not wide)
 	var centre: Vector2 = Data.ROOMS["board"].position + BOARD_CENTRE + BOARD_VIEW_SHIFT - world.player.global_position
 	_zoom_tween = world.create_tween().set_parallel().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_zoom_tween.tween_property(world._camera, "zoom", Vector2.ONE * (BOARD_ZOOM if wide else 1.0), 1.2)
+	_zoom_tween.tween_property(world._camera, "zoom", Vector2.ONE * (BOARD_ZOOM if wide else MobileCameraZoom.normal), 1.2)
 	_zoom_tween.tween_property(world._camera, "position", centre if wide else CAMERA_OFFSET, 1.2)
 
 func _board_line(key: String, text: String) -> Dictionary:
@@ -927,7 +928,7 @@ func refresh_location() -> void:
 	if _zoom_tween != null and _zoom_tween.is_valid():
 		_zoom_tween.kill()
 	# A load or world change ends the meeting scene early, so the camera returns to the player here.
-	world._camera.zoom = Vector2.ONE
+	world._camera.zoom = Vector2.ONE * MobileCameraZoom.normal
 	world._camera.position = CAMERA_OFFSET
 	var top_ui: GameUI = world.chapter._ui()
 	if top_ui != null:

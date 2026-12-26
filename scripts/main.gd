@@ -28,6 +28,7 @@ const WORLD_SCRIPTS := {
 }
 const DEBUG_GOLD_AMOUNT := 100_000
 const TouchControls := preload("res://scripts/ui/touch_controls.gd")
+const MobileCameraZoom := preload("res://scripts/ui/mobile_camera_zoom.gd")
 
 var world: Node
 var game_ui: CanvasLayer
@@ -70,6 +71,10 @@ func _ready() -> void:
 		var touch := TouchControls.new()
 		touch.name = "TouchControls"
 		add_child(touch)
+	if MobileCameraZoom.wanted():
+		var zoom := MobileCameraZoom.new()
+		zoom.name = "MobileCameraZoom"
+		add_child(zoom)
 	GameState.notify("Welcome to Paprika. Visit the JOBS center to find work.")
 	if _startup != null:
 		await _startup_step("first frame")
