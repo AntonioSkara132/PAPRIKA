@@ -182,6 +182,9 @@ func submit_order(prompt: String) -> void:
 	if not _service_valid:
 		_show_error("SANDBOX_SERVICE_URL must use HTTP on localhost or 127.0.0.1.")
 		return
+	if not _service_compatible and OS.has_feature("mobile"):
+		_show_error("Typed orders need the desktop order service. Offline example and stop still work.")
+		return
 	if not _service_compatible:
 		_show_error("Reconnect to an updated protocol 2 order service. Existing tasks continue; stop works without a service.")
 		return
@@ -617,6 +620,10 @@ func _invalidate_order() -> void:
 
 func check_service() -> void:
 	_service_compatible = false
+	# A phone has no local order service (Ollama); never try the network there.
+	if OS.has_feature("mobile"):
+		controls.set_connection("No order service on this device · offline example available")
+		return
 	if not _service_valid:
 		controls.set_connection("Invalid service URL · loopback HTTP only")
 		return

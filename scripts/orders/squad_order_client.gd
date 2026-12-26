@@ -16,6 +16,7 @@ signal status_changed(text: String)
 const PROTOCOL_VERSION := 2
 const REQUIRED_ACTIONS := ["form_line", "move_to", "stop", "clarify", "follow_player", "patrol", "create_group", "attack"]
 const OFFLINE_STATUS := "order service offline · start tools/sandbox_order_service.py"
+const MOBILE_STATUS := "typed orders need the desktop order service · offline example works"
 
 var service_url := "http://127.0.0.1:8787"
 var compatible := false
@@ -43,6 +44,10 @@ func busy() -> bool:
 ## Asks the service whether it is running and speaks the expected protocol.
 func check() -> void:
 	compatible = false
+	# A phone has no local order service (Ollama); never try the network there.
+	if OS.has_feature("mobile"):
+		_set_status(MOBILE_STATUS)
+		return
 	if not _url_valid:
 		_set_status("SANDBOX_SERVICE_URL must be http://127.0.0.1 or localhost")
 		return
