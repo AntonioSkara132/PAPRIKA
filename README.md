@@ -126,7 +126,7 @@ In a debug build, press **F6** to add testing gold, then **F5** if you want it i
 On a touch screen the game shows touch controls that send the same actions as the keys:
 
 - a joystick on the left (it starts wherever the thumb lands in the lower-left corner);
-- **Hit** (Space), **Use** (E), **Swap** (V), **Food** (H) and **Run** (Shift) on the right. In a ship battle these become **Fire**, **Fire R**, **Fire L**, **Hook** and **Turbo**;
+- **Hit** (Space), **Use** (E), **Swap** (V), **Food** (H) and **Evade** (C) on the right. Evade shows once the body you control can use it. In the running drill at the military station **Run** (Shift) takes its place, because running works only there. In a ship battle these become **Fire**, **Fire R**, **Fire L**, **Hook** and **Turbo**;
 - **Esc** and a menu button in the top right. The menu opens a drawer with the other keys: bag, jobs, map, people, HUD, save/load, typed orders, party 1–4, Q/R/T/B orders, Dash and the Glitching moves. Drawer buttons are held like keys.
 
 One more round button appears when a fight turns on a power: Cut (Davor's Cut) in Donat's body, Shield in Opto's, and Wall (Ground Wall; hold it and steer with the joystick) for the MC in Touch's grain tunnels.

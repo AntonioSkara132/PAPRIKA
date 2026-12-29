@@ -58,10 +58,28 @@ func _run() -> void:
 	_check(not Input.is_action_pressed("attack"), "attack is released on lift")
 
 	_check(touch.special_button() == "" and touch.pad_buttons().size() == touch.FOOT_BUTTONS.size(), "no extra button on Paprika")
+	_check(touch.side_button() == "", "no Run and no Evade before the MC learns to glitch")
+	var side: Vector2 = touch.VIEW + (touch.SIDE_BUTTONS["run"][3] as Vector2) * touch.SCALE
+	_check(touch.hit(side) == "", "the empty place takes no touches")
+	var planet: String = GameState.current_planet
+	var stage: Variant = GameState.military_stage
+	GameState.current_planet = "station"
+	GameState.military_stage = "run"
+	_check(touch.hit(side) == "station_sprint", "Run shows in the station's running drill")
+	GameState.current_planet = planet
+	GameState.military_stage = stage
+	GameState.defeated_persistent_enemies.append(GameState.GLITCH_MOVE_PREFIX + "evade")
+	_check(touch.hit(side) == "glitch_evade", "Evade takes its place once the MC knows it")
+	player.glitch_meter = 100.0
+	_touch(5, side, true)
+	await get_tree().process_frame
+	_touch(5, side, false)
+	_check(player.is_phasing(), "touching Evade makes the MC evade")
+	GameState.defeated_persistent_enemies.erase(GameState.GLITCH_MOVE_PREFIX + "evade")
 	for id: String in touch.SPECIAL_BUTTONS:
 		var extra: Array = touch.SPECIAL_BUTTONS[id]
 		_check(InputMap.has_action(extra[0]), id + ": the button's action exists")
-		for other: Array in touch.FOOT_BUTTONS:
+		for other: Array in touch.FOOT_BUTTONS + touch.SIDE_BUTTONS.values():
 			_check((extra[3] as Vector2).distance_to(other[3]) > float(extra[4]) + float(other[4]) + touch.HIT_MARGIN / touch.SCALE, "%s does not overlap %s" % [id, other[1]])
 	_touch(2, touch.MENU_CENTER, true)
 	_touch(2, touch.MENU_CENTER, false)

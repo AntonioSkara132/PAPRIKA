@@ -4,7 +4,8 @@ extends CanvasLayer
 ## InputEventAction, so the game itself does not know about touch.
 ##
 ## Left: a floating joystick (move_left/right/up/down, with strength).
-## Right: Hit (attack), Use (interact), Weapon, Food and Run; on a ship Fire,
+## Right: Hit (attack), Use (interact), Weapon, Food and Evade (Run in the
+## station's running drill); on a ship Fire,
 ## Fire L, Fire R, Hook and Turbo instead. Top right: Esc (pause / back) and
 ## a menu drawer with every other action (menus, save, party, orders, powers).
 ## Drawer buttons are held like keys: pressed on touch, released on lift.
@@ -44,8 +45,14 @@ const FOOT_BUTTONS := [
 	["interact", "Use", "E", Vector2(-92, -29), 20.0],
 	["switch_weapon", "Swap", "V", Vector2(-85, -82), 15.5],
 	["use_food", "Food", "H", Vector2(-31, -108), 15.5],
-	["station_sprint", "Run", "Shift", Vector2(-128, -62), 15.5],
 ]
+## The button left of Swap (side_button). Running exists only in the military
+## station's running drill, so Run shows only there; otherwise it is Evade,
+## for a body that can use it.
+const SIDE_BUTTONS := {
+	"run": ["station_sprint", "Run", "Shift", Vector2(-128, -62), 15.5],
+	"evade": ["glitch_evade", "Evade", "C", Vector2(-128, -62), 15.5],
+}
 ## One more button on foot, above the others, for the power a fight turns on: Davor's Cut in
 ## Donat's body, the shield in Opto's, and the Ground Wall for the MC in Touch's grain tunnels (special_button).
 const SPECIAL_BUTTONS := {
@@ -181,7 +188,7 @@ func _ship_battle_on() -> bool:
 ## where HUD boxes can sit without going under the touch controls.
 static func free_band() -> Vector2:
 	var right := VIEW.x
-	for button: Array in FOOT_BUTTONS:
+	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values():
 		right = minf(right, VIEW.x + (button[3] as Vector2).x * SCALE - float(button[4]) * SCALE)
 	return Vector2(STICK_HOME.x + STICK_RADIUS + 6.0, right - 6.0)
 
@@ -189,12 +196,27 @@ static func free_band() -> Vector2:
 func pad_buttons() -> Array:
 	var scaled := []
 	var buttons: Array = SHIP_BUTTONS if ship_mode else FOOT_BUTTONS
+	var side := "" if ship_mode else side_button()
+	if side != "":
+		buttons = buttons + [SIDE_BUTTONS[side]]
 	var special := "" if ship_mode else special_button()
 	if special != "":
 		buttons = buttons + [SPECIAL_BUTTONS[special]]
 	for button: Array in buttons:
 		scaled.append([button[0], button[1], button[2], VIEW + (button[3] as Vector2) * SCALE, float(button[4]) * SCALE])
 	return scaled
+
+## Which of SIDE_BUTTONS shows now, or "".
+func side_button() -> String:
+	if GameState.current_planet == "station" and String(GameState.military_stage) == "run":
+		return "run"
+	var world := get_tree().get_first_node_in_group("game_world")
+	if world == null or not world.has_method("controlled_actor"):
+		return ""
+	var body: Variant = world.controlled_actor()
+	if body is Player:
+		return "evade" if GameState.knows_glitch_move("evade") else ""
+	return "evade" if is_instance_valid(body) and body.has_method("glitch_evade") else ""
 
 ## Which of SPECIAL_BUTTONS shows now, or "".
 func special_button() -> String:
@@ -357,7 +379,7 @@ func _send(action: String, pressed: bool, strength: float = 1.0) -> void:
 ## The menu, Esc and drawer fingers stay.
 func _release_buttons() -> void:
 	var pad_actions := {}
-	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
+	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
@@ -371,7 +393,7 @@ func _release_buttons() -> void:
 ## Lets go of the right-hand buttons only, as when the drawer covers them.
 func _release_pad_buttons() -> void:
 	var pad_actions := {}
-	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
+	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
