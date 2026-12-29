@@ -129,6 +129,14 @@ On a touch screen the game shows touch controls that send the same actions as th
 - **Hit** (Space), **Use** (E), **Swap** (V), **Food** (H) and **Evade** (C) on the right. Evade shows once the body you control can use it. In the running drill at the military station **Run** (Shift) takes its place, because running works only there. In a ship battle these become **Fire**, **Fire R**, **Fire L**, **Hook** and **Turbo**;
 - **Esc** and a menu button in the top right. The menu opens a drawer with the other keys: bag, jobs, map, people, HUD, save/load, typed orders, party 1–4, Q/R/T/B orders, Dash and the Glitching moves. Drawer buttons are held like keys.
 
+With companions there are also:
+
+- a face for each body the player can be in, under the place name, with its health; a tap changes bodies. The gold ring marks the body the player is in, and someone who is down is grey;
+- the characters themselves: a quick tap on one in the world changes bodies too, also inside the joystick's corner, where a drag is still the joystick;
+- an orders button above the joystick that shows the current order. A tap switches between **Follow** and **Charge**. Held or dragged, it opens **Follow**, **Hold** and **Charge** around it, and lifting the finger over one gives that order.
+
+`scripts/ui/party_touch.gd` works out who and which order to show in each world; the taps send the number keys and Q, R and T. `tests/touch_party_smoke.tscn` checks them (run it with `-- --touch`).
+
 One more round button appears when a fight turns on a power: Cut (Davor's Cut) in Donat's body, Shield in Opto's, and Wall (Ground Wall; hold it and steer with the joystick) for the MC in Touch's grain tunnels.
 
 The joystick and the right-hand buttons hide during dialogue, menus and the pause, so their own buttons can be tapped. The UI stays at full size on a phone, and the keyboard help line is hidden there. To try the touch layer on a desktop, run `godot --path . -- --touch` (the left mouse button acts as one finger).

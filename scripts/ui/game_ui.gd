@@ -845,7 +845,9 @@ func _refresh_squad() -> void:
 		if GameState.recruit_recovering(villager_id):
 			order = "recovering %ds" % ceili(float(member["recover_until"]) - GameState.play_seconds)
 		summaries.append("[%d] %s %s %s" % [index + 2, _member_name(villager_id), health, order])
-	squad_label.text = "SQUAD  Active: %s (direct control)  |  Q Follow  R Hold  T Attack\n%s" % [active_name, "    |    ".join(summaries)]
+	# A phone has the orders button instead of the keys.
+	var keys := "" if TouchControls.wanted() else "  |  Q Follow  R Hold  T Attack"
+	squad_label.text = "SQUAD  Active: %s (direct control)%s\n%s" % [active_name, keys, "    |    ".join(summaries)]
 
 func _show_notification(message: String) -> void:
 	var panel := notification_label.get_meta("panel") as Control

@@ -10,12 +10,19 @@ extends CanvasLayer
 ## a menu drawer with every other action (menus, save, party, orders, powers).
 ## Drawer buttons are held like keys: pressed on touch, released on lift.
 ##
+## With companions (PartyTouch): a quick tap on a character in the world, or on
+## a face under the place name, puts the player in that body. The orders button
+## above the joystick switches between follow and charge when tapped; held or
+## dragged it opens Follow, Hold and Charge around it, and lifting the finger
+## over one gives that order.
+##
 ## The joystick and the right-hand buttons hide while a dialogue, a menu, a
 ## text box or the pause is up, so their taps go to the buttons underneath.
 ## Main adds this layer only when wanted() is true; run the desktop game with
 ## `-- --touch` to try it with the mouse (left button acts as one finger).
 
 const OptoShapes := preload("res://scripts/actors/opto_shapes.gd")
+const PartyTouch := preload("res://scripts/ui/party_touch.gd")
 const LAYER := 1001
 const VIEW := Vector2(640, 360)
 ## The size of the touch controls: 1.0 is the first layout, 1.3 is what
@@ -75,6 +82,28 @@ const MENU_CENTER := Vector2(VIEW.x - 7.0 - CORNER_RADIUS, 75.0 + CORNER_RADIUS)
 const MENU_RADIUS := CORNER_RADIUS
 const ESC_BUTTON := ["pause", "Esc", "", MENU_CENTER - Vector2(2.0 * CORNER_RADIUS + 4.0, 0), CORNER_RADIUS]
 
+## The faces sit between the health panel and the jobs panel, under the place name.
+const FACE_Y := 49.0
+const FACE_RADIUS := 14.0
+const FACE_STEP := 41.0
+## A tap on a character counts this far from the middle of the body, in view
+## pixels, when the finger lifts within TAP_MSEC and moves less than TAP_SLACK.
+const BODY_REACH := 30.0
+const TAP_MSEC := 300
+const TAP_SLACK := 10.0
+
+const ORDER_CENTER := Vector2(34, 203)
+const ORDER_RADIUS := 18.0 * SCALE
+const ORDER_FAN := 66.0
+## Order -> [action, label, direction from the orders button in degrees].
+const ORDER_CHOICES := {
+	"follow": ["order_follow", "Follow", -85.0],
+	"hold": ["order_hold", "Hold", -38.0],
+	"attack": ["order_attack", "Charge", 9.0],
+}
+## The finger has to leave the orders button this far to point at an order.
+const ORDER_PULL := 24.0
+
 ## The drawer, in reading order: [action, label]. Ship pages replace the
 ## party, order and power rows while a ship battle is on screen.
 const DRAWER_COMMON := [
@@ -109,6 +138,11 @@ var _stick_actions := {}
 var _held := {}
 var _mouse_swallowed := false
 var _drawer_rects: Array = []
+## finger index -> a tap on a character that has not lifted yet: {action, at, time}.
+var _taps := {}
+var _order_time := 0
+var _order_open := false
+var _order_point := Vector2.ZERO
 
 ## Whether the touch layer should be shown on this device.
 static func wanted() -> bool:
@@ -150,6 +184,8 @@ func _process(_delta: float) -> void:
 		pad_visible = pad
 		if not pad:
 			_release_buttons()
+	if _order_held() and not _order_open and Time.get_ticks_msec() - _order_time >= TAP_MSEC:
+		_order_open = true
 	_root.queue_redraw()
 
 # ---------- what is on screen ----------
@@ -232,6 +268,55 @@ func special_button() -> String:
 		return "wall"
 	return ""
 
+func _world() -> Node:
+	return get_tree().get_first_node_in_group("game_world")
+
+## Who can be taken over (PartyTouch.members), or none during a ship battle.
+func party_members() -> Array[Dictionary]:
+	return [] as Array[Dictionary] if ship_mode else PartyTouch.members(_world())
+
+## The order the others are on, or "" when there is no orders button.
+func party_order() -> String:
+	return "" if ship_mode else PartyTouch.order(_world())
+
+func face_center(index: int, count: int) -> Vector2:
+	return Vector2(VIEW.x * 0.5 + (index - (count - 1) * 0.5) * FACE_STEP, FACE_Y)
+
+func order_center(order: String) -> Vector2:
+	return ORDER_CENTER + Vector2.from_angle(deg_to_rad(float(ORDER_CHOICES[order][2]))) * ORDER_FAN
+
+## The order the finger at `point` is on while the orders are open, or "".
+func order_at(point: Vector2) -> String:
+	var pull := point - ORDER_CENTER
+	if pull.length() < ORDER_PULL:
+		return ""
+	var best := ""
+	var least := deg_to_rad(40.0)
+	for order: String in ORDER_CHOICES:
+		var off := absf(angle_difference(pull.angle(), deg_to_rad(float(ORDER_CHOICES[order][2]))))
+		if off < least:
+			least = off
+			best = order
+	return best
+
+## The key of the character drawn nearest to `point`, within BODY_REACH, or "".
+## The body the player is in does not count.
+func body_at(point: Vector2) -> String:
+	var best := ""
+	var least := BODY_REACH
+	for member in party_members():
+		var body: Node2D = member["body"]
+		if member["active"] or not body.is_visible_in_tree():
+			continue
+		var off := (body.get_global_transform_with_canvas() * Vector2(0, -11)).distance_to(point)
+		if off < least:
+			least = off
+			best = String(member["action"])
+	return best
+
+func _order_held() -> bool:
+	return _fingers.values().has("orders")
+
 ## True while a finger holds the joystick or a button, so a pinch is not a zoom.
 func fingers_busy() -> bool:
 	return not _fingers.is_empty()
@@ -255,6 +340,12 @@ func hit(point: Vector2) -> String:
 		return "menu"
 	if point.distance_to(ESC_BUTTON[3]) <= float(ESC_BUTTON[4]) + HIT_MARGIN:
 		return String(ESC_BUTTON[0])
+	if pad_visible:
+		# The faces stay while the drawer is open: Opto's Shield Link is Repeat held there and a face.
+		var people := party_members()
+		for i in people.size():
+			if point.distance_to(face_center(i, people.size())) <= FACE_STEP * 0.5:
+				return String(people[i]["action"])
 	if drawer_open:
 		for entry: Array in _drawer_rects:
 			if (entry[2] as Rect2).has_point(point):
@@ -265,9 +356,11 @@ func hit(point: Vector2) -> String:
 		for button: Array in pad_buttons():
 			if point.distance_to(button[3]) <= float(button[4]) + HIT_MARGIN:
 				return String(button[0])
+	if point.distance_to(ORDER_CENTER) <= ORDER_RADIUS + HIT_MARGIN and party_order() != "":
+		return "orders"
 	if STICK_ZONE.has_point(point):
 		return "stick"
-	return ""
+	return "body" if body_at(point) != "" else ""
 
 # ---------- input ----------
 
@@ -278,11 +371,21 @@ func _input(event: InputEvent) -> void:
 		if _fingers.get(event.index, "") == "stick":
 			_move_stick(event.position)
 			get_viewport().set_input_as_handled()
+		elif _fingers.get(event.index, "") == "orders":
+			_move_orders(event.position)
+			get_viewport().set_input_as_handled()
+		if _taps.has(event.index) and event.position.distance_to(_taps[event.index]["at"]) > TAP_SLACK:
+			_taps.erase(event.index)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		_mouse_button(event)
 	elif event is InputEventMouseMotion and _mouse_swallowed:
-		if event.device != InputEvent.DEVICE_ID_EMULATION and _fingers.get(-1, "") == "stick":
-			_move_stick(event.position)
+		if event.device != InputEvent.DEVICE_ID_EMULATION:
+			if _fingers.get(-1, "") == "stick":
+				_move_stick(event.position)
+			elif _fingers.get(-1, "") == "orders":
+				_move_orders(event.position)
+			if _taps.has(-1) and event.position.distance_to(_taps[-1]["at"]) > TAP_SLACK:
+				_taps.erase(-1)
 		get_viewport().set_input_as_handled()
 
 ## The phone also turns the first finger into a mouse; that copy must not
@@ -309,7 +412,16 @@ func _touch(index: int, point: Vector2, pressed: bool) -> void:
 		if target.is_empty():
 			return
 		_fingers[index] = target
-		if target == "menu":
+		_taps.erase(index)
+		if target in ["stick", "body"] and body_at(point) != "":
+			_taps[index] = {"action": body_at(point), "at": point, "time": Time.get_ticks_msec()}
+		if target == "orders":
+			_order_time = Time.get_ticks_msec()
+			_order_open = false
+			_order_point = point
+		elif target == "body":
+			pass
+		elif target == "menu":
 			drawer_open = not drawer_open
 			if drawer_open:
 				_release_pad_buttons()
@@ -324,9 +436,38 @@ func _touch(index: int, point: Vector2, pressed: bool) -> void:
 		_fingers.erase(index)
 		if target == "stick":
 			_move_stick(_stick_center)
-		elif target != "menu":
+		elif target == "orders":
+			_order_point = point
+			_give_order()
+		elif target != "menu" and target != "body":
 			_release(target)
+		if _taps.has(index):
+			var tap: Dictionary = _taps[index]
+			_taps.erase(index)
+			if Time.get_ticks_msec() - int(tap["time"]) <= TAP_MSEC and point.distance_to(tap["at"]) <= TAP_SLACK:
+				_tap_key(String(tap["action"]))
 		get_viewport().set_input_as_handled()
+
+func _tap_key(action: String) -> void:
+	_send(action, true)
+	_send(action, false)
+
+func _move_orders(point: Vector2) -> void:
+	_order_point = point
+	if point.distance_to(ORDER_CENTER) >= ORDER_PULL:
+		_order_open = true
+
+## The finger lifted from the orders button. Lifting back on the button after
+## the orders have opened changes nothing.
+func _give_order() -> void:
+	var order := ""
+	if _order_open or _order_point.distance_to(ORDER_CENTER) >= ORDER_PULL:
+		order = order_at(_order_point)
+	elif Time.get_ticks_msec() - _order_time < TAP_MSEC:
+		order = "attack" if party_order() == "follow" else "follow"
+	_order_open = false
+	if order != "":
+		_tap_key(String(ORDER_CHOICES[order][0]))
 
 func _move_stick(point: Vector2) -> void:
 	var offset := point - _stick_center
@@ -381,11 +522,15 @@ func _release_buttons() -> void:
 	var pad_actions := {}
 	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
+	for action: String in PartyTouch.SELECT_ACTIONS:
+		pad_actions[action] = true
+	_taps.clear()
+	_order_open = false
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
-		if target == "stick" or pad_actions.has(target):
+		if target in ["stick", "orders", "body"] or pad_actions.has(target):
 			_fingers.erase(index)
-			if target != "stick":
+			if pad_actions.has(target):
 				_release(target)
 	_stick_center = STICK_HOME
 	_move_stick(STICK_HOME)
@@ -397,14 +542,17 @@ func _release_pad_buttons() -> void:
 		pad_actions[String(button[0])] = true
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
-		if pad_actions.has(target):
+		if target == "orders":
+			_fingers.erase(index)
+			_order_open = false
+		elif pad_actions.has(target):
 			_fingers.erase(index)
 			_release(target)
 
 func _exit_tree() -> void:
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
-		if target != "stick" and target != "menu":
+		if target not in ["stick", "menu", "orders", "body"]:
 			_release(target)
 	_fingers.clear()
 	_move_stick(_stick_center)
@@ -426,15 +574,47 @@ func _draw_controls() -> void:
 			_text(rect.get_center() + Vector2(0, 4.0 * SCALE), _drawer_label(entry), roundi(10 * SCALE), font, INK if held else TEXT)
 	if not pad_visible:
 		return
+	_draw_faces()
 	var stick_held := _fingers.values().has("stick")
 	var center := _stick_center if stick_held else STICK_HOME
 	_root.draw_circle(center, STICK_RADIUS, INK)
 	_root.draw_arc(center, STICK_RADIUS, 0.0, TAU, 48, LINE, 1.5)
 	_root.draw_circle(center + _stick_vector * STICK_RADIUS, KNOB_RADIUS, GOLD if stick_held else LINE)
+	var order := party_order()
+	if order != "":
+		_round_button(ORDER_CENTER, ORDER_RADIUS, String(ORDER_CHOICES[order][1]) if ORDER_CHOICES.has(order) else "Orders", "", _order_held(), font)
+		if _order_held() and _order_open:
+			for choice: String in ORDER_CHOICES:
+				_round_button(order_center(choice), ORDER_RADIUS, ORDER_CHOICES[choice][1], "", order_at(_order_point) == choice, font)
 	if drawer_open:
 		return
 	for button: Array in pad_buttons():
 		_round_button(button[3], button[4], button[1], button[2], _held.has(button[0]), font)
+
+## One face for each body the player can be in, with its health under it. The
+## body they are in has a gold ring; someone who is down is grey.
+func _draw_faces() -> void:
+	var people := party_members()
+	for i in people.size():
+		var member: Dictionary = people[i]
+		var center := face_center(i, people.size())
+		_root.draw_circle(center, FACE_RADIUS, DRAWER_INK)
+		var sprite := (member["body"] as Node2D).get("_sprite") as Sprite2D
+		if sprite != null and sprite.texture != null:
+			var head := PartyTouch.head_region(sprite.texture)
+			var size := sprite.texture.get_size()
+			var points := PackedVector2Array()
+			var uvs := PackedVector2Array()
+			for step in 24:
+				var way := Vector2.from_angle(TAU * step / 24.0)
+				points.append(center + way * (FACE_RADIUS - 1.0))
+				uvs.append((head.get_center() + way * head.size * 0.5) / size)
+			_root.draw_polygon(points, PackedColorArray([Color(0.35, 0.35, 0.4) if member["down"] else Color.WHITE]), uvs, sprite.texture)
+		_root.draw_arc(center, FACE_RADIUS, 0.0, TAU, 32, Color(GOLD, 1.0) if member["active"] else LINE, 2.5 if member["active"] else 1.2)
+		var bar := Rect2(center + Vector2(-12, FACE_RADIUS + 2.0), Vector2(24, 3))
+		_root.draw_rect(bar.grow(1.0), DRAWER_INK)
+		if not member["down"]:
+			_root.draw_rect(Rect2(bar.position, Vector2(bar.size.x * clampf(float(member["health"]) / maxf(1.0, float(member["max_health"])), 0.0, 1.0), bar.size.y)), Color("d9534f"))
 
 ## In Opto's body the three ground powers' buttons are his shield shapes.
 func _drawer_label(entry: Array) -> String:
