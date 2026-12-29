@@ -255,7 +255,7 @@ func _tick_turtle(delta: float) -> void:
 		if _tired_left <= 0.0:
 			_rest_look()
 			shout("Breath's back!")
-	snowmen = snowmen.filter(func(snowman: Snowman) -> bool: return is_instance_valid(snowman) and snowman.health > 0)
+	snowmen = snowmen.filter(func(snowman: Variant) -> bool: return is_instance_valid(snowman) and snowman.health > 0)
 
 ## How fast this Turtle walks now, as a share of its speed: Mr. CarrotNose
 ## shivering and Shelly out of breath are slower.

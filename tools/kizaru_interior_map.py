@@ -1,5 +1,5 @@
 #!/usr/bin/python3
-"""The inside of Dvornik's Kizaru ship for the game map (tools/build_smokva_world.py).
+"""The inside of Dvornik's Istrator ship for the game map (tools/build_smokva_world.py).
 
 The approved concept (tools/create_kizaru_interior_concept.py, option B) draws three decks on
 one plan grid of MW x MH pixels, at half the game's size. This module draws the same decks for

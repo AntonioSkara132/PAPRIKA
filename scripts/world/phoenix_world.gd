@@ -532,6 +532,10 @@ const LOOKS := {
 const WARSHIP_WAY := ["bridge_ladder", "hold_ladder", "hold_ramp", "warship_ramp"]
 ## Boarding the Lasta for Kalafat: Main opens her control room (LastaFlightWorld).
 signal lasta_flight_requested
+## The fleet battle is won and the flagship hooked: Main opens FlagshipWorld.
+signal flagship_requested
+## The Lastans set off home through Republic space: the Dust Coyotes' raid (CoyoteRaidWorld).
+signal coyote_raid_requested
 const ART := "res://assets/art/phoenix/"
 const FLAG_PREFIX := "phoenix_"
 ## The parade route, from the pad by the Lasta to the palace square.
@@ -683,6 +687,9 @@ var storm: PhoenixStorm
 var council: PhoenixCouncil
 ## The fleet's return from Kalafat and the battle with Sevina's fleet.
 var fleet_home: PhoenixFleetHome
+## After the boarding of Sevina's flagship: the feast, Dvornik in the cells,
+## the plan to ally with Engineeria (PhoenixAftermath).
+var aftermath: PhoenixAftermath
 ## Test hook: an ArenaMcAi that drives the player's body (phoenix_confrontation_smoke).
 var fight_ai: ArenaMcAi
 var party_olgra: OlgraFighter
@@ -792,6 +799,9 @@ func _ready() -> void:
 	fleet_home = PhoenixFleetHome.new(self)
 	fleet_home.name = "FleetHome"
 	add_child(fleet_home)
+	aftermath = PhoenixAftermath.new(self)
+	aftermath.name = "Aftermath"
+	add_child(aftermath)
 	apply_loaded_state()
 
 func marker(id: String) -> Vector2:
@@ -888,6 +898,8 @@ func story_status_text() -> String:
 		return "Dinner with Gregorio and the KUD in the banquet hall: through the great hall's east door and the portrait corridor. Sit at your place to start. You are in %s." % body
 	if not back_from_rock77():
 		return "Gregorio is taking you to Rock 77 to meet the Sokoli. You are in %s." % body
+	if aftermath.started():
+		return aftermath.status() + " You are in %s." % body
 	if fleet_home.started():
 		return fleet_home.status() + " You are in %s." % body
 	if council.chamber_open():
@@ -940,6 +952,7 @@ func apply_loaded_state() -> void:
 	preparation.stop_training()
 	council.stop_flight()
 	fleet_home.stop()
+	aftermath.stop()
 	opto_leaves.stop()
 	player.global_position = _safe_loaded_position(GameState.player_position)
 	player.velocity = Vector2.ZERO
@@ -956,6 +969,8 @@ func apply_loaded_state() -> void:
 	refresh_camera()
 	if fleet_home.active():
 		fleet_home.resume.call_deferred()
+	elif aftermath.active():
+		aftermath.resume.call_deferred()
 	elif council.in_flight():
 		council.resume_flight.call_deferred()
 	elif not has_flag("greeted") and not has_flag("arrived"):
@@ -1061,6 +1076,8 @@ func _on_spot(id: String) -> void:
 	if id.begins_with("kbolt_") or id.begins_with("kshut_"):
 		storm.crater.try_door(id)
 		return
+	if aftermath.use_spot(id):
+		return
 	if fleet_home.use_spot(id):
 		return
 	if council.use_spot(id):
@@ -1122,6 +1139,10 @@ func _line(speaker: String, text: String) -> Dictionary:
 	# the story has them.
 	if fleet_home != null and fleet_home.scene_on():
 		focus = fleet_home.focus(speaker)
+		if focus != null:
+			return {"speaker": speaker, "text": text, "focus": focus}
+	if aftermath != null:
+		focus = aftermath.focus(speaker)
 		if focus != null:
 			return {"speaker": speaker, "text": text, "focus": focus}
 	match speaker:
@@ -1453,6 +1474,8 @@ func _sync_story() -> void:
 		council.sync()
 	if fleet_home != null:
 		fleet_home.sync()
+	if aftermath != null:
+		aftermath.sync()
 
 ## The parade point where Malko picks up the parade on a load: the one
 ## nearest the player, so a save halfway up the avenue goes on from there.
@@ -1542,6 +1565,8 @@ func talk_to_gregorio() -> void:
 	]))
 
 func talk_to_donat() -> void:
+	if aftermath.talk_companion("donat"):
+		return
 	if council.talk_companion("donat"):
 		return
 	if storm.talk_donat():
@@ -1571,6 +1596,8 @@ func talk_to_donat() -> void:
 	]))
 
 func talk_to_opto() -> void:
+	if aftermath.talk_companion("opto"):
+		return
 	if council.talk_companion("opto"):
 		return
 	if storm.talk_opto():
@@ -1923,10 +1950,13 @@ func _sync_party() -> void:
 		party_donat.queue_free()
 		party_donat = null
 	# Olgra follows the MC from the briefing until the children are home from Krpa;
-	# after that she is back at the palace (olgra_at_palace).
-	if (not has_flag("mission_briefed") or olgra_at_palace()) and not storming and is_instance_valid(party_olgra):
+	# after that she is back at the palace (olgra_at_palace). She fights beside
+	# the Lastans again from the storm, until the flagship is taken: then she is
+	# the President at the palace for good (PhoenixAftermath has her there).
+	var president := has_flag(FlagshipWorld.DONE_FLAG)
+	if ((not has_flag("mission_briefed") or olgra_at_palace()) and not storming or president) and is_instance_valid(party_olgra):
 		drop_olgra()
-	if ((has_flag("mission_briefed") and not olgra_at_palace()) or storming) and not is_instance_valid(party_olgra):
+	if ((has_flag("mission_briefed") and not olgra_at_palace()) or storming) and not president and not is_instance_valid(party_olgra):
 		party_olgra = OlgraFighter.create(self, _walkable(player.global_position + Vector2(18, 14)))
 		actors_root.add_child(party_olgra)
 		party_olgra.set_talk(talk_to_olgra)

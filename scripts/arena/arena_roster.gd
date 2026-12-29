@@ -48,9 +48,11 @@ const DEFAULT_MC_WEAPON := "iron_sword"
 const EARLY_WEAPONS := ["bronze_sword", "bronze_spear", "bronze_bow", "wood_sword", "wood_spear", "wood_bow"]
 ## The MC's loadouts, in the order L cycles them: "now" is the save's MC in the
 ## window (the reference MC without a save, and always in batch runs),
-## "breecia" is the MC in the Breecia arc after Gregorio's training, "early"
+## "cruiser" is the MC as he leaves Greblo's cruiser, with ArenaMcGroundAi, which
+## uses Glitching III, "breecia" the MC in the Breecia arc after Gregorio's
+## training (the same health, moves and armor, with the older ArenaMcAi), "early"
 ## is the MC before Brine, the drills and Glitching.
-const MC_LEVELS := ["now", "breecia", "early"]
+const MC_LEVELS := ["now", "cruiser", "breecia", "early"]
 ## The Breecia MC's health: the reference MC's 100, Dalibor's thanks on Skamp
 ## and the reward for Gregorio's training in Phoenix.
 static func breecia_max_health() -> int:
@@ -58,6 +60,8 @@ static func breecia_max_health() -> int:
 ## The MC's level in the arena, beside the other fighters' levels. The game
 ## itself gives the MC no level; this is only for the picker and the seeding.
 const MC_LEVEL := 14
+## Opto's level from the cruiser onward, shown in the picker; it changes no stats.
+const CRUISER_OPTO_LEVEL := 17
 const EARLY_MAX_HEALTH := 100
 const EARLY_ARMOR := "bronze_armor"
 
@@ -67,7 +71,7 @@ const FIGHTERS := ["luster", "puffa", "ruff",
 	"scoot", "snoot", "burrow", "flaps",
 	"pumpoo", "sandro", "fidger", "carrotnose", "shelly",
 	"roko", "pyjama", "jumpsuit", "hacker", "phase_hacker", "zvonko", "mladen", "dvornik_plain", "cena", "pjeskers", "flasta",
-	"stipki", "bojko", "malko", "bailiff", "two_tone", "sleeper",
+	"stipki", "bojko", "malko", "bailiff", "two_tone", "sleeper", "sevina", "hank", "raja", "zeravica",
 	"donat_duel", "donat", "davor", "opto", "olgra", "mc:iron_sword", "mc:iron_spear", "mc:service_bow",
 	"mc:bronze_sword:early", "mc:bronze_spear:early", "mc:bronze_bow:early"]
 const NAMES := {
@@ -76,7 +80,8 @@ const NAMES := {
 	"pumpoo": "Pumpoo", "sandro": "Sandro", "fidger": "Fidger", "carrotnose": "Mr. CarrotNose", "shelly": "Shelly",
 	"roko": "Roko", "pyjama": "Pyjama Hacker", "jumpsuit": "Jumpsuit Hacker", "hacker": "Hacker", "phase_hacker": "Phase Hacker",
 	"zvonko": "Zvonko", "mladen": "Mladen", "dvornik_plain": "Dvornik (no armor)", "cena": "Cena", "pjeskers": "Colonel Pjeskers", "flasta": "Flasta",
-	"stipki": "Štipki", "bojko": "Bojko", "malko": "Malko", "bailiff": "The Bailiff", "two_tone": "Two-Tone", "sleeper": "The Sleeper",
+	"stipki": "Štipki", "bojko": "Bojko", "malko": "Malko", "bailiff": "The Bailiff", "two_tone": "Two-Tone", "sleeper": "The Sleeper", "sevina": "Sevina",
+	"hank": "Hank", "raja": "Raja", "zeravica": "Žeravica",
 	"donat_duel": "Donat (duel)", "donat": "Donat", "davor": "Davor", "opto": "Opto", "olgra": "Olgra", "mc": "MC",
 }
 ## Short names for the picker's cells.
@@ -92,9 +97,14 @@ const POWERS := {
 	"bojko": "lance, heavy lance, hussar wings, glitch dash",
 	"malko": "broadsword, war pipes, tree throw, fake jump, jump, glitch wall",
 	"cena": "invisible, ignores armor", "pjeskers": "cooks, heals allies, traps", "flasta": "rage, pink echo, second form",
+	"sevina": "spear thrust and throw, spear ring, phalanx, camera strike, vault, spear field",
+	"hank": "rocket fan, rocket line, star burst, barrage, evade",
+	"raja": "pounce, claw combo, roar stun, circling, tail sweep",
+	"zeravica": "fire ball, fire whips, scorched ground, Fire Girl, hot air",
 	"bailiff": "cuffs on a chain", "two_tone": "copies, tracks", "sleeper": "slow bubble, yawns",
 	"donat_duel": "slash, glitch dash, evade", "donat": "slash, glitch", "donat_ledomat": "slash, glitch, crosscut", "davor": "sword, leap", "opto": "rings, shield, gold armor",
 	"olgra": "counter, chat overflow, double repeat",
+	"opto_cruiser": "shield armour, hammer, cage, hand, rings, balls",
 	"opto_storm": "rings, shield, gold armor, ball run/roll, shield link, +20%",
 }
 const GROUPS := {
@@ -106,9 +116,10 @@ const GROUPS := {
 	"sokoli": ["cena", "pjeskers", "flasta"],
 	"ledomat": ["bailiff", "two_tone", "sleeper"],
 	"kud": ["stipki", "bojko", "malko"],
+	"bugbeard": ["hank", "raja", "zeravica"],
 }
-const GROUP_ORDER := ["parrots", "kiwis", "turtles", "squad", "admins", "sokoli", "ledomat", "kud"]
-const GROUP_NAMES := {"parrots": "Purple Parrots", "kiwis": "Bordeu Kiwis", "turtles": "Snow Turtles", "squad": "Lastans", "admins": "Dvornik's Admins", "sokoli": "Sokoli", "ledomat": "Ledomat Hackers", "kud": "KUD"}
+const GROUP_ORDER := ["parrots", "kiwis", "turtles", "squad", "admins", "sokoli", "ledomat", "kud", "bugbeard"]
+const GROUP_NAMES := {"parrots": "Purple Parrots", "kiwis": "Bordeu Kiwis", "turtles": "Snow Turtles", "squad": "Lastans", "admins": "Dvornik's Admins", "sokoli": "Sokoli", "ledomat": "Ledomat Hackers", "kud": "KUD", "bugbeard": "BugBeard's crew"}
 ## The picker's rows. Donat in his duel is in the squad's row, after the companions.
 const PICKER_ROWS := [
 	["LASTANS", ["mc", "donat", "davor", "opto", "olgra", "donat_duel"]],
@@ -116,10 +127,11 @@ const PICKER_ROWS := [
 	["KIWIS", ["scoot", "snoot", "burrow", "flaps"]],
 	["TURTLES", ["pumpoo", "sandro", "fidger", "carrotnose", "shelly"]],
 	["OTHERS", ["roko", "pyjama", "jumpsuit", "hacker", "phase_hacker"]],
-	["ADMINS", ["zvonko", "mladen", "dvornik_plain"]],
+	["ADMINS", ["zvonko", "mladen", "dvornik_plain", "sevina"]],
 	["SOKOLI", ["cena", "pjeskers", "flasta"]],
 	["LEDOMAT", ["bailiff", "two_tone", "sleeper"]],
 	["KUD", ["stipki", "bojko", "malko"]],
+	["BUGBEARD", ["hank", "raja", "zeravica"]],
 ]
 ## Fighters of the party's side (Player and the companions).
 const PARTY := ["donat", "davor", "opto", "olgra", "mc"]
@@ -136,6 +148,14 @@ static var _levels := {}
 ## is Davor without it; Left/Right on his slot switches between the two.
 const ELITE_DAVOR := "davor:elite"
 
+## Dvornik in the Elite Armor, as the MC fought him on Smokva: his level-15 stats,
+## the gold plate that turns blows outside his openings, cracking and wiping.
+## Left/Right on his slot switches between this and the plain coat.
+const ELITE_DVORNIK := "dvornik_plain:elite"
+
+static func is_elite_dvornik(id: String) -> bool:
+	return id == ELITE_DVORNIK
+
 static func is_elite_davor(id: String) -> bool:
 	return id == ELITE_DAVOR
 
@@ -150,6 +170,17 @@ const SKAMP_OPTO := "opto:skamp"
 const OPTO_NEW_MOVES := ["ball_run", "ball_roll", "shield_link"]
 static var opto_new_powers := true
 
+## Opto as he leaves Greblo's cruiser: the storm version, the power-up after
+## Dvornik (+40 health, +20% damage, longer shields) and what he makes of his
+## shield since the brig: Shield Armour, Hammer, Cage and Hand, 100 material in all
+## (scripts/actors/opto_shapes.gd). ArenaOptoAi fights for him. Plain "opto" is this
+## version while opto_cruiser is true (--opto=cruiser).
+const CRUISER_OPTO := "opto:cruiser"
+const CRUISER_OPTO_FLAGS := [OptoFighter.DVORNIK_FLAG, "phoenix_cruiser_cell_open", "phoenix_cruiser_hammer", "phoenix_cruiser_cage", "phoenix_cruiser_hand"]
+static var opto_cruiser := false
+## The versions in the order L cycles them.
+const OPTO_VERSIONS := [CRUISER_OPTO, "opto:storm", SKAMP_OPTO]
+
 ## Donat after Ledomat: he has caught the captain, so +24 health, +3 strike
 ## damage (DonatFighter.apply_ledomat_reward) and Crosscut. Plain "donat" is
 ## Donat before Ledomat; L on his slot in the picker switches the two, as it
@@ -162,18 +193,28 @@ static func is_ledomat_donat(id: String) -> bool:
 	return id == LEDOMAT_DONAT
 
 static func is_skamp_opto(id: String) -> bool:
-	return id == SKAMP_OPTO or (id == "opto" and not opto_new_powers)
+	return id == SKAMP_OPTO or (id == "opto" and not opto_new_powers and not opto_cruiser)
 
-## Puts Opto's new powers into GameState, or takes them out. The moves and the
+static func is_cruiser_opto(id: String) -> bool:
+	return id == CRUISER_OPTO or (id == "opto" and opto_cruiser)
+
+## The full id of Opto's version: one of OPTO_VERSIONS.
+static func opto_version(id: String) -> String:
+	return SKAMP_OPTO if is_skamp_opto(id) else CRUISER_OPTO if is_cruiser_opto(id) else "opto:storm"
+
+## Puts the powers of Opto's `version` (one of OPTO_VERSIONS, or "" for no
+## Opto) into GameState and takes the others out. The moves and the
 ## training flag live in GameState, which the whole process shares, so this is
 ## called at the start of every fight (HackerArena.start_fight) and a fight
 ## never inherits the previous fight's version.
-static func apply_opto_powers(on: bool) -> void:
+static func apply_opto_powers(version: String) -> void:
 	var flags: Array = []
 	for flag in GameState.defeated_persistent_enemies:
-		if flag != GameState.PHOENIX_TRAINING_REWARD_FLAG and not OPTO_NEW_MOVES.has(String(flag).trim_prefix(GameState.OPTO_MOVE_PREFIX)):
+		if flag != GameState.PHOENIX_TRAINING_REWARD_FLAG and not CRUISER_OPTO_FLAGS.has(flag) and not OPTO_NEW_MOVES.has(String(flag).trim_prefix(GameState.OPTO_MOVE_PREFIX)):
 			flags.append(flag)
-	if on:
+	if version == CRUISER_OPTO:
+		flags.append_array(CRUISER_OPTO_FLAGS)
+	if version in [CRUISER_OPTO, "opto:storm"]:
 		for move in OPTO_NEW_MOVES:
 			flags.append(GameState.OPTO_MOVE_PREFIX + move)
 		flags.append(GameState.PHOENIX_TRAINING_REWARD_FLAG)
@@ -184,13 +225,13 @@ static func apply_opto_powers(on: bool) -> void:
 ## right; can_fight already allows only one Opto, and if a fight has more
 ## anyway the first one on side A, then side B, decides for all. With no Opto
 ## the new powers are taken out, so nothing is left in GameState.
-static func opto_powers_for(side_a: Array, side_b: Array) -> bool:
+static func opto_powers_for(side_a: Array, side_b: Array) -> String:
 	for side in [side_a, side_b]:
 		for id in side:
 			for member in members(String(id)):
 				if base_id(String(member)) == "opto":
-					return not is_skamp_opto(String(member))
-	return false
+					return opto_version(String(member))
+	return ""
 
 ## "mc:iron_spear" -> "mc"; any other id is returned as it is.
 static func base_id(id: String) -> String:
@@ -221,10 +262,12 @@ static func display_name(id: String) -> String:
 		return " + ".join(names)
 	if is_elite_davor(id):
 		return "Elite Davor"
+	if is_elite_dvornik(id):
+		return "Elite Dvornik"
 	if is_ledomat_donat(id):
 		return "Donat (Ledomat)"
 	if base_id(id) == "opto":
-		return "Opto (Skamp)" if is_skamp_opto(id) else "Opto (storm)"
+		return "Opto (Skamp)" if is_skamp_opto(id) else "Opto (cruiser)" if is_cruiser_opto(id) else "Opto (storm)"
 	if is_mc(id) and ":" in id:
 		var weapon := String(GameData.item(mc_weapon(id)).get("name", mc_weapon(id)))
 		return "MC (%s)" % weapon if mc_level(id) == "now" else "MC %s (%s)" % [mc_level(id).capitalize(), weapon]
@@ -242,7 +285,8 @@ static func level_of(key: String) -> int:
 		"olgra":
 			return OlgraFighter.LEVEL
 		"dvornik_plain":
-			return int(DVORNIK_PLAIN_STATS["level"])
+			if not is_elite_dvornik(key):
+				return int(DVORNIK_PLAIN_STATS["level"])
 	return int(GameData.enemy(_enemy_id(base_id(key))).get("level", 0))
 
 static func members(id: String) -> Array:
@@ -296,7 +340,7 @@ static func picker_art(id: String) -> String:
 		"zvonko", "mladen":
 			return KizaruAdmin.ART % base_id(id)
 		"dvornik_plain":
-			return KrpaFoes.KrpaDvornik.PLAIN
+			return Dvornik.ART + "dvornik.png" if is_elite_dvornik(id) else KrpaFoes.KrpaDvornik.PLAIN
 		"stipki":
 			return KudStipki.ART + "stipki.png"
 		"bojko":
@@ -311,6 +355,12 @@ static func picker_art(id: String) -> String:
 			return FlastaBoss.ART
 		"bailiff", "two_tone", "sleeper":
 			return LedomatHackers.ART + base_id(id) + ".png"
+		"sevina":
+			return SevinaBoss.ART
+		"hank", "zeravica":
+			return TouchWorld.CREW % base_id(id)
+		"raja":
+			return TouchWorld.CREW % "raja_tiger"
 	return MC_PICKER_ART
 
 ## A short line for a picker slot: level, health and main powers.
@@ -332,9 +382,14 @@ static func stat_line(id: String) -> String:
 	if is_elite_davor(id):
 		var elite := GameData.item("elite_armor")
 		return "HP %d  armor %d  %s" % [int(COMPANION_HEALTH[key]) + int(elite.get("health_bonus", 0)), int(elite.get("protection", 0)), POWERS.get(key, "")]
+	if is_elite_dvornik(id):
+		var boss := GameData.enemy(Dvornik.KIND)
+		return "Lv%d HP %d  gold plate, %s" % [int(boss["level"]), int(boss["max_health"]), POWERS[key]]
 	if key == "opto":
 		if is_skamp_opto(id):
 			return "HP %d  %s" % [OptoFighter.MAX_HEALTH_OPTO, POWERS["opto"]]
+		if is_cruiser_opto(id):
+			return "Lv%d  HP %d  %s" % [CRUISER_OPTO_LEVEL, OptoFighter.MAX_HEALTH_OPTO + OptoFighter.DVORNIK_HEALTH_BONUS + GameState.PHOENIX_OPTO_HEALTH_BONUS, POWERS["opto_cruiser"]]
 		return "HP %d  %s" % [OptoFighter.MAX_HEALTH_OPTO + GameState.PHOENIX_OPTO_HEALTH_BONUS, POWERS["opto_storm"]]
 	if COMPANION_HEALTH.has(key):
 		return "HP %d  %s" % [int(COMPANION_HEALTH[key]), POWERS.get(key, "")]
@@ -372,9 +427,13 @@ static func _enemy_id(key: String) -> String:
 			return "kud_" + key
 		"bailiff", "two_tone", "sleeper":
 			return "ledomat_" + key
+		"sevina":
+			return "boss_sevina"
+		"hank", "raja", "zeravica":
+			return "touch_" + key
 	return key
 
-## Works out the MC's two loadouts and sets up the "now" one in GameState, in
+## Works out the MC's loadouts and sets up the "now" one in GameState, in
 ## memory only (the arena never saves).
 ## "now": with `use_save` and a save on disk, the save is read (never written)
 ## for his maximum health, Brine, Davor's drills, the Glitching he has learned,
@@ -385,9 +444,10 @@ static func _enemy_id(key: String) -> String:
 ## plain arrows.
 ## "breecia": the MC after Gregorio's training in Phoenix: breecia_max_health()
 ## (150), Brine, the drills, Glitching I, II and III, Iron Armor and plain
-## arrows. The arena's MC AI uses Glitching I and II; Glitching III's ground
-## moves need the player to aim them, so they are there only when the user
-## plays the MC.
+## arrows. ArenaMcAi uses Glitching I and II; Glitching III's ground moves are
+## there only when the user plays the MC.
+## "cruiser": the same MC, as nothing has added to his health or moves since;
+## ArenaMcGroundAi fights for him and uses the ground moves too.
 ## "early": 100 health, no Brine, no drills, no Glitching, Bronze Armor, plain
 ## arrows, and a bronze or wooden weapon.
 ## The weapon is set per fight (spawn).
@@ -412,9 +472,9 @@ static func mc_loadout(use_save: bool) -> void:
 		var arrows := String(data.get("selected_arrows", GameState.BASIC_ARROW))
 		now = {"flags": flags, "max_health": maxi(1, int(data.get("max_health", GameState.max_health))),
 			"armor": String(gear.get("armor", "")), "arrows": arrows, "arrow_count": int(inventory.get(arrows, 0))}
-	_levels = {"now": now,
-		"breecia": {"flags": [GameState.BRINE_FLAG, GameState.DAVOR_DRILLS_FLAG, "glitch_level_1", "glitch_level_2", "glitch_level_3"],
-			"max_health": breecia_max_health(), "armor": "iron_armor", "arrows": GameState.BASIC_ARROW, "arrow_count": 0},
+	var trained := {"flags": [GameState.BRINE_FLAG, GameState.DAVOR_DRILLS_FLAG, "glitch_level_1", "glitch_level_2", "glitch_level_3"],
+			"max_health": breecia_max_health(), "armor": "iron_armor", "arrows": GameState.BASIC_ARROW, "arrow_count": 0}
+	_levels = {"now": now, "cruiser": trained, "breecia": trained,
 		"early": {"flags": [], "max_health": EARLY_MAX_HEALTH, "armor": EARLY_ARMOR,
 		"arrows": GameState.BASIC_ARROW, "arrow_count": 0}}
 	apply_loadout("now")
@@ -506,7 +566,7 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			hacker.relentless = true
 			node = hacker
 		"zvonko", "mladen":
-			# SmokvaWorld on the Kizaru's bridge: KizaruAdmin.create. Two Admins
+			# SmokvaWorld on the Istrator's bridge: KizaruAdmin.create. Two Admins
 			# on one team are paired by pair_admins after the team is made.
 			var admin := KizaruAdmin.create(key, at, sid)
 			var teams := world.teams
@@ -531,6 +591,9 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			sokol.relentless = true
 			sokol.escape_share = 0.0
 			node = sokol
+		"dvornik_plain" when is_elite_dvornik(id):
+			# SmokvaWorld.start_dvornik_duel, without the story's free Phase Strike.
+			node = Dvornik.create(at, sid)
 		"dvornik_plain":
 			# TransferStationWorld on Krpa: KrpaFoes.dvornik, in his plain coat
 			# (no plate to turn blows, no wiping), at DVORNIK_PLAIN_STATS
@@ -562,6 +625,32 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 		"bailiff", "two_tone", "sleeper":
 			# LedomatWorld: LedomatHackers.create (relentless, no running off)
 			node = LedomatHackers.create(key, at, sid)
+		"sevina":
+			# FlagshipWorld._make_foe: the bridge duel, fought to the end (escape_share 0:
+			# no pod). The deck has no screens, so her two cameras hang over its far corners.
+			var sevina := SevinaBoss.new()
+			sevina.configure("boss_sevina", SevinaBoss.ART, at, sid)
+			sevina.escape_share = 0.0
+			sevina.screens.append(world.deck.position + Vector2(28, 8))
+			sevina.screens.append(Vector2(world.deck.end.x - 28, world.deck.position.y + 8))
+			node = sevina
+		"hank":
+			# TouchWorld._start_hank: the hall round, where he can be beaten.
+			var hank := HankBoss.new()
+			hank.configure("touch_hank", TouchWorld.CREW % "hank", at, sid)
+			node = hank
+		"raja":
+			# TouchWorld._start_raja: his Touch moves, fought to the end. The deck has no water.
+			var raja := RajaTiger.new()
+			raja.configure("touch_raja", TouchWorld.CREW % "raja_tiger", at, sid)
+			raja.touch = true
+			raja.escape_share = 0.0
+			node = raja
+		"zeravica":
+			# TouchWorld._start_zeravica, Fire Girl at a quarter of her health.
+			var zeravica := ZeravicaBoss.new()
+			zeravica.configure("touch_zeravica", TouchWorld.CREW % "zeravica", at, sid)
+			node = zeravica
 		"donat_duel":
 			# SmokvaWorld.start_duel
 			var duel := SmokvaBrawler.new()
@@ -609,6 +698,8 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			# the start of the fight (see SKAMP_OPTO).
 			var opto := OptoFighter.create(world, at, 2)
 			opto.practising = true
+			if is_cruiser_opto(id):
+				opto.brain = ArenaOptoAi.new()
 			opto.hunt(Vector2.INF, at, "hunt")
 			node = opto
 		"olgra":
@@ -631,15 +722,15 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			push_error("Unknown arena fighter: " + id)
 			return null
 	node.name = "%s_team%d" % [String(NAMES[key]).replace(" ", "").replace(".", "").replace("(", "_").replace(")", ""), team]
-	world.teams.register(node, team, true, display_name(id) if key == "mc" or key == "opto" else String(NAMES[key]), id)
+	world.teams.register(node, team, true, display_name(id) if key == "mc" or key == "opto" or is_elite_dvornik(id) else String(NAMES[key]), id)
 	world.actors_root.add_child(node)
 	if node is RaidSoldier:
 		(node as RaidSoldier)._refresh_health_bar()
 	if node is Player:
-		_ready_mc(world, node as Player)
+		_ready_mc(world, node as Player, mc_level(id))
 	return node
 
-static func _ready_mc(world: ArenaWorld, mc: Player) -> void:
+static func _ready_mc(world: ArenaWorld, mc: Player, level: String) -> void:
 	var camera := mc.get_node_or_null("Camera") as Camera2D
 	if camera != null:
 		camera.enabled = false
@@ -649,7 +740,7 @@ static func _ready_mc(world: ArenaWorld, mc: Player) -> void:
 	mc.glitch_meter = mc.glitch_meter_max()
 	world.teams.mc = mc
 	world.teams.mc_beaten = false
-	world.mc_ai = ArenaMcAi.new()
+	world.mc_ai = ArenaMcGroundAi.new() if level == "cruiser" else ArenaMcAi.new()
 	world.use_mc(mc)
 	# A knock-out sends the MC to his respawn point with full health; in the
 	# arena that is the end of his fight.

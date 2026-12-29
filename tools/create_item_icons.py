@@ -166,12 +166,15 @@ def draw_icon(item_id):
         d.line((5, 7, 11, 7), fill="#e2d7b9")
         d.polygon([(6, 8), (10, 8), (8, 11)], fill="#6d777d")
     elif item_id.endswith("tunic") or item_id == "military_uniform":
-        color = {"red_tunic": "#c4524a", "blue_tunic": "#4e81b0", "green_tunic": "#609564", "purple_tunic": "#8965a4", "orange_tunic": "#d9854b", "sea_glass_tunic": "#69afa5", "coral_tunic": "#d37c76", "beige_tunic": "#d6c094", "russet_tunic": "#a03610", "pine_tunic": "#315d44", "military_uniform": "#708267"}[item_id]
+        color = {"red_tunic": "#c4524a", "blue_tunic": "#4e81b0", "green_tunic": "#609564", "purple_tunic": "#8965a4", "orange_tunic": "#d9854b", "sea_glass_tunic": "#69afa5", "coral_tunic": "#d37c76", "beige_tunic": "#d6c094", "russet_tunic": "#a03610", "pine_tunic": "#315d44", "navy_gold_tunic": "#2c3a70", "tulip_tunic": "#ffd03c", "military_uniform": "#708267"}[item_id]
         d.polygon([(5, 2), (7, 3), (9, 3), (11, 2), (14, 6), (12, 8), (11, 7), (12, 14), (4, 14), (5, 7), (3, 8), (1, 6)], fill=color, outline=INK)
         d.line((6, 4, 8, 6, 10, 4), fill="#e9d4b0")
         d.line((5, 10, 11, 10), fill="#704d54")
         if item_id == "military_uniform":
             d.point([(7, 8), (9, 8)], fill="#e6c57a")
+        elif item_id == "navy_gold_tunic":
+            d.line((8, 6, 8, 13), fill="#e6b93c")
+            d.line((5, 10, 11, 10), fill="#e6b93c")
     elif item_id in ("practice_mine", "field_mine"):
         # The station mine sprite is 8×8; draw it here at native inventory size.
         d.ellipse((1, 5, 14, 13), fill="#717a81", outline=INK)
@@ -214,6 +217,28 @@ def draw_icon(item_id):
         for y in (6, 8, 10):
             d.line((3, y, 12, y), fill="#7a3f24", width=2)
         d.point([(4, 7), (8, 9), (11, 7), (6, 11), (10, 11)], fill="#f4f1e6")
+    elif item_id == "dijkhaven_cheese":
+        # A yellow wheel with a wedge cut out.
+        d.ellipse((1, 3, 14, 13), fill="#ffd452", outline=INK)
+        d.polygon([(8, 8), (15, 5), (15, 11)], fill=(0, 0, 0, 0))
+        d.line((8, 8, 13, 5), fill=INK)
+        d.line((8, 8, 13, 11), fill=INK)
+        d.line((4, 6, 7, 5), fill=LIGHT)
+    elif item_id == "pickled_herring":
+        d.ellipse((3, 5, 14, 11), fill="#a8b4c8", outline=INK)
+        d.polygon([(4, 8), (0, 5), (0, 11)], fill="#8290a8", outline=INK)
+        d.line((6, 7, 11, 7), fill="#e2e8f0")
+        d.point((12, 7), fill=INK)
+        d.point([(6, 12), (9, 13), (12, 12)], fill="#f4f1e6")
+    elif item_id == "syrup_waffle":
+        d.ellipse((1, 2, 14, 13), fill="#d99a4e", outline=INK)
+        for k in (5, 8, 11):
+            d.line((k, 4, k, 11), fill="#a8652c")
+            d.line((3, k - 1, 12, k - 1), fill="#a8652c")
+    elif item_id == "pea_soup":
+        d.pieslice((1, 1, 14, 14), 0, 180, fill="#4670ba", outline=INK)
+        d.ellipse((1, 5, 14, 10), fill="#8aa84a", outline=INK)
+        d.point([(5, 7), (9, 8), (11, 7)], fill="#d8684a")
     elif item_id == "bandage":
         d.polygon([(2, 6), (10, 2), (14, 9), (6, 13)], fill="#f1e4c7", outline=INK)
         d.polygon([(5, 5), (9, 3), (12, 9), (8, 11)], fill="#d8baa0")
@@ -239,6 +264,7 @@ ITEM_IDS = (
     "ale", "orange_cloth", "kelp_broth", "shellfish_stew", "greenhouse_salad",
     "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs",
     "toast", "burek", "cevapi",
+    "dijkhaven_cheese", "pickled_herring", "syrup_waffle", "pea_soup",
     "life_potion", "sea_glass_cloth",
     "fishing_rod", "banishing_arrow", "martin_letter", "julius_ledger", "board_credentials",
     "embassy_letters", "winch_gear", "skoljka_company_part",
@@ -249,7 +275,7 @@ ITEM_IDS = (
     "bronze_arrow", "iron_arrow", "fire_arrow", "wood_armor", "bronze_armor", "iron_armor",
     "tvrdium_armor", "red_tunic", "blue_tunic", "green_tunic",
     "purple_tunic", "orange_tunic", "sea_glass_tunic", "coral_tunic",
-    "beige_tunic", "russet_tunic", "pine_tunic", "military_uniform", "practice_mine", "service_bow", "field_mine",
+    "beige_tunic", "russet_tunic", "pine_tunic", "navy_gold_tunic", "tulip_tunic", "military_uniform", "practice_mine", "service_bow", "field_mine",
     "bandage", "basic_arrow",
 )
 

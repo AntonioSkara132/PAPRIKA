@@ -210,6 +210,15 @@ var iskra_storage: Dictionary = {}
 ## reached in the ship on Otpornik and on Smokva.
 var lasta_storage: Dictionary = {}
 var iskra_gang_state: Dictionary = {}
+## Where the party stands in Dijkhaven ([x, y] on its map), or [] (DijkhavenWorld, an area of the Phoenix save).
+var dijkhaven_position: Array = []
+## The party's place on Touch (TouchWorld).
+var touch_position: Array = []
+## What BugBeard had left after the fight on the silo (SiloRoof), for his next one; -1 before it.
+var bugbeard_health := -1
+## MC's armor in the guards' locker on Greblo's cruiser (CruiserEscape): {"worn": the armor he had on,
+## "items": {item_id: count}}, or {} while he has it. Out of the inventory, so it can't be put on.
+var cruiser_locker: Dictionary = {}
 var iskra_investigation_state: Dictionary = {}
 var military_stored_equipment: Dictionary = {"weapon": "", "armor": "", "clothing": ""}
 var military_meal_credits := 0
@@ -296,6 +305,10 @@ func start_new_game() -> void:
 	iskra_storage.clear()
 	lasta_storage.clear()
 	iskra_gang_state.clear()
+	dijkhaven_position = []
+	touch_position = []
+	bugbeard_health = -1
+	cruiser_locker = {}
 	iskra_investigation_state.clear()
 	davor_health = -1
 	olgra_health = -1
@@ -381,6 +394,7 @@ func remember_player_position(position: Vector2) -> void:
 func travel_to(destination: String, departure_position: Vector2) -> bool:
 	if not can_travel(destination):
 		return false
+	GameAudio.play("engine")
 	var fare := travel_fare(destination)
 	planet_positions[current_planet] = [departure_position.x, departure_position.y]
 	current_planet = destination
@@ -440,6 +454,8 @@ func change_station_area(area: String, departure: Vector2) -> bool:
 	return false
 
 func add_gold(amount: int) -> void:
+	if amount > 0:
+		GameAudio.play("coin")
 	gold = maxi(0, gold + amount)
 	gold_changed.emit(gold)
 
@@ -674,6 +690,10 @@ func companion_node(id: String) -> Node:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.get_first_node_in_group(id) if tree != null and COMPANIONS.has(id) else null
 
+## Davor's Cut comes from his book, under a table in the fencing school on Touch (TouchWorld).
+func knows_davor_cut() -> bool:
+	return defeated_persistent_enemies.has(PhoenixWorld.FLAG_PREFIX + TouchWorld.BOOK_FLAG)
+
 func davor_node() -> Node:
 	return companion_node("davor")
 
@@ -697,7 +717,7 @@ func capture_opto_health() -> int:
 ## group, sets where he is carried when left behind downed (the player's
 ## respawn point), and gives him the health he had when the game was saved or
 ## the party left the last planet. Saved at 0 he is down until fed.
-## Set when the MC gives Davor Dvornik's Elite Armor after the Kizaru duel.
+## Set when the MC gives Davor Dvornik's Elite Armor after the Istrator duel.
 const DAVOR_ARMOR_FLAG := "smokva_davor_armored"
 const DAVOR_ARMORED_ART := "res://assets/art/engineeria/davor_armored.png"
 
@@ -890,6 +910,55 @@ func military_store_gear() -> bool:
 	equipment_changed.emit()
 	military_changed.emit()
 	return true
+
+## The guards take MC's armor, the one he wears and the spares in his pack (not the copies his
+## squad wears), into the locker. False when it is there already.
+func lock_away_armor() -> bool:
+	if not cruiser_locker.is_empty():
+		return false
+	var worn := String(equipment.get("armor", ""))
+	var items: Dictionary = {}
+	for item_id: String in inventory.keys():
+		if GameData.item(item_id).get("kind", "") != "armor":
+			continue
+		var count := int(inventory[item_id]) - reserved_item_count(item_id) + (1 if item_id == worn else 0)
+		if count <= 0:
+			continue
+		items[item_id] = count
+		inventory[item_id] = int(inventory[item_id]) - count
+		if int(inventory[item_id]) <= 0:
+			inventory.erase(item_id)
+	cruiser_locker = {"worn": worn, "items": items}
+	equipment["armor"] = ""
+	inventory_changed.emit()
+	equipment_changed.emit()
+	return true
+
+## Back out of the locker, and the armor he wore back on. False when the locker is empty.
+func take_armor_from_locker() -> bool:
+	if cruiser_locker.is_empty():
+		return false
+	var items: Dictionary = cruiser_locker.get("items", {})
+	for item_id: String in items:
+		inventory[item_id] = int(inventory.get(item_id, 0)) + int(items[item_id])
+	var worn := String(cruiser_locker.get("worn", ""))
+	if not worn.is_empty() and int(inventory.get(worn, 0)) > 0:
+		equipment["armor"] = worn
+	cruiser_locker = {}
+	inventory_changed.emit()
+	equipment_changed.emit()
+	return true
+
+func _valid_locker(value: Variant) -> Dictionary:
+	if not value is Dictionary or (value as Dictionary).is_empty():
+		return {}
+	var locker: Dictionary = value
+	var items: Dictionary = {}
+	if locker.get("items", null) is Dictionary:
+		for item_id in locker["items"]:
+			if GameData.item(String(item_id)).get("kind", "") == "armor" and int(locker["items"][item_id]) > 0:
+				items[String(item_id)] = int(locker["items"][item_id])
+	return {"worn": String(locker.get("worn", "")), "items": items}
 
 func military_withdraw_gear() -> bool:
 	if current_planet != "station" or current_area != "barracks" or military_stage != "graduated" or military_storage.is_empty():
@@ -1688,6 +1757,10 @@ func save_game(announce: bool = true) -> bool:
 		"iskra_storage": iskra_storage,
 		"lasta_storage": lasta_storage,
 		"iskra_gang_state": iskra_gang_state,
+		"dijkhaven_position": dijkhaven_position,
+		"touch_position": touch_position,
+		"bugbeard_health": bugbeard_health,
+		"cruiser_locker": cruiser_locker,
 		"iskra_investigation_state": iskra_investigation_state,
 		"military_stored_equipment": military_stored_equipment,
 		"military_meal_credits": military_meal_credits,
@@ -1796,8 +1869,9 @@ func _migrate_old_paprika_point(point: Array) -> Array:
 	var near_old_work_office := x >= 712.0 and x <= 808.0 and y >= 330.0 and y < PAPRIKA_OLD_SOUTH_Y
 	return [x, y + PAPRIKA_LAYOUT_SHIFT] if y >= PAPRIKA_OLD_SOUTH_Y or near_old_work_office else point.duplicate()
 
-func load_game() -> bool:
-	var source := SAVE_PATH
+## Loads the quick save, or the save file at `path` (the start screen's Load list).
+func load_game(path: String = "") -> bool:
+	var source := path if path != "" else SAVE_PATH
 	if not FileAccess.file_exists(source):
 		source = SAVE_BACKUP_PATH
 	if not FileAccess.file_exists(source):
@@ -1888,6 +1962,10 @@ func load_game() -> bool:
 	for item_id in military_storage:
 		military_storage[item_id] = int(military_storage[item_id])
 	iskra_gang_state = data.get("iskra_gang_state", {}).duplicate(true)
+	dijkhaven_position = data["dijkhaven_position"].duplicate() if _valid_point(data.get("dijkhaven_position", null)) else []
+	touch_position = data["touch_position"].duplicate() if _valid_point(data.get("touch_position", null)) else []
+	bugbeard_health = int(data.get("bugbeard_health", -1))
+	cruiser_locker = _valid_locker(data.get("cruiser_locker", {}))
 	iskra_investigation_state = data.get("iskra_investigation_state", {}).duplicate(true)
 	davor_health = int(data.get("davor_health", -1))
 	donat_health = int(data.get("donat_health", -1))

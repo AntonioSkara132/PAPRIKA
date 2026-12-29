@@ -14,7 +14,7 @@ extends Node
 ##    (council_scene).
 ##  - "council_morning": the party has woken in the palace (morning_scene).
 ##  - "council_done": the council and the city scene (city_scene) have
-##    played. That night Bojko leaves Phoenix with Gregorio's Kizaru armour
+##    played. That night Bojko leaves Phoenix with Gregorio's Istrator armour
 ##    from its stand, so from now on the stand in the chamber is empty.
 ##  - "war_news": the next morning in the chamber (news_scene): Bojko is gone
 ##    and nobody knows where, until his letter pinned to the empty armour
@@ -236,7 +236,7 @@ func use_spot(id: String) -> bool:
 			if world.has_flag("council_done"):
 				world._tell("", "The stand is bare. The black sash that hung over the helmet lies on the floor at its foot.")
 			else:
-				world._tell("", "The Kizaru armour on its stand, with a black sash over the helmet. Without anyone in it, it looks smaller.")
+				world._tell("", "The Istrator armour on its stand, with a black sash over the helmet. Without anyone in it, it looks smaller.")
 			return true
 		"cn_empty_chair":
 			world._tell("", "Gregorio's chair, with a black cloth across its back. Nobody has sat in it, and nobody has moved it.")
@@ -540,7 +540,7 @@ func news_scene() -> void:
 	world.player.velocity = Vector2.ZERO
 	await _say([
 		["", "The next morning the council meets again. Someone has lit the brazier at last."],
-		["", "Bojko's chair is empty. So is the stand in the niche: the Kizaru armour is gone, and its black sash lies on the floor."],
+		["", "Bojko's chair is empty. So is the stand in the niche: the Istrator armour is gone, and its black sash lies on the floor."],
 		["Head of the palace guard", "The night watch saw him go down to the harbour after midnight. Nobody stopped him. Nobody stops the KUD."],
 		["Štipki", "(At the window, counting the ships coming down to the harbour.) Twenty-two, twenty-three... Zuckrov's call went out last night, and they're answering. Every yard, every station. Except one. Kalafat hasn't sent a single ship."],
 		["Head of the palace guard", "And this was pinned to the empty stand. (He holds out a letter.)"],

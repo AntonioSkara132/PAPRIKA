@@ -67,6 +67,8 @@ const PROGRESS_STEP := 1.0
 const SKIP_HOLD := 0.6
 
 var rng := RandomNumberGenerator.new()
+## Reads the blows of party fighters on the other team too (through ArenaProxy).
+var reads_party := false
 var _path := PackedVector2Array()
 var _path_index := 0
 var _repath := 0.0
@@ -110,6 +112,8 @@ func step(mc: Player, world: GameWorld, delta: float) -> void:
 		var away := mc.global_position - target.global_position
 		_walk(mc, world, mc.global_position + (away.normalized() if away.length() > 1.0 else Vector2.LEFT) * 24.0)
 		return
+	if _before_attack(mc, world, target, delta):
+		return
 	var weapon := GameState.weapon_definition()
 	var reach := float(weapon.get("reach", 24.0))
 	var ranged := bool(weapon.get("ranged", false))
@@ -133,6 +137,10 @@ func step(mc: Player, world: GameWorld, delta: float) -> void:
 			_strike(mc, target)
 		return
 	_walk(mc, world, target.global_position)
+
+## For ArenaMcGroundAi: true when it used this step for a move of its own.
+func _before_attack(_mc: Player, _world: GameWorld, _target: Node2D, _delta: float) -> bool:
+	return false
 
 func _strike(mc: Player, target: Node2D) -> void:
 	var evade := float(GameData.GLITCH.evade_cost)
@@ -284,12 +292,18 @@ func _summit_gregorio(mc: Player) -> GregorioSummitFighter:
 			return node as GregorioSummitFighter
 	return null
 
+## One step of only watching, for another fighter's AI (ArenaOptoAi): seconds to
+## the next hit on `body` that has been in sight for REACTION_SECONDS.
+func watch(body: Node2D, world: GameWorld, delta: float) -> float:
+	_clock += delta
+	return _seconds_to_next_hit(body, world)
+
 ## Seconds until the soonest hit he has had time to see coming, INF when none.
-func _seconds_to_next_hit(mc: Player, world: GameWorld) -> float:
+func _seconds_to_next_hit(mc: Node2D, world: GameWorld) -> float:
 	var soonest := INF
 	var seen_now := {}
 	for node in mc.get_tree().get_nodes_in_group("damageable"):
-		if node is Enemy and not node is ArenaProxy and (node as Enemy).health > 0 and mc.global_position.distance_to((node as Node2D).global_position) <= THREAT_SIGHT:
+		if node is Enemy and (reads_party or not node is ArenaProxy) and (node as Enemy).health > 0 and mc.global_position.distance_to((node as Node2D).global_position) <= THREAT_SIGHT:
 			soonest = minf(soonest, _if_seen(node, (node as Enemy).seconds_until_hit(mc), seen_now))
 	# Foes who are not an Enemy (GameWorld.PARTY_FOE: Gregorio on the summit).
 	for node in mc.get_tree().get_nodes_in_group(GameWorld.PARTY_FOE):
@@ -319,7 +333,7 @@ func _if_seen(node: Node, seconds: float, seen_now: Dictionary) -> float:
 	return seconds if _clock - float(seen_now[id]) >= REACTION_SECONDS else INF
 
 ## The same reading of an incoming shot as DonatFighter._arrow_arrival.
-func _arrow_arrival(mc: Player, arrow: Projectile) -> float:
+func _arrow_arrival(mc: Node2D, arrow: Projectile) -> float:
 	var offset := mc.global_position + Vector2(0, -4) - arrow.global_position
 	var along := offset.dot(arrow.direction)
 	if along < 0.0 or along > arrow.max_distance - arrow._travelled + 4.0:

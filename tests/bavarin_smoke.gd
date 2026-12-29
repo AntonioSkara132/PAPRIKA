@@ -656,7 +656,7 @@ func _check_back_on_smokva() -> void:
 	_check(smokva != null and is_instance_valid(smokva.party_davor) and smokva.party.controlled == 0 and not ui.scene_playing(), "the load keeps the party, in the player's body, and does not replay the arrival")
 
 ## The flight back: the party starts in the Lasta's control room, trains with
-## Donat (Glitching I) and Davor, then Veki lands and Krešo has the Kizaru news.
+## Donat (Glitching I) and Davor, then Veki lands and Krešo has the Istrator news.
 func _check_flight(smokva: SmokvaWorld) -> void:
 	await get_tree().process_frame
 	_check(smokva.in_flight() and smokva.area() == "flight" and smokva.area(smokva.party_davor.global_position) == "flight", "the party starts in the Lasta's control room, in flight")
@@ -747,7 +747,7 @@ func _check_flight(smokva: SmokvaWorld) -> void:
 	ui.cancel_scene()
 	_check(smokva.story_status_text().contains("Krešo"), "the status sends the player to Krešo")
 	smokva._talk_to_kreso()
-	_check(_scene_texts().contains("Dvornik, Kizaru of the Republic") and _scene_texts().contains("Elite Armor") and smokva.has_flag("kizaru_news"), "Krešo has the Kizaru news")
+	_check(_scene_texts().contains("Dvornik, Istrator of the Republic") and _scene_texts().contains("Elite Armor") and smokva.has_flag("kizaru_news"), "Krešo has the Istrator news")
 	_check(_scene_texts().contains("10,000 gold") and _scene_texts().contains("8,000 gold") and _scene_texts().contains("20,000 gold") and _scene_texts().contains("It used to be forty"), "the posters put bounties on the MC, Donat and Davor")
 	_check(_scene_texts().contains("Velvet Pups") and _scene_texts().contains("Creator") and _scene_texts().contains("Karlo founded the Republic") and not _scene_texts().contains("The one who built it") and _scene_texts().contains("R-7") and _scene_texts().contains("burn a planet") and _scene_texts().contains("That's all I know."), "Davor tells his story after the posters")
 	ui.cancel_scene()

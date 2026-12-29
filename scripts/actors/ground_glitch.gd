@@ -7,8 +7,9 @@ extends Node2D
 ## GameData.GLITCH.
 ## - Trap: a patch of glitched ground. Every damageable body on it (or stepping
 ##   onto it while it lasts) is held where it stands until the trap ends, and
-##   can still be hit. A boss breaks free after trap_boss_seconds and is not
-##   caught again by the same trap.
+##   can still be hit. A boss breaks free after trap_boss_seconds, a body with
+##   trap_hold() after as long as that says, and neither is caught again by the
+##   same trap.
 ## - Wave: a crack that runs along the ground in a straight line, under walls
 ##   and props, and hits each damageable body it passes once. A snake wave
 ##   (GroundGlitch.snake) is steered by the player instead (steer, set each
@@ -273,11 +274,14 @@ func _step_trap(delta: float) -> void:
 			var hold := _left
 			if is_boss(node):
 				hold = minf(hold, float(GameData.GLITCH.trap_boss_seconds))
+			elif node.has_method("trap_hold"):
+				hold = minf(hold, float(node.call("trap_hold")))
 			_held[id] = {"body": node, "at": node.global_position, "left": hold}
 			node.add_to_group("ground_trapped")
 	for id in _held.keys():
 		var entry: Dictionary = _held[id]
-		var node := entry["body"] as Node2D
+		# Untyped: a held fighter can be freed (the hacker arena frees beaten ones).
+		var node: Variant = entry["body"]
 		entry["left"] = float(entry["left"]) - delta
 		if not is_instance_valid(node) or not node.is_in_group("damageable") or float(entry["left"]) <= 0.0:
 			_release(id)
@@ -286,7 +290,7 @@ func _step_trap(delta: float) -> void:
 func _hold_in_place() -> void:
 	for id in _held:
 		var entry: Dictionary = _held[id]
-		var node := entry["body"] as Node2D
+		var node: Variant = entry["body"]
 		if not is_instance_valid(node):
 			continue
 		node.global_position = entry["at"]

@@ -14,6 +14,7 @@ extends CanvasLayer
 ## Main adds this layer only when wanted() is true; run the desktop game with
 ## `-- --touch` to try it with the mouse (left button acts as one finger).
 
+const OptoShapes := preload("res://scripts/actors/opto_shapes.gd")
 const LAYER := 1001
 const VIEW := Vector2(640, 360)
 ## The size of the touch controls: 1.0 is the first layout, 1.3 is what
@@ -45,6 +46,13 @@ const FOOT_BUTTONS := [
 	["use_food", "Food", "H", Vector2(-31, -108), 15.5],
 	["station_sprint", "Run", "Shift", Vector2(-128, -62), 15.5],
 ]
+## One more button on foot, above the others, for the power a fight turns on: Davor's Cut in
+## Donat's body, the shield in Opto's, and the Ground Wall for the MC in Touch's grain tunnels (special_button).
+const SPECIAL_BUTTONS := {
+	"cut": ["davor_cut", "Cut", "K", Vector2(-70, -121), 15.5],
+	"shield": ["glitch_dash", "Shield", "", Vector2(-70, -121), 15.5],
+	"wall": ["glitch_wall", "Wall", "B", Vector2(-70, -121), 15.5],
+}
 ## Right-hand buttons while a ship battle is on screen, kept above its bottom
 ## bars and to the right of its radio line.
 const SHIP_BUTTONS := [
@@ -121,6 +129,10 @@ func _notification(what: int) -> void:
 		_send("pause", false)
 
 func _process(_delta: float) -> void:
+	# The start screen has its own buttons: nothing of this layer shows there.
+	_root.visible = not on_title()
+	if on_title():
+		return
 	var ship := _ship_battle_on()
 	var pad := not _ui_blocks_pad()
 	if ship != ship_mode:
@@ -134,6 +146,10 @@ func _process(_delta: float) -> void:
 	_root.queue_redraw()
 
 # ---------- what is on screen ----------
+
+func on_title() -> bool:
+	var main := get_parent()
+	return main != null and is_instance_valid(main.get("title_screen"))
 
 func _game_ui() -> Node:
 	return get_tree().get_first_node_in_group("game_ui")
@@ -172,9 +188,27 @@ static func free_band() -> Vector2:
 ## The right-hand buttons in screen coordinates: [action, label, hint, centre, radius].
 func pad_buttons() -> Array:
 	var scaled := []
-	for button: Array in (SHIP_BUTTONS if ship_mode else FOOT_BUTTONS):
+	var buttons: Array = SHIP_BUTTONS if ship_mode else FOOT_BUTTONS
+	var special := "" if ship_mode else special_button()
+	if special != "":
+		buttons = buttons + [SPECIAL_BUTTONS[special]]
+	for button: Array in buttons:
 		scaled.append([button[0], button[1], button[2], VIEW + (button[3] as Vector2) * SCALE, float(button[4]) * SCALE])
 	return scaled
+
+## Which of SPECIAL_BUTTONS shows now, or "".
+func special_button() -> String:
+	var world := get_tree().get_first_node_in_group("game_world")
+	if world == null or not world.has_method("controlled_actor"):
+		return ""
+	var body: Variant = world.controlled_actor()
+	if body is DonatFighter and GameState.knows_davor_cut():
+		return "cut"
+	if body is OptoFighter:
+		return "shield"
+	if body is Player and world is TouchWorld and (world as TouchWorld).tunnels.running() and GameState.knows_glitch_move("ground_wall"):
+		return "wall"
+	return ""
 
 ## True while a finger holds the joystick or a button, so a pinch is not a zoom.
 func fingers_busy() -> bool:
@@ -193,6 +227,8 @@ func _layout_drawer() -> void:
 
 ## What a touch at `point` lands on: "stick", "menu", an action name, or "".
 func hit(point: Vector2) -> String:
+	if on_title():
+		return ""
 	if point.distance_to(MENU_CENTER) <= MENU_RADIUS + HIT_MARGIN:
 		return "menu"
 	if point.distance_to(ESC_BUTTON[3]) <= float(ESC_BUTTON[4]) + HIT_MARGIN:
@@ -321,7 +357,7 @@ func _send(action: String, pressed: bool, strength: float = 1.0) -> void:
 ## The menu, Esc and drawer fingers stay.
 func _release_buttons() -> void:
 	var pad_actions := {}
-	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS:
+	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
@@ -335,7 +371,7 @@ func _release_buttons() -> void:
 ## Lets go of the right-hand buttons only, as when the drawer covers them.
 func _release_pad_buttons() -> void:
 	var pad_actions := {}
-	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS:
+	for button: Array in FOOT_BUTTONS + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
@@ -365,7 +401,7 @@ func _draw_controls() -> void:
 			var held := _held.has(entry[0])
 			_root.draw_rect(rect, GOLD if held else DRAWER_INK)
 			_root.draw_rect(rect, LINE, false, 1.0)
-			_text(rect.get_center() + Vector2(0, 4.0 * SCALE), String(entry[1]), roundi(10 * SCALE), font, INK if held else TEXT)
+			_text(rect.get_center() + Vector2(0, 4.0 * SCALE), _drawer_label(entry), roundi(10 * SCALE), font, INK if held else TEXT)
 	if not pad_visible:
 		return
 	var stick_held := _fingers.values().has("stick")
@@ -377,6 +413,16 @@ func _draw_controls() -> void:
 		return
 	for button: Array in pad_buttons():
 		_round_button(button[3], button[4], button[1], button[2], _held.has(button[0]), font)
+
+## In Opto's body the three ground powers' buttons are his shield shapes.
+func _drawer_label(entry: Array) -> String:
+	var world := get_tree().get_first_node_in_group("game_world")
+	var opto: Variant = world.get("party_opto") if world != null else null
+	if is_instance_valid(opto) and opto.get("controlled") and opto.get("shapes") != null:
+		for shape: String in OptoShapes.ACTION:
+			if OptoShapes.ACTION[shape] == entry[0] and opto.shapes.knows(shape):
+				return shape.capitalize()
+	return String(entry[1])
 
 func _round_button(center: Vector2, radius: float, label: String, hint: String, held: bool, font: Font) -> void:
 	_root.draw_circle(center, radius, GOLD if held else INK)

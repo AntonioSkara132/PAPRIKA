@@ -293,7 +293,7 @@ func _create_static_object(name: String, texture: Texture2D, top_left: Vector2, 
 	holder.add_child(sprite)
 	# Barbed wire slows walkers and minefield marks are stepped on, so neither blocks movement.
 	# Skoljka's fish, jellyfish, coral and buoys ("sea_decor") are scenery only.
-	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "rock77_scenery", "krpa_scenery", "skrapa_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "kalafat_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
+	if name in ["ground_backdrop", "iskra_scenery", "otpornik_scenery", "rock_scenery", "rock77_scenery", "krpa_scenery", "skrapa_scenery", "bavarin_scenery", "skamp_scenery", "ambar_scenery", "kalafat_scenery", "flagship_scenery", "stone_bridge", "arrow_target", "training_ground", "barbed_wire", "trap_marker", "council_banner", "ship_window", "ship_hatch", "fern", "rudnik_gate", "sea_decor"] or name.begins_with("landing_pad") or name.begins_with("station_range_target") or name.begins_with("station_trap_dummy"):
 		return
 	if name == "spaceship":
 		_add_collision_rect(Vector2(size.x * 0.70, 8), top_left + Vector2(size.x * 0.5, size.y - 9))
@@ -430,7 +430,7 @@ func _add_group_layer(group_id: String, layer_node: Node2D) -> void:
 	_groups[group_id]["layers"].append(layer_node)
 
 ## Adds a door group over `cells`, blocked, for a door or obstacle the world
-## draws itself rather than a "Door ..." layer of the map (the Kizaru ship's
+## draws itself rather than a "Door ..." layer of the map (the Istrator ship's
 ## obstacles). Does nothing if the group exists.
 ## With `collision` false the group only blocks the walking grids, for an
 ## obstacle that has its own collision (the MC's Ground Wall).

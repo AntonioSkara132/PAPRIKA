@@ -32,7 +32,7 @@ extends GameWorld
 ## party: key 2 is Donat's body, key 3 Opto's. Veki stays by the Lasta.
 ## Gregorio and the KUD (Malko, Štipki, Olgra, Bojko) come in the warship, in
 ## their armour. Flasta, Pjeskers and Cena came in the Sokoli ship. The
-## Republic comes late, in its own ship: Sevina, the new Kizaru, with four
+## Republic comes late, in its own ship: Sevina, the new Istrator, with four
 ## Admins: Dvornik (in a plain coat, his Elite Armor lost to the player on
 ## Smokva), Zvonko, Mladen and Miško. Their ship is not on the map; it lands
 ## on open ground south of the meeting ground ("republic_ship_at") and leaves
@@ -807,7 +807,7 @@ func standoff_scene() -> void:
 		["Dvornik", "It was dusty."],
 		["Sevina", "(She looks Gregorio up and down.) The President of Breecia, in person. In his costume. Do they often let you out?"],
 		["Gregorio", "(Pleasantly.) And you are?"],
-		["Sevina", "Sevina. Kizaru of the Republic. Remember the name; you'll be reading it on the receipt."],
+		["Sevina", "Sevina. Istrator of the Republic. Remember the name; you'll be reading it on the receipt."],
 		["Zvonko", "Ladies and gentlemen, an auction! In the gold corner, the Republic! In the red-and-white corner, the home team! Place your bids!"],
 		["Mladen", "Article 12: the Republic does not bid at auctions. (He looks at Sevina.) ...Article 12 is suspended for today."],
 		["Dvornik", "(He has seen you.) You. You took my armour. You walked on my carpet in your boots."],
@@ -816,7 +816,7 @@ func standoff_scene() -> void:
 		["Sevina", "Four hundred."],
 		["Gregorio", "Five."],
 		["Sevina", "Miško."],
-		["Miško", "(He unrolls a paper from his scroll tube and lifts his monocle to it.) We are approved to go higher, Kizaru. Considerably higher."],
+		["Miško", "(He unrolls a paper from his scroll tube and lifts his monocle to it.) We are approved to go higher, Istrator. Considerably higher."],
 		["Sevina", "Eight hundred a head. In gold. Half of it today, on this rock."],
 		["Opto", "(Whispering.) What does the Republic even want with them?"],
 		["Sevina", "(She heard.) What happens after delivery is Republic business, boy. Flasta, you're being paid to deliver them alive. Nothing else concerns you."],
@@ -900,7 +900,7 @@ func sold_scene() -> void:
 		["Pjeskers", "Hey!"],
 		["Flasta", "(She looks at Gregorio, then at the spears.) ...A million a head. Sold. To the Republic."],
 		["Zvonko", "SOLD! A knockout in round five! The home team never saw it coming!"],
-		["Flasta", "But the children aren't here, Kizaru, and you don't get them today. When the first half of the gold is in our hold, we'll tell you where and when. The place is ours to pick. You come with the rest of the gold, and you come small."],
+		["Flasta", "But the children aren't here, Istrator, and you don't get them today. When the first half of the gold is in our hold, we'll tell you where and when. The place is ours to pick. You come with the rest of the gold, and you come small."],
 		["Sevina", "Fine. Miško, pay them."],
 		["Miško", "The first half is being carried to your ship now. (He writes something and holds it out.) Your receipt."],
 		["Sevina", "(To Gregorio, as the spears sink back into the rock.) Go home, President. Build a library about it."],

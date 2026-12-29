@@ -732,7 +732,7 @@ func attend_board() -> bool:
 		_line("", "You lay Martin's letter on the table. It passes from seat to seat."),
 		_board_line("technology", "The City Computer has no record of those two guests anywhere but Kinova. They used false names and left the city the same night."),
 		_board_line("defense", "An Admin of the Republic ordering killings in our capital. That is a reason to guard our own doors, not to join a war."),
-		_board_line("navy", "Our ships carry freight and passengers. Against Republic warships they would not last one battle."),
+		_board_line("navy", "Our fleet is the strongest this side of the Republic, and it exists to keep the Republic off our planets, not to start its wars. I will not send it away from Engineeria on a hope."),
 		_board_line("finance", "Our only open trade is with the Confederation. What reaches the Republic and Breece goes through independent smugglers, and a war would close those routes and empty the treasury in a season."),
 		_board_line("nation", "The Board will not risk war with the Republic. The request for military help is refused."),
 		_board_line("cauliflower_secretary", "Then the Confederation stands alone."),
@@ -769,7 +769,7 @@ const BOARD_REMARKS := {
 	"diplomatic_secretary": "Your credentials are registered in the Tower's records. Breece will be able to confirm them.",
 }
 
-## Veki's main menu shows these choices; the returned text replaces his greeting once he is hired.
+## Veki's main menu shows these choices; the returned text replaces her greeting once she is hired.
 func add_veki_choices(choices: Array, text: String) -> String:
 	if not _available() or not has("board_met"):
 		return text

@@ -41,7 +41,7 @@ extends Control
 ##   Lasta be lost either: at their "board_share", or when the Lasta's hull
 ##   falls to "hook_player_share", they fire it from point blank and it always
 ##   catches ("board_result" "harpooned").
-## - Dvornik's Kizaru ship sends its escorts first ("escort_ship", in waves of
+## - Dvornik's Istrator ship sends its escorts first ("escort_ship", in waves of
 ##   "escort_waves" ships) and waits far off the Lasta without firing until
 ##   every escort is down; while it waits, the Lasta's hook passes it by. Then
 ##   it keeps off her nose or tail and fires a fan of five bolts with gaps
@@ -104,7 +104,7 @@ const EGG_LEAD := 0.8
 const EGG_CIRCLE := 20.0
 const EGG_PIECE_SPEED := 120.0
 const EGG_PIECE_LIFE := 0.9
-## The Kizaru ship: the angle between the bolts of its volley, the radius of
+## The Istrator ship: the angle between the bolts of its volley, the radius of
 ## its exploding bolt's burst, and the speeds of its exploding and turning bolts.
 const VOLLEY_SPREAD := 0.26
 const VOLLEY_BOLTS := 5
@@ -297,6 +297,7 @@ func _ready() -> void:
 
 ## Places the player's ship and the enemy ship and starts the radio.
 func start(ship_id: String = "parrot_ship") -> void:
+	GameAudio.play("engine")
 	enemy_id = ship_id
 	player_definition = GameData.ship(player_id)
 	player = BattleShip.new(player_id, Vector2(420, 620), -0.35)
@@ -430,6 +431,7 @@ func fire(side: String) -> bool:
 		tnt.append({"pos": points[i], "vel": direction * TNT_SPEED + player.forward() * player.speed + player.drift,
 			"fuse": TNT_FUSE + rng.randf_range(-0.08, 0.08), "owner": player, "damage": player.tnt_damage, "spin": rng.randf_range(-6.0, 6.0), "angle": player.heading})
 	player.reload[side] = player.reload_seconds
+	GameAudio.play("launch")
 	return true
 
 ## Fires the grappling hook straight out of the side facing the enemy (the
@@ -447,6 +449,11 @@ func fire_hook() -> bool:
 	player_harpoon = {"pos": player.position + direction * player.radius, "vel": direction * HOOK_SPEED + player.forward() * player.speed,
 		"life": HOOK_RANGE / HOOK_SPEED, "side": side}
 	hook_wait = HOOK_COOLDOWN
+	GameAudio.play("chain")
+	return true
+
+## False when the ship's own drawing shows its shots (HeemobBattle's chain shot).
+func fires_barrels() -> bool:
 	return true
 
 func _tick_player_hook(delta: float) -> void:
@@ -546,6 +553,7 @@ func _tick_tnt(delta: float) -> void:
 			tnt.erase(barrel)
 
 func _burst(barrel: Dictionary) -> void:
+	GameAudio.play("blast")
 	bursts.append({"pos": barrel["pos"], "time": 0.0, "size": TNT_BURST + 6.0})
 	for ship: BattleShip in [player] + _enemy_ships():
 		if ship != barrel["owner"] and ship.position.distance_to(barrel["pos"]) <= ship.radius + TNT_BURST:
@@ -564,6 +572,7 @@ func _damage(ship: BattleShip, amount: int) -> void:
 	if ship == player and holds_player():
 		lowest = 1
 	ship.take_hit(amount, lowest)
+	GameAudio.play("hull")
 	if ship == enemy and boards() and enemy.hull <= enemy.max_hull * float(enemy_definition.get("board_share", 0.0)):
 		if enemy_definition.get("board_result", "") == "harpooned":
 			_point_blank_hook()
@@ -984,6 +993,7 @@ func _tick_eggs(delta: float) -> void:
 
 ## The exploding bolt bursts: it hurts the Lasta anywhere inside its circle.
 func _boom(at: Vector2) -> void:
+	GameAudio.play("blast")
 	bursts.append({"pos": at, "time": 0.0, "size": BOOM_RADIUS})
 	if player.position.distance_to(at) <= BOOM_RADIUS + player.radius * 0.5:
 		_damage(player, int(enemy_definition["boom_damage"]))
@@ -1179,7 +1189,7 @@ func _draw() -> void:
 		for side in ["left", "right"]:
 			var lamp := enemy.position + enemy.side_direction(side) * enemy.radius * 0.9 - camera
 			draw_circle(lamp, 3.0 + 5.0 * glow, Color(BOLT, 0.35 + 0.5 * glow))
-	for barrel: Dictionary in tnt:
+	for barrel: Dictionary in tnt if fires_barrels() else []:
 		draw_set_transform(Vector2(barrel["pos"]) - camera, float(barrel["angle"]), Vector2.ONE)
 		draw_rect(Rect2(-4, -2.5, 8, 5), RED)
 		draw_rect(Rect2(-4, -0.5, 8, 1), INK)

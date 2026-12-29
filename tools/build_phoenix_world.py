@@ -661,7 +661,7 @@ AREAS.update(_summit())
 def _council_chamber():
     """The council chamber of the council sheet (create_phoenix_council_concept.py, approved
     2026-12-13): the main chamber and its bays, the 13-place table, Gregorio's empty chair, the
-    map of Breecia, the Kizaru armour and the stairs down to the great hall. Drawn at game size
+    map of Breecia, the Istrator armour and the stairs down to the great hall. Drawn at game size
     and shown at 1x. The world places the people at the "cn_seat_<id>" points."""
     img, _seats = council.build_room(None, people=False)
     mask = council.room_mask()

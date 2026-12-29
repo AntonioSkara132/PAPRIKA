@@ -3,7 +3,7 @@ extends Node
 
 ## The second fight on Kalafat's square, after Bojko beat Malko: the player's
 ## fighter, the MC or Olgra (KalafatWorld's choice after the duel), against
-## KudBojko in Gregorio's Kizaru armour (KalafatDuel.wear_armour), with
+## KudBojko in Gregorio's Istrator armour (KalafatDuel.wear_armour), with
 ## kud_bojko's stats and AI unchanged. The player controls the fighter; nobody
 ## else joins: Donat and Opto stand still (KalafatWorld locks them), Malko,
 ## Olgra's stand-in, the hackers and the crowd only watch, and Bojko's only

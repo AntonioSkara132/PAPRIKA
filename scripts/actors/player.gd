@@ -69,6 +69,9 @@ var _repeat_window_left := 0.0
 ## shown meanwhile.
 var _phase_left := 0.0
 var _phase_blade: Line2D
+## HeeMob's glove has pulled his weapon out of his hands (HeemobBoss.DroppedWeapon): he can't
+## attack until he picks it up. What he owns and has equipped stays as it is.
+var disarmed := false
 ## A Lasta drill sets this to "repeat" while it teaches Repeat, so Z works
 ## before the move is learned.
 var glitch_practice := ""
@@ -297,6 +300,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif world != null:
 			world.attack_as(active)
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("davor_cut") and GameState.knows_davor_cut():
+		if active is DonatFighter:
+			(active as DonatFighter).davor_cut()
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("switch_weapon"):
 		if active == self and GameState.cycle_weapon():
 			if _holding_field_mine:
@@ -435,7 +442,7 @@ func _glitch_key(move: String, active: CharacterBody2D) -> void:
 		active.call("controlled_leap")
 
 func _attack(preferred_target: Node2D = null) -> void:
-	if _attack_cooldown > 0.0 or is_comboing():
+	if _attack_cooldown > 0.0 or is_comboing() or _empty_handed():
 		return
 	var weapon := GameState.weapon_definition()
 	if weapon.is_empty():
@@ -454,12 +461,46 @@ func _attack(preferred_target: Node2D = null) -> void:
 		_show_melee_swing(reach, phased)
 		_remember_blow({"ranged": false, "damage": attack_damage, "reach": reach, "phased": phased})
 
+## True when `point` lies in the strip Davor's Cut goes through, from `origin` towards `toward`.
+static func in_cut(origin: Vector2, toward: Vector2, point: Vector2) -> bool:
+	var offset := point - origin
+	var ahead := offset.dot(toward)
+	return ahead > 0.0 and ahead <= float(GameData.DAVOR_CUT.reach) and absf(offset.cross(toward)) <= float(GameData.DAVOR_CUT.half_width)
+
+## A thin white line from `origin` along `facing`, there at once and gone at once.
+static func show_cut(world: Node, origin: Vector2, facing: Vector2) -> void:
+	GameAudio.play("swing")
+	var from := origin + facing * 6.0 + Vector2(0, -7)
+	var to := origin + facing * float(GameData.DAVOR_CUT.reach) + Vector2(0, -7)
+	for look: Array in [[7.0, Color(0.72, 0.84, 1.0, 0.45)], [2.0, Color.WHITE]]:
+		var line := Line2D.new()
+		line.width = look[0]
+		line.default_color = look[1]
+		line.points = PackedVector2Array([from, from.lerp(to, 0.5), to])
+		var taper := Curve.new()
+		for point: Vector2 in [Vector2(0, 0.2), Vector2(0.6, 1), Vector2(1, 0)]:
+			taper.add_point(point)
+		line.width_curve = taper
+		line.z_index = 950
+		world.add_child(line)
+		var tween := line.create_tween()
+		tween.tween_property(line, "modulate:a", 0.0, 0.22)
+		tween.tween_callback(line.queue_free)
+
+## True, with a notice, while his weapon lies on the floor.
+func _empty_handed() -> bool:
+	if disarmed:
+		_attack_cooldown = 0.4
+		GameState.notify("Your weapon is on the floor. Walk over it to pick it up.")
+	return disarmed
+
 ## The weapon's cooldown, shortened after Davor's drills.
 func _weapon_cooldown(weapon: Dictionary) -> float:
 	return float(weapon.get("cooldown", 0.5)) / GameState.attack_speed_scale()
 
 ## Looses one arrow the way the MC faces. A paid arrow is used up.
 func _fire_arrow(reach: float, phased: bool = false) -> Projectile:
+	GameAudio.play("bow")
 	var projectile := Projectile.new()
 	get_parent().add_child(projectile)
 	projectile.configure(global_position + facing * 10.0 + Vector2(0, -7), facing, GameState.brine_damage(GameState.fire_arrow_damage()), 190.0, reach, true)
@@ -583,10 +624,19 @@ func glitch_ground(move: String, at: Vector2 = Vector2.INF, toward: Vector2 = Ve
 			# `at` is the wall's middle; GroundGlitch.wall takes the point it stands
 			# wall_distance in front of.
 			var from_point := global_position if at == Vector2.INF else at - facing * float(GameData.GLITCH.wall_distance)
-			GroundGlitch.wall(holder, from_point, facing, loader, self)
+			var shape := wall_shape(from_point + facing * float(GameData.GLITCH.wall_distance))
+			GroundGlitch.wall(holder, from_point, facing, loader, self, float(shape["seconds"]), int(shape["cells"]))
 	glitch_move_used.emit(move)
 	KizaruSeal.power_used(self, move)
 	return true
+
+## How many tiles a Ground Wall with its middle at `at` has and how long it stands. A world may set
+## its own (`ground_wall_shape`): in the grain tunnels it closes the passage from side to side.
+func wall_shape(at: Vector2) -> Dictionary:
+	var world := get_parent().get_parent() if get_parent() != null else null
+	if world != null and world.has_method("ground_wall_shape"):
+		return world.call("ground_wall_shape", at, facing)
+	return {"cells": int(GameData.GLITCH.wall_cells), "seconds": float(GameData.GLITCH.wall_seconds)}
 
 ## True when the MC can use the Glitching III move `move` now: known (or being
 ## practised), not sealed, not cooling down (with a notice) and enough meter
@@ -831,7 +881,7 @@ func _end_evade() -> void:
 ## a row. The ordinary attack cooldown starts after the last one. The glitch
 ## look plays during it, but it gives no protection; only Evade does that.
 func glitch_combo() -> bool:
-	if not GameState.knows_glitch_move("combo") or is_comboing() or KizaruSeal.stops(self):
+	if not GameState.knows_glitch_move("combo") or is_comboing() or KizaruSeal.stops(self) or _empty_handed():
 		return false
 	if GameState.weapon_definition().is_empty():
 		GameState.notify("Equip a weapon before attacking.")
@@ -849,7 +899,7 @@ func glitch_combo() -> bool:
 
 func _combo_strike() -> void:
 	var weapon := GameState.weapon_definition()
-	if weapon.is_empty():
+	if weapon.is_empty() or disarmed:
 		_combo_strikes_left = 0
 		return
 	var reach := float(weapon.get("reach", 24.0))
@@ -887,20 +937,12 @@ func _nearest_damageable(reach: float) -> Node2D:
 ## The nearest visible damageable body within `reach` of `origin`, roughly in
 ## front (`facing`). Also used by the copy Repeat leaves. An invisible Cena
 ## (CenaBoss, in "unseen" and out of "damageable") is hit too when the swing
-## goes where he is: nobody aims at him, but a blow there still lands.
+## goes where he is: nobody aims at him, but a blow there still lands. So is a
+## Krizman under his potion (KrizmaniRockWorld).
 static func nearest_damageable(tree: SceneTree, origin: Vector2, toward: Vector2, reach: float) -> Node2D:
 	var best: Node2D
 	var best_distance := reach + 0.01
-	var candidates := tree.get_nodes_in_group("damageable")
-	for unseen in tree.get_nodes_in_group("unseen"):
-		if unseen is CenaBoss and (unseen as CenaBoss).health > 0 and not candidates.has(unseen):
-			candidates.append(unseen)
-	for candidate in candidates:
-		if not candidate is Node2D or not is_instance_valid(candidate):
-			continue
-		var node := candidate as Node2D
-		if not node.is_visible_in_tree():
-			continue
+	for node in strikeable(tree):
 		var offset := node.global_position - origin
 		var distance := offset.length()
 		if distance <= best_distance and distance > 0.01 and toward.dot(offset.normalized()) >= 0.15:
@@ -908,7 +950,20 @@ static func nearest_damageable(tree: SceneTree, origin: Vector2, toward: Vector2
 			best_distance = distance
 	return best
 
+## Everybody a blow can land on: the visible ones in "damageable", and the two kinds in "unseen".
+static func strikeable(tree: SceneTree) -> Array[Node2D]:
+	var candidates := tree.get_nodes_in_group("damageable")
+	for unseen in tree.get_nodes_in_group("unseen"):
+		if (unseen is CenaBoss or unseen is Krizman) and (unseen as Enemy).health > 0 and not candidates.has(unseen) and not ArenaTeams.is_own(tree, unseen):
+			candidates.append(unseen)
+	var out: Array[Node2D] = []
+	for candidate in candidates:
+		if candidate is Node2D and is_instance_valid(candidate) and (candidate as Node2D).is_visible_in_tree():
+			out.append(candidate)
+	return out
+
 func _show_melee_swing(reach: float, phased: bool = false) -> void:
+	GameAudio.play("swing")
 	var line := Line2D.new()
 	line.width = 3.0
 	line.default_color = GlitchFx.CYAN if phased else (Color("9ed6b5") if GameState.equipment.get("weapon", "") == "tvrdium_sword" else Color(1.0, 0.80, 0.30, 0.9))
@@ -936,6 +991,7 @@ func take_damage(raw_damage: int, source_position: Vector2 = Vector2.ZERO, bypas
 	var applied := GameState.damage_player(roundi(raw_damage * damage_scale), bypass_armor)
 	if applied <= 0:
 		return
+	GameAudio.play("hit")
 	GameState.note_hit(self, source_position)
 	_invulnerability = 0.65
 	if _sprite != null:
@@ -1035,7 +1091,8 @@ func _refresh_appearance() -> void:
 	if _held_mine_icon != null:
 		_held_mine_icon.visible = GameState.military_trap_equipped or _holding_field_mine
 	var armor_id := String(GameState.equipment.get("armor", ""))
-	_armor_overlay.visible = not armor_id.is_empty()
+	# The Republic uniform is worn over the armor, which still protects.
+	_armor_overlay.visible = not armor_id.is_empty() and outfit != "republic_uniform"
 	if _armor_overlay.visible:
 		_armor_overlay.texture = load("res://assets/art/player_armor_overlay.png") as Texture2D
 		match armor_id:
@@ -1107,7 +1164,7 @@ class GroundAim extends Node2D:
 		var face: Vector2 = (by as Player).facing if by is Player else Vector2.DOWN
 		var center := Vector2i((global_position / tile).floor())
 		var across := Vector2i(roundi(absf(face.y)), roundi(absf(face.x)))
-		var count := int(GameData.GLITCH.wall_cells)
+		var count := int((by as Player).wall_shape(global_position)["cells"]) if by is Player else int(GameData.GLITCH.wall_cells)
 		var first := center - across * (count / 2)
 		var last := center + across * (count - 1 - count / 2)
 		return Rect2(Vector2(first) * tile, Vector2(last - first + Vector2i.ONE) * tile)

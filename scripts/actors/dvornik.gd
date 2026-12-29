@@ -1,7 +1,7 @@
 class_name Dvornik
 extends SmokvaBrawler
 
-## Dvornik, one of the Republic's three Kizaru, in his duel with the MC in the
+## Dvornik, one of the Republic's three Istrators, in his duel with the MC in the
 ## yard of Krešo's bar on Smokva (SmokvaWorld.start_dvornik_duel). Level 15
 ## (GameData "dvornik"). He is a vain, mean aristocrat in mirror-polished gold
 ## parade armor (tools/create_dvornik_art.py, the approved variant A) who
@@ -142,7 +142,7 @@ const BANTER := [
 ]
 const DIRTY_LINES := {
 	"beer": ["Beer! On the gold!", "Krešo's beer. On me. Unbelievable.", "That will stain. That will STAIN."],
-	"mud": ["Mud! Mud on a Kizaru!", "Do you know how long this takes to polish?", "Disgusting. Hold still. No. Not you."],
+	"mud": ["Mud! Mud on an Istrator!", "Do you know how long this takes to polish?", "Disgusting. Hold still. No. Not you."],
 }
 const CRACK_LINES := ["My plate! Do you know what that plate cost?", "That was hand-polished!", "Fine. Lighter is faster."]
 const BEATEN_LINE := "Not. The. Face."

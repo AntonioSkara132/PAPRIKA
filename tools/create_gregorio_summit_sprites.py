@@ -7,7 +7,7 @@ small picture the scripts show while an item is in use:
 - oath_seal.png: the Oath Seal, a gold seal with Gregorio's head and shoulders (bare
   grey hair, moustache, the dark red coat with the white mantle on his left shoulder),
   16 x 16;
-- kizaru_plate.png: one plate of his Kizaru armor prototype, cracked off and
+- kizaru_plate.png: one plate of his Istrator armor prototype, cracked off and
   lying on the floor, 7 x 5;
 - fireball_rod.png: the fireball rod, a short dark rod with an ember at the tip, 5 x 18;
 - glitching_rod.png: the Glitching Rod, a black rod with gold bands and a red
@@ -81,7 +81,7 @@ def oath_seal():
 
 
 def kizaru_plate():
-    """A curved plate, gold like the Kizaru armor, with a cracked edge."""
+    """A curved plate, gold like the Istrator armor, with a cracked edge."""
     img, d = canvas(7, 5)
     d.polygon([(0, 1), (5, 0), (6, 3), (3, 4), (0, 4)], fill=PLATE, outline=INK)
     d.line((1, 2, 4, 1), fill=PLATE_L)

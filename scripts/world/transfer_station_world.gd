@@ -973,7 +973,7 @@ func _talk_children() -> void:
 		["Child", "The lady with the spear is the buyer. Flasta said she pays a million for each of us."],
 		["Olgra", "(She lifts her hand. Everyone goes quiet.) ...A ship has docked on the east berth. Big engines. I can hear its radio."],
 		["Sevina, heard by Olgra", "Miško, carry the gold over and get the receipt. Once it's in their hold, we pull out and the dock goes. All of it."],
-		["Miško, heard by Olgra", "All of it, Kizaru? The Sokoli, the dockers—"],
+		["Miško, heard by Olgra", "All of it, Istrator? The Sokoli, the dockers—"],
 		["Sevina, heard by Olgra", "Hackers, children, and people who rent rooms to hackers. All of it. And Dvornik stays."],
 		["Olgra", "She's going to shell the dock. With everyone in it."],
 		["MC", "Then we move now."]], func() -> void:
@@ -1166,7 +1166,7 @@ func _dvornik_stage() -> void:
 	_children_hold(marker("cp_square"))
 	_scene([["", "Dvornik stands alone in the middle of the market square in his plain coat, among overturned stalls. The gold chest is open at his feet, empty."],
 		["Sevina, radio", "Dvornik. You lost your armour to a child. You lost our ship's crossing to the Sokoli. You are not coming aboard."],
-		["Dvornik", "(Into the radio.) Kizaru. I served—"],
+		["Dvornik", "(Into the radio.) Istrator. I served—"],
 		["Sevina, radio", "Then serve. The ones who killed Julius are walking toward you with the Republic's children. Die well, and the Republic forgets the rest."],
 		["Dvornik", "(He lowers the radio and looks at you. His hands are shaking. He wipes them on his coat.) ...You heard her."],
 		["MC", "She's going to shell you too. Come with us."],

@@ -91,6 +91,13 @@ func _texture(id: String) -> Texture2D:
 func _base_round() -> int:
 	return 1 if tournament.round_name(0) == "Play-in" else 0
 
+## The height of one fighter's line in round `r`: ROW, or less when the round has so many
+## matches (16, in the round of 32) that two full lines would run into the next match.
+func _row(r: int) -> float:
+	if r < _base_round():
+		return ROW - 2.0
+	return minf(ROW, (BOTTOM - TOP) / float((tournament.rounds[r] as Array).size()) * 0.5 - 0.25)
+
 ## The vertical centre of each match, by round.
 func _centres() -> Array:
 	var base := _base_round()
@@ -106,7 +113,7 @@ func _centres() -> Array:
 	if base == 1:
 		for i in (tournament.rounds[0] as Array).size():
 			var parent: float = result[1][i / 2]
-			result[0].append(parent + (-ROW * 0.5 - 0.5 if i % 2 == 0 else ROW * 0.5 + 0.5))
+			result[0].append(parent + (-0.5 if i % 2 == 0 else 0.5) * _row(1))
 	return result
 
 func _column_x(r: int) -> float:
@@ -140,9 +147,9 @@ func _draw() -> void:
 			var m: Dictionary = tournament.rounds[r][i]
 			if r == 0 and base == 1 and bool(m["bye"]):
 				continue
-			_draw_match(font, m, x, width, float(centres[r][i]), m == next, r == 0 and base == 1)
+			_draw_match(font, m, x, width, float(centres[r][i]), m == next, _row(r))
 			if r + 1 < tournament.rounds.size():
-				var target_y: float = centres[r + 1][i / 2] + (-ROW * 0.5 if i % 2 == 0 else ROW * 0.5)
+				var target_y: float = centres[r + 1][i / 2] + (-0.5 if i % 2 == 0 else 0.5) * _row(r + 1)
 				var from := Vector2(x + width, float(centres[r][i]))
 				var to := Vector2(_column_x(r + 1), target_y)
 				var mid := (from.x + to.x) * 0.5
@@ -163,25 +170,27 @@ func _draw() -> void:
 	if show_champion:
 		_draw_champion_screen(font)
 
-func _draw_match(font: Font, m: Dictionary, x: float, width: float, centre: float, is_next: bool, small: bool) -> void:
-	var row := ROW - 2.0 if small else ROW
+func _draw_match(font: Font, m: Dictionary, x: float, width: float, centre: float, is_next: bool, row: float) -> void:
+	# Text and faces shrink with the line; the text sits in the middle of it.
+	var font_size := 8 if row > 11.0 else 7
+	var base := row * 0.5 + font_size * 0.34 - 0.5
 	for k in 2:
 		var side := "a" if k == 0 else "b"
 		var rect := Rect2(x, centre - row + float(k) * row, width, row - 1.0)
 		draw_rect(rect, CELL)
 		var id := String(m[side])
 		if id == "":
-			draw_string(font, rect.position + Vector2(4, row - 5), "—", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, CELL_EDGE)
+			draw_string(font, rect.position + Vector2(4, base), "—", HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, CELL_EDGE)
 			continue
-		var art_end := _draw_art(id, rect.position + Vector2(2, 1), row - 3.0)
+		var art_end := _draw_art(id, rect.position + Vector2(2, 1 if row > 11.0 else 0), row - (3.0 if row > 11.0 else 1.0))
 		var lost: bool = m["winner"] != "" and m["winner"] != id
 		var won: bool = m["winner"] == id
 		var name := "%d %s" % [int(m["seed_" + side]), ArenaTournament.label(id)]
-		draw_string(font, Vector2(art_end + 3.0, rect.position.y + row - 5.0), name, HORIZONTAL_ALIGNMENT_LEFT, rect.end.x - art_end - 19.0, 8, MUTED if lost else CREAM)
+		draw_string(font, Vector2(art_end + 3.0, rect.position.y + base), name, HORIZONTAL_ALIGNMENT_LEFT, rect.end.x - art_end - 19.0, font_size, MUTED if lost else CREAM)
 		var score := "bye" if bool(m["bye"]) else str(int(m["wins_" + side]))
 		if not bool(m["bye"]) and (m["games"] as Array).is_empty() and m["winner"] == "":
 			score = ""
-		draw_string(font, Vector2(rect.end.x - 14.0, rect.position.y + row - 5.0), score, HORIZONTAL_ALIGNMENT_RIGHT, 12, 8, GOLD if won else MUTED)
+		draw_string(font, Vector2(rect.end.x - 14.0, rect.position.y + base), score, HORIZONTAL_ALIGNMENT_RIGHT, 12, font_size, GOLD if won else MUTED)
 	if is_next:
 		draw_rect(Rect2(x - 1.0, centre - row - 1.0, width + 2.0, row * 2.0 + 1.0), GOLD, false, 1.5)
 

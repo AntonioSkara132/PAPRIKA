@@ -28,6 +28,16 @@ func _run() -> void:
 		game.add_child(touch)
 	await get_tree().process_frame
 	_check(touch.pad_visible, "the pad shows while walking")
+	game.title_screen = TitleScreen.new()
+	game.add_child(game.title_screen)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(not touch._root.visible and touch.hit(touch.MENU_CENTER) == "" and touch.hit(touch.STICK_HOME) == "", "no controls on the title screen")
+	game.title_screen.queue_free()
+	game.title_screen = null
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(touch._root.visible and touch.hit(touch.MENU_CENTER) == "menu", "the controls come back in the game")
 
 	var player: Player = game.world.player
 	var start := player.global_position
@@ -47,6 +57,12 @@ func _run() -> void:
 	_touch(1, attack, false)
 	_check(not Input.is_action_pressed("attack"), "attack is released on lift")
 
+	_check(touch.special_button() == "" and touch.pad_buttons().size() == touch.FOOT_BUTTONS.size(), "no extra button on Paprika")
+	for id: String in touch.SPECIAL_BUTTONS:
+		var extra: Array = touch.SPECIAL_BUTTONS[id]
+		_check(InputMap.has_action(extra[0]), id + ": the button's action exists")
+		for other: Array in touch.FOOT_BUTTONS:
+			_check((extra[3] as Vector2).distance_to(other[3]) > float(extra[4]) + float(other[4]) + touch.HIT_MARGIN / touch.SCALE, "%s does not overlap %s" % [id, other[1]])
 	_touch(2, touch.MENU_CENTER, true)
 	_touch(2, touch.MENU_CENTER, false)
 	_check(touch.drawer_open, "the menu button opens the drawer")

@@ -25,8 +25,8 @@ func _run() -> void:
 	_check(InputMap.has_action("planet_map"), "map action is registered")
 	var binding := InputMap.action_get_events("planet_map")[0] as InputEventKey
 	_check(binding != null and binding.physical_keycode == KEY_M, "M is the map shortcut")
-	_check(Atlas.world_count() == 49 and Atlas.unknown_count() == 31, "atlas follows the library's political census")
-	_check(view.buttons.size() == 53, "the named worlds, R-7, Smokva, Rock 77, Krpa and 31 unknown worlds are clickable")
+	_check(Atlas.world_count() == 49 and Atlas.unknown_count() == 29, "atlas follows the library's political census")
+	_check(view.buttons.size() == 53, "the named worlds, R-7, Smokva, Rock 77, Krpa and 29 unknown worlds are clickable")
 	var entries := Atlas.entries()
 	var ids := {}
 	var counts := {"Engineeria": 0, "Cauliflower Confederation": 0, "Unidentified world": 0, "New Republic": 0, "Independent": 0, "Unclaimed space rock": 0, "Breece": 0, "Independent dock": 0}
@@ -44,14 +44,18 @@ func _run() -> void:
 		elif entry.get("region", "") == "breecia":
 			var half := Vector2(Atlas.SEA_BUTTON_WIDTH, 52) * 0.5
 			_check(Atlas.BREECIA_RECT.encloses(Rect2(position - half, half * 2)) and entry["faction"] in ["Breece", "Unclaimed space rock", "Independent dock"], id + " is in Breecia, east of the Sea of Propuh")
+		elif entry.get("region", "") == "republic":
+			var half := Vector2(Atlas.REPUBLIC_BUTTON_WIDTH, 52) * 0.5
+			_check(Atlas.REPUBLIC_RECT.encloses(Rect2(position - half, half * 2)) and entry["faction"] == "New Republic", id + " is in the New Republic's box")
 		elif entry["faction"] == "Engineeria":
 			_check(position.x < MapView.CHART_SIZE.x / 2 and position.y < MapView.CHART_SIZE.y / 2, id + " is northwest")
 		elif entry["faction"] == "Cauliflower Confederation":
 			_check(position.x > MapView.CHART_SIZE.x / 2 and position.y < MapView.CHART_SIZE.y / 2, id + " is northeast")
 		else:
 			_check(entry["name"] == "UNKNOWN" and not entry["known"] and position.y > 135, "unidentified worlds stay anonymous and south of known labels")
-	_check(counts == {"Engineeria": 5, "Cauliflower Confederation": 6, "Unidentified world": 31, "New Republic": 1, "Independent": 2, "Unclaimed space rock": 3, "Breece": 4, "Independent dock": 1}, "faction membership matches the libraries")
+	_check(counts == {"Engineeria": 5, "Cauliflower Confederation": 6, "Unidentified world": 29, "New Republic": 3, "Independent": 2, "Unclaimed space rock": 3, "Breece": 4, "Independent dock": 1}, "faction membership matches the libraries")
 	_check(view.entries_by_id["skamp"]["position"].x < view.entries_by_id["ambar"]["position"].x and view.entries_by_id["skamp"]["position"].x < view.entries_by_id["bavarin"]["position"].x, "Skamp is on the western edge of the Sea of Propuh")
+	_check(view.entries_by_id["dijkhaven"].get("region", "") == "republic" and not Atlas.REPUBLIC_RECT.intersects(Atlas.BREECIA_RECT), "Dijkhaven is in the New Republic's own box, beside Breecia's")
 	for id in ["elektrika", "cichvarda"]:
 		_check(view.entries_by_id[id]["terrain"] == "Terrain unknown", id + " has no invented landscape")
 	_check(view.entries_by_id["ambar"]["terrain"] == "Mushroom forest / city", "Ambar shows the terrain of the built chapter")
@@ -98,6 +102,9 @@ func _run() -> void:
 	await _capture("unknown")
 	view.select_planet("iskra")
 	await _capture("iskra")
+	view.select_planet("dijkhaven")
+	await _capture("dijkhaven")
+	view.select_planet("iskra")
 	view.select_planet("not_a_planet")
 	_check(view.selected_id == "iskra", "invalid selections leave the current details intact")
 	(view.buttons["paprika"] as Button).grab_focus()

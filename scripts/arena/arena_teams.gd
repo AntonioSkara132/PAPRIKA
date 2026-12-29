@@ -50,8 +50,9 @@ extends Node
 ## own team, whichever kind of fighter that is, so the arena runs the bubbles
 ## itself (step_shields) and Opto's own bubble code is switched off:
 ##   - shots of the other team that reach a bubble stop there;
-##   - a fighter standing in its own team's bubble is nobody's target
-##     (is_targetable), so no attack, ring or jet picks it;
+##   - a squad fighter (RaidSoldier) in its own team's bubble is still a target,
+##     and the bubble stops the blows (OptoFighter.shielded); any other fighter
+##     in it is nobody's target (is_targetable), so no attack, ring or jet picks it;
 ##   - "opto_shield" holds only the bubbles of the team being attacked in the
 ##     current slot, so OptoFighter.shielded still protects a party fighter
 ##     from a blow already under way, and never protects an opponent who walks
@@ -143,6 +144,13 @@ func team_of(node: Node) -> int:
 		return int(entry["team"])
 	return int(helper_team.get(node.get_instance_id(), -1))
 
+## True when `node` fights on the team whose turn it is. Blows that search "unseen"
+## ask this, as an unseen fighter is in neither target group. Always false outside the arena.
+static func is_own(tree: SceneTree, node: Node) -> bool:
+	var world := tree.get_first_node_in_group("game_world")
+	var teams = world.get("teams") if world != null else null
+	return teams is ArenaTeams and teams.active_team >= 0 and teams.team_of(node) == teams.active_team
+
 # ---------- who is standing ----------
 
 ## True once the fighter is out of the fight for good.
@@ -161,6 +169,9 @@ func is_beaten(node: Node) -> bool:
 	if node is KudFighter:
 		# A KUD fighter stops at his floor health and gives up (KudFighter.take_damage).
 		return (node as KudFighter).health <= (node as KudFighter).floor_health()
+	if node is DustCoyote and (node as DustCoyote).has_yielded:
+		# Sundown yields at a fifth of his health and stands out of the fight.
+		return true
 	if node is KizaruAdmin:
 		# An Admin at 0 health sits down instead of dying.
 		return (node as KizaruAdmin).sitting or (node as KizaruAdmin).health <= 0
@@ -190,7 +201,12 @@ func is_targetable(node: Node) -> bool:
 	# Unseen (Cena) unless fresh wet prints give him away (CenaBoss.tracked).
 	if node.is_in_group("unseen") and not (node.has_method("tracked") and bool(node.call("tracked"))):
 		return false
-	if sheltered(node):
+	# A squad fighter in their own team's bubble stays a target, as in the story: the
+	# other team keeps coming, and OptoFighter.shielded stops the blows in take_damage.
+	# Otherwise Opto could swing the Hammer from inside his bubble at foes who stand
+	# still because they have nobody to go for. Other fighters' take_damage doesn't
+	# ask about the bubble, so for them the bubble works by making them no target.
+	if sheltered(node) and not node is RaidSoldier:
 		return false
 	return true
 
@@ -380,8 +396,11 @@ func _on_node_added(node: Node) -> void:
 	# her team's party slot, where the other team is in "damageable".
 	if node is OlgraPowers.StrikeEcho:
 		node.process_physics_priority = slot_base(team, PARTY) + 5
+	# The MC's Ground Trap and Wave look for victims in "damageable" too.
+	if node is GroundGlitch and (node as GroundGlitch).kind != GroundGlitch.Kind.WALL:
+		node.process_physics_priority = slot_base(team, PARTY) + 15
 	if node is SkampKiwi.EggDrop or node is SnowTurtle.Snowball or node is KizaruAdmin.Club or node is LedomatHackers.Cuffs \
-			or node is Dvornik.Thrown or node is Dvornik.ExplodingBolt or node is Dvornik.TurningBolt:
+			or node is SevinaBoss.DeckEffect or node is FlagshipWorld.CameraSpear or node is Dvornik.Thrown or node is Dvornik.ExplodingBolt or node is Dvornik.TurningBolt:
 		node.process_physics_priority = slot_base(team, HOSTILE) + 5
 
 # ---------- Opto's shields ----------

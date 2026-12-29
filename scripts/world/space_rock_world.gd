@@ -602,9 +602,9 @@ func _cave_exit() -> void:
 
 # ---------- the hackers ----------
 
-## Veki lands the Lasta with the two hackers who caught him. He promised them
-## treasure in the cave so they would let him come back; they follow him down
-## the ramp, and he fights beside the player.
+## Veki lands the Lasta with the two hackers who caught her. She promised them
+## treasure in the cave so they would let her come back; they follow her down
+## the ramp, and she fights beside the player.
 func start_hacker_fight() -> bool:
 	if hacker_fight_active or not hackers_due():
 		return false
@@ -635,8 +635,8 @@ func start_hacker_fight() -> bool:
 		_hackers.append(enemy)
 	var veki_line := func(text: String) -> Dictionary: return {"speaker": "Veki", "text": text, "focus": veki_fighter}
 	_scene([
-		_line("", "The Lasta comes down over the ridge and settles on her legs. The ramp opens, and Veki walks down first with his hands up."),
-		_line("", "Two figures follow him: one in dotted pyjamas and a nightcap, one in a dotted jumpsuit. Neither wears Republic colours."),
+		_line("", "The Lasta comes down over the ridge and settles on her legs. The ramp opens, and Veki walks down first with her hands up."),
+		_line("", "Two figures follow her: one in dotted pyjamas and a nightcap, one in a dotted jumpsuit. Neither wears Republic colours."),
 		veki_line.call("You are alive! Listen. These two caught me behind the rock. I told them there was treasure hidden in this cave. It was the only way they would let me come back for you."),
 		_line("Pyjama Hacker", "So the pilot was not lying about the cave. Out of the way, boy. Whatever is buried in there is ours."),
 		_line("You", "The only thing in that cave was meant for me."),

@@ -141,7 +141,7 @@ static func gregorio_steps_in(ctx: Node) -> void:
 	await _look(ctx, _at(gregorio, ctx, "ks_gregorio"))
 	var olgra := _actor(ctx, "olgra")
 	var lines: Array = [
-		["", "On the Crown, Gregorio unbuttons his coat. Under it he wears armour: dark plates like a Kizaru's, cut to fit him."],
+		["", "On the Crown, Gregorio unbuttons his coat. Under it he wears armour: dark plates like an Istrator's, cut to fit him."],
 		["Gregorio", "My Admins, beaten on my own mountain. (He comes down the pulpit stair one step at a time.) Breecia has stood twenty years against the Republic. It did not stand on Malko."],
 		["Gregorio", "And I will not let you say an Oath Seal won this for me."],
 		["", "He closes his hand. The red and white light at Olgra's feet snaps out."],

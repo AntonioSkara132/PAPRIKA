@@ -36,6 +36,16 @@ extends GameWorld
 ## flagship with Bojko. There is no battle on this flight; talking to Veki
 ## sets off, and the Lasta lands in Phoenix, where PhoenixFleetHome plays the
 ## arrival.
+##
+## The flight to Dijkhaven (`dijkhaven`): after the Krizmani on the rock
+## (KrizmaniRockWorld.DONE_FLAG, before FLOWN_FLAG) Veki takes the party
+## aboard (KrizmaniRockWorld.fly_on). Only Veki, Donat and Opto are aboard.
+## Talking to Veki sets off: FLOWN_FLAG is set and the Lasta lands in
+## Dijkhaven (dijkhaven_requested). A save made aboard loads on the rock,
+## beside the Lasta, since FLOWN_FLAG is set only when she sets off.
+
+## Veki sets off for Dijkhaven (Main opens DijkhavenWorld).
+signal dijkhaven_requested
 
 const SMOKVA_MAP := "res://maps/smokva.tmj"
 const PHOENIX_ART := "res://assets/art/phoenix/"
@@ -69,6 +79,16 @@ const HOME_SET_OFF := [
 	["", "The Lasta lifts off from Kalafat's pads. All round her the yard's ships rise one after another and turn for Phoenix."],
 ]
 ## After the win, on the way to Kalafat.
+## The flight from the rock to Dijkhaven.
+const DIJKHAVEN_LINES := {
+	"donat": "A Republic city, with Republic guards, and we walk in to ask for a part. I like Veki's friends already.",
+	"opto": "A whole city under the Republic's flag, and we're going in to shop. I'll keep my hands in my pockets.",
+}
+const DIJKHAVEN_SET_OFF := [
+	["Veki", "One and a half engines. Strap in, sit still, and if anything falls off, tell me what colour it was."],
+	["", "The Lasta lifts off the rock on one good engine and a coughing one, and turns for Nizina."],
+	["", "Hours later a grey-green world comes up under her: flat land, long dykes, and a city of brick and canals behind the sea wall. Dijkhaven."],
+]
 const WON_LINES := [
 	["", "The powder-blue ship drifts off behind the Lasta with its engine dead, frost flaking off its sides."],
 	["The Bailiff", "(On the radio.) This isn't over, Donat. Tell Bojko he can keep his fleet."],
@@ -84,6 +104,8 @@ var council_flags := PhoenixWorld.FLAG_PREFIX
 var step := "aboard"
 ## True on the flight back from Kalafat to Phoenix.
 var home := false
+## True on the flight from the rock to Dijkhaven.
+var to_dijkhaven := false
 var crew: Dictionary = {}
 var drive_sprite: Sprite2D
 var _drive_frames: Array[Texture2D] = []
@@ -132,6 +154,7 @@ func _ready() -> void:
 	add_to_group("game_world")
 	_door_position = GameState.player_position
 	home = GameState.current_planet == "kalafat"
+	to_dijkhaven = not home and has_flag(KrizmaniRockWorld.DONE_FLAG) and not has_flag(KrizmaniRockWorld.FLOWN_FLAG)
 	actors_root = Node2D.new()
 	actors_root.name = "Actors"
 	add_child(actors_root)
@@ -177,7 +200,7 @@ func _build_drive() -> void:
 
 func _build_crew() -> void:
 	for id: String in CREW:
-		if home and id not in HOME_CREW:
+		if (home or to_dijkhaven) and id not in HOME_CREW:
 			continue
 		var entry: Array = CREW[id]
 		var at := _walkable(marker(entry[2]) + entry[3])
@@ -188,7 +211,7 @@ func _build_crew() -> void:
 func _build_spots() -> void:
 	var spots := {
 		"flight_drive": ["Look at the drive", "Four square cylinders pump on their bed of flagstones. Under them, behind the brass window, the star drive glows."],
-		"flight_table": ["Look at the chart table", "Veki's charts, with a new one on top: Phoenix, the strait, and Kalafat's yards, ringed in pencil."],
+		"flight_table": ["Look at the chart table", "Veki's charts, with a new one on top: Nizina, its sea wall, and Dijkhaven's harbour, ringed in pencil." if to_dijkhaven else "Veki's charts, with a new one on top: Phoenix, the strait, and Kalafat's yards, ringed in pencil."],
 		"flight_posters": ["Look at the posters", "Old posters on the wood panels: a dust-race, a fish market, a band nobody aboard has heard of."],
 		"flight_airlock": ["Look at the airlock", "The airlock is sealed for the flight. Outside there is nothing but dust and dark."],
 		"flight_stairs": ["Look down the stairs", "The lower deck, dark and humming. Nobody is going to sleep on this flight."],
@@ -220,10 +243,14 @@ func refresh_camera() -> void:
 	_camera.reset_smoothing()
 
 func location_title() -> String:
+	if to_dijkhaven:
+		return "LASTA · CONTROL ROOM, FLYING TO DIJKHAVEN"
 	return "LASTA · CONTROL ROOM, FLYING TO PHOENIX" if home else "LASTA · CONTROL ROOM, FLYING TO KALAFAT"
 
 func story_status_text() -> String:
 	match step:
+		"dijkhaven":
+			return "On the Lasta with Donat and Opto. Her engine coil is cracked, and Veki's friend in Dijkhaven may have a new one. Talk to Veki at the helm to set off."
 		"home":
 			return "On the Lasta with Donat and Opto. The fleet is flying back to Phoenix to meet Sevina. Talk to Veki at the helm to set off."
 		"battle":
@@ -245,7 +272,7 @@ func capture_player_position() -> void:
 func apply_loaded_state() -> void:
 	close_ship_battle()
 	_busy = false
-	_set_step("home" if home else "aboard")
+	_set_step("dijkhaven" if to_dijkhaven else ("home" if home else "aboard"))
 	move_player(_walkable(marker("flight_entry")))
 
 func has_flag(id: String) -> bool:
@@ -270,9 +297,14 @@ func talk_to(id: String) -> void:
 	if id == "veki":
 		_talk_to_veki()
 		return
-	_tell(String(CREW[id][0]), String((HOME_LINES if home else CREW_LINES)[id]))
+	var lines: Dictionary = DIJKHAVEN_LINES if to_dijkhaven else (HOME_LINES if home else CREW_LINES)
+	_tell(String(CREW[id][0]), String(lines[id]))
 
 func _talk_to_veki() -> void:
+	if to_dijkhaven:
+		_busy = true
+		_scene(_lines(DIJKHAVEN_SET_OFF), _fly_to_dijkhaven)
+		return
 	if home:
 		_busy = true
 		_scene(_lines(HOME_SET_OFF), _fly_home)
@@ -309,6 +341,11 @@ func _fly_on() -> void:
 ## The flight back lands in Phoenix; PhoenixFleetHome plays the arrival and saves.
 func _fly_home() -> void:
 	story_travel_requested.emit("phoenix")
+
+## The flight to Dijkhaven: the flag first, so a save there loads in the city.
+func _fly_to_dijkhaven() -> void:
+	set_flag(KrizmaniRockWorld.FLOWN_FLAG)
+	dijkhaven_requested.emit()
 
 func _line(speaker: String, text: String) -> Dictionary:
 	var focus: Node2D = null

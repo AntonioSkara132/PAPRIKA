@@ -32,8 +32,15 @@ func _run() -> void:
 	for enemy_id in GameData.ENEMIES:
 		check(ids.has(enemy_id) or enemy_id in ["bandit", "camp_bandit", "parrot_ruff_decoy", "donat_duel", "martin_admin", "ledomat_two_tone_copy",
 				# The KUD in the council-room fight: the person entries (Malko, Bojko, Štipki, Olgra) describe them.
-				"kud_malko", "kud_bojko", "kud_stipki", "kud_olgra"], "Missing hostile " + enemy_id)
-	for id in ["donat", "kreso", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "martin", "voice_in_the_dark", "otpornik_foreman", "klara_rog", "opto", "dalibor", "skamp_villager", "bavarin_villager"]:
+				"kud_malko", "kud_bojko", "kud_stipki", "kud_olgra",
+				# The flagship (FlagshipWorld): Sevina's, Miško's and Dvornik's person entries
+				# describe their fights there; the Breecian soldiers fight on the player's side.
+				"boss_sevina", "admin_misko", "flagship_dvornik", "flagship_breecian",
+				# The storm of the school: the person entries describe Bojko and Štipki. Greblo's copy
+				# and Raja on the cruiser are in Greblo's and Raja's entries. Mašnica's fight and her
+				# presents are left out of the page so that it gives nothing away.
+				"storm_bojko", "storm_stipki", "greblo_double", "raja_tiger", "masnica_boss", "gift_snapper"], "Missing hostile " + enemy_id)
+	for id in ["donat", "kreso", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "martin", "voice_in_the_dark", "otpornik_foreman", "klara_rog", "opto", "dalibor", "skamp_villager", "bavarin_villager", "touch_bugbeard", "masnica", "kroon", "joost", "touch_master", "touch_smith"]:
 		check(ids.has(id), "Missing person " + id)
 	check(NpcEncyclopedia.subgroups("Julius Organization").has("Purple Parrots"), "Purple Parrots under Julius")
 	check(_find(entries, "julius")["category"] == "Julius Organization" and _find(entries, "julius")["subgroup"] == "Julius" and NpcEncyclopedia.subgroups("Julius Organization")[0] == "Julius", "Julius heads his own organisation's list")
@@ -50,7 +57,7 @@ func _run() -> void:
 	for entry in entries:
 		if entry["category"] == "Other hostiles" and entry["subgroup"] == "Hackers":
 			listed_hackers[entry["id"]] = true
-	for id in ["hacker", "phase_hacker", "void_hacker", "hacker_trooper", "roko", "parrot_puffa", "parrot_ruff", "parrot_luster", "kiwi_scoot", "kiwi_snoot", "kiwi_burrow", "kiwi_flaps", "julius", "donat", "fishbowl", "floppy", "fivecap", "plug", "bonbon"]:
+	for id in ["hacker", "phase_hacker", "void_hacker", "hacker_trooper", "roko", "parrot_puffa", "parrot_ruff", "parrot_luster", "kiwi_scoot", "kiwi_snoot", "kiwi_burrow", "kiwi_flaps", "julius", "donat", "fishbowl", "floppy", "fivecap", "plug", "bonbon", "ky_valach"]:
 		check(listed_hackers.has(id), "Hacker listed under Other hostiles, Hackers: " + id)
 	check(_find(entries, "donat")["category"] == "Allies", "Donat keeps his own entry under Allies")
 	check(_find(entries, "klara_rog")["subgroup"] == "Chvarak" and _find(entries, "klara_rog")["category"] == "Cauliflower Confederation", "Klara Rog, the diplomatic ship's pilot, is listed under Chvarak")

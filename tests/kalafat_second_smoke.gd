@@ -8,7 +8,7 @@ extends Node
 ##    or Olgra; nothing is saved before the choice, and a load plays it again;
 ##    closing it without a choice leaves Olgra and Bojko to ask again;
 ##  - for each fighter: the choice is saved, the fight starts with that fighter
-##    under the player's control against Bojko in the Kizaru armour at full
+##    under the player's control against Bojko in the Istrator armour at full
 ##    health, with the bars and nobody else joining; a defeat loads the save
 ##    made at the choice and the fight starts again; a win sets the matching
 ##    flag, saves, and a load afterwards plays nothing.
@@ -163,7 +163,7 @@ func _check_fight(id: String, how: String) -> void:
 	_check(bojko is KudBojko and int(bojko.definition["armor"]) == int(base["armor"]) + 6 and bojko.max_health == int(base["max_health"]) + 200
 		and bojko.health == bojko.max_health and int(bojko.definition["damage"]) == int(base["damage"]) + 15
 		and (bojko._sprite as Sprite2D).texture.resource_path == KalafatDuel.KIZARU_ART,
-		"%s: Bojko in the Kizaru armour at full health (%d/%d, armour %d)" % [id, bojko.health, bojko.max_health, bojko.definition["armor"]])
+		"%s: Bojko in the Istrator armour at full health (%d/%d, armour %d)" % [id, bojko.health, bojko.max_health, bojko.definition["armor"]])
 	var own := fight.fighter_health()
 	_check(own.x == own.y and own.y > 0, "%s: the fighter at full health (%d/%d)" % [id, own.x, own.y])
 	var targets := get_tree().get_nodes_in_group("party_target")

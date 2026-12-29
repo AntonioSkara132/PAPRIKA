@@ -2,7 +2,7 @@
 """Gregorio's armoured look for the fight on the volcano top (GregorioSummitFighter) only,
 option E of art/concepts/gregorio_armour_concept.png (user's pick, 2026-12-13): the approved
 phoenix mantle (white half-cape over his left shoulder, fur collar, red lining) over full
-obsidian Kizaru plate with red seams, no helmet, bare grey hair and grey moustache.
+obsidian Istrator plate with red seams, no helmet, bare grey hair and grey moustache.
 
 - gregorio_summit.png: his body sprite at the summit, drawn by option_e() of
   tools/create_gregorio_armour_concept.py. Same size (24 x 36) and the same feet row as

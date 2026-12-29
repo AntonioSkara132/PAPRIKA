@@ -505,7 +505,7 @@ func _step_moving_shield(delta: float) -> void:
 		world.actors_root.add_child(bolt)
 		_bolts.append(bolt)
 		bolts_fired += 1
-	_bolts.assign(_bolts.filter(func(bolt: DrillBolt) -> bool: return is_instance_valid(bolt) and not bolt.is_queued_for_deletion()))
+	_bolts.assign(_bolts.filter(func(bolt: Variant) -> bool: return is_instance_valid(bolt) and not bolt.is_queued_for_deletion()))
 	var end := world.tiled_loader.nearest_walkable_position(WALK_TO)
 	if opto.global_position.distance_to(end) <= 16.0 and veki.global_position.distance_to(end) <= 30.0:
 		count = 1

@@ -6,7 +6,7 @@ extends Node
 ## dead engine; the Council's diplomatic ship as the player's ship and the
 ## hackers: their harpoon hitting and missing, the hackers coming straight in
 ## after a time, fastening on when the ships touch and jumping across when
-## their ship is wrecked; the Kizaru ship: its three bolts, its escorts and
+## their ship is wrecked; the Istrator ship: its three bolts, its escorts and
 ## their chain shot, its hook, and boarding it with the Lasta's hook. Set BATTLE_SCREENSHOT_DIR to save screenshots when the test
 ## runs with a window.
 
@@ -197,7 +197,7 @@ func _run() -> void:
 	check(battle.player.hull == 100, "Out of the circle the egg itself misses")
 	battle.queue_free()
 
-	# The Kizaru ship: a fan of five bolts, an exploding bolt to a red circle,
+	# The Istrator ship: a fan of five bolts, an exploding bolt to a red circle,
 	# and a bolt that turns once at its bend point.
 	battle = _new_battle("kizaru_ship")
 	await get_tree().process_frame
@@ -208,7 +208,7 @@ func _run() -> void:
 	battle.turn_wait = 100.0
 	battle.bolt_wait = 0.0
 	_step(battle, STEP)
-	check(battle.bolts.size() == battle.VOLLEY_BOLTS, "The Kizaru ship fires a fan of five bolts (%d)" % battle.bolts.size())
+	check(battle.bolts.size() == battle.VOLLEY_BOLTS, "The Istrator ship fires a fan of five bolts (%d)" % battle.bolts.size())
 	await _capture(battle, "ship_battle_kizaru_volley", 0.5)
 	battle.queue_free()
 	battle = _new_battle("kizaru_ship")
@@ -219,7 +219,7 @@ func _run() -> void:
 	battle.turn_wait = 100.0
 	battle.boom_wait = 0.0
 	_step(battle, STEP)
-	check(battle.eggs.size() == 1 and battle.eggs[0]["kind"] == "boom", "The Kizaru ship fires an exploding bolt")
+	check(battle.eggs.size() == 1 and battle.eggs[0]["kind"] == "boom", "The Istrator ship fires an exploding bolt")
 	await _capture(battle, "ship_battle_kizaru_boom", 0.6)
 	_step(battle, float(battle.eggs[0]["flight"]) if not battle.eggs.is_empty() else 0.0)
 	check(battle.player.hull == 100 - int(GameData.ship("kizaru_ship")["boom_damage"]), "The exploding bolt hurts the Lasta inside its circle (hull %d)" % battle.player.hull)
@@ -233,7 +233,7 @@ func _run() -> void:
 	battle.turn_wait = 0.0
 	_step(battle, STEP)
 	var turning: Array = battle.bolts.filter(func(bolt: Dictionary) -> bool: return bolt["kind"] == "turning")
-	check(turning.size() == 1, "The Kizaru ship fires a turning bolt")
+	check(turning.size() == 1, "The Istrator ship fires a turning bolt")
 	await _capture(battle, "ship_battle_kizaru_turn", 0.4)
 	var first_direction := Vector2(turning[0]["vel"]).normalized()
 	_step(battle, 1.2)
@@ -273,7 +273,7 @@ func _run() -> void:
 	check(battle.player_harpoon.is_empty() and battle.hold_left == 0.0, "A hook that doesn't reach the enemy misses")
 	battle.queue_free()
 
-	# The Kizaru ship's escorts: one comes in first while the Kizaru ship waits
+	# The Istrator ship's escorts: one comes in first while the Istrator ship waits
 	# far off and fires nothing.
 	battle = _new_battle("kizaru_ship")
 	await get_tree().process_frame
@@ -283,15 +283,15 @@ func _run() -> void:
 	battle.turn_wait = 0.0
 	battle.bolt_wait = 0.0
 	_step(battle, 3.0)
-	check(battle.player.position.distance_to(battle.enemy.position) > 300.0, "The Kizaru ship keeps its distance while escorts fight (%.0f)" % battle.player.position.distance_to(battle.enemy.position))
-	check(battle.eggs.is_empty() and battle.bolts.filter(func(bolt: Dictionary) -> bool: return bolt["kind"] != "chain").is_empty() and battle.hook_warning == 0.0, "The waiting Kizaru ship fires nothing")
-	# The hook passes the waiting Kizaru ship by.
+	check(battle.player.position.distance_to(battle.enemy.position) > 300.0, "The Istrator ship keeps its distance while escorts fight (%.0f)" % battle.player.position.distance_to(battle.enemy.position))
+	check(battle.eggs.is_empty() and battle.bolts.filter(func(bolt: Dictionary) -> bool: return bolt["kind"] != "chain").is_empty() and battle.hook_warning == 0.0, "The waiting Istrator ship fires nothing")
+	# The hook passes the waiting Istrator ship by.
 	battle.escorts[0]["ship"].position = Vector2(1500, 900)
 	_hold(battle, Vector2(400, 500), 0.0, Vector2(400, 400), PI)
 	_freeze_enemy(battle)
 	check(battle.fire_hook(), "The hook fires")
 	_step(battle, 0.6)
-	check(battle.state == "fight" and battle.hold_left == 0.0, "The waiting Kizaru ship can't be hooked")
+	check(battle.state == "fight" and battle.hold_left == 0.0, "The waiting Istrator ship can't be hooked")
 	battle.queue_free()
 	# The chain shot: a red lane, then two balls on a chain down it.
 	battle = _new_battle("kizaru_ship")
@@ -322,7 +322,7 @@ func _run() -> void:
 	battle.player.position = Vector2(400, 420)
 	_step(battle, battle.CHAIN_WARN + 2.0)
 	check(battle.player.hull == 100 - chain_damage, "Steering out of the lane, the chain shot misses (hull %d)" % battle.player.hull)
-	# The first escort down, two come in; with both down the Kizaru ship comes in.
+	# The first escort down, two come in; with both down the Istrator ship comes in.
 	battle._damage(escort_ship, 1000)
 	check(bool(escort["disabled"]) and battle.live_escorts().size() == 2 and battle.escort_waves.is_empty() and battle.main_waiting(), "When the first escort is down, two more come in")
 	var pair: Array = battle.live_escorts()
@@ -340,12 +340,12 @@ func _run() -> void:
 	check(pair[0]["ship"].hull == tnt_hit - 9, "TNT hurts an escort")
 	for e: Dictionary in pair:
 		battle._damage(e["ship"], 1000)
-	check(battle.live_escorts().is_empty() and not battle.main_waiting() and battle.state == "fight", "With all three escorts down, the Kizaru ship comes in")
+	check(battle.live_escorts().is_empty() and not battle.main_waiting() and battle.state == "fight", "With all three escorts down, the Istrator ship comes in")
 	_step(battle, battle.WRECK_SECONDS + 0.5)
 	check(battle.escorts.is_empty(), "The wrecked escorts drift off and are gone")
 	battle.queue_free()
 
-	# The Kizaru ship has no hook: lined up nose to the Lasta, it never hooks her.
+	# The Istrator ship has no hook: lined up nose to the Lasta, it never hooks her.
 	battle = _new_battle("kizaru_ship")
 	await get_tree().process_frame
 	_no_escorts(battle)
@@ -355,7 +355,7 @@ func _run() -> void:
 	battle.turn_wait = 100.0
 	battle.harpoon_wait = 0.0
 	_step(battle, 10.0)
-	check(battle.hook_warning == 0.0 and battle.harpoon.is_empty() and not battle.lost_to_hook and battle.state == "fight", "The Kizaru ship never fires a hook at the Lasta")
+	check(battle.hook_warning == 0.0 and battle.harpoon.is_empty() and not battle.lost_to_hook and battle.state == "fight", "The Istrator ship never fires a hook at the Lasta")
 	battle.queue_free()
 	battle = _new_battle("kizaru_ship")
 	await get_tree().process_frame
@@ -372,10 +372,10 @@ func _run() -> void:
 	# Touching it does not fasten the ships.
 	_hold(battle, Vector2(400, 500), PI / 2.0, Vector2(420, 500), PI)
 	_step(battle, STEP)
-	check(battle.state == "fight", "Touching the Kizaru ship does not end the battle")
+	check(battle.state == "fight", "Touching the Istrator ship does not end the battle")
 	battle.queue_free()
 
-	# A catch with the hook boards the Kizaru ship at any hull.
+	# A catch with the hook boards the Istrator ship at any hull.
 	battle = _new_battle("kizaru_ship")
 	await get_tree().process_frame
 	_no_escorts(battle)
@@ -383,8 +383,8 @@ func _run() -> void:
 	_freeze_enemy(battle)
 	battle.boom_wait = 100.0
 	battle.turn_wait = 100.0
-	check(battle.enemy.hull == battle.enemy.max_hull, "The Kizaru ship is unhurt")
-	check(battle.fire_hook(), "The hook fires at the Kizaru ship")
+	check(battle.enemy.hull == battle.enemy.max_hull, "The Istrator ship is unhurt")
+	check(battle.fire_hook(), "The hook fires at the Istrator ship")
 	_step(battle, 0.6)
 	check(battle.state == "boarded" and battle.end_banner() == "BOARDING", "A catch at full hull ends the battle: boarding")
 	battle.queue_free()
@@ -392,7 +392,7 @@ func _run() -> void:
 	await get_tree().process_frame
 	_no_escorts(battle)
 	battle._damage(battle.enemy, battle.enemy.max_hull * 2)
-	check(battle.enemy.hull == 1 and not battle.is_over(), "The Kizaru ship can't be sunk")
+	check(battle.enemy.hull == 1 and not battle.is_over(), "The Istrator ship can't be sunk")
 	battle.queue_free()
 	GameState.defeated_persistent_enemies.erase(ShipBattle.HOOK_FLAG)
 
@@ -684,6 +684,12 @@ func _run() -> void:
 	check(not battle.paused, "Esc again goes on")
 	battle.queue_free()
 
+	# Let the audio mixer release active clips before the test quits.
+	for sound in GameAudio.get_children():
+		sound.queue_free()
+	var release_at := Time.get_ticks_msec() + 120
+	while Time.get_ticks_msec() < release_at:
+		await get_tree().process_frame
 	print("Ship battle: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)
 
@@ -710,7 +716,7 @@ func _hold(battle: ShipBattle, player_at: Vector2, player_heading: float, enemy_
 	battle.enemy.position = enemy_at
 	battle.enemy.heading = enemy_heading
 
-## Sends the Kizaru ship's escorts away, so it fights at once.
+## Sends the Istrator ship's escorts away, so it fights at once.
 func _no_escorts(battle: ShipBattle) -> void:
 	battle.escorts.clear()
 	battle.escort_waves.clear()

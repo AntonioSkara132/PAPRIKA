@@ -19,6 +19,11 @@ const WORLD_SCRIPTS := {
 	"ambar": "res://scripts/world/ambar_world.gd",
 	"flashback": "res://scripts/world/flashback_world.gd",
 	"lasta_flight": "res://scripts/world/lasta_flight_world.gd",
+	"flagship": "res://scripts/world/flagship_world.gd",
+	"coyote_raid": "res://scripts/world/coyote_raid_world.gd",
+	"krizmani_rock": "res://scripts/world/krizmani_rock_world.gd",
+	"dijkhaven": "res://scripts/world/dijkhaven_world.gd",
+	"touch": "res://scripts/world/touch_world.gd",
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
@@ -32,28 +37,110 @@ const MobileCameraZoom := preload("res://scripts/ui/mobile_camera_zoom.gd")
 
 var world: Node
 var game_ui: CanvasLayer
+var title_screen: TitleScreen
+var pause_menu: PauseMenu
 var _world_planet := ""
 var _world_area := "exterior"
-## Phones only: the StartupReport autoload, with the loading text and the
-## error report while the game starts.
-var _startup: Node
+
+var _location := ""
+var _playing_theme := ""
+var music: AudioStreamPlayer
+
+func _theme() -> String:
+	if title_screen != null:
+		return "title"
+	if world == null:
+		return ""
+	if world is DijkhavenWorld:
+		if (world as DijkhavenWorld).heemob.plays_song():
+			return "heemob"
+		if (world as DijkhavenWorld).area == "stage":
+			return ""
+		var gifts := (world as DijkhavenWorld).presents
+		if gifts.night():
+			return "masnica" if gifts.in_room() and not gifts.done() else ""
+	if world is SmokvaWorld:
+		var ship_area := (world as SmokvaWorld).area()
+		if ship_area.begins_with("kz_"):
+			return "flagship"
+		if ship_area in ["flight", "lower", "deck", "board"]:
+			return "lasta_flight"
+	return _location
+
+func _process(_delta: float) -> void:
+	var theme := _theme()
+	if theme == _playing_theme:
+		return
+	_playing_theme = theme
+	if music != null:
+		var fade := music.create_tween()
+		fade.tween_property(music, "volume_linear", 0.0, 0.65)
+		fade.tween_callback(music.queue_free)
+		music = null
+	if not theme.is_empty():
+		music = AudioStreamPlayer.new()
+		music.stream = load("res://assets/music/%s.ogg" % theme)
+		music.bus = GameAudio.MUSIC
+		music.volume_db = -14.0
+		add_child(music)
+		music.play()
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_startup = get_node_or_null("/root/StartupReport")
-	if _startup != null and (_startup.is_queued_for_deletion() or _startup.finished):
-		_startup = null
-	if _startup != null:
-		await _startup_step("input actions")
+	add_to_group("main_game")
 	_ensure_input_actions()
-	GameState.start_new_game()
-	GameState.player_defeated.connect(_on_player_defeated)
-	if _startup != null:
-		await _startup_step("loading the world of Paprika")
-	if not _switch_world("paprika"):
+	if TouchControls.wanted():
+		var touch := TouchControls.new()
+		touch.name = "TouchControls"
+		add_child(touch)
+	if MobileCameraZoom.wanted():
+		var zoom := MobileCameraZoom.new()
+		zoom.name = "MobileCameraZoom"
+		add_child(zoom)
+	# Phones: the StartupReport loading text goes once Main is up.
+	var startup := get_node_or_null("/root/StartupReport")
+	if startup != null and not startup.is_queued_for_deletion() and not startup.finished:
+		startup.finish()
+	# The start screen shows when the game is run as the main scene. Tests that
+	# instantiate main.tscn themselves, and `-- --skip-title`, go straight in.
+	# `-- --continue` opens the quick save (F5) straight away.
+	if get_tree().current_scene == self and OS.get_cmdline_user_args().has("--continue"):
+		_start_game(GameState.SAVE_PATH)
 		return
-	if _startup != null:
-		await _startup_step("building the HUD")
+	if get_tree().current_scene == self and not OS.get_cmdline_user_args().has("--skip-title"):
+		_show_title_screen()
+		return
+	_start_game()
+
+func _show_title_screen() -> void:
+	title_screen = TitleScreen.new()
+	title_screen.name = "TitleScreen"
+	add_child(title_screen)
+	title_screen.new_game_requested.connect(func() -> void: _leave_title(""))
+	title_screen.load_requested.connect(_leave_title)
+	# The arena is a scene of its own; Q in its picker comes back (HackerArena.leave).
+	title_screen.arena_requested.connect(func() -> void: get_tree().change_scene_to_file("res://scenes/hacker_arena.tscn"))
+
+func _leave_title(save_path: String) -> void:
+	title_screen.queue_free()
+	title_screen = null
+	_start_game(save_path)
+
+## Starts a new game, or the save at `save_path`.
+func _start_game(save_path: String = "") -> void:
+	GameState.start_new_game()
+	if not GameState.player_defeated.is_connected(_on_player_defeated):
+		GameState.player_defeated.connect(_on_player_defeated)
+	var planet := "paprika"
+	var area := "exterior"
+	if save_path != "" and GameState.load_game(save_path):
+		planet = GameState.current_planet
+		area = world_area(GameState.current_planet, GameState.current_area)
+	if not _switch_world(planet, false, Vector2.ZERO, area):
+		return
+	# The first world skips apply_loaded_state in _switch_world; a loaded save needs it.
+	if save_path != "" and world.has_method("apply_loaded_state"):
+		world.apply_loaded_state()
 	var ui_script := load("res://scripts/ui/game_ui.gd")
 	if ui_script != null:
 		game_ui = ui_script.new()
@@ -67,32 +154,17 @@ func _ready() -> void:
 			game_ui.connect("station_action_requested", _on_station_action_requested)
 		if game_ui.has_signal("world_action_requested"):
 			game_ui.connect("world_action_requested", _on_world_action_requested)
-	if TouchControls.wanted():
-		var touch := TouchControls.new()
-		touch.name = "TouchControls"
-		add_child(touch)
-	if MobileCameraZoom.wanted():
-		var zoom := MobileCameraZoom.new()
-		zoom.name = "MobileCameraZoom"
-		add_child(zoom)
-	GameState.notify("Welcome to Paprika. Visit the JOBS center to find work.")
-	if _startup != null:
-		await _startup_step("first frame")
-		_startup.finish()
-
-## Names the next startup step on the phone's loading screen and lets one
-## frame draw it, so a step that hangs or fails can be seen.
-func _startup_step(text: String) -> void:
-	_startup.stage(text)
-	await get_tree().process_frame
+	if save_path == "":
+		GameState.notify("Welcome to Paprika. Visit the JOBS center to find work.")
 
 func _unhandled_input(event: InputEvent) -> void:
 	if game_ui != null and game_ui.has_method("text_prompt_open") and game_ui.call("text_prompt_open"):
 		get_viewport().set_input_as_handled()
 		return
+	if event.is_action_pressed("pause") and world == null:
+		return
 	if event.is_action_pressed("pause"):
-		get_tree().paused = not get_tree().paused
-		GameState.notify("Paused" if get_tree().paused else "Resumed")
+		_set_paused(not get_tree().paused)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("quick_save") and not get_tree().paused and world != null and world.has_method("blocks_saving") and world.blocks_saving():
 		GameState.notify("You can't save in a dream.")
@@ -155,6 +227,41 @@ func _on_lasta_flight() -> void:
 	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "lasta") and game_ui != null:
 		game_ui.refresh_location()
 
+func _on_flagship() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "flagship") and game_ui != null:
+		game_ui.refresh_location()
+
+func _on_coyote_raid() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "coyote_raid") and game_ui != null:
+		game_ui.refresh_location()
+
+func _on_krizmani_rock() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "krizmani_rock") and game_ui != null:
+		game_ui.refresh_location()
+
+func _on_dijkhaven() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "dijkhaven") and game_ui != null:
+		game_ui.refresh_location()
+
+func _on_touch() -> void:
+	_close_ui()
+	if world != null and world.has_method("capture_player_position"):
+		world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "touch") and game_ui != null:
+		game_ui.refresh_location()
+
 ## The world a save of `planet` and `area` opens in. A Phoenix save made
 ## aboard the Lasta on the flight to Kalafat ("phoenix_kalafat_flight" without
 ## "phoenix_icevanillas_beaten" or "kalafat_arrived") opens in her control
@@ -164,6 +271,21 @@ func world_area(planet: String, area: String) -> String:
 		var flags := GameState.defeated_persistent_enemies
 		if flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixCouncil.FLIGHT_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixCouncil.ICEVANILLAS_FLAG) and not flags.has(PhoenixCouncil.KALAFAT_ARRIVED):
 			return "lasta"
+		# Won the fleet battle, the boarding not over: Sevina's flagship.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + PhoenixFleetHome.WON_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + FlagshipWorld.DONE_FLAG):
+			return "flagship"
+		# On the way home through the Republic, the Coyotes not yet beaten.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.JOURNEY_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.DONE_FLAG):
+			return "coyote_raid"
+		# Landed from the stolen escort: Touch.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + TouchWorld.JOURNEY_FLAG):
+			return "touch"
+		# Flown on from the rock: Dijkhaven, and everything after it up to HeeMob.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + KrizmaniRockWorld.FLOWN_FLAG):
+			return "dijkhaven"
+		# The Coyotes beaten: the rock the Lasta put down on, and the Krizmani.
+		if flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.JOURNEY_FLAG) and flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.DONE_FLAG):
+			return "krizmani_rock"
 	return area
 
 func _on_station_area_requested(area: String) -> void:
@@ -187,6 +309,40 @@ func _on_world_action_requested(action: String) -> void:
 		world.handle_world_action(action)
 
 ## A scene's actions belong to the world that started it.
+## Esc pauses the game and opens the pause menu; Esc or Resume closes both.
+func _set_paused(paused: bool) -> void:
+	get_tree().paused = paused
+	GameState.notify("Paused" if paused else "Resumed")
+	if paused and pause_menu == null and world != null:
+		pause_menu = PauseMenu.new()
+		pause_menu.name = "PauseMenu"
+		add_child(pause_menu)
+		pause_menu.resume_requested.connect(func() -> void: _set_paused(false))
+		pause_menu.title_requested.connect(return_to_title)
+	elif not paused and pause_menu != null:
+		pause_menu.queue_free()
+		pause_menu = null
+
+## Leaves the game for the start screen. Nothing is saved.
+func return_to_title() -> void:
+	if pause_menu != null:
+		pause_menu.queue_free()
+		pause_menu = null
+	get_tree().paused = false
+	_close_ui()
+	_cancel_scene()
+	if world != null:
+		remove_child(world)
+		world.queue_free()
+		world = null
+	if game_ui != null:
+		remove_child(game_ui)
+		game_ui.queue_free()
+		game_ui = null
+	_world_planet = ""
+	_world_area = "exterior"
+	_show_title_screen()
+
 func _cancel_scene() -> void:
 	if game_ui != null and game_ui.has_method("cancel_scene"):
 		game_ui.call("cancel_scene")
@@ -226,6 +382,21 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	# The Lasta's control room on the flight from Phoenix to Kalafat or back.
 	if area == "lasta":
 		location = "lasta_flight"
+	# Sevina's flagship, boarded after the fleet battle over Phoenix.
+	if area == "flagship":
+		location = "flagship"
+	# The Lasta's top deck, when the Dust Coyotes ride her down on the way home.
+	if area == "coyote_raid":
+		location = "coyote_raid"
+	# The bare Republic rock the Lasta puts down on after the raid.
+	if area == "krizmani_rock":
+		location = "krizmani_rock"
+	# The Republic city the Lasta flies on to for a new coil.
+	if area == "dijkhaven":
+		location = "dijkhaven"
+	# The Republic grain planet BugBeard besieges.
+	if area == "touch":
+		location = "touch"
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -260,6 +431,11 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"ambar": "AmbarWorld",
 		"flashback": "FlashbackWorld",
 		"lasta_flight": "LastaFlightWorld",
+		"flagship": "FlagshipWorld",
+		"coyote_raid": "CoyoteRaidWorld",
+		"krizmani_rock": "KrizmaniRockWorld",
+		"dijkhaven": "DijkhavenWorld",
+		"touch": "TouchWorld",
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",
@@ -294,12 +470,23 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		world.queue_free()
 		_cancel_scene()
 	world = next_world
+	_location = location
 	if world.has_signal("story_travel_requested"):
 		world.connect("story_travel_requested", _on_story_travel_requested)
 	if world.has_signal("dream_requested"):
 		world.connect("dream_requested", _on_dream)
 	if world.has_signal("lasta_flight_requested"):
 		world.connect("lasta_flight_requested", _on_lasta_flight)
+	if world.has_signal("flagship_requested"):
+		world.connect("flagship_requested", _on_flagship)
+	if world.has_signal("coyote_raid_requested"):
+		world.connect("coyote_raid_requested", _on_coyote_raid)
+	if world.has_signal("rock_requested"):
+		world.connect("rock_requested", _on_krizmani_rock)
+	if world.has_signal("dijkhaven_requested"):
+		world.connect("dijkhaven_requested", _on_dijkhaven)
+	if world.has_signal("touch_requested"):
+		world.connect("touch_requested", _on_touch)
 	# The new player reports its own prompt on its first update; drop the old world's.
 	if game_ui != null and game_ui.has_method("set_interaction_prompt"):
 		game_ui.set_interaction_prompt("")
@@ -319,6 +506,7 @@ func _ensure_input_actions() -> void:
 		"interact": [KEY_E],
 		"attack": [KEY_SPACE],
 		"switch_weapon": [KEY_V],
+		"davor_cut": [KEY_K],
 		"inventory": [KEY_I],
 		"jobs": [KEY_J],
 		"encyclopedia": [KEY_N],
@@ -348,11 +536,6 @@ func _ensure_input_actions() -> void:
 		"glitch_wave": [KEY_Y],
 		"glitch_wall": [KEY_B],
 		"toggle_hud": [KEY_TAB],
-		# While the order bar is open: Tab completes a word, Up and Down step
-		# through earlier orders, Escape (pause) closes it.
-		"order_complete": [KEY_TAB],
-		"order_history_prev": [KEY_UP],
-		"order_history_next": [KEY_DOWN],
 		"pause": [KEY_ESCAPE],
 		"quick_save": [KEY_F5],
 		"quick_load": [KEY_F9],

@@ -1,6 +1,6 @@
 extends Node
 
-## The two Kizaru Admins, Zvonko and Mladen (scripts/actors/kizaru_admin.gd),
+## The two Istrator Admins, Zvonko and Mladen (scripts/actors/kizaru_admin.gd),
 ## fighting the party on the Snow Turtles' roof in SmokvaWorld's "board" area,
 ## with Krešo chained in the middle of it. Covers Zvonko's throw (the red line,
 ## the bounce, the way back, the bow and the score), Mladen's seal (the ring,
@@ -48,7 +48,7 @@ func _ready() -> void:
 func _run() -> void:
 	var data_home := OS.get_environment("XDG_DATA_HOME")
 	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
-		_check(false, "Kizaru Admin tests require an isolated save directory")
+		_check(false, "Istrator Admin tests require an isolated save directory")
 		_finish()
 		return
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -593,5 +593,5 @@ func _check(ok: bool, message: String) -> void:
 		print("FAIL: ", message)
 
 func _finish() -> void:
-	print("Kizaru Admins smoke: %d checks, %d failures" % [checks, failures])
+	print("Istrator Admins smoke: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures > 0 else 0)

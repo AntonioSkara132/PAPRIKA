@@ -1,5 +1,5 @@
 """Game sprites for the Republic group on Rock 77, taken from the approved concept sheet
-(art/concepts/rock77_republic_concept.png): Sevina, the new Kizaru (variant B, the Duellist
+(art/concepts/rock77_republic_concept.png): Sevina, the new Istrator (variant B, the Duellist
 Captain), the new Admin (variant A, the Clerk-Officer) and Dvornik in his plain Admin uniform
 after losing his Elite Armor (variant 1). Also Sevina's spear (5x27, tip up), the one her power
 makes come out of the ground and the air, drawn by the sheet's spear() like the one she carries.

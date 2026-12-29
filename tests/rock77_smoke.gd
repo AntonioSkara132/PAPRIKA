@@ -149,7 +149,7 @@ func _run() -> void:
 	_check(world.republic_ship.texture.resource_path.ends_with("kizaru_ship_side.png"), "it is the yellow Republic ship")
 	var home := world.marker("republic_ship_at") - Vector2(0, world.republic_ship.texture.get_height())
 	_check(await _until(func() -> bool: return world.republic_ship.position.distance_to(home) < 2.0, 60 * 5), "it lands on open ground south of the meeting ground")
-	_check(await _until(func() -> bool: return _scene_texts().contains("Kizaru of the Republic"), 60 * 10), "the five walk over and the standoff scene plays")
+	_check(await _until(func() -> bool: return _scene_texts().contains("Istrator of the Republic"), 60 * 10), "the five walk over and the standoff scene plays")
 	for id: String in world.REPUBLIC_ORDER:
 		var person: Node2D = world.republic[id]
 		_check(person.visible and person.global_position.distance_to(world.marker("rep_" + id)) < 9.0, "the Republic stands in the south: " + id)

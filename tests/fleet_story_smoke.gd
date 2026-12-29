@@ -15,9 +15,9 @@ extends Node
 ##    story's lines for its events;
 ##  - a lost battle loads the save made before it and the battle opens again,
 ##    with no scene replayed;
-##  - a won battle sets phoenix_fleet_battle_won and saves; the status says
-##    the next part is not built; a load afterwards plays nothing, opens no
-##    battle, and the Lasta's door no longer flies to Kalafat.
+##  - a won battle sets phoenix_fleet_battle_won and saves, then the hook scene
+##    plays and the boarding opens (FlagshipWorld), and a load afterwards opens
+##    the flagship, not the battle (tests/flagship_smoke.gd goes on from there).
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
 
 const Story := preload("res://tests/kalafat_story_smoke.gd")
@@ -210,21 +210,13 @@ func _battle() -> void:
 	battle.damage_unit(theirs, 999999)
 	await _frames(int(FleetBattle.END_SECONDS * 60.0) + 20)
 	_check(phoenix.has_flag(PhoenixFleetHome.WON_FLAG) and _saved("phoenix_fleet_battle_won"), "the win sets phoenix_fleet_battle_won and saves")
-	_check(not phoenix.ship_battle_open() and not ui.scene_playing(), "no battle and no scene after the win")
-	_check(phoenix.story_status_text().contains("not built yet"), "the status says the next part is not built: %s" % phoenix.story_status_text())
-	await _load()
-	await _frames(30)
-	phoenix = game.world as PhoenixWorld
-	_check(phoenix != null and not phoenix.ship_battle_open() and not ui.scene_playing() and phoenix.has_flag(PhoenixFleetHome.WON_FLAG),
-		"a load after the win plays nothing and opens no battle")
-	for id: String in phoenix.fleet_home.figures:
-		_check(not (phoenix.fleet_home.figures[id] as Node2D).visible, "%s is not at the spaceport after the win" % id)
-	_check(not phoenix.council.active() and not ui.scene_playing(), "the council's morning does not play again")
-	phoenix.move_player(phoenix._walkable(phoenix.marker("lasta_door")))
-	await _frames(2)
-	phoenix._on_spot("lasta_door")
+	_check(not phoenix.ship_battle_open() and ui.scene_playing() and _said() == PhoenixFleetHome.HOOK_LINES, "after the win the battle closes and the hook scene plays")
+	_check(phoenix.story_status_text().contains("board her"), "the status says to board the flagship: %s" % phoenix.story_status_text())
+	ui._end_scene(Callable())
 	await _frames(8)
-	_check(game.world == phoenix and GameState.current_planet == "phoenix" and not ui.scene_playing(), "the Lasta's door no longer flies to Kalafat")
+	_check(game.world is FlagshipWorld and GameState.current_planet == "phoenix", "the hook opens the boarding (FlagshipWorld; tests/flagship_smoke.gd goes on from here)")
+	await _load()
+	_check(game.world is FlagshipWorld, "a load after the win opens the flagship, not the battle")
 
 func _check_battle(battle: FleetBattle, how: String) -> void:
 	_check(battle != null and is_instance_valid(battle) and battle.state == "fight", "the fleet battle is open after %s" % how)

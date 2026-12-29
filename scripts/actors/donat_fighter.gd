@@ -96,6 +96,12 @@ const AI_CROSSCUT_OVERSHOOT := 30.0
 const AI_CROSSCUT_CHANCE := 0.5
 ## Crosscuts made so far (tests read it).
 var crosscuts_made := 0
+## Davor's Cut, which Donat learns from Davor's book on Touch (GameState.knows_davor_cut): one
+## stroke along `facing` with no wind-up through everyone in front of him (Player.in_cut). K while
+## the player is in his body; his AI uses it when an enemy stands in the strip. `cutting` is true
+## while its blows land, so that an enemy who sidesteps ordinary blows (HankBoss) can't.
+var cut_cooldown := 0.0
+static var cutting := false
 const LEDOMAT_CAPTAIN_FLAG := "ledomat_captain_caught"
 
 var glitch_meter: float = float(GameData.GLITCH["meter_max"])
@@ -112,6 +118,8 @@ var _dash_left := 0.0
 ## Set by the arena for Ledomat Donat. In the story Crosscut comes with
 ## LEDOMAT_CAPTAIN_FLAG instead.
 var crosscut_enabled := false
+## His sword is on the floor (HeemobBoss.DroppedWeapon): no blows until he picks it up.
+var disarmed := false
 var _dash_from := Vector2.INF
 var _crosscut_left := 0.0
 var _crosscut_from := Vector2.INF
@@ -174,7 +182,7 @@ func glitch_evade() -> bool:
 ## a power or short of meter.
 func glitch_combo() -> bool:
 	var cost := float(GameData.GLITCH["combo_cost"])
-	if not _can_glitch(cost):
+	if disarmed or not _can_glitch(cost):
 		return false
 	glitch_meter -= cost
 	_combo_total = int(GameData.GLITCH["combo_hits"])
@@ -209,7 +217,7 @@ func can_crosscut() -> bool:
 ## One broad cut from where the dash ended back to where it began. Every
 ## opponent close to that line is hit once; nobody is picked as a target.
 func crosscut() -> bool:
-	if not can_crosscut():
+	if disarmed or not can_crosscut():
 		return false
 	_crosscut_left = 0.0
 	var back := _crosscut_from - _crosscut_to
@@ -338,6 +346,9 @@ func _end_evade() -> void:
 
 func _physics_process(delta: float) -> void:
 	_crosscut_left = maxf(0.0, _crosscut_left - delta)
+	cut_cooldown = maxf(0.0, cut_cooldown - delta)
+	if not controlled and not down and not dashing() and fights and cut_cooldown <= 0.0 and GameState.knows_davor_cut():
+		_ai_cut()
 	var meter_max := glitch_meter_max()
 	glitch_meter = minf(meter_max, glitch_meter + float(GameData.GLITCH["refill_per_second"]) * delta)
 	_ai_pause = maxf(0.0, _ai_pause - delta)
@@ -483,7 +494,33 @@ func _ai_paused() -> void:
 func _reach() -> float:
 	return SLASH_REACH
 
+func davor_cut() -> bool:
+	if not GameState.knows_davor_cut() or cut_cooldown > 0.0 or down or disarmed or dashing() or comboing():
+		return false
+	cut_cooldown = float(GameData.DAVOR_CUT.cooldown)
+	_cooldown = maxf(_cooldown, strike_cooldown * 0.5)
+	var amount := roundi(_strike_damage() * float(GameData.DAVOR_CUT.damage_share))
+	cutting = true
+	for node in get_tree().get_nodes_in_group("damageable"):
+		if (node is Enemy or node.is_in_group(GameWorld.PARTY_FOE)) and node.visible and not node.is_queued_for_deletion() and Player.in_cut(global_position, facing, (node as Node2D).global_position):
+			node.take_damage(amount, global_position)
+	cutting = false
+	Player.show_cut(get_parent(), global_position, facing)
+	return true
+
+## His AI turns and cuts when an enemy is in reach of the cut.
+func _ai_cut() -> void:
+	if _world == null:
+		return
+	var enemy := _world.nearest_foe(global_position, float(GameData.DAVOR_CUT.reach) - 4.0)
+	if enemy == null or not _clear_line(enemy.global_position):
+		return
+	facing = (enemy.global_position - global_position).normalized()
+	davor_cut()
+
 func _strike(_target: Node2D) -> void:
+	if disarmed:
+		return
 	if controlled and can_crosscut():
 		crosscut()
 		return
@@ -503,7 +540,7 @@ func _strike_damage() -> int:
 
 ## One slash of the combo; the last one starts the ordinary strike cooldown.
 func _combo_slash() -> void:
-	if down:
+	if down or disarmed:
 		_combo_total = 0
 		return
 	if not controlled and _world != null:

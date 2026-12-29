@@ -1,0 +1,233 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "krizmani_rock_objects",
+  "tilewidth": 824,
+  "tileheight": 632,
+  "tilecount": 37,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/krizmani_rock/area_rock.png",
+      "imagewidth": 760,
+      "imageheight": 540
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/krizmani_rock/rock_prop_00.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/krizmani_rock/rock_prop_01.png",
+      "imagewidth": 18,
+      "imageheight": 56
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/krizmani_rock/rock_prop_02.png",
+      "imagewidth": 18,
+      "imageheight": 31
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/krizmani_rock/rock_prop_03.png",
+      "imagewidth": 18,
+      "imageheight": 31
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/krizmani_rock/rock_prop_04.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/krizmani_rock/rock_prop_05.png",
+      "imagewidth": 14,
+      "imageheight": 50
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/krizmani_rock/rock_prop_06.png",
+      "imagewidth": 14,
+      "imageheight": 50
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/krizmani_rock/rock_prop_07.png",
+      "imagewidth": 48,
+      "imageheight": 40
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/krizmani_rock/rock_prop_08.png",
+      "imagewidth": 14,
+      "imageheight": 26
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/krizmani_rock/rock_prop_09.png",
+      "imagewidth": 14,
+      "imageheight": 26
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/krizmani_rock/rock_prop_10.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/krizmani_rock/rock_prop_11.png",
+      "imagewidth": 40,
+      "imageheight": 34
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/krizmani_rock/rock_prop_12.png",
+      "imagewidth": 44,
+      "imageheight": 50
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/krizmani_rock/rock_prop_13.png",
+      "imagewidth": 58,
+      "imageheight": 16
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/krizmani_rock/rock_prop_14.png",
+      "imagewidth": 18,
+      "imageheight": 11
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/krizmani_rock/rock_prop_15.png",
+      "imagewidth": 34,
+      "imageheight": 28
+    },
+    {
+      "id": 17,
+      "image": "../assets/art/krizmani_rock/rock_prop_16.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 18,
+      "image": "../assets/art/krizmani_rock/rock_prop_17.png",
+      "imagewidth": 18,
+      "imageheight": 14
+    },
+    {
+      "id": 19,
+      "image": "../assets/art/krizmani_rock/rock_prop_18.png",
+      "imagewidth": 26,
+      "imageheight": 14
+    },
+    {
+      "id": 20,
+      "image": "../assets/art/krizmani_rock/rock_prop_19.png",
+      "imagewidth": 18,
+      "imageheight": 11
+    },
+    {
+      "id": 21,
+      "image": "../assets/art/krizmani_rock/rock_prop_20.png",
+      "imagewidth": 44,
+      "imageheight": 50
+    },
+    {
+      "id": 22,
+      "image": "../assets/art/krizmani_rock/rock_prop_21.png",
+      "imagewidth": 18,
+      "imageheight": 31
+    },
+    {
+      "id": 23,
+      "image": "../assets/art/krizmani_rock/rock_prop_22.png",
+      "imagewidth": 60,
+      "imageheight": 150
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/krizmani_rock/rock_prop_23.png",
+      "imagewidth": 18,
+      "imageheight": 11
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/krizmani_rock/rock_prop_24.png",
+      "imagewidth": 30,
+      "imageheight": 44
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/krizmani_rock/rock_prop_25.png",
+      "imagewidth": 38,
+      "imageheight": 32
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/krizmani_rock/rock_prop_26.png",
+      "imagewidth": 165,
+      "imageheight": 84
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/krizmani_rock/rock_prop_27.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/krizmani_rock/rock_prop_28.png",
+      "imagewidth": 30,
+      "imageheight": 24
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/krizmani_rock/rock_prop_29.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/krizmani_rock/rock_prop_30.png",
+      "imagewidth": 40,
+      "imageheight": 34
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/krizmani_rock/rock_prop_31.png",
+      "imagewidth": 36,
+      "imageheight": 30
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/krizmani_rock/rock_prop_32.png",
+      "imagewidth": 44,
+      "imageheight": 50
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/krizmani_rock/rock_prop_33.png",
+      "imagewidth": 32,
+      "imageheight": 26
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/krizmani_rock/rock_prop_34.png",
+      "imagewidth": 44,
+      "imageheight": 50
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/krizmani_rock/rock_prop_35.png",
+      "imagewidth": 60,
+      "imageheight": 34
+    }
+  ]
+}

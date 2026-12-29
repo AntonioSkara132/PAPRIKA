@@ -1,6 +1,6 @@
 extends Node
 
-## Real fights on the Kizaru ship's bridge (SmokvaWorld.start_kizaru_fight):
+## Real fights on the Istrator ship's bridge (SmokvaWorld.start_kizaru_fight):
 ## after Mladen's trapdoor drops the MC into the brig, Donat, Davor and Opto,
 ## each on his own AI, against Zvonko and Mladen, with the bridge's pillars and
 ## consoles in the way. With KZ_ALL set, the whole party with the MC driven by
@@ -24,7 +24,7 @@ func _ready() -> void:
 func _run() -> void:
 	var data_home := OS.get_environment("XDG_DATA_HOME")
 	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
-		_check(false, "Kizaru bridge fights require an isolated save directory")
+		_check(false, "Istrator bridge fights require an isolated save directory")
 		_finish()
 		return
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -51,7 +51,7 @@ func _run() -> void:
 	game._on_story_travel_requested("smokva")
 	await get_tree().process_frame
 	smokva = game.world as SmokvaWorld
-	_check(smokva != null and smokva.kizaru_admins_waiting(), "on the Lasta, the Admins waiting on the Kizaru ship")
+	_check(smokva != null and smokva.kizaru_admins_waiting(), "on the Lasta, the Admins waiting on the Istrator ship")
 	if smokva == null:
 		_finish()
 		return
@@ -134,5 +134,5 @@ func _check(ok: bool, message: String) -> void:
 		printerr("FAIL " + message)
 
 func _finish() -> void:
-	print("Kizaru bridge fights: %d checks, %d failures" % [checks, failures])
+	print("Istrator bridge fights: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

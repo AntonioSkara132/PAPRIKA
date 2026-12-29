@@ -442,7 +442,7 @@ func story_status_text() -> String:
 		"burrow":
 			return "Davor against Burrow on the square. Space swings his sword, Shift leaps. When the ground cracks, leap clear. You are in %s." % body
 		"roofs":
-			var left := kiwis.filter(func(kiwi: SkampKiwi) -> bool: return is_instance_valid(kiwi) and not kiwi.fleeing).map(func(kiwi: SkampKiwi) -> String: return String(kiwi.definition.get("name", "")))
+			var left := kiwis.filter(func(kiwi: Variant) -> bool: return is_instance_valid(kiwi) and not kiwi.fleeing).map(func(kiwi: SkampKiwi) -> String: return String(kiwi.definition.get("name", "")))
 			var opto_note := " Opto fights on his own." if _opto_out else ""
 			return "On the rooftops: fight %s.%s You are in %s." % [" and ".join(left), opto_note, body]
 	if not has_flag("invited"):
