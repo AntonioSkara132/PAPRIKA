@@ -9,6 +9,7 @@ const PlanetMapScript = preload("res://scripts/ui/planet_map.gd")
 const Atlas = preload("res://scripts/data/planet_atlas.gd")
 const SCENES := ["paprika", "brudet", "artichoke", "iskra", "smokva", "bavarin", "skamp", "ambar", "dijkhaven", "touch"]
 const SCENE_NAMES := {"paprika": "Paprika", "brudet": "Brudet", "artichoke": "Artichoke", "iskra": "Iskra", "smokva": "Smokva", "bavarin": "Bavarin", "skamp": "Skamp", "ambar": "Ambar", "dijkhaven": "Dijkhaven", "touch": "Touch"}
+const PhoneSaves := preload("res://scripts/ui/phone_saves.gd")
 const SLIDE_SECONDS := 6.0
 const FADE_SECONDS := 1.4
 ## How far each picture drifts while shown, as a share of its width and height.
@@ -244,6 +245,7 @@ func _build_title(root: Control) -> void:
 	root.add_child(subtitle)
 
 func _build_menu(root: Control) -> void:
+	PhoneSaves.install()
 	menu = VBoxContainer.new()
 	menu.name = "Menu"
 	menu.position = Vector2(20, 132)
@@ -373,7 +375,9 @@ func _show_saves() -> void:
 	for save: Dictionary in save_files():
 		var when := Time.get_datetime_string_from_unix_time(int(save["modified"]) + _utc_offset(), true)
 		var path: String = save["path"]
-		var button := _page_button("%s\n      %s  ·  %d gold  ·  %s" % [save["label"], save["planet"], save["gold"], when.substr(0, 16)], func() -> void: load_requested.emit(path))
+		var button := _page_button("%s\n      %s  ·  %d gold  ·  %s" % [save["label"], save["planet"], save["gold"], when.substr(0, 16)], func() -> void:
+			PhoneSaves.keep_progress(path)
+			load_requested.emit(path))
 		button.custom_minimum_size.y = 36
 		button.set_meta("save_path", path)
 	_page_button("‹ Back  [Esc]", _close_page)
