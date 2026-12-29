@@ -146,6 +146,8 @@ var _post_wait := 0.0
 var _bite_wait := 0.0
 var _t := 0.0
 var _shield_heat := 0.0
+## The body the hint for the race was last written for.
+var _hint_body := 0
 var _ceiling_down := false
 
 func setup(touch: TouchWorld) -> void:
@@ -329,6 +331,9 @@ func _physics_process(delta: float) -> void:
 	_step_warnings(delta)
 	_step_swarms(delta)
 	_step_shield(delta)
+	if group == 4 and _hint_body != world.party.controlled:
+		_hint_body = world.party.controlled
+		world._refresh_status()
 	_step_walls(delta)
 	if is_instance_valid(fire):
 		_step_fire(delta)

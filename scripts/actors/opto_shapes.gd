@@ -165,7 +165,7 @@ func _available() -> bool:
 		and opto._world != null and opto._world.player != null and not opto._world.player.ui_is_open() \
 		and not get_tree().paused and not (opto._world.has_method("only_walk_and_talk") and opto._world.call("only_walk_and_talk"))
 
-func handle(event: InputEventKey) -> bool:
+func handle(event: InputEvent) -> bool:
 	if not opto.controlled or not _available():
 		aiming = ""
 		return false
