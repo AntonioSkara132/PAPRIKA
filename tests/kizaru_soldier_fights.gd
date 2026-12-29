@@ -1,6 +1,6 @@
 extends Node
 
-## Real fights with the Republic soldiers on the Kizaru ship (KizaruSoldiers):
+## Real fights with the Republic soldiers on the Istrator ship (KizaruSoldiers):
 ## for each group, the whole party walks in by the group's doorway, the MC driven
 ## by ArenaMcAi, Donat, Davor and Opto following him as in the story. Prints who
 ## won, how long it took and how much health the MC and the companions had left.
@@ -23,7 +23,7 @@ func _ready() -> void:
 func _run() -> void:
 	var data_home := OS.get_environment("XDG_DATA_HOME")
 	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
-		_check(false, "Kizaru soldier fights require an isolated save directory")
+		_check(false, "Istrator soldier fights require an isolated save directory")
 		_finish()
 		return
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -111,5 +111,5 @@ func _check(ok: bool, message: String) -> void:
 		printerr("FAIL " + message)
 
 func _finish() -> void:
-	print("Kizaru soldier fights: %d checks, %d failures" % [checks, failures])
+	print("Istrator soldier fights: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

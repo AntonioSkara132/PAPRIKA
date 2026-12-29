@@ -84,7 +84,7 @@ func _run() -> void:
 	_check(world.fire.visible, "Opto lights the Senate's Flame")
 	var fire := world.marker("rock_fire_at")
 	_check(world.player.global_position.distance_to(fire) < 40.0 and world.party_donat.global_position.distance_to(fire) < 40.0 and is_instance_valid(world.fire), "they sit on the stones round the fire")
-	_check(world.foes.size() == 8 and creeping.all(func(foe: Enemy) -> bool: return foe.visible and foe.collision_layer != 0 and is_equal_approx(foe.modulate.a, Krizman.HIDDEN_ALPHA)), "five of them are on the rock already, a tenth seen")
+	_check(world.foes.size() == 8 and creeping.all(func(foe: Enemy) -> bool: return foe.visible and foe.collision_layer != 0 and is_equal_approx(foe.modulate.a, 0.0 if foe.enemy_id == "greblo" else Krizman.HIDDEN_ALPHA)), "the Krizmani shimmer; Greblo starts completely invisible")
 	var far := world.foes.map(func(foe: Enemy) -> float: return foe.global_position.distance_to(fire))
 	var shimmer_focus: Array = ui._scene_lines.filter(func(line: Dictionary) -> bool: return line["speaker"] == "" and line["focus"] is Krizman).map(func(line: Dictionary) -> Node: return line["focus"])
 	_check(shimmer_focus.size() == 3 and creeping.has(shimmer_focus[0]) and shimmer_focus[1] == statues[0] and shimmer_focus[2] == statues[1], "the narrator catches a shimmer, then one stone Krizman, then the other")
@@ -211,6 +211,45 @@ func _fight(world: KrizmaniRockWorld) -> void:
 	game._load_saved_game()
 	await _frames(8)
 	_check(game.world is KrizmaniRockWorld and (game.world as KrizmaniRockWorld).fight == "" and not ui.scene_playing(), "a load after it stays on the rock, no fight")
+	await _flight_to_dijkhaven()
+
+## Veki takes the party aboard; the flight to Dijkhaven plays in the Lasta's
+## control room, a save made aboard loads on the rock, and Veki flies on.
+func _flight_to_dijkhaven() -> void:
+	var rock := game.world as KrizmaniRockWorld
+	rock.fly_on()
+	await _frames(1)
+	_check(ui.scene_playing() and _said() == KrizmaniRockWorld.FLY_LINES, "boarding the Lasta plays its line")
+	await _end_scenes()
+	await _frames(6)
+	var flight := game.world as LastaFlightWorld
+	_check(flight != null and flight.to_dijkhaven and flight.step == "dijkhaven", "the party is in the Lasta's control room, flying to Dijkhaven")
+	if flight == null:
+		return
+	_check(flight.crew.keys() == LastaFlightWorld.HOME_CREW and flight.location_title().contains("DIJKHAVEN"), "Veki, Donat and Opto are aboard; the title says Dijkhaven")
+	_check(not flight.has_flag(KrizmaniRockWorld.FLOWN_FLAG), "nothing is flown before Veki sets off")
+	flight.talk_to("donat")
+	await _frames(1)
+	_check(ui.scene_playing() and _said() == [["Donat", LastaFlightWorld.DIJKHAVEN_LINES["donat"]]], "Donat has a line for the flight")
+	await _end_scenes()
+	GameState.save_game(false)
+	game._load_saved_game()
+	await _frames(8)
+	_check(game.world is KrizmaniRockWorld and not ui.scene_playing(), "a save made aboard loads on the rock")
+	(game.world as KrizmaniRockWorld).fly_on()
+	await _frames(1)
+	await _end_scenes()
+	await _frames(6)
+	flight = game.world as LastaFlightWorld
+	_check(flight != null and flight.to_dijkhaven, "boarding again opens the flight")
+	if flight == null:
+		return
+	flight.talk_to("veki")
+	await _frames(1)
+	_check(ui.scene_playing() and _said() == LastaFlightWorld.DIJKHAVEN_SET_OFF, "Veki sets off for Dijkhaven")
+	await _end_scenes()
+	await _frames(8)
+	_check(game.world is DijkhavenWorld and GameState.defeated_persistent_enemies.has(PhoenixWorld.FLAG_PREFIX + KrizmaniRockWorld.FLOWN_FLAG), "the Lasta lands in Dijkhaven, the flight flag set")
 
 func _end_scenes() -> void:
 	for i in 12:

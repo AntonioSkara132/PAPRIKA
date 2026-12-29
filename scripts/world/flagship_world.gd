@@ -265,7 +265,7 @@ const BRAIN_INTRO := [
 	["Malko", "Then we wreck it."],
 	["Sevina", "(At the top of the stairs to the bridge.) Lastans. Malko. Bojko. And Dvornik. Right on time."],
 	["", "Dvornik walks out to the middle of the deck, and turns round to face the Breecians."],
-	["Dvornik", "As agreed, Kizaru. All of them, in one room."],
+	["Dvornik", "As agreed, Istrator. All of them, in one room."],
 	["Bojko", "You snake."],
 	["Dvornik", "Krpa was a show, Bojko. A shell, a dock, a sad face in a plain coat. You took me in, and I walked you up here."],
 	["Sevina", "I left him on that dock so you'd find him. You did. Admins. All of you."],
@@ -278,7 +278,7 @@ const BRAIN_INTRO := [
 ]
 const BRAIN_WON_LINES := [
 	["", "The last Admin goes down on the deck plates, Miško among them, his forms all over the floor."],
-	["Dvornik", "(On his knees.) Kizaru! Kizaru, I did what you..."],
+	["Dvornik", "(On his knees.) Istrator! Istrator, I did what you..."],
 	["Sevina", "(Not looking down.) You did. Thank you, Dvornik."],
 	["Sevina", "(From the stairs.) Hm. Expensive. (She turns and climbs out of sight, towards the bridge.)"],
 	["Bojko", "The Brain, then."],
@@ -969,16 +969,19 @@ func _step_camera(delta: float) -> void:
 ## The camera strike: the red line for CAMERA_WARN, then the spear down it.
 ## It waits while the fight is held for a scene.
 class CameraSpear extends Node2D:
-	var world: FlagshipWorld
+	var world: GameWorld
+	## Her side in the world's teams (SevinaBoss sets it in the arena).
+	var team := 1
 	var from := Vector2.ZERO
 	var dir := Vector2.DOWN
 	var warn := FlagshipWorld.CAMERA_WARN
+	var damage := FlagshipWorld.CAMERA_DAMAGE
 	# The far screen on the bridge needs to reach across the whole room.
 	var reach := FlagshipWorld.CAMERA_REACH
 	var travelled := 0.0
 	var spear: Sprite2D
 
-	func _init(owner_world: FlagshipWorld, start: Vector2, aim: Vector2) -> void:
+	func _init(owner_world: GameWorld, start: Vector2, aim: Vector2) -> void:
 		world = owner_world
 		from = start
 		dir = (aim - start).normalized()
@@ -993,7 +996,7 @@ class CameraSpear extends Node2D:
 		add_child(spear)
 
 	func _physics_process(delta: float) -> void:
-		if not is_instance_valid(world) or world._fight_held:
+		if not is_instance_valid(world) or world.get("_fight_held") == true:
 			return
 		if warn > 0.0:
 			warn -= delta
@@ -1003,9 +1006,9 @@ class CameraSpear extends Node2D:
 		travelled += FlagshipWorld.CAMERA_SPEED * delta
 		var point := from + dir * travelled
 		spear.position = point - dir * 13.0
-		for body in SmokvaBrawler._hostiles_of(get_tree(), world.teams, 1):
+		for body in SmokvaBrawler._hostiles_of(get_tree(), world.get("teams"), team):
 			if (body.global_position + Vector2(0, -8)).distance_to(point) <= FlagshipWorld.CAMERA_HIT:
-				body.take_damage(FlagshipWorld.CAMERA_DAMAGE, point)
+				body.take_damage(damage, point)
 				queue_free()
 				return
 		if travelled >= reach:

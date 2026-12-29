@@ -1,8 +1,9 @@
 class_name SevinaBoss
 extends SokolEnemy
 
-## The bridge duel. Each exchange is footwork, a committed attack (later a
-## pair), then an opening. No Enemy auto-attacks between or underneath them.
+## The bridge duel. Each exchange is footwork, BASICS quick basic attacks (a spear
+## thrust up close, a thrown spear from further away), a special attack (later a
+## pair), then an opening. Enemy's own auto-attack is never used.
 ## Aim locks when the warning appears, never when the blow lands. At 1/3 HP
 ## SokolEnemy hands control back to FlagshipWorld for the pod launch.
 
@@ -25,6 +26,15 @@ const LUNGE_SPEED := 345.0
 const LUNGE_REACH := 96.0
 const LUNGE_HALF := 11.0
 const TIP := 20.0
+const BASICS := 2
+const BASIC_REST := 0.24
+const THRUST_WARN := 0.3
+const THRUST_REACH := 44.0
+const THRUST_HALF := 9.0
+const THROW_WARN := 0.36
+const THROW_SPEED := 290.0
+const THROW_RANGE := 260.0
+const THROW_HIT := 8.0
 const PLANT := 0.32
 const FLIGHT := 0.64
 const EYE := 24.0
@@ -63,6 +73,8 @@ var _elapsed := 0.0
 var _follow := ""
 var _hand: Array[String] = []
 var _field_due := false
+## Basic attacks still to come before the next special.
+var _basics := 0
 var _flank := 1.0
 var _screen := 0
 var _start := Vector2.ZERO
@@ -73,7 +85,10 @@ var _cast_art: Texture2D
 var _base_art: Texture2D
 var _spear: Texture2D
 var _rest := Vector2.ZERO
-var _bridge: FlagshipWorld
+## The flagship's world, or the arena's.
+var _bridge: GameWorld
+## Where she last saw an opponent; in the arena they can be unseen or in Opto's shield.
+var _seen := Vector2.INF
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
@@ -86,7 +101,7 @@ func configure(kind: String, texture_path: String, position_in_world: Vector2, s
 
 func _ready() -> void:
 	super._ready()
-	_bridge = get_tree().get_first_node_in_group("game_world") as FlagshipWorld
+	_bridge = get_tree().get_first_node_in_group("game_world") as GameWorld
 
 func _physics_process(delta: float) -> void:
 	if has_escaped:
@@ -94,7 +109,7 @@ func _physics_process(delta: float) -> void:
 	var targets := _hostiles()
 	if targets.is_empty():
 		return
-	var target := targets[0].global_position
+	var target := _aim(targets)
 	_elapsed += delta
 	_line_left -= delta
 	match move:
@@ -103,20 +118,27 @@ func _physics_process(delta: float) -> void:
 			# opponent, or close the distance around the console desks.
 			if move == "step":
 				var goal := target
-				if target.distance_to(global_position) < 70.0:
+				if target.distance_to(global_position) < (THRUST_REACH - 10.0 if _basics > 0 else 70.0):
 					goal = global_position + global_position.direction_to(target).orthogonal() * _flank * 40.0
 				_ground_repath_timer -= delta
 				_move_toward(goal, float(definition.speed))
-			if _elapsed >= _duration:
+			if _elapsed >= _duration or (_basics > 0 and _elapsed >= BASIC_REST and _in_thrust_range(target)):
 				_choose(target)
 		"open":
 			if _elapsed >= _duration:
 				_flank *= -1.0
+				_basics = BASICS
 				_begin("step", 0.48 if phase == 1 else 0.32)
 		"vault", "bound":
 			_vault(targets[0])
 		"lunge":
 			_lunge(targets[0])
+		"thrust":
+			_thrust(targets)
+		"throw":
+			if _elapsed >= _duration:
+				_fx(ThrownSpear.new(self, _start, _dir))
+				_begin("step", BASIC_REST)
 		_:
 			# The raised spear comes down on the release beat.
 			_sprite.position.y = _rest.y - roundf(3.0 * sin(PI * _elapsed / _duration))
@@ -125,13 +147,32 @@ func _physics_process(delta: float) -> void:
 	z_index = 100 + int(global_position.y)
 	queue_redraw()
 
+## In the arena: the opponents still standing, the nearest first.
+func _hostiles() -> Array[Node2D]:
+	var out := super._hostiles()
+	var teams := _teams()
+	if teams != null:
+		out = out.filter(func(node: Node2D) -> bool: return not teams.is_beaten(node))
+		out.sort_custom(func(a: Node2D, b: Node2D) -> bool:
+			return a.global_position.distance_squared_to(global_position) < b.global_position.distance_squared_to(global_position))
+	return out
+
+## The place she aims at: the nearest opponent she can see, else where she last saw one.
+func _aim(targets: Array[Node2D]) -> Vector2:
+	var teams := _teams()
+	for node in targets:
+		if teams == null or teams.is_targetable(node):
+			_seen = node.global_position
+			return _seen
+	return _seen if _seen.is_finite() else targets[0].global_position
+
 func _begin(what: String, seconds: float) -> void:
 	move = what
 	_duration = seconds
 	_elapsed = 0.0
 	velocity = Vector2.ZERO
 	_sprite.position = _rest
-	_sprite.texture = _base_art if what in ["open", "step", "lunge"] else _cast_art
+	_sprite.texture = _base_art if what in ["open", "step", "lunge", "thrust"] else _cast_art
 	_label.position.y = LABEL_Y
 	_label.visible = true
 	_label.modulate = ICE if what == "open" else Color.WHITE
@@ -162,6 +203,11 @@ func _choose(target: Vector2) -> void:
 		_say("phase%d" % phase, true)
 		_hand.clear()
 		_field_due = phase == 3
+		_basics = 0
+	if _basics > 0:
+		_basics -= 1
+		_cast("thrust" if _in_thrust_range(target) else "throw", target)
+		return
 	if _field_due:
 		_field_due = false
 		_cast("bound", target)
@@ -214,6 +260,10 @@ func _cast(power: String, target: Vector2) -> void:
 			if _follow == "crossfire":
 				shout("Both screens. On me.")
 			var shot := ScreenShot.new(_bridge, screens[_screen], aim)
+			shot.damage = int(definition.camera_damage)
+			var teams := _teams()
+			if teams != null:
+				shot.team = teams.team_of(self)
 			_fx(shot)
 			_begin(power, 0.85 if _follow == "crossfire" else shot.warn + 0.35)
 		"lunge":
@@ -229,6 +279,11 @@ func _cast(power: String, target: Vector2) -> void:
 			_end = _start + travel
 			_struck = false
 			_begin(power, LUNGE_WARN + travel.length() / LUNGE_SPEED)
+		"thrust":
+			_struck = false
+			_begin(power, THRUST_WARN + 0.14)
+		"throw":
+			_begin(power, THROW_WARN)
 		"vault":
 			_end = _landing(target, _dir, 44.0)
 			_begin(power, PLANT + FLIGHT)
@@ -330,6 +385,27 @@ func _lunge(target: Node2D) -> void:
 	if _elapsed >= _duration:
 		_finish(target.global_position)
 
+func _in_thrust_range(at: Vector2) -> bool:
+	return at.distance_to(global_position) <= THRUST_REACH - 4.0
+
+func _in_thrust(at: Vector2) -> bool:
+	var off := at - _start
+	return absf(off.dot(_dir.orthogonal())) <= THRUST_HALF and off.dot(_dir) >= -4.0 and off.dot(_dir) <= THRUST_REACH
+
+## The quick thrust: she stands still, and the spear hits everyone in its short lane once.
+func _thrust(targets: Array[Node2D]) -> void:
+	if _elapsed < THRUST_WARN:
+		_sprite.position = _rest - (_dir * 3.0 * _elapsed / THRUST_WARN).round()
+		return
+	_sprite.position = _rest + (_dir * 5.0).round()
+	if not _struck:
+		_struck = true
+		for node in targets:
+			if _in_thrust(node.global_position):
+				node.take_damage(int(definition.thrust_damage), global_position)
+	if _elapsed >= _duration:
+		_begin("step", BASIC_REST)
+
 ## As for Dvornik: Evade can read only a blow that is actually lined up.
 func seconds_until_hit(target: Node2D) -> float:
 	var at := target.global_position
@@ -340,8 +416,14 @@ func seconds_until_hit(target: Node2D) -> float:
 		var along := (at - global_position).dot(_dir)
 		if along >= 0.0:
 			soonest = maxf(0.0, LUNGE_WARN - _elapsed) + maxf(0.0, along - TIP) / LUNGE_SPEED
+	if move == "thrust" and not _struck and _in_thrust(at):
+		soonest = maxf(0.0, THRUST_WARN - _elapsed)
+	if move == "throw":
+		var off := at - _start
+		if absf(off.dot(_dir.orthogonal())) <= THROW_HIT and off.dot(_dir) >= 0.0 and off.dot(_dir) <= THROW_RANGE:
+			soonest = maxf(0.0, THROW_WARN - _elapsed) + off.dot(_dir) / THROW_SPEED
 	for fx in get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP):
-		if fx is SpearRing or fx is Phalanx or fx is SpearField:
+		if fx is ThrownSpear or fx is SpearRing or fx is Phalanx or fx is SpearField:
 			soonest = minf(soonest, fx.seconds_to(at))
 		elif fx is FlagshipWorld.CameraSpear:
 			var off: Vector2 = at + Vector2(0, -8) - fx.from
@@ -418,6 +500,19 @@ func _draw() -> void:
 					var edge: Vector2 = side * s * 6.0
 					draw_line(edge + _start - global_position, edge, Color(GOLD, 0.65), 2.0)
 			flying(self, _spear, _dir * (TIP if _elapsed >= LUNGE_WARN else 13.0) + Vector2(0, -8), _dir)
+		"thrust":
+			var ready := _elapsed < THRUST_WARN
+			if ready:
+				draw_line(_dir * 10.0, _dir * THRUST_REACH, Color(GOLD, 0.25), THRUST_HALF * 2.0)
+				for s in [-1, 1]:
+					var edge: Vector2 = _dir.orthogonal() * s * THRUST_HALF
+					draw_line(_dir * 10.0 + edge, _dir * THRUST_REACH + edge, GOLD, 1.0)
+			else:
+				draw_line(_dir * 12.0 + Vector2(0, -8), _dir * THRUST_REACH + Vector2(0, -8), Color(SPARK, 0.7), 3.0)
+			flying(self, _spear, _dir * (14.0 if ready else THRUST_REACH) + Vector2(0, -8), _dir)
+		"throw":
+			draw_dashed_line(_dir * 12.0, _dir * THROW_RANGE * f, Color(GOLD, 0.7), 1.0, 5.0)
+			flying(self, _spear, _dir * (16.0 - 8.0 * f) + Vector2(0, -20), _dir)
 		"bound":
 			draw_line(Vector2(-7, 0), Vector2(7, 0), INK, 3.0)
 			for i in 6:
@@ -438,7 +533,7 @@ func _draw() -> void:
 class ScreenShot extends FlagshipWorld.CameraSpear:
 	var lock: Vector2
 
-	func _init(bridge: FlagshipWorld, screen: Vector2, aim: Vector2) -> void:
+	func _init(bridge: GameWorld, screen: Vector2, aim: Vector2) -> void:
 		super(bridge, screen, aim)
 		lock = aim
 		reach = maxf(reach, from.distance_to(aim) + 52.0)
@@ -553,6 +648,46 @@ class Phalanx extends DeckEffect:
 				elif rank == 2:
 					draw_line(p - dir * 22, p - dir * 38, SevinaBoss.GOLD, 1.0)
 				SevinaBoss.flying(self, boss._spear, p, dir)
+
+## Her basic attack from a distance: one spear, straight along the aimed line. It stops
+## at the first opponent, wall or desk.
+class ThrownSpear extends DeckEffect:
+	var dir: Vector2
+	var travelled := 10.0
+	var stuck := 0.0
+
+	func _init(by: SevinaBoss, at: Vector2, toward: Vector2) -> void:
+		super(by, at)
+		dir = toward
+		z_index = 4000
+
+	func seconds_to(at: Vector2) -> float:
+		var off := at - global_position
+		var along := off.dot(dir)
+		if stuck > 0.0 or along < travelled - 12.0 or along > SevinaBoss.THROW_RANGE or absf(off.dot(dir.orthogonal())) > SevinaBoss.THROW_HIT:
+			return INF
+		return maxf(0.0, along - travelled) / SevinaBoss.THROW_SPEED
+
+	func advance(delta: float) -> void:
+		if stuck > 0.0:
+			stuck -= delta
+			if stuck <= 0.0:
+				queue_free()
+			return
+		travelled += SevinaBoss.THROW_SPEED * delta
+		for node in boss._hostiles():
+			if seconds_to(node.global_position) == 0.0:
+				node.take_damage(int(boss.definition.throw_damage), global_position + dir * (travelled - 12.0))
+				queue_free()
+				return
+		if travelled >= SevinaBoss.THROW_RANGE or not boss._bridge.tiled_loader.is_walkable_position(global_position + dir * travelled):
+			stuck = 0.4
+
+	func _draw() -> void:
+		var tip := dir * travelled + Vector2(0, -8)
+		if stuck <= 0.0:
+			draw_line(tip - dir * 28.0, tip - dir * 44.0, SevinaBoss.GOLD, 1.0)
+		SevinaBoss.flying(self, boss._spear, tip, dir)
 
 class SpearField extends DeckEffect:
 	var t := -SevinaBoss.FIELD_WARN

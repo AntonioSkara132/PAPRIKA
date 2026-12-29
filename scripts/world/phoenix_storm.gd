@@ -795,7 +795,7 @@ func _reach_yard() -> void:
 		GameState.notify("A shout in Lenovijan from the gate: the fighters come through it behind the guards."))
 
 func _start_fight() -> void:
-	var waiting := enemies.filter(func(enemy: Enemy) -> bool: return is_instance_valid(enemy) and enemy.process_mode == Node.PROCESS_MODE_DISABLED)
+	var waiting := enemies.filter(func(enemy: Variant) -> bool: return is_instance_valid(enemy) and enemy.process_mode == Node.PROCESS_MODE_DISABLED)
 	if waiting.size() == YARD_GUARDS.size():
 		for enemy: Enemy in waiting:
 			enemy.process_mode = Node.PROCESS_MODE_INHERIT

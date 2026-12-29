@@ -2,7 +2,7 @@ extends Node
 
 ## The landing on Smokva and the MC's duel with Dvornik (SmokvaWorld and
 ## scripts/actors/dvornik.gd): after the Admins are beaten, Veki lowers the
-## Kizaru ship onto the pad and the Lasta hovers over it with the companions
+## Istrator ship onto the pad and the Lasta hovers over it with the companions
 ## aboard; walking into the yard starts the duel; each power shows its
 ## warning; dirt makes him wipe; his armor cracks at each quarter and he gets
 ## faster; a knockout and a load start the duel again; beating him gives the
@@ -48,7 +48,7 @@ func _run() -> void:
 
 func _check_landing() -> void:
 	smokva._talk_to_veki()
-	_check(ui._scene_choices.size() == 2 and String(ui._scene_choices[0]["label"]).contains("pad"), "Veki offers to lower the Kizaru ship onto the pad")
+	_check(ui._scene_choices.size() == 2 and String(ui._scene_choices[0]["label"]).contains("pad"), "Veki offers to lower the Istrator ship onto the pad")
 	ui.cancel_scene()
 	smokva.land_kizaru_ship()
 	await _frames(2)

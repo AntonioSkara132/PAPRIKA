@@ -15,7 +15,7 @@ const Confrontation := preload("res://tests/phoenix_confrontation_smoke.gd")
 ## The news scene's lines up to the messenger.
 const NEWS_OPENING := [
 	["", "The next morning the council meets again. Someone has lit the brazier at last."],
-	["", "Bojko's chair is empty. So is the stand in the niche: the Kizaru armour is gone, and its black sash lies on the floor."],
+	["", "Bojko's chair is empty. So is the stand in the niche: the Istrator armour is gone, and its black sash lies on the floor."],
 	["Head of the palace guard", "The night watch saw him go down to the harbour after midnight. Nobody stopped him. Nobody stops the KUD."],
 	["Štipki", "(At the window, counting the ships coming down to the harbour.) Twenty-two, twenty-three... Zuckrov's call went out last night, and they're answering. Every yard, every station. Except one. Kalafat hasn't sent a single ship."],
 	["Head of the palace guard", "And this was pinned to the empty stand. (He holds out a letter.)"],

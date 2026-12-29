@@ -31,7 +31,7 @@ extends SokolEnemy
 ##   * anyone inside Opto's shield: the shield holds, nothing happens (and the
 ##     knife stops at the bubble, as every knife and star does);
 ##   * the MC: nothing, he is a Brine (the words "Nothing happens");
-##   * anyone wearing the Kizaru (Elite) Armor: the armor holds, a knife's hit;
+##   * anyone wearing the Istrator (Elite) Armor: the armor holds, a knife's hit;
 ##   * a hacker glitching as it lands (DonatFighter.glitching): it passes through;
 ##   * any other hacker of the party (a RaidSoldier companion): banished, out of
 ##     the rest of the fight (the world's banish());
@@ -120,7 +120,7 @@ const WARN_COLOR := Color(1.0, 0.25, 0.2, 0.55)
 
 var power := ""
 var exit_point := Vector2.INF
-var escape_line := "Enough! The Kizaru will hear of this!"
+var escape_line := "Enough! The Istrator will hear of this!"
 var _power_cooldown := FIRST_POWER
 var _warn_left := 0.0
 var _warn_nodes: Array[Node2D] = []

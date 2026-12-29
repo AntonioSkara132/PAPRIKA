@@ -20,7 +20,7 @@ extends Node
 ##  Opto have their own words (COMPANION_LINES).
 ##  2. Optional: Dvornik, Breecia's prisoner, in the middle cell under the arena
 ##     (Zuckrov's old cell). DVORNIK_TOPICS: the Admins (about fifty left, none
-##     can be made since the Block was destroyed), the First Kizaru (the
+##     can be made since the Block was destroyed), the First Istrator (the
 ##     strongest soldier in the world, a Light Sword that cuts cruisers), the
 ##     Saint Confederation (conquered without the loss of a ship), and why he
 ##     went back to Sevina. Each heard is a flag ("aftermath_heard_<topic>").
@@ -167,8 +167,8 @@ const DVORNIK_TOPICS := {
 		["Dvornik", "Eight of them were on that ship. Nine, with me. Do the sum."],
 		["Dvornik", "The Block made Admins; its power named every one of us. The Block is gone, destroyed, and nobody has found another way. Every Admin you beat is one the Republic can never replace."],
 	]],
-	"first": ["The First Kizaru", [
-		["Dvornik", "Sevina? Sevina is the polite one. There are three of us Kizaru, and the First Kizaru commands the First Fleet."],
+	"first": ["The First Istrator", [
+		["Dvornik", "Sevina? Sevina is the polite one. There are three of us Istrators, and the First Istrator commands the First Fleet."],
 		["Dvornik", "The strongest soldier in the world, and I've met every man who'd argue. He carries a Light Sword."],
 		["You", "A sword."],
 		["Dvornik", "I watched him cut a cruiser in two with one swing. One. Her crew were still at their stations when the halves came apart."],
@@ -181,7 +181,7 @@ const DVORNIK_TOPICS := {
 	]],
 	"sevina": ["Why you went back to her", [
 		["You", "She left you on the dock at Krpa. Why go back to her?"],
-		["Dvornik", "(For a long moment he says nothing.) Because she let me. A Kizaru without his armour is a man in a coat. She gave me a use."],
+		["Dvornik", "(For a long moment he says nothing.) Because she let me. An Istrator without his armour is a man in a coat. She gave me a use."],
 		["Dvornik", "Krpa was her idea. Leave me on the dock, let Breecia find me, let me walk you all into one room. I thought it was a plan. (He laughs, once.) It was. Just not mine."],
 		["Dvornik", "Tell Olgra she can stop waiting for me to beg. I'm done begging. I did it on that deck, and Sevina said thank you."],
 	]],

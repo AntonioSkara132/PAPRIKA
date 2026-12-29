@@ -50,7 +50,7 @@ extends GameWorld
 ## two drills; Davor runs his own two drills and his boost comes after them
 ## (GameState.complete_davor_drills). When all four are done Veki lands, the
 ## first arrival plays a short scene ("back_seen"), and Krešo has news: a
-## Republic wanted poster for the MC signed by Dvornik, one of the three Kizaru
+## Republic wanted poster for the MC signed by Dvornik, one of the three Istrators
 ## ("kizaru_news"). After that Veki flies on to Skamp. Saves from before the flight
 ## was added, which already have "back_seen", are counted as landed.
 ##
@@ -78,12 +78,12 @@ extends GameWorld
 ## which ShipBattle reads as HOOK_FLAG: R fires it in every ship battle).
 ##
 ## After the Turtles, talking to Veki starts the ship battle with Dvornik's
-## Kizaru ship over Smokva (KIZARU_BATTLE_LINES, GameData.SHIPS "kizaru_ship").
+## Istrator ship over Smokva (KIZARU_BATTLE_LINES, GameData.SHIPS "kizaru_ship").
 ## Dvornik stays on the ground and sends it up with his two Admins, Zvonko and
 ## Mladen. One of its escorts fights the Lasta first, then two more, and only
-## then does the Kizaru ship come in and try to hook her. Losing (her hull, or
+## then does the Istrator ship come in and try to hook her. Losing (her hull, or
 ## its hook catching her), Veki pulls the Lasta out and the battle can be tried
-## again. When the Lasta's hook catches the Kizaru ship, at any hull, the party
+## again. When the Lasta's hook catches the Istrator ship, at any hull, the party
 ## crosses the chain into it ("kizaru_ship_beaten"; Veki offers the crossing again later,
 ## and the hole in the coat room leads back).
 ##
@@ -101,7 +101,7 @@ extends GameWorld
 ## when the fight ends. All three down, or a load, starts it again, and beating
 ## both frees Krešo ("kizaru_admins_beaten").
 ##
-## Then Veki lowers the damaged Kizaru ship onto the pad on the chain
+## Then Veki lowers the damaged Istrator ship onto the pad on the chain
 ## (land_kizaru_ship). The flight from Skamp ends there ("done"), and
 ## "kizaru_landed" is set: the wreck stands where the Lasta usually does, the
 ## Lasta hovers above it with Donat, Davor, Opto and Krešo watching from her
@@ -308,7 +308,7 @@ const TURTLE_BATTLE_LINES := {
 	"point_blank": [["Pumpoo", "Enough dancing. Hook her!"],
 		["Veki", "They're right on top of us. I can't shake them!"]],
 }
-## Radio lines in the ship battle with Dvornik's Kizaru ship over Smokva.
+## Radio lines in the ship battle with Dvornik's Istrator ship over Smokva.
 const KIZARU_BATTLE_LINES := {
 	"start": [["Dvornik", "(On the radio, from the ground.) Lasta. Is that a ship or a soup pot? I don't go up there; space is dusty. Zvonko, Mladen: clean them out of my sky."],
 		["Zvonko", "Ladies and gentlemen, round one! An escort warms up the soup pot. The gold waits for the main event!"],
@@ -393,7 +393,7 @@ var training: LastaTraining
 var board_rect := Rect2()
 var kizaru_fight_active := false
 var kizaru_admins: Array[KizaruAdmin] = []
-## Krešo chained to the wheel on the Kizaru ship's bridge, until the Admins are beaten.
+## Krešo chained to the wheel on the Istrator ship's bridge, until the Admins are beaten.
 var kizaru_hostage: KizaruAdmin.Hostage
 var _kizaru_ending := false
 ## The companions Mladen's trapdoor dropped into the brig for this fight.
@@ -401,7 +401,7 @@ var kizaru_mc_below := false
 ## The Republic soldiers in the rooms on the way to the bridge.
 var kizaru_soldiers: KizaruSoldiers
 var kizaru_obstacles: KizaruObstacles
-## The Kizaru ship's decks ("kz_main", "kz_upper", "kz_lower") and its bridge.
+## The Istrator ship's decks ("kz_main", "kz_upper", "kz_lower") and its bridge.
 var kz_rects: Dictionary = {}
 var kz_bridge_rect := Rect2()
 var turtle_fight_active := false
@@ -480,7 +480,7 @@ func marker(id: String) -> Vector2:
 ## Where `at` is (the controlled body by default): "yard", "bar", "flight"
 ## (the Lasta's control room), "lower" (her lower deck), "deck" (her top deck)
 ## "board" (her top deck with the Snow Turtles' ship hooked alongside), or
-## "kz_main", "kz_upper", "kz_lower" (the decks of Dvornik's Kizaru ship).
+## "kz_main", "kz_upper", "kz_lower" (the decks of Dvornik's Istrator ship).
 func area(at: Vector2 = Vector2.INF) -> String:
 	var spot := controlled_actor().global_position if at == Vector2.INF and player != null else at
 	for id: String in kz_rects:
@@ -502,7 +502,7 @@ func area(at: Vector2 = Vector2.INF) -> String:
 func in_room(at: Vector2 = Vector2.INF) -> bool:
 	return area(at) == "bar"
 
-## True on the Lasta or on the Kizaru ship hooked to her.
+## True on the Lasta or on the Istrator ship hooked to her.
 func in_ship(at: Vector2 = Vector2.INF) -> bool:
 	return area(at) in ["flight", "lower", "deck", "board"] or in_kizaru(at)
 
@@ -543,9 +543,9 @@ func location_title() -> String:
 		"lower": return "LASTA · LOWER DECK, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, LOWER DECK"
 		"deck": return "LASTA · TOP DECK, IN FLIGHT" if in_flight() else "SMOKVA · THE LASTA, TOP DECK"
 		"board": return "LASTA · TOP DECK, HOOKED TO THE SNOW TURTLES"
-		"kz_main": return "KIZARU SHIP · THE BRIDGE" if on_kizaru_bridge() else "KIZARU SHIP · MAIN DECK"
-		"kz_upper": return "KIZARU SHIP · UPPER DECK"
-		"kz_lower": return "KIZARU SHIP · LOWER DECK"
+		"kz_main": return "ISTRATOR SHIP · THE BRIDGE" if on_kizaru_bridge() else "ISTRATOR SHIP · MAIN DECK"
+		"kz_upper": return "ISTRATOR SHIP · UPPER DECK"
+		"kz_lower": return "ISTRATOR SHIP · LOWER DECK"
 	return "SMOKVA · THE YARD"
 
 func story_status_text() -> String:
@@ -560,10 +560,10 @@ func story_status_text() -> String:
 	if dvornik_waiting():
 		return "Dvornik waits in Krešo's yard. Cross the bridge; you fight him alone. The others watch from the Lasta."
 	if kizaru_fight_active:
-		var up := kizaru_admins.filter(func(admin: KizaruAdmin) -> bool: return is_instance_valid(admin) and not admin.sitting).map(func(admin: KizaruAdmin) -> String: return admin.kind().capitalize())
+		var up := kizaru_admins.filter(func(admin: Variant) -> bool: return is_instance_valid(admin) and not admin.sitting).map(func(admin: KizaruAdmin) -> String: return admin.kind().capitalize())
 		return "Fight %s on the bridge.%s Mind Krešo at the wheel. You are in %s." % [" and ".join(up), " You fell into the brig; Donat, Davor and Opto fight on (2, 3 and 4 switch between them)." if kizaru_mc_below else "", party.controlled_name() if party != null else "your own body"]
 	if turtle_fight_active:
-		var standing := turtles.filter(func(turtle: SnowTurtle) -> bool: return is_instance_valid(turtle) and not turtle.sitting).size()
+		var standing := turtles.filter(func(turtle: Variant) -> bool: return is_instance_valid(turtle) and not turtle.sitting).size()
 		return "Fight the Snow Turtles on the two roofs (%d still standing). You are in %s." % [standing, party.controlled_name() if party != null else "your own body"]
 	if yard_standoff:
 		return "You are in Donat's body."
@@ -795,7 +795,7 @@ func _on_spot(id: String) -> void:
 	match id:
 		"lasta":
 			if dvornik_waiting():
-				_tell("", "Dvornik's Kizaru ship sits on the pad, smoking. The Lasta hangs in the air above it; Donat waves you on towards the yard.")
+				_tell("", "Dvornik's Istrator ship sits on the pad, smoking. The Lasta hangs in the air above it; Donat waves you on towards the yard.")
 			else:
 				_tell("", "The Lasta stands on the pad with her ramp down. Veki is beside her.")
 		"lasta_ramp":
@@ -932,14 +932,14 @@ func _talk_to_kreso() -> void:
 	_tell("Krešo", next_line("kreso", KRESO_LINES), choices)
 
 ## Back from Bavarin, Krešo shows the player the Republic's wanted poster: the
-## Kizaru Dvornik, one of the three best the Republic has, in Elite Armor and
+## Istrator Dvornik, one of the three best the Republic has, in Elite Armor and
 ## with its best weapons, is coming for the one who beat Martin.
 func kizaru_news(choices: Array = []) -> void:
 	set_flag("kizaru_news")
 	_scene([
 		_line("Krešo", "You. Here. Quiet. Don't look at the window, they can read lips. I read that somewhere."),
 		_line("", "Krešo slaps three folded posters on the counter, each under the navy and gold seal of the Republic. The first is a drawing of your face, not a kind one."),
-		_line("", "WANTED BY THE REPUBLIC, for the raid on Bavarin and the attack on Admin Martin. Bring alive. Reward: 10,000 gold. Signed: Dvornik, Kizaru of the Republic."),
+		_line("", "WANTED BY THE REPUBLIC, for the raid on Bavarin and the attack on Admin Martin. Bring alive. Reward: 10,000 gold. Signed: Dvornik, Istrator of the Republic."),
 		_line("", "The second is Donat, red hair and all. WANTED: the hacker who helped him. Reward: 8,000 gold."),
 		_line("", "The third is Davor. WANTED: Davor, the old soldier. Reward: 20,000 gold."),
 		_line("Krešo", "A trader brought them this morning. Fifty of each, all over the Sea. Very big rewards. I am not tempted. Very much."),
@@ -948,9 +948,9 @@ func kizaru_news(choices: Array = []) -> void:
 		_line("Davor", "Twenty. Hah. It used to be forty."),
 		_line("Donat", "...What?"),
 		_line("Davor", "(He laughs and doesn't explain.)"),
-		_line("Donat", "Dvornik. Of course. Martin cries, and the Republic sends a Kizaru."),
-		_line("Krešo", "The Kizaru are the three best the Republic has. Elite Armor. Weapons nobody else gets. They don't send them for pickpockets."),
-		_line("Krešo", "The last place a Kizaru visited, they had to rename. There was nothing left to call it."),
+		_line("Donat", "Dvornik. Of course. Martin cries, and the Republic sends an Istrator."),
+		_line("Krešo", "The Istrators are the three best the Republic has. Elite Armor. Weapons nobody else gets. They don't send them for pickpockets."),
+		_line("Krešo", "The last place an Istrator visited, they had to rename. There was nothing left to call it."),
 		_line("Davor", "Dvornik. I know the name."),
 		_line("Donat", "And?"),
 		_line("Davor", "And nothing. Not here."),
@@ -1116,12 +1116,12 @@ func _talk_to_veki() -> void:
 	if in_flight():
 		_talk_to_veki_in_flight()
 	elif has_flag("davor_armored"):
-		_tell("Veki", "My pad, my ship, no Kizaru. The Turtles say Julius sits in Pajser, on Ambar, in a palace the size of a planet. I can land on the meadow west of the town. Shall we?", [
+		_tell("Veki", "My pad, my ship, no Istrators. The Turtles say Julius sits in Pajser, on Ambar, in a palace the size of a planet. I can land on the meadow west of the town. Shall we?", [
 			_choice("Fly to Ambar", func() -> void: story_travel_requested.emit("ambar")),
 			_choice("Not yet", Callable()),
 		])
 	elif has_flag("dvornik_beaten"):
-		_tell("Veki", "My pad, my ship, no Kizaru. Give Davor his gold first, then we'll talk about where we go.")
+		_tell("Veki", "My pad, my ship, no Istrators. Give Davor his gold first, then we'll talk about where we go.")
 	elif back_from_bavarin():
 		var offer := [
 			_choice("Fly to Skamp", func() -> void: story_travel_requested.emit("skamp")),
@@ -1225,7 +1225,7 @@ func kizaru_spotted() -> void:
 func open_kizaru_battle() -> ShipBattle:
 	return open_ship_battle("kizaru_ship", KIZARU_BATTLE_LINES, ["You", "Veki", "Donat", "Davor", "Opto"], _kizaru_battle_finished)
 
-## Boarded, the party goes across the chain onto the Kizaru ship; lost, Veki
+## Boarded, the party goes across the chain onto the Istrator ship; lost, Veki
 ## pulls out and the battle can be tried again by talking to her.
 func _kizaru_battle_finished(result: String) -> void:
 	if result != "boarded":
@@ -1236,14 +1236,14 @@ func _kizaru_battle_finished(result: String) -> void:
 	set_skamp_flight_flag("kizaru_ship_beaten")
 	_refresh_status()
 	_scene([
-		_line("", "The chain pulls tight. The Kizaru ship hangs off the Lasta's side, its engines straining against the hook."),
+		_line("", "The chain pulls tight. The Istrator ship hangs off the Lasta's side, its engines straining against the hook."),
 		_line("Zvonko", "(On the radio.) A hook! Oh, that's dirty. Two points off for style."),
 		_line("Mladen", "There is nothing in the regulations about hooks. Nothing. I've checked twice."),
 		_line("Krešo", "(Somewhere behind them, faintly.) Is that the Lasta? Tell her I'm not paying for the scratches!"),
 		_line("Davor", "Krešo's alive. Across the chain, and mind the gold. It's slippery."),
 	], cross_to_kizaru)
 
-# ---------- inside the Kizaru ship ----------
+# ---------- inside the Istrator ship ----------
 
 ## The ship's decks on the map (tools/kizaru_interior_map.py), top to bottom.
 const KZ_DECKS := ["main", "upper", "lower"]
@@ -1258,7 +1258,7 @@ const KZ_LINKS := {
 	"C5": ["ladder", "main", "upper"],
 	"C6": ["ladder", "main", "lower"],
 }
-## Things to look at and use on the Kizaru ship, by marker.
+## Things to look at and use on the Istrator ship, by marker.
 const KZ_SPOTS := {
 	"kz_main_hole": "Climb back up the chain to the Lasta",
 	"kz_main_boot_sign": "Read the sign",
@@ -1300,7 +1300,7 @@ const KZ_LOOKS := {
 	"kz_main_servants": [["", "A long table set for twelve, with nobody at it. Every fork points the same way."]],
 	"kz_upper_tea": [["", "A white piano. One key is missing, and a complaint about it is pinned to the lid."]],
 	"kz_upper_bedroom": [["", "A four-poster bed with gold posts and a mirror over it. The sheets are so tight a coin would bounce off them."]],
-	"kz_upper_microphone": [["", "Zvonko's microphone on a gold stand, still warm. A card beside it, in his handwriting: LASTA 2, KIZARU 9. The 9 is crossed out."]],
+	"kz_upper_microphone": [["", "Zvonko's microphone on a gold stand, still warm. A card beside it, in his handwriting: LASTA 2, ISTRATOR 9. The 9 is crossed out."]],
 	"kz_upper_scoreboard": [["", "A board of every fight Zvonko has commentated, with marks out of ten for style. Nobody has more than six."]],
 	"kz_upper_hats": [["", "Hat boxes stacked to the ceiling. Every hat in them is navy."]],
 	"kz_upper_cards": [["", "A card game left half played. Someone was cheating: there are five aces on the table."], ["Donat", "Not me. I wasn't even here."]],
@@ -1333,13 +1333,13 @@ func cross_to_kizaru() -> void:
 		return
 	set_skamp_flight_flag("kizaru_entered")
 	_scene([
-		_line("", "Hand over hand along the chain, with the sky under your boots, and in through the hole the hook tore in the Kizaru ship's side."),
+		_line("", "Hand over hand along the chain, with the sky under your boots, and in through the hole the hook tore in the Istrator ship's side."),
 		_line("", "A coat room. Navy coats on gold hooks, every one brushed. The floor is so clean it squeaks."),
 		_line("Donat", "We're tracking mud on it. Good."),
 		_line("Davor", "Zvonko and Mladen will have Krešo on the bridge, at the front. Stay together."),
 	])
 
-## The dark over the Kizaru ship's rooms the party has not been in yet, one
+## The dark over the Istrator ship's rooms the party has not been in yet, one
 ## per deck. Its texture (assets/art/smokva/kizaru_fog_<deck>.png, from
 ## tools/kizaru_interior_map.py fog_ids) holds the room id of each plan pixel
 ## (10 and up a room, 0 space). A shader draws the dark wherever the room's
@@ -1401,7 +1401,7 @@ void fragment() {
 		_seen.fill(Color(0, 0, 0))
 		_seen_texture.update(_seen)
 
-## A shut door on the Kizaru ship, drawn over the cells of its door group:
+## A shut door on the Istrator ship, drawn over the cells of its door group:
 ## "bolted" is a white door with a gold bolt, "sealed" a navy bar with
 ## Mladen's gold seal in the middle.
 class KizaruDoor extends Node2D:
@@ -1445,7 +1445,7 @@ var _kizaru_doors: Dictionary = {}
 ## KizaruFog per deck ("main", "upper", "lower").
 var kizaru_fog: Dictionary = {}
 
-## The rooms seen on the Kizaru ship are saved as flight flags "kz_seen_<deck>_<room>".
+## The rooms seen on the Istrator ship are saved as flight flags "kz_seen_<deck>_<room>".
 func _sync_kizaru_fog() -> void:
 	for deck: String in KZ_DECKS:
 		if not kizaru_fog.has(deck):
@@ -1538,7 +1538,7 @@ func _on_kizaru_spot(id: String) -> void:
 			lines.append(_line(line[0], line[1]))
 		_scene(lines)
 
-# ---------- the fight on the Kizaru ship's bridge ----------
+# ---------- the fight on the Istrator ship's bridge ----------
 
 ## True while the Admins still hold the bridge and Krešo.
 func kizaru_admins_waiting() -> bool:
@@ -1913,7 +1913,7 @@ func _turtles_warn() -> void:
 		_line("Davor", "Dvornik."),
 		_line("Pumpoo", "Probably. The bar was dark. Your Krešo is either hiding or he isn't free to come out."),
 		_line("Veki", "(From the hatch.) Then I'm not putting her down on that pad until we know which."),
-		_line("Pumpoo", "A Kizaru ship won't sit still for your barrels. Fidger! Take the spare hook off the shell and bolt it to her side."),
+		_line("Pumpoo", "An Istrator ship won't sit still for your barrels. Fidger! Take the spare hook off the shell and bolt it to her side."),
 		_line("", "Fidger and Mr. CarrotNose carry a grappling hook and a coil of chain across the planks and bolt it under the Lasta's rail."),
 		_line("Pumpoo", "R throws it. It flies straight, so aim it yourself. When it catches, he's on the chain for a few seconds and can't run. Try not to hook a moon."),
 		_line("Veki", "If that thing scratches my paint..."),
@@ -2238,7 +2238,7 @@ func _flight_status() -> String:
 			if not drills_done(SKAMP_FLIGHT_DRILLS[teacher]) and (teacher == "davor" or drills_done(SKAMP_FLIGHT_DRILLS["davor"])):
 				left.append("Davor (Opto's powers)" if teacher == "davor" else "Donat (Repeat)")
 		if left.is_empty() and skamp_flight_flag("kizaru_ship_beaten") and in_kizaru():
-			return "Aboard Dvornik's Kizaru ship. Find the bridge: Zvonko and Mladen have Krešo there. The hole in the coat room leads back up the chain to the Lasta."
+			return "Aboard Dvornik's Istrator ship. Find the bridge: Zvonko and Mladen have Krešo there. The hole in the coat room leads back up the chain to the Lasta."
 		if left.is_empty() and skamp_flight_flag("kizaru_ship_beaten"):
 			return "On the Lasta, over Smokva, with Dvornik's ship on the hook's chain. Krešo is aboard it. Talk to Veki to cross the chain."
 		if left.is_empty() and skamp_flight_flag("turtles_done"):
@@ -3110,7 +3110,7 @@ func _end_fights() -> void:
 
 # ---------- the landing and the duel with Dvornik ----------
 
-## Where the damaged Kizaru ship stands on the pad (the Lasta's usual place),
+## Where the damaged Istrator ship stands on the pad (the Lasta's usual place),
 ## and how far above her place the Lasta hovers while it is there.
 const KIZARU_PAD_AT := Vector2(34, 266)
 const LASTA_HOVER := Vector2(0, -92)
@@ -3144,12 +3144,12 @@ var _companions_aboard := false
 var _dvornik_end_tweens: Array[Tween] = []
 var _dvornik_end_nodes: Array[Node] = []
 
-## True from the landing until Dvornik is beaten: the Kizaru ship stands on
+## True from the landing until Dvornik is beaten: the Istrator ship stands on
 ## the pad, the Lasta hovers over it, and Dvornik waits in the yard.
 func dvornik_waiting() -> bool:
 	return has_flag("kizaru_landed") and not has_flag("dvornik_beaten")
 
-## Veki lowers the Kizaru ship onto the pad on the hook's chain. The Lasta
+## Veki lowers the Istrator ship onto the pad on the hook's chain. The Lasta
 ## stays in the air, and the MC jumps down alone; the others watch from her.
 ## The flight from Skamp ends here.
 func land_kizaru_ship() -> void:
@@ -3172,10 +3172,10 @@ func land_kizaru_ship() -> void:
 	refresh_camera()
 	_refresh_status()
 	var lines := [
-		_line("", "Veki lets the chain out a link at a time. The Kizaru ship sinks onto Smokva's pad with a long groan, smoke rolling from its stern and gold plates hanging loose."),
+		_line("", "Veki lets the chain out a link at a time. The Istrator ship sinks onto Smokva's pad with a long groan, smoke rolling from its stern and gold plates hanging loose."),
 		_line("", "The chain drops free. The Lasta stays in the air over the pad, her drive humming, her ramp hanging down."),
 		_line("Veki", "I'm not landing next to that. If it goes up, I want to be up here."),
-		_line("Davor", "Dvornik is in the yard. He'll want you alone; that's how the Kizaru fight. Go on. We'll be watching."),
+		_line("Davor", "Dvornik is in the yard. He'll want you alone; that's how the Istrators fight. Go on. We'll be watching."),
 		_line("Donat", "If you lose, I'm telling everyone."),
 		_line("Opto", "I'll keep a ring ready. Up here. Where it's no use at all."),
 		_line("Krešo", "Mind my tables! Each one is worth more than your ship!"),
@@ -3324,7 +3324,7 @@ func start_dvornik_duel(first: bool = false) -> void:
 	if first:
 		lines = [
 			_line("", "Republic soldiers stand round the yard by the fence, spears grounded. None of them moves to help him, and none of them moves to stop you."),
-			_line("Dvornik", "Dvornik, Kizaru of the Republic. You've met my Admins. I apologise for them. For Zvonko especially."),
+			_line("Dvornik", "Dvornik, Istrator of the Republic. You've met my Admins. I apologise for them. For Zvonko especially."),
 			_line("Dvornik", "And look at you. Brine eyes and a tunic somebody's grandmother was buried in."),
 			_line("Dvornik", "Krešo calls this yard a terrace. I'd call it a reason to wash."),
 			_line("", "He loads the bolt, holds it up to the light, and wipes it once more."),
@@ -3485,7 +3485,7 @@ func _lasta_lands() -> void:
 	tween.tween_property(lasta_sprite, "position", LASTA_AT, 1.5).set_ease(Tween.EASE_OUT)
 	_scene([
 		_line("Veki", "(Over the yard, from the Lasta.) Is he gone? Good. Hold on, I'm clearing my pad."),
-		_line("", "Veki hooks the wrecked Kizaru ship again and drags it off the edge of the pad. It slides away into the dust current, trailing smoke."),
+		_line("", "Veki hooks the wrecked Istrator ship again and drags it off the edge of the pad. It slides away into the dust current, trailing smoke."),
 		_line("", "The Lasta settles onto the pad in her usual place, and her ramp comes down."),
 	], func() -> void:
 		if tween.is_valid() and tween.is_running():
@@ -3496,7 +3496,7 @@ func _lasta_lands() -> void:
 		_refresh_status()
 		var lines := [
 			_line("Krešo", "My yard! Look at my yard! Who's paying for the tables? He threw my tables!"),
-			_line("Davor", "Alone against a Kizaru. Well fought. He had a lot to say about my age. He's not wrong, but he's not getting the last word."),
+			_line("Davor", "Alone against an Istrator. Well fought. He had a lot to say about my age. He's not wrong, but he's not getting the last word."),
 			_line("Donat", "Lucky. ...Fine. Not lucky."),
 			_line("Opto", "Can I polish the armor? I'd like to see my face in it."),
 		]

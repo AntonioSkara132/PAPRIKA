@@ -1,7 +1,8 @@
 class_name DartsGame
 extends Control
 
-## Darts at Smokva against Krešo: three rounds of three darts, the higher total
+## Darts at Smokva against Krešo (and in Dijkhaven's harbour against one of
+## BugBeard's sailors, with their own `quips`): three rounds of three darts, the higher total
 ## wins. The aim drifts like an unsteady hand; the arrow keys pull it back and
 ## Space throws. Krešo aims at the treble 20 and sometimes misses badly.
 
@@ -38,6 +39,12 @@ const BLACK := Color("1e1b22")
 const SISAL := Color("e8dcb8")
 
 var opponent := "Krešo"
+## What the opponent says when the game ends, by how it ended for the player.
+var quips := {"win": "The board is crooked. I'll fix it tomorrow. Don't tell anyone.", "lose": "Skill. Pure skill. That's a beer you owe me.",
+		"draw": "A draw. Suspicious. Who sent you?"}
+## How the last game that was played to the end went for the player: "win", "lose", "draw",
+## or "" while none has been.
+var result := ""
 var rng := RandomNumberGenerator.new()
 ## "player", "kreso" or "over".
 var turn := "player"
@@ -146,11 +153,14 @@ func _next_turn() -> void:
 			var mine: int = scores["player"]
 			var his: int = scores["kreso"]
 			if mine > his:
-				last_text = "You win, %d to %d!\n%s: \"The board is crooked. I'll fix it tomorrow. Don't tell anyone.\"" % [mine, his, opponent]
+				result = "win"
+				last_text = "You win, %d to %d!\n%s: \"%s\"" % [mine, his, opponent, quips["win"]]
 			elif his > mine:
-				last_text = "%s wins, %d to %d.\n%s: \"Skill. Pure skill. That's a beer you owe me.\"" % [opponent, his, mine, opponent]
+				result = "lose"
+				last_text = "%s wins, %d to %d.\n%s: \"%s\"" % [opponent, his, mine, opponent, quips["lose"]]
 			else:
-				last_text = "A draw at %d.\n%s: \"A draw. Suspicious. Who sent you?\"" % [mine, opponent]
+				result = "draw"
+				last_text = "A draw at %d.\n%s: \"%s\"" % [mine, opponent, quips["draw"]]
 			return
 		turn = "player"
 		turn_darts.clear()

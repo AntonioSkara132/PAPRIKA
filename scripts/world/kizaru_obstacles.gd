@@ -1,7 +1,7 @@
 class_name KizaruObstacles
 extends Node
 
-## What stands between the party and the bridge of Dvornik's Kizaru ship
+## What stands between the party and the bridge of Dvornik's Istrator ship
 ## (SmokvaWorld). Each part is passed with one companion's own power, so the
 ## player has to switch into his body (2 Donat, 3 Davor, 4 Opto; Shift is the
 ## power):

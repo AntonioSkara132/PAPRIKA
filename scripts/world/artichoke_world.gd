@@ -2089,7 +2089,7 @@ func raise_fleet_alarm() -> void:
 func _step_fleet_reinforcements(delta: float) -> void:
 	_guardsman_timer -= delta
 	_escort_timer -= delta
-	var standing := _fleet_reinforcements.filter(func(unit: Enemy) -> bool: return is_instance_valid(unit) and unit.health > 0).size()
+	var standing := _fleet_reinforcements.filter(func(unit: Variant) -> bool: return is_instance_valid(unit) and unit.health > 0).size()
 	if _guardsman_timer <= 0.0:
 		_guardsman_timer = FLEET_GUARDSMAN_GAPS[mini(_guardsman_wave, FLEET_GUARDSMAN_GAPS.size() - 1)]
 		var count: int = FLEET_GUARDSMAN_WAVES[mini(_guardsman_wave, FLEET_GUARDSMAN_WAVES.size() - 1)]

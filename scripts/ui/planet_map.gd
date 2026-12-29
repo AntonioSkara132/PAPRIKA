@@ -12,6 +12,7 @@ const ENGINEERIA := Color("dfaa65")
 const CAULIFLOWER := Color("9dcc86")
 const SEA := Color("7fb8c9")
 const BREECIA := Color("e0645a")
+const REPUBLIC := Color("93a8ea")
 
 signal close_requested
 
@@ -39,6 +40,7 @@ func _ready() -> void:
 	_label("CAULIFLOWER · NE", Vector2(244, 47), Vector2(194, 14), 10, CAULIFLOWER)
 	_label("SEA OF PROPUH", CHART_ORIGIN + Atlas.SEA_RECT.position + Vector2(8, 4), Vector2(110, 14), 10, SEA)
 	_label("BREECIA", CHART_ORIGIN + Atlas.BREECIA_RECT.position + Vector2(8, 4), Vector2(110, 14), 10, BREECIA)
+	_label("NEW REPUBLIC", CHART_ORIGIN + Atlas.REPUBLIC_RECT.position + Vector2(3, 4), Vector2(66, 14), 9, REPUBLIC)
 	_label("UNKNOWN WORLDS · %d" % Atlas.unknown_count(), CHART_ORIGIN + Vector2(9, Atlas.UNKNOWN_TOP - 22), Vector2(200, 14), 9, MUTED)
 	_label("Click a planet · Arrow keys / Tab browse · Enter selects", Vector2(14, 317), Vector2(330, 14), 9, MUTED)
 	_label("Library census · schematic, not to scale", Vector2(350, 317), Vector2(260, 14), 9, MUTED)
@@ -81,6 +83,7 @@ func _draw() -> void:
 		draw_rect(Rect2(point, Vector2.ONE), Color("494455") if index % 4 else Color("807181"))
 	draw_rect(Rect2(CHART_ORIGIN + Atlas.SEA_RECT.position, Atlas.SEA_RECT.size), Color(0.16, 0.3, 0.36, 0.3))
 	draw_rect(Rect2(CHART_ORIGIN + Atlas.BREECIA_RECT.position, Atlas.BREECIA_RECT.size), Color(0.36, 0.14, 0.12, 0.3))
+	draw_rect(Rect2(CHART_ORIGIN + Atlas.REPUBLIC_RECT.position, Atlas.REPUBLIC_RECT.size), Color(0.13, 0.18, 0.42, 0.4))
 	draw_line(CHART_ORIGIN + Vector2(215, 5), CHART_ORIGIN + Vector2(215, 113), Color("39323e"))
 	if entries_by_id.has(current_planet_id):
 		var point: Vector2 = CHART_ORIGIN + entries_by_id[current_planet_id]["position"] + Vector2(22, -17)
@@ -91,7 +94,7 @@ func _add_planet(entry: Dictionary) -> void:
 	var button := Button.new()
 	button.name = String(entry["id"])
 	var unknown_size := Vector2(Atlas.UNKNOWN_SIZE, Atlas.UNKNOWN_SIZE)
-	var width := Atlas.SEA_BUTTON_WIDTH if entry.get("region", "") in ["sea", "breecia"] else 64.0
+	var width := Atlas.SEA_BUTTON_WIDTH if entry.get("region", "") in ["sea", "breecia"] else Atlas.REPUBLIC_BUTTON_WIDTH if entry.get("region", "") == "republic" else 64.0
 	button.size = Vector2(width, 52) if known else unknown_size
 	button.position = CHART_ORIGIN + entry["position"] - button.size * 0.5
 	button.tooltip_text = "%s — %s" % [entry["name"], entry["terrain"]]
@@ -148,7 +151,7 @@ func select_planet(id: String) -> void:
 	var entry: Dictionary = entries_by_id[id]
 	detail_name.text = entry["name"]
 	detail_faction.text = entry["faction"]
-	detail_faction.modulate = ENGINEERIA if entry["faction"] == "Engineeria" else CAULIFLOWER if entry["faction"] == "Cauliflower Confederation" else BREECIA if entry["faction"] == "Breece" else SEA if entry.get("region", "") == "sea" else Color.WHITE
+	detail_faction.modulate = ENGINEERIA if entry["faction"] == "Engineeria" else CAULIFLOWER if entry["faction"] == "Cauliflower Confederation" else BREECIA if entry["faction"] == "Breece" else REPUBLIC if entry["faction"] == "New Republic" else SEA if entry.get("region", "") == "sea" else Color.WHITE
 	detail_terrain.text = entry["terrain"]
 	detail_description.text = entry["description"]
 	detail_image.texture = load(entry["image"]) as Texture2D
@@ -193,11 +196,13 @@ func _label(text: String, at: Vector2, dimensions: Vector2, font_size: int, colo
 	var label := Label.new()
 	label.text = text
 	label.position = at
-	label.size = dimensions
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	(parent if parent != null else self).add_child(label)
+	# Sized last: before it has its font size, a long name would widen the label and shift it.
+	label.reset_size()
+	label.size = dimensions
 	return label
 
 func _style(background: Color, border: Color) -> StyleBoxFlat:

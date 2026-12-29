@@ -8,7 +8,7 @@ extends Node
 ##  - the Samurai's fan of stars hits the MC;
 ##  - a held fight (the world stops the Admin) stops his ball in the air;
 ##  - the Bosun's Banishing knife takes a hacker companion out of the fight,
-##    but not the MC, the Kizaru armor, a glitch or Opto's shield;
+##    but not the MC, the Istrator armor, a glitch or Opto's shield;
 ##  - at a third of his health an Admin shouts, runs for his exit and is gone
 ##    (`left`), and nothing more he throws is left behind.
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
@@ -165,7 +165,7 @@ func _bosun() -> void:
 	_check(GameState.health < before and not world.banished.has(world.player), "on the MC (a Brine) it is only a knife")
 	donat.set_meta("elite_armor", true)
 	bosun.try_banish(donat)
-	_check(not world.banished.has(donat), "the Kizaru armor holds against it")
+	_check(not world.banished.has(donat), "the Istrator armor holds against it")
 	donat.remove_meta("elite_armor")
 	donat.set_physics_process(true)
 	donat.glitch_meter = 100.0

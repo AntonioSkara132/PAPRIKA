@@ -1,7 +1,7 @@
 class_name SevinaSpears
 extends Node2D
 
-## Sevina's spears in the Krpa bombardment. Sevina (the Republic's Kizaru)
+## Sevina's spears in the Krpa bombardment. Sevina (the Republic's Istrator)
 ## makes spears come out of the ground or out of the empty air and moves them.
 ## Every attack shows a warning first, long enough to step away for a player who
 ## watches it, and only then do the spears come out:

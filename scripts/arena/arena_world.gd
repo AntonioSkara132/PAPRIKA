@@ -37,6 +37,9 @@ extends GameWorld
 ## that slot's view of the teams and an arrow joins the right team, as the AI's
 ## blows and arrows do.
 
+## While the user plays the MC his Evade also goes off by itself just before a blow
+## lands (PlayKeys._auto_evade), as in his second fight with Bojko.
+
 ## The places the arena can fight on, each a part of a story map:
 ## - "map": the map loaded;
 ## - "deck": the open part (the walkable cells of the Walls layer);
@@ -262,13 +265,28 @@ func _unhandled_input(event: InputEvent) -> void:
 class PlayKeys extends Node:
 	var world: ArenaWorld
 	var pending: Array[InputEvent] = []
+	## How many times the played MC's Evade went off by itself, for the tests.
+	var auto_evades := 0
+	var _eyes := ArenaMcAi.new()
 
-	func _physics_process(_delta: float) -> void:
+	func _init() -> void:
+		_eyes.reads_party = true
+
+	## The MC's Evade just before a hit he has had time to see lands on him, as in
+	## KalafatSecondFight. It costs the same glitch as a pressed one, so an empty meter means no Evade.
+	func _auto_evade(mc: Player, delta: float) -> void:
+		var left := _eyes.watch(mc, world, delta)
+		if left <= KalafatSecondFight.AUTO_EVADE_LEAD and mc.glitch_meter >= float(GameData.GLITCH.evade_cost) and mc.glitch_evade():
+			auto_evades += 1
+
+	func _physics_process(delta: float) -> void:
 		world._keep_a_body()
 		var keys := pending
 		pending = []
 		if world.played == null:
 			return
+		if world.played is Player:
+			_auto_evade(world.played as Player, delta)
 		var reader: Player = world.played as Player if world.played is Player else world.stand_in
 		for event in keys:
 			reader._unhandled_input(event)

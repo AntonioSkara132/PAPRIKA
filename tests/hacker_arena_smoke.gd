@@ -44,6 +44,8 @@ func _run() -> void:
 	await get_tree().physics_frame
 	await _check_playing()
 	await _check_ledomat_donat()
+	await _check_elite_dvornik()
+	await _check_cruiser_pair()
 	await _check_everyone_on_one_team()
 	await _check_opponents_hurt_each_other()
 	await _check_mixed_teammates()
@@ -76,6 +78,73 @@ func _check_ledomat_donat() -> void:
 	_check(ledomat.size() == 4 and int(ledomat[0]) == int(plain[0]) + ArenaRoster.LEDOMAT_DONAT_HEALTH and int(ledomat[1]) == int(plain[1]) + ArenaRoster.LEDOMAT_DONAT_DAMAGE and bool(ledomat[3]), "Donat after Ledomat has +%d health, +%d damage and Crosscut (%s)" % [ArenaRoster.LEDOMAT_DONAT_HEALTH, ArenaRoster.LEDOMAT_DONAT_DAMAGE, ledomat])
 	_check(not ArenaRoster.can_fight(["donat"], [ArenaRoster.LEDOMAT_DONAT]), "the two Donats cannot fight in one match")
 	_check(ArenaRoster.display_name(ArenaRoster.LEDOMAT_DONAT) == "Donat (Ledomat)", "the after-Ledomat Donat is named Donat (Ledomat)")
+
+## Dvornik with and without the Elite Armor: his plate turns blows only in it.
+func _check_elite_dvornik() -> void:
+	var stats := {}
+	for id in ["dvornik_plain", ArenaRoster.ELITE_DVORNIK]:
+		arena.start_fight([id], ["hacker"], 0, 1000.0)
+		for entry in world.teams.fighters:
+			if entry["node"] is Dvornik:
+				var dvornik := entry["node"] as Dvornik
+				dvornik.take_damage(100)
+				stats[id] = [dvornik.max_health, dvornik.max_health - dvornik.health]
+		await get_tree().physics_frame
+	var plain: Array = stats.get("dvornik_plain", [0, 0])
+	var elite: Array = stats.get(ArenaRoster.ELITE_DVORNIK, [0, 0])
+	_check(int(plain[0]) == 600 and int(elite[0]) == 900 and int(elite[1]) > 0 and int(elite[1]) * 3 < int(plain[1]), "the Elite Armor has more health and turns blows (%s)" % [stats])
+	_check(ArenaRoster.display_name(ArenaRoster.ELITE_DVORNIK) == "Elite Dvornik" and ArenaRoster.level_of(ArenaRoster.ELITE_DVORNIK) == 15, "Elite Dvornik is named so, at level 15")
+	_check(not ArenaRoster.can_fight(["dvornik_plain"], [ArenaRoster.ELITE_DVORNIK]), "the two Dvorniks cannot fight in one match")
+
+## The Opto and the MC of the cruiser escape: their health and AIs, that they use
+## their powers and spare each other, and that the versions do not mix.
+func _check_cruiser_pair() -> void:
+	var optos := {}
+	for id: String in ArenaRoster.OPTO_VERSIONS + ["opto"]:
+		arena.start_fight([id], ["hacker"], 0, 1000.0)
+		for entry in world.teams.fighters:
+			if entry["node"] is OptoFighter:
+				optos[id] = [entry["node"].max_health, entry["node"].brain != null]
+		await get_tree().physics_frame
+	_check(optos == {"opto:cruiser": [220, true], "opto:storm": [180, false], "opto:skamp": [120, false], "opto": [180, false]}, "each Opto version has its own health, and only the cruiser one the new AI (%s)" % [optos])
+	arena.start_fight(["hacker"], ["roko"], 0, 1000.0)
+	_check(not ArenaRoster.CRUISER_OPTO_FLAGS.any(func(flag: String) -> bool: return GameState.defeated_persistent_enemies.has(flag)), "a fight without Opto leaves none of his cruiser powers behind")
+	_check(not ArenaRoster.can_fight([ArenaRoster.CRUISER_OPTO], ["opto:storm"]), "two Optos cannot fight in one match")
+	arena.start_fight(["mc:iron_spear:breecia"], ["hacker"], 0, 1000.0)
+	_check(not world.mc_ai is ArenaMcGroundAi and GameState.max_health == 150, "the Breecia MC keeps the older AI")
+	await get_tree().physics_frame
+	arena.start_fight([ArenaRoster.CRUISER_OPTO, "mc:iron_spear:cruiser"], ["stipki", "flasta"], 0, 1000.0)
+	_check(world.mc_ai is ArenaMcGroundAi and GameState.max_health == 150 and GameState.knows_glitch_move("ground_wave"), "the cruiser MC has 150 health, the ground moves and the new AI")
+	var mc_used: Dictionary = world.mc_ai.get("used")
+	var opto_used := {}
+	var optos_health := []
+	for entry in world.teams.fighters:
+		var node: Node2D = entry["node"]
+		if node is OptoFighter:
+			opto_used = node.brain.used
+			optos_health = [node, node.health]
+		elif node is Enemy:
+			node.max_health = 1000000
+			node.health = 1000000
+			node.set_process(false)
+			node.set_physics_process(false)
+	var mc_health := GameState.health
+	await _wait_game_seconds(20.0)
+	_check(int(opto_used.get("hammer", 0)) > 5 and opto_used.has("cage") and opto_used.has("armour"), "the cruiser Opto uses Shield Armour, Hammer and Cage (%s)" % [opto_used])
+	_check(mc_used.has("trap"), "the cruiser MC uses Ground Trap (%s)" % [mc_used])
+	_check(GameState.health == mc_health and int(optos_health[0].health) == int(optos_health[1]), "the two do not hurt each other")
+	# A foe on the MC's own line, so that a Ground Wave along it can reach.
+	arena.start_fight(["mc:iron_sword:cruiser"], ["stipki"], 0, 1000.0)
+	mc_used = world.mc_ai.get("used")
+	for entry in world.teams.fighters:
+		if entry["node"] is Enemy:
+			entry["node"].set_physics_process(false)
+			entry["node"].global_position = world.walkable(world.centre)
+			world.teams.mc.global_position = world.walkable(world.centre - Vector2(90, 0))
+	await _wait_game_seconds(3.0)
+	_check(mc_used.has("wave"), "the cruiser MC sends a Ground Wave along his line (%s)" % [mc_used])
+	arena.clear_fight()
+	await get_tree().physics_frame
 
 ## Playing side A's Lastans: the MC with the bow and Davor against a frozen
 ## hacker with a huge health pool.
@@ -153,6 +222,23 @@ func _check_playing() -> void:
 	_check(GameState.max_health == mc_max, "the MC on the other side does not get double health")
 	arena.clear_fight()
 	await get_tree().physics_frame
+	# The played MC stands still with no key pressed: his Evade goes off by itself,
+	# against a hacker and against Donat, but not with an empty meter.
+	for foe: String in ["dvornik_plain", "donat", "sevina"]:
+		for full in [true, false]:
+			arena.start_fight(["mc:iron_sword:cruiser"], [foe], 0, 1000.0)
+			world.play(0)
+			mc = world.teams.mc
+			var waited := 0.0
+			var hurt := GameState.health
+			while waited < 12.0 and world._play_keys.auto_evades == 0 and (full or GameState.health == hurt):
+				mc.glitch_meter = 100.0 if full else 0.0
+				await _wait_game_seconds(0.05)
+				waited += 0.05
+			_check((world._play_keys.auto_evades > 0) == full, "%s, %s meter: the played MC's Evade goes off by itself %d times" % [foe, "full" if full else "empty", world._play_keys.auto_evades])
+			_check(full or GameState.health < hurt, "%s: with an empty meter the blow lands" % foe)
+			arena.clear_fight()
+			await get_tree().physics_frame
 	arena.start_fight(["pumpoo"], ["hacker"], 0, 1000.0)
 	_check(not world.play(0), "a side of hackers cannot be played")
 	arena.clear_fight()
@@ -549,7 +635,7 @@ func _check_batch_report(data_home: String) -> void:
 	for file in ["arena_pairings.csv", "arena_rankings.csv", "arena_fights.csv"]:
 		var text := FileAccess.get_file_as_string(directory.path_join(file))
 		_check(text.count("\n") >= 2, "the batch writes %s" % file)
-	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 29, "the batch fights all twenty-eight group pairings")
+	_check(FileAccess.get_file_as_string(directory.path_join("arena_fights.csv")).count("\n") == 37, "the batch fights all thirty-six group pairings")
 
 func _health(node: Node) -> int:
 	if node is Player:

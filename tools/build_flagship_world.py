@@ -193,10 +193,12 @@ def main():
     build_map(AREAS, ASSETS, "flagship")
 
 
-def build_map(makers, assets, name):
+def build_map(makers, assets, name, gap=MARGIN * 2, beside=None):
     """Lays out the areas `makers` gives (name -> function returning an Area) one under
     another and writes maps/<name>.tmj, <name>_terrain.tsj, <name>_objects.tsj and the art in
-    `assets` (cleared first). Other worlds' builders use it too (build_coyote_raid_world.py)."""
+    `assets` (cleared first). Other worlds' builders use it too (build_coyote_raid_world.py).
+    `gap`: pixels between two areas; a small room needs more, or the next one shows on the screen.
+    `beside`: area -> (another area, pixels between): it lies to the right of that one instead."""
     map_name = name
     debug = "--debug" in sys.argv
     assets.mkdir(parents=True, exist_ok=True)
@@ -204,10 +206,15 @@ def build_map(makers, assets, name):
         old.unlink()
     areas = {area_name: make() for area_name, make in makers.items()}
     origins, y = {}, MARGIN
+    beside = beside or {}
     for name, a in areas.items():                 # one under another, cell-aligned
+        if name in beside:
+            left, space = beside[name]
+            origins[name] = ((origins[left][0] + areas[left].img.width + space) // CELL * CELL, origins[left][1])
+            continue
         origins[name] = (MARGIN, y)
-        y += (a.img.height + MARGIN * 2) // CELL * CELL
-    map_w = (max(MARGIN + a.img.width for a in areas.values()) + MARGIN + CELL - 1) // CELL * CELL
+        y += (a.img.height + gap) // CELL * CELL
+    map_w = (max(origins[n][0] + a.img.width for n, a in areas.items()) + MARGIN + CELL - 1) // CELL * CELL
     map_h = (y + CELL - 1) // CELL * CELL
     assert map_h < 3990, "actors' depth is z_index 100 + y and stops at 4096"
     W, H = map_w // CELL, map_h // CELL

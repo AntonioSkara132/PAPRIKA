@@ -23,7 +23,8 @@ extends Node2D
 ##  - Gregorio stage 1: after the KUD give up, Gregorio breaks Olgra's seal and
 ##    KySummitScenes.gregorio_steps_in restores the MC, Donat, Opto and Olgra.
 ##    The Voice catches a telegraphed hit on the MC with Evade when the meter
-##    can pay; the player still chooses every offensive power and its target.
+##    can pay, in all three stages (it pauses only during the stage-two
+##    scene). It lets one hit in five through (VOICE_MISS_CHANCE); the player still chooses every offensive power and its target.
 ##    Gregorio is in GameWorld.PARTY_FOE
 ##    while he fights, so the party's AI (GameWorld.nearest_foe) goes for him
 ##    although he is not an Enemy, and the body the player leaves keeps the
@@ -105,6 +106,9 @@ const RETURN_META := "summit_return_point"
 ## The Voice waits until the red warning is almost over, leaving Evade to the
 ## player unless it would otherwise be too late.
 const VOICE_EVADE_LEAD := 0.14
+## The share of Gregorio's hits the Voice lets through without an Evade. It is
+## rolled once per hit, when the hit comes into the last VOICE_EVADE_LEAD.
+const VOICE_MISS_CHANCE := 0.2
 
 ## The scenes' ctx: everything a scene makes is its child, so freeing it (a
 ## load, _clear) drops the scene's sprites and any coroutine still waiting.
@@ -173,6 +177,9 @@ var _gregorio_waits := false
 ## TravelParty.controlled when _keep_party_attacking last looked.
 var _controlled_before := 0
 var _voice_defense := false
+## "" while no hit is inside the Voice's window; "evade" or "miss" once the
+## roll for the hit in the window is made.
+var _voice_roll := ""
 var _brine_done := false
 var _bell_tween: Tween
 
@@ -641,10 +648,17 @@ func _restore_first_stage_squad() -> void:
 ## The Voice only spends the MC's own meter on Evade at the last moment. It
 ## never aims or starts an offensive Glitching move for the player.
 func _voice_defend() -> void:
-	if not _voice_defense or stage != 1 or not is_instance_valid(gregorio):
+	if not _voice_defense or not is_instance_valid(gregorio):
 		return
 	var left := gregorio.seconds_until_hit(world.player)
-	if left >= 0.0 and left <= VOICE_EVADE_LEAD:
+	if left < 0.0 or left > VOICE_EVADE_LEAD:
+		_voice_roll = ""
+		return
+	if _voice_roll == "":
+		_voice_roll = "miss" if randf() < VOICE_MISS_CHANCE else "evade"
+	# On "evade" it tries every frame of the window, in case the meter or a
+	# Heavy Lance stops the first try.
+	if _voice_roll == "evade":
 		world.player.glitch_evade()
 
 func _check_kud() -> void:
@@ -777,6 +791,7 @@ func _stage_two() -> void:
 		olgra.hold_at(olgra.global_position, "guard children")
 		if world.party != null:
 			world.party.set_playable(olgra, false)
+	_voice_defense = true
 	gregorio.fight(world.player)
 	_hold_all(false)
 

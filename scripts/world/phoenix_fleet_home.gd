@@ -43,7 +43,7 @@ const ARRIVAL_LINES := [
 	["Olgra", "Then I'm on her with you."],
 	["Bojko", "Suit yourself, Madam President."],
 	["Malko", "(His arm bound.) I can't hold a lance today. I can hold a hook. Put me with the boarders."],
-	["Olgra", "(To you.) Sink her flagship and the rest will turn back. The Republic's fleets don't fight on without their Kizaru."],
+	["Olgra", "(To you.) Sink her flagship and the rest will turn back. The Republic's fleets don't fight on without their Istrator."],
 	["Donat", "We sank Martin's. We can sink hers."],
 ]
 ## The radio as the battle opens (approved), then Veki's word on the order keys

@@ -1,4 +1,4 @@
-"""Game sprites for the two Kizaru Admins on the bridge of Dvornik's ship, and Krešo chained to the wheel.
+"""Game sprites for the two Istrator Admins on the bridge of Dvornik's ship, and Krešo chained to the wheel.
 
 The figures are the approved ones from the Dvornik concept sheet (tools/create_dvornik_concept.py):
 zvonko(), mladen() and kreso_bound(). This script only exports them at game size:

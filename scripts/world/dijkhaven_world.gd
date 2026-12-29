@@ -12,12 +12,23 @@ extends GameWorld
 ##    GATE_FLAG. Until then nobody passes her.
 ## 3. The city: shops (SHOPS) at their doors, things to look at (LOOKS), townsfolk at their work
 ##    (FOLK), who repeat what the Republic says of the Lastans: terrorists who beat Julius,
-##    Martin and Dvornik, their captain the new Pirate Lord. In the tavern the regulars argue
-##    about the Senators (ARGUMENT), and BugBeard's men sit in the corner.
+##    Martin and Dvornik, their captain the new Hacker Lord. In the tavern the regulars argue
+##    about the Senators (ARGUMENT), and BugBeard's men sit in the corner. On the square,
+##    Mašnica keeps a gift-wrapping shop: she is the headhunter after BugBeard's bounty on
+##    Donat, and here she only hints at it.
 ## 4. Joost, Veki's friend, in the tavern (JOOST_LINES), JOOST_FLAG: the coil is in the engine
-##    works. The city's jobs that open the works are not built yet.
-## There is no fight here. Saves belong to Phoenix, as the rock's do; the party's place in the
-## city is GameState.dijkhaven_position.
+##    works.
+## 5. The city's jobs (DijkhavenJobs, the child node `jobs`): Mill Lane, the harbour, the Wet
+##    Duck's duck, the chapel and Captain Kroon's smuggler. Any three open the engine works.
+##    Talks and spots go to `jobs` first; so do the party's targets, the knockout rule and the
+##    player's body while it is in the clog boat.
+## 6. The night of the coil begins in the tavern (MasnicaGame, the child node `presents`, asked
+##    before `jobs`): Mašnica has taken Donat. Third area "wrap": the packing room behind her shop.
+## Saves belong to Phoenix, as the rock's do; the party's place in the city is
+## GameState.dijkhaven_position.
+
+## Down from the stolen escort to Touch (TouchWorld); Main switches worlds.
+signal touch_requested
 
 const MAP := "res://maps/dijkhaven.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
@@ -116,6 +127,11 @@ const LOOKS := {
 	"mill": ["Look at the mill", [["", "The great sails shiver in the wind but do not turn. Behind the door something is ticking, like rain on a tin roof."], ["Opto", "Is that... insects?"]]],
 	"chapel": ["Look at the chapel", [["", "Fresh flowers lie on the step for the Senators. Someone has set them down with care, and someone has kicked half of them into the canal."]]],
 	"locks": ["Look at the sea locks", [["", "From behind the chapel you see the sea locks: two gates of black oak between the towers. On this side the canal, on the other the whole sea, a good deal higher."]]],
+	"gifts": ["Look in the gift shop's window", [
+		["", "Presents in every size, tied with red ribbon. At the back, one box as big as a wardrobe, with air holes in the lid."],
+		["", "On the counter, a card half written in curly letters: \"To Captain B...\". A ribbon has fallen across the rest."],
+		["Opto", "Who wraps a wardrobe?"],
+	]],
 	"crane": ["Look at the crane", [["", "A treadwheel crane. Two dockers walk inside the wheel all day and never arrive anywhere."]]],
 }
 const INN_LOOKS := {
@@ -135,12 +151,12 @@ const FOLK := {
 		[["Tulip seller", "My cousin in the capital says the Lastans eat flowers. Whole fields. I sleep in the shed now, with a rake."]],
 	]],
 	"docker": ["Docker", "docker", "barrel", ["roll_1", "roll_2", "roll_3", "roll_2"], [
-		[["Docker", "You know who leads those Lastans? The new Pirate Lord. That's what they say on the quay. Took the whole Second Fleet with one little ship."], ["Donat", "(To you, without moving his lips.) Pirate Lord. Don't you dare enjoy this."]],
+		[["Docker", "You know who leads those Lastans? The new Hacker Lord. That's what they say on the quay. Took the whole Second Fleet with one little ship."], ["Donat", "(To you, without moving his lips.) Hacker Lord. Don't you dare enjoy this."]],
 		[["Docker", "Barrels to the Duck, empty barrels back. The day they come back full, I'll know the world has ended."]],
 	]],
 	"docker2": ["Docker", "docker2", "crate", ["crate_1", "crate_2", "crate_3"], [
 		[["Docker", "New sailors in the harbour. Never saw their ship come in. They don't lift anything, and they ask a lot."]],
-		[["Docker", "A Pirate Lord with horns, on the poster. My wife's brother has seen a Pirate Lord. No horns. Worse."]],
+		[["Docker", "A Hacker Lord with horns, on the poster. My wife's brother has seen a Hacker Lord. No horns. Worse."]],
 	]],
 	"carrier": ["Cheese carrier", "carrier", "cheese", ["carry_1", "carry_2", "carry_3", "carry_4", "carry_3"], [
 		[["Cheese carrier", "Out of the way, hot cheese! It isn't hot. But people move."]],
@@ -167,12 +183,24 @@ const FOLK := {
 		[["Angler", "Thirty years. One fish. I threw him back. We still see each other."]],
 	]],
 	"child": ["Child", "child", "crumbs", ["child"], [
-		[["Child", "I'm playing Lastans! I'm the Pirate Lord. You have to be the Republic and fall down."], ["Donat", "(He considers it, and falls down.)"], ["Child", "Again!"]],
+		[["Child", "I'm playing Lastans! I'm the Hacker Lord. You have to be the Republic and fall down."], ["Donat", "(He considers it, and falls down.)"], ["Child", "Again!"]],
 		[["Child", "It's not bread. It's oats. Captain Kroon checks."]],
 	]],
 	"gardener": ["Gardener", "gardener", "can", ["gardener"], [
 		[["Gardener", "Everything you stand on was sea. My grandfather pumped it dry with a mill and bad language."]],
 		[["Gardener", "The Senate gave us the pumps and took our sons. My father tended their statue and spat on it, both on Sundays."]],
+	]],
+	# Mašnica, the headhunter, at her gift-wrapping shop. Here she only wraps presents and looks at Donat.
+	"masnica": ["Mašnica", "masnica", "", ["masnica"], [
+		[["Mašnica", "Hello, hello! Anything wrapped? Cheese, clogs, an apology? The paper's free today. I only charge for the bow."],
+			["Mašnica", "(She looks past you at Donat, and her smile gets a little wider.) Oh, he's a big one. When's his birthday?"],
+			["Donat", "I don't have one."],
+			["Mašnica", "Everybody has one. Some people just haven't been given to anybody yet."]],
+		[["Mašnica", "I wrapped a whole cow once, for a wedding. She didn't moo once until they cut the ribbon."]],
+		[["Mašnica", "I'm new in town. I go where the customers are. Big ones, mostly. (She looks Donat up and down, the way a tailor does.)"],
+			["Opto", "Why is she measuring you?"],
+			["Donat", "Keep walking."]],
+		[["Mašnica", "If you ever want to send something far away, come to me. I know how to tie it so it stays wrapped all the way. However much it wriggles."]],
 	]],
 	"engineer": ["Engineer", "engineer", "wrench", ["eng_1", "eng_2", "eng_3"], [
 		[["Engineer", "Coils, that's what we make. For the Navy. You can't buy one, you can't look at one, and please don't lean on one."]],
@@ -186,7 +214,7 @@ const FOLK := {
 		[["Fisher", "I'd know a Lastan if I saw one. Horns. It's on the poster."]],
 	]],
 	"smith": ["Smith", "docker", "hammer", ["smith"], [
-		[["Smith", "I heard the Pirate Lord broke Martin's sword with bare hands. As a smith: no. As a story: go on."]],
+		[["Smith", "I heard the Hacker Lord broke Martin's sword with bare hands. As a smith: no. As a story: go on."]],
 	]],
 	"guard_1": ["Gate guard", "police", "", ["guard_1"], [
 		[["Gate guard", "Captain's rule: smile first, search second."]],
@@ -207,7 +235,7 @@ const FOLK := {
 		[["Sailor", "Looking for a friend of ours. Quick fellow. Here one moment, there the next. Flickers, like."], ["Donat", "(Behind Opto, very interested in a crate.)"], ["Sailor", "The captain misses him something terrible."]],
 	]],
 	"terrace": ["Bargeman", "docker2", "", ["terrace_1"], [
-		[["Bargeman", "The new Pirate Lord, yes. Took over from all the old ones, they say. The old ones don't know it yet."]],
+		[["Bargeman", "The new Hacker Lord, yes. Took over from all the old ones, they say. The old ones don't know it yet."]],
 	]],
 	"terrace_2": ["Old lady", "corrie", "", ["terrace_2"], [
 		[["Old lady", "In the Old Republic we also had posters. Better drawn."]],
@@ -223,7 +251,7 @@ const INN_FOLK := {
 		[["Sailor", "(He covers his cup with his hook. Something in it is buzzing.) Table's taken."]],
 	]],
 	"sailor_4": ["Sailor", "pirate_blade", "", ["sailor_2"], [
-		[["Sailor", "The new Pirate Lord? (He spits.) There's one lord of pirates, and it's not some cheese-eater off a poster. He's coming. You'll hear him first."]],
+		[["Sailor", "The new Hacker Lord? (He spits.) There's one Hacker Lord worth the name, and it's not some cheese-eater off a poster. He's coming. You'll hear him first."]],
 	]],
 }
 const REGULARS := {"corrie": "Corrie", "huib": "Huib", "bram": "Bram", "fenna": "Fenna"}
@@ -240,14 +268,35 @@ var spots: Dictionary = {}       # id -> Spot
 var kroon: Townsman
 var joost: Townsman
 var veki: Townsman
+var coil_greblo: Node2D
+var _departing_lasta: Node2D
+var _moored_lasta_position: Vector2
+var _lasta_motion: Tween
+var jobs: DijkhavenJobs
+var presents: MasnicaGame
+var brig: CruiserBrig
+var escape: CruiserEscape
+## The flight in the stolen escort (EscortFlight).
+var flight: EscortFlight
+## HeeMob: the rescue, the stolen letter and the fight on her stage (HeemobChapter).
+var heemob: HeemobChapter
+## The colour filter's material; its "night" is MasnicaGame's to set.
+var night_material: ShaderMaterial
 
 var _phoenix_position := Vector2.ZERO
 var _scene_on := false
 var _talks: Dictionary = {}
 
+## How much of the city's colour is kept: its art is drawn bright, and a
+## filter over the world (below the UI) mixes it 22% towards grey and lowers
+## the contrast a little. 1.0 shows the art as drawn.
+const COLOUR_KEPT := 0.78
+const CONTRAST := 0.92
+
 func _ready() -> void:
 	add_to_group("game_world")
 	_phoenix_position = GameState.player_position
+	_add_colour_filter()
 	actors_root = Node2D.new()
 	actors_root.name = "Actors"
 	add_child(actors_root)
@@ -280,6 +329,24 @@ func _ready() -> void:
 	_sync_party()
 	_spawn_people()
 	_spawn_spots()
+	jobs = DijkhavenJobs.new()
+	add_child(jobs)
+	jobs.setup(self)
+	presents = MasnicaGame.new()
+	add_child(presents)
+	presents.setup(self)
+	brig = CruiserBrig.new()
+	add_child(brig)
+	brig.setup(self)
+	escape = CruiserEscape.new()
+	add_child(escape)
+	escape.setup(self)
+	flight = EscortFlight.new()
+	add_child(flight)
+	flight.setup(self)
+	heemob = HeemobChapter.new()
+	add_child(heemob)
+	heemob.setup(self)
 	_use_area("dijk")
 	# Main calls apply_loaded_state.
 
@@ -315,7 +382,7 @@ func _sync_party() -> void:
 	party_donat.strike_cooldown = 1.1
 	actors_root.add_child(party_donat)
 	party_donat._refresh_health_bar()
-	party_donat.set_talk(func() -> void: _say_next("donat", [
+	party_donat.set_talk(func() -> void: if not heemob.companion_talk("donat") and not flight.companion_talk("donat") and not escape.companion_talk("donat") and not brig.companion_talk("donat") and not presents.companion_talk("donat"): _say_next("donat", [
 		[["Donat", "A city full of police, and the prettiest one I ever saw. Typical."]],
 		[["Donat", "Don't call me Donat in the street. Call me... no, don't call me."]],
 		[["Donat", "Terrorizing wherever we go. We were asked to leave one bar. One."]]]))
@@ -323,11 +390,11 @@ func _sync_party() -> void:
 	party_opto = OptoFighter.create(self, _walkable(marker("dijk_opto_at")), 1)
 	actors_root.add_child(party_opto)
 	party_opto._refresh_health_bar()
-	party_opto.set_talk(func() -> void: _say_next("opto", [
+	party_opto.set_talk(func() -> void: if not heemob.companion_talk("opto") and not flight.companion_talk("opto") and not escape.companion_talk("opto") and not brig.companion_talk("opto") and not presents.companion_talk("opto"): _say_next("opto", [
 		[["Opto", "The boats are higher than the fields. I keep wanting to tell somebody."]],
 		[["Opto", "They have my father's friends over the town hall door, in gold. And egg on them."]],
-		[["Opto", "Pirate Lord! Do we get hats?"]]]))
-	party_opto.add_to_group("opto")
+		[["Opto", "Hacker Lord! Do we get hats?"]]]))
+	GameState.apply_opto_health(party_opto)
 	party_opto.return_point = marker("dijk_mc_at")
 	party.add_companion(party_opto)
 	GameState.apply_companion_health("donat", party_donat)
@@ -341,27 +408,56 @@ func party_leader() -> Node2D:
 	return party.controlled_actor() if party != null else player
 
 func attack_as(actor: CharacterBody2D) -> void:
+	if jobs != null and jobs.riding:
+		return
 	if party != null and party.attack_as(actor):
 		return
 	super.attack_as(actor)
 
 func drive_player_body(body: Player, delta: float) -> bool:
+	if jobs != null and jobs.drive(body, delta):
+		return true
 	return party != null and party.drive_player_body(body, delta)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if party != null and player != null and not player.ui_is_open() and not get_tree().paused:
+	if escape != null and escape.handle_input(event):
+		get_viewport().set_input_as_handled()
+		return
+	if party != null and player != null and not player.ui_is_open() and not get_tree().paused and not (jobs != null and jobs.riding) and area not in ["brig", "escort"]:
 		if party.handle_input(event):
 			get_viewport().set_input_as_handled()
 			_refresh_status()
 			return
 	super._unhandled_input(event)
 
-## Nobody in Dijkhaven is anyone's to attack.
-func nearest_hostile(_origin: Vector2, _radius: float) -> Enemy:
-	return null
+## Nobody in Dijkhaven is anyone's to attack, but the locusts and BugBeard's men in a job's fight.
+func nearest_hostile(origin: Vector2, radius: float) -> Enemy:
+	return jobs.nearest_hostile(origin, radius) if jobs != null else null
 
-func movement_factor(_at: Vector2, _mover: Node = null) -> float:
-	return 1.0
+## A knockout in a job's fight never reloads: the job decides (DijkhavenJobs._fight_lost).
+## In the brig, cuffed: walk and talk, nothing else.
+## The HUD's gear line in the brig: Greblo has the weapons, then the guards' locker.
+func gear_line() -> String:
+	if area == "stage" and player.disarmed:
+		return "YOUR WEAPON: on the floor"
+	return escape.gear_line() if area == "brig" else ""
+
+func own_body_line() -> String:
+	if escape != null and escape.running() and escape.cuffed(player):
+		if escape.unarmed():
+			return escape.gear_line()
+		var armor := GameData.item(String(GameState.equipment.get("armor", "")))
+		return "MC: %s | MC and Donat cuffed" % armor.get("name", "No armor")
+	return "YOUR OWN BODY: HP %d/%d" % [GameState.health, GameState.max_health]
+
+func only_walk_and_talk() -> bool:
+	return area == "escort" or (area == "brig" and escape.unarmed())
+
+func fight_blocks_reload() -> bool:
+	return jobs != null and jobs.fight != ""
+
+func movement_factor(_at: Vector2, mover: Node = null) -> float:
+	return presents.factor(mover) if presents != null else 1.0
 
 # ---------- place, camera, saves ----------
 
@@ -369,6 +465,16 @@ func _use_area(id: String) -> void:
 	area = id
 	area_rect = Rect2(marker(id + "_rect_origin"), marker(id + "_rect_end") - marker(id + "_rect_origin"))
 	refresh_camera()
+	if presents != null:
+		presents.tint()
+	if brig != null:
+		brig.sync()
+	if escape != null:
+		escape.sync()
+	if flight != null:
+		flight.sync()
+	if heemob != null:
+		heemob.sync()
 
 func move_player(to: Vector2) -> void:
 	if party != null:
@@ -377,6 +483,12 @@ func move_player(to: Vector2) -> void:
 		player.global_position = to
 		player.velocity = Vector2.ZERO
 	refresh_camera()
+
+func _camera_on(body: Node2D) -> void:
+	if _camera != null and _camera.get_parent() != body:
+		_camera.reparent(body, false)
+		_camera.make_current()
+		refresh_camera()
 
 func refresh_camera() -> void:
 	if _camera == null:
@@ -389,26 +501,35 @@ func refresh_camera() -> void:
 	_camera.limit_bottom = int(area_rect.end.y + grow.y)
 	_camera.reset_smoothing()
 
-## Into the tavern (`id` "inn") or out of it again ("dijk"), to `at`.
+## Into the tavern (`id` "inn") or Mašnica's packing room ("wrap"), or out again ("dijk"), to `at`.
 func enter(id: String, at: String) -> void:
 	_use_area(id)
 	move_player(_walkable(marker(at)))
 	_refresh_status()
 
 func location_title() -> String:
-	return "DE NATTE EEND" if area == "inn" else "DIJKHAVEN"
+	return {"inn": "DE NATTE EEND", "wrap": "PACKING ROOM", "brig": "GREBLO'S CRUISER", "deck": "GREBLO'S CRUISER", "escort": "STOLEN ESCORT", "stage": "HEEMOB'S STAGE"}.get(area, "DIJKHAVEN")
 
 func story_status_text() -> String:
+	if area == "stage":
+		return heemob.status_text()
 	if not has_flag(GATE_FLAG):
 		return "Dijkhaven, a Republic city. You are cheese buyers. Go in over the bridge to the West Gate."
 	if not has_flag(JOOST_FLAG):
 		return "Look round Dijkhaven, and find Veki's friend Joost in the tavern, De Natte Eend, on the south-west island."
-	return "The coil that fits the Lasta is in the engine works. Joost says: make friends in the city first. The city's jobs are not built yet; the shops are open and the townsfolk talk."
+	if has_flag(DijkhavenJobs.BLOCKADE_FLAG) and not jobs.coil_departing():
+		return brig.status_text()
+	if presents.done():
+		return jobs.coil_status()
+	return presents.status_text() if presents.night() else jobs.status_text()
 
 func capture_player_position() -> void:
 	GameState.player_position = _phoenix_position
 	if player != null:
-		GameState.dijkhaven_position = [player.global_position.x, player.global_position.y]
+		var at := jobs.saved_position() if jobs != null and jobs.riding else player.global_position
+		if escape != null and escape.running():
+			at = party_leader().global_position
+		GameState.dijkhaven_position = [at.x, at.y]
 	for id: String in GameState.COMPANIONS:
 		GameState.capture_companion_health(id)
 
@@ -417,9 +538,25 @@ func apply_loaded_state() -> void:
 	var saved: Array = GameState.dijkhaven_position
 	if has_flag(LANDED_FLAG) and saved.size() == 2:
 		at = Vector2(float(saved[0]), float(saved[1]))
-	_use_area("inn" if at.y >= marker("inn_rect_origin").y else "dijk")
+	party.player_playable = true
 	party.select(0)
-	move_player(_walkable(at))
+	jobs.reset()
+	presents.reset()
+	var place := "dijk"
+	for id: String in ["stage", "escort", "deck", "brig", "wrap", "inn"]:
+		if at.y >= marker(id + "_rect_origin").y:
+			place = id
+			break
+	_use_area(place)
+	brig.reset()
+	escape.reset()
+	party.select(0)
+	if place == "brig" and not has_flag(CruiserEscape.CELL_FLAG):
+		brig.into_cell()
+	else:
+		move_player(_walkable(at))
+	flight.reset()
+	heemob.reset()
 	if kroon != null:
 		kroon.visible = true
 	# Main cancels any scene after this call when it switches worlds.
@@ -429,6 +566,10 @@ func _open() -> void:
 	_scene_on = false
 	_refresh_status()
 	if has_flag(LANDED_FLAG):
+		presents.arrive()
+		brig.arrive()
+		if area == "stage":
+			heemob.arrive()
 		return
 	_play(LAND_LINES, func() -> void:
 		set_flag(LANDED_FLAG)
@@ -468,7 +609,7 @@ func _spawn_townsman(id: String, info: Array, pattern: String) -> Townsman:
 	return man
 
 func talk_to(id: String) -> void:
-	if _scene_on:
+	if _scene_on or (id == "veki" and jobs.talk_coil_to_veki()) or presents.talk_to(id) or jobs.talk_to(id):
 		return
 	match id:
 		"kroon":
@@ -476,7 +617,7 @@ func talk_to(id: String) -> void:
 				_say_next(id, [
 					[["Kroon", "Enjoying the city? Good. The herring is honest and the clocks are right. Everything else, ask me."]],
 					[["Kroon", "I grew up under the Senate. Say what you like about them, they signed things. These grey ones give me orders and won't give me a name."]],
-					[["Kroon", "If the Lastans do come, they'll sign my book first, Pirate Lord or not."]]])
+					[["Kroon", "If the Lastans do come, they'll sign my book first, Hacker Lord or not."]]])
 			else:
 				gate()
 		"joost":
@@ -489,7 +630,8 @@ func talk_to(id: String) -> void:
 				_play(lines, func() -> void:
 					set_flag(JOOST_FLAG)
 					_save()
-					GameState.notify(story_status_text()))
+					if not jobs.open_works_if_ready():
+						GameState.notify(story_status_text()))
 		"veki":
 			_say_next(id, [
 				[["Veki", "Port engine's in forty pieces. That's thirty-nine more than yesterday, but now I know their names."]],
@@ -560,9 +702,13 @@ class Spot extends Node2D:
 	signal used(id: String)
 	var spot_id := ""
 	var text := ""
+	var priority := 1           # 2: a person in reach goes first, or the nearer of the two
 
 	func get_interaction_text() -> String:
 		return text
+
+	func interaction_priority() -> int:
+		return priority
 
 	func interact(_actor: Node) -> void:
 		used.emit(spot_id)
@@ -590,7 +736,10 @@ func _spot(id: String, text: String, at: String) -> void:
 	spots[id] = spot
 
 func use_spot(id: String) -> void:
-	if _scene_on:
+	if _scene_on or heemob.use_spot(id) or flight.use_spot(id) or escape.use_spot(id) or presents.use_spot(id) or jobs.use_spot(id):
+		return
+	if id == "brig_bars":
+		_play([["", "Old Republic bars, older than the cruiser around them. The lock has the same mark as your cuffs."]])
 		return
 	if SHOPS.has(id):
 		var ui := _ui()
@@ -623,16 +772,148 @@ func _say_next(who: String, talks: Array) -> void:
 	var last: Node2D = folk.get(who)
 	_play(talks[count % talks.size()], Callable(), [], last)
 
+func _lasta_sprite() -> Node2D:
+	var hull := marker("dijk_lasta_at") + Vector2(0, -40)
+	for prop in tiled_loader.map_objects("flagship_scenery"):
+		if Rect2(prop.global_position, TiledLoader.map_object_size(prop)).has_point(hull):
+			return prop
+	return null
+
+func lift_lasta() -> void:
+	_departing_lasta = _lasta_sprite()
+	if _departing_lasta == null:
+		return
+	_moored_lasta_position = _departing_lasta.position
+	_lasta_motion = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_lasta_motion.tween_property(_departing_lasta, "position:y", _moored_lasta_position.y - 20.0, 0.65)
+
+func blast_lasta() -> void:
+	var at := marker("dijk_lasta_at") + Vector2(-58, -58)
+	if is_instance_valid(_lasta_motion):
+		_lasta_motion.kill()
+	if _departing_lasta != null:
+		at.y += _departing_lasta.position.y - _moored_lasta_position.y
+		_lasta_motion = create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		_lasta_motion.tween_property(_departing_lasta, "position", _moored_lasta_position, 0.25)
+	blast_at(at, "LastaEngineBlast")
+	shake_camera(0.55, 5.0)
+	GameAudio.play("blast")
+
+## A drawn explosion at `at`, over the night filter so it stays bright.
+func blast_at(at: Vector2, node_name: String = "") -> void:
+	var burst := CoilBlast.new()
+	if not node_name.is_empty():
+		burst.name = node_name
+	burst.position = at
+	var light_layer := CanvasLayer.new()
+	light_layer.layer = 2
+	light_layer.follow_viewport_enabled = true
+	add_child(light_layer)
+	light_layer.add_child(burst)
+	burst.finished.connect(light_layer.queue_free)
+
+func prepare_coil_greblo() -> void:
+	coil_greblo = Node2D.new()
+	coil_greblo.name = "GrebloAtTheLanding"
+	coil_greblo.position = _walkable(marker("dijk_lasta_at") + Vector2(58, 0))
+	coil_greblo.z_index = 100 + int(coil_greblo.position.y)
+	coil_greblo.hide()
+	var sprite := Sprite2D.new()
+	sprite.texture = preload("res://assets/art/krizmani/greblo.png")
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position.y = -16
+	coil_greblo.add_child(sprite)
+	actors_root.add_child(coil_greblo)
+
+func show_coil_greblo() -> void:
+	coil_greblo.show()
+	coil_greblo.modulate.a = 0.0
+	create_tween().tween_property(coil_greblo, "modulate:a", 1.0, 0.22)
+
+## The Lasta back on the quay after the blast; Greblo stays for the answer.
+func settle_lasta() -> void:
+	if is_instance_valid(_lasta_motion):
+		_lasta_motion.kill()
+	if is_instance_valid(_departing_lasta):
+		_departing_lasta.position = _moored_lasta_position
+		_departing_lasta = null
+
+## Greblo at the landing, waiting for the Lastans' answer (after a load too).
+func greblo_at_landing() -> void:
+	if not is_instance_valid(coil_greblo):
+		prepare_coil_greblo()
+	coil_greblo.show()
+	coil_greblo.modulate.a = 1.0
+
+func end_coil_departure() -> void:
+	settle_lasta()
+	if is_instance_valid(coil_greblo):
+		coil_greblo.queue_free()
+	coil_greblo = null
+
+class CoilBlast extends Node2D:
+	signal finished
+	var elapsed := 0.0
+
+	func _process(delta: float) -> void:
+		elapsed += delta
+		if elapsed > 4.0:
+			finished.emit()
+			return
+		queue_redraw()
+
+	func _draw() -> void:
+		for i in 12:
+			var age := elapsed - float(i) * 0.12
+			if age < 0.0 or age > 2.6:
+				continue
+			var center := Vector2(sin(float(i) * 7.9) * (4.0 + age * 10.0) + age * 10.0, -age * (17.0 + float(i % 3) * 6.0)).round()
+			var alpha := minf(1.0, (2.6 - age) * 0.65)
+			var radius := roundf(6.0 + minf(age, 1.7) * 7.0)
+			draw_set_transform(center)
+			draw_colored_polygon(ArtilleryShell.circle(radius, 10), Color(0.25, 0.21, 0.24, alpha))
+		draw_set_transform(Vector2.ZERO)
+		if elapsed < 0.62:
+			var flash := elapsed / 0.62
+			var spikes := PackedVector2Array()
+			for i in 18:
+				var length := (14.0 + flash * 47.0) * (0.50 if i % 2 else 1.0)
+				spikes.append((Vector2.from_angle(float(i) * TAU / 18.0) * length).round())
+			draw_colored_polygon(spikes, Color(1.0, 0.53, 0.16, 1.0 - flash))
+			draw_colored_polygon(ArtilleryShell.circle(10.0 + flash * 20.0, 12), Color(1.0, 0.98, 0.73, 1.0 - flash))
+		if elapsed < 0.95:
+			for i in 24:
+				var speed := Vector2.from_angle(float(i) * 2.39996) * (38.0 + float(i % 7) * 16.0)
+				var point := (speed * elapsed + Vector2(0, 72.0 * elapsed * elapsed)).round()
+				draw_rect(Rect2(point, Vector2(3, 2)), Color(1.0, 0.70, 0.26, 1.0 - elapsed))
+
 func _speaker(who: String) -> Node2D:
+	if heemob != null and heemob.speaker(who) != null:
+		return heemob.speaker(who)
+	if flight != null and flight.aboard() and flight.speaker(who) != null:
+		return flight.speaker(who)
+	if escape != null and escape.running():
+		var node := escape.speaker(who)
+		if node != null:
+			return node
 	match who:
 		"You": return player
 		"Donat": return party_donat
 		"Opto": return party_opto
 		"Kroon": return kroon
+		"Greblo": return coil_greblo if is_instance_valid(coil_greblo) else brig.greblo
+		"Sevina": return brig.sevina
+		"Guard": return brig.guards[0]
+		"Dock foreman": return folk.get("foreman")
+		"Mašnica":
+			if is_instance_valid(presents.boss):
+				return presents.boss
+			return presents.her if presents.in_room() else folk.get("masnica")
 		"": return null
 	return folk.get(who.to_lower())
 
-## Plays [speaker, text] pairs; `talker` is who a name shared by many (a sailor) stands for.
+## Plays [speaker, text] pairs (a third item: a Callable run when the line shows); `talker` is
+## who a name shared by many (a sailor) stands for.
 func _play(pairs: Array, finished: Callable = Callable(), choices: Array = [], talker: Node2D = null) -> void:
 	var ui := _ui()
 	if ui == null:
@@ -644,7 +925,10 @@ func _play(pairs: Array, finished: Callable = Callable(), choices: Array = [], t
 		var focus := _speaker(String(pair[0]))
 		if talker is Townsman and (talker as Townsman).display_name == String(pair[0]):
 			focus = talker
-		return {"speaker": pair[0], "text": pair[1], "focus": focus})
+		var line := {"speaker": pair[0], "text": pair[1], "focus": focus}
+		if pair.size() > 2:
+			line["on_show"] = pair[2]
+		return line)
 	ui.play_scene(lines, func() -> void:
 		_scene_on = false
 		if finished.is_valid():
@@ -656,7 +940,7 @@ func _play(pairs: Array, finished: Callable = Callable(), choices: Array = [], t
 ## works a while at each.
 class Townsman extends StationStaff:
 	const WALK_SPEED := 28.0
-	var world: DijkhavenWorld
+	var world: Node             # needs tiled_loader and _ui(); Touch has townsfolk too
 	var tool: Tool
 	var stops: Array[Vector2] = []
 	var walking := false
@@ -665,7 +949,7 @@ class Townsman extends StationStaff:
 	var _path := PackedVector2Array()
 	var _path_index := 0
 
-	func setup(owner_world: DijkhavenWorld, tool_name: String, at: Array[Vector2], first_wait: float) -> void:
+	func setup(owner_world: Node, tool_name: String, at: Array[Vector2], first_wait: float) -> void:
 		world = owner_world
 		stops = at
 		_next = 1 % stops.size()
@@ -677,7 +961,7 @@ class Townsman extends StationStaff:
 			add_child(tool)
 
 	func _process(delta: float) -> void:
-		var ui := world._ui()
+		var ui: GameUI = world._ui()
 		if ui != null and (ui.scene_playing() or ui.modal_overlay.visible):
 			return
 		if tool != null:
@@ -789,3 +1073,35 @@ class Tool extends Node2D:
 				_box(4, -10, 7, 4, Color("ce965c"))
 				draw_rect(Rect2(5, -12, 2, 2), CHEESE)
 				draw_rect(Rect2(8, -12, 2, 2), Color("e2583c"))
+
+## Softens the city's colours (COLOUR_KEPT, CONTRAST) with a full-screen
+## filter that sits over the world and under the game's UI.
+func _add_colour_filter() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "ColourFilter"
+	layer.layer = 1
+	var rect := ColorRect.new()
+	rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = """shader_type canvas_item;
+uniform sampler2D screen : hint_screen_texture, filter_linear;
+uniform float kept = 0.78;
+uniform float contrast = 0.92;
+uniform float night = 0.0;
+void fragment() {
+	vec3 c = texture(screen, SCREEN_UV).rgb;
+	float grey = dot(c, vec3(0.299, 0.587, 0.114));
+	c = mix(vec3(grey), c, kept);
+	c = mix(vec3(0.5), c, contrast);
+	c = mix(c, c * vec3(0.34, 0.42, 0.72) + vec3(0.0, 0.004, 0.02), night);
+	COLOR = vec4(c, 1.0);
+}"""
+	var material := ShaderMaterial.new()
+	material.shader = shader
+	material.set_shader_parameter("kept", COLOUR_KEPT)
+	material.set_shader_parameter("contrast", CONTRAST)
+	rect.material = material
+	night_material = material
+	layer.add_child(rect)
+	add_child(layer)

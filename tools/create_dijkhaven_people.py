@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """The people of Dijkhaven, 16 x 24 like everybody else in the game: Veki's friend Joost, Captain
-Kroon of the Police Fleet, BugBeard's men passing for sailors, and the townsfolk at their work.
+Kroon of the Police Fleet, BugBeard's men passing for sailors, the townsfolk at their work, and
+those who give the city's jobs: the miller, the dock foreman, Griet and Sander.
 
 Writes assets/art/dijkhaven/people/<name>.png and the sheet art/concepts/dijkhaven_cast.png.
 """
@@ -138,7 +139,18 @@ def cast():
         "gardener": person(BLACK, COPPER, (108, 78, 58), straw),
         "engineer": person(BROWN, (210, 214, 222), (150, 88, 54), lambda d: (d.rectangle((5, 3, 10, 4), fill=(196, 116, 64)), d.point((9, 4), fill=WHITE))),
         "police": person(BROWN, NAVY, (40, 44, 70), lambda d: (d.rectangle((5, 0, 10, 2), fill=NAVY), d.line((5, 2, 10, 2), fill=GOLD), d.point((7, 12), fill=GOLD))),
+        # the city's jobs (DijkhavenJobs)
+        "miller": person(GREY, (236, 230, 214), (120, 96, 70), all_of(cap(WHITE), apron((212, 204, 184)), flour)),
+        "foreman": person(BROWN, (176, 62, 50), (60, 66, 90), all_of(cap(NAVY), lambda d: (d.line((7, 11, 7, 13), fill=GOLD), d.point((8, 13), fill=GOLD)))),
+        "griet": person(GREY, (56, 50, 70), (44, 40, 56), all_of(white_bonnet, lambda d: (d.point((12, 12), fill=WHITE), d.point((13, 11), fill=WHITE), d.point((12, 13), fill=(110, 172, 84))))),
+        "sander": person(BLACK, (84, 112, 76), (60, 52, 50), lambda d: (d.line((5, 11, 10, 11), fill=TILES), d.point((10, 12), fill=TILES))),
     }
+
+
+def flour(d):
+    """The miller is white to the elbows."""
+    for x, y in ((5, 14), (10, 16), (7, 19), (9, 21)):
+        d.point((x, y), fill=WHITE)
 
 
 def main():

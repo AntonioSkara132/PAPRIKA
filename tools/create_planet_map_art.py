@@ -11,7 +11,7 @@ PREVIEW = ROOT / "art/concepts/planet_sprite_sheet.png"
 INK = (28, 23, 48)
 GOLD = (245, 195, 76)
 CREAM = (247, 241, 221)
-NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Ledomat", "Skrapa", "Rock 77", "Krpa", "Unknown", "Kalafat"]
+NAMES = ["Otpornik", "Elektrika", "Iskra", "Skoljka", "Rudnik", "Paprika", "Brudet", "Pomidor", "Cichvarda", "Chvarak", "Artichoke", "Skamp", "Ambar", "Bavarin", "Smokva", "R-7", "Phoenix", "Ledomat", "Skrapa", "Rock 77", "Krpa", "Unknown", "Kalafat", "Dijkhaven"]
 COLUMNS = 4
 ROWS = (len(NAMES) + COLUMNS - 1) // COLUMNS
 
@@ -391,7 +391,65 @@ def kalafat():
     return image
 
 
+def dijkhaven():
+    """Dijkhaven, on Nizina: canal houses inside a ring canal, green polder with a windmill, and
+    the sea held back by the dyke to the north."""
+    image = world((116, 158, 92), (92, 82, 74))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        d.rectangle((3, 9, 28, 12), fill=(62, 112, 150))                      # the sea
+        d.line((3, 13, 28, 13), fill=(206, 186, 140))                         # the dyke
+        d.ellipse((9, 15, 27, 25), fill=(70, 140, 176))                       # the ring canal
+        d.ellipse((11, 16, 25, 23), fill=(222, 196, 158))                     # the city
+        d.line((18, 16, 18, 24), fill=(70, 140, 176))                         # the canal through it
+        for y in (17, 20, 23):
+            d.line((4, y, 7, y), fill=(150, 184, 104))                        # polder fields
+    terrain(image, ground)
+    for x, top, colour in ((11, 12, (196, 84, 58)), (14, 10, (232, 206, 150)), (20, 11, (214, 124, 66)), (23, 13, (92, 112, 170))):
+        draw.rectangle((x, top, x + 3, 19), fill=INK)                         # canal houses
+        draw.rectangle((x + 1, top + 1, x + 2, 18), fill=colour)
+        draw.point((x + 1, top + 3), fill=(255, 218, 113))
+    draw.rectangle((5, 13, 7, 19), fill=INK)                                  # the windmill
+    draw.line((6, 14, 6, 18), fill=(244, 226, 188))
+    draw.line((3, 10, 9, 16), fill=CREAM)
+    draw.line((3, 16, 9, 10), fill=CREAM)
+    draw.point((6, 13), fill=(196, 84, 58))
+    return image
+
+
+def touch():
+    """Touch: gold wheat in fields, the town in the middle with its red silo, and grey on the east
+    side where BugBeard's locusts have been."""
+    image = world((226, 180, 78), (120, 92, 62))
+    draw = ImageDraw.Draw(image)
+
+    def ground(d):
+        for x0, y0, x1, y1, colour in ((3, 8, 12, 14, (240, 200, 104)), (13, 6, 21, 11, (208, 156, 60)), (4, 16, 13, 24, (212, 164, 66)), (14, 20, 22, 27, (238, 196, 96))):
+            d.rectangle((x0, y0, x1, y1), fill=colour)
+        for x in range(3, 23, 2):
+            d.line((x, 6, x - 2, 27), fill=(196, 146, 58))
+        d.polygon([(23, 5), (30, 8), (30, 26), (22, 27), (24, 20), (21, 14)], fill=(112, 104, 94))
+        d.line([(4, 26), (12, 23), (20, 25), (28, 21)], fill=(70, 128, 156), width=2)
+        d.ellipse((9, 13, 22, 21), fill=(222, 202, 158))
+    terrain(image, ground)
+    for x, top in ((10, 13), (14, 11), (18, 14)):
+        draw.rectangle((x, top + 2, x + 3, top + 6), fill=INK)
+        draw.rectangle((x + 1, top + 3, x + 2, top + 5), fill=CREAM)
+        draw.line((x, top + 1, x + 3, top + 1), fill=(214, 168, 78))
+    draw.rectangle((22, 8, 26, 19), fill=INK)
+    draw.rectangle((23, 9, 25, 18), fill=(176, 72, 52))
+    draw.line((23, 12, 25, 12), fill=(120, 48, 40))
+    for x, y in ((27, 5), (29, 9), (21, 5), (28, 14), (25, 3)):
+        draw.point((x, y), fill=INK)
+    return image
+
+
 def planet(key):
+    if key == "touch":
+        return touch()
+    if key == "dijkhaven":
+        return dijkhaven()
     if key == "kalafat":
         return kalafat()
     if key == "ledomat":

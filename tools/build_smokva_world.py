@@ -26,7 +26,7 @@ import create_smokva_concept as concept
 import create_hacker_designs as hackers  # the sprites; SmokvaWorld.ROUTINES places them
 import create_parrot_concept as parrots
 import create_turtle_boarding_concept as boarding  # the Snow Turtles' boarding fight
-import kizaru_interior_map as kizaru  # the inside of Dvornik's Kizaru ship
+import kizaru_interior_map as kizaru  # the inside of Dvornik's Istrator ship
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/art/smokva"
@@ -39,10 +39,10 @@ IN_W, IN_H = concept.IW, concept.IH
 # player is inside (SmokvaWorld.ROOM_RECT must match).
 ROOM_AT = (280, OUT_H * SCALE + 192)
 ROOM_RECT = (ROOM_AT[0], ROOM_AT[1], ROOM_AT[0] + IN_W * SCALE, ROOM_AT[1] + IN_H * SCALE)
-# The rooms below the rock are centred on the rock's width; the Kizaru ship's decks stand to the
+# The rooms below the rock are centred on the rock's width; the Istrator ship's decks stand to the
 # right of all of them (see KZ_AT), so the old areas keep their places and saved positions.
 CENTRE_W = OUT_W * SCALE
-# The Kizaru ship's three decks (kizaru_interior_map), each as wide as the ship's plan.
+# The Istrator ship's three decks (kizaru_interior_map), each as wide as the ship's plan.
 KZ_W, KZ_H = kizaru.MW * SCALE, kizaru.MH * SCALE
 MAP_W = CENTRE_W + 192 + KZ_W
 # The Lasta's control room in flight, below the bar with the same gap, centred across the
@@ -63,7 +63,7 @@ DECK_RECT = (DECK_AT[0], DECK_AT[1], DECK_AT[0] + DECK_W, DECK_AT[1] + DECK_H)
 BOARD_W, BOARD_H = boarding.ARENA_W * SCALE, boarding.ARENA_H * SCALE
 BOARD_AT = ((CENTRE_W - BOARD_W) // 2, DECK_RECT[3] + 192)
 BOARD_RECT = (BOARD_AT[0], BOARD_AT[1], BOARD_AT[0] + BOARD_W, BOARD_AT[1] + BOARD_H)
-# The Kizaru ship's decks, main, upper and lower, stacked to the right of the rock and the
+# The Istrator ship's decks, main, upper and lower, stacked to the right of the rock and the
 # Lasta's floors rather than below them: actors are drawn in front of each other by a z index of
 # 100 + their y, and Godot's z index stops at 4096. Each deck starts on the 16-pixel grid, so one
 # walking cell is 8x8 pixels of the plan.
@@ -211,7 +211,7 @@ def main():
     full = Image.new("RGBA", (MAP_W // SCALE, MAP_H // SCALE), ship_art.SPACE + (255,))
     fd = ImageDraw.Draw(full)
     # Stars over the rock and bar area keep the pattern they had before the control room
-    # was added below; the control room's band gets its own, and so do the Kizaru decks, so
+    # was added below; the control room's band gets its own, and so do the Istrator decks, so
     # the stars above them stay where they were when the map grew wider.
     old_w = CENTRE_W // SCALE
     old_h = MAP_H // SCALE
@@ -219,7 +219,7 @@ def main():
         for i in range(count):
             x, y = (i * 7919) % old_w, top + (i * 104729) % height
             fd.point((x, y), fill=(ship_art.STAR, ship_art.GLOW, (120, 110, 170))[i % 3])
-    for i in range(1200):  # beside the Kizaru ship's decks
+    for i in range(1200):  # beside the Istrator ship's decks
         x, y = old_w + (i * 7919) % (full.width - old_w), (i * 104729) % full.height
         fd.point((x, y), fill=(ship_art.STAR, ship_art.GLOW, (120, 110, 170))[i % 3])
     full.alpha_composite(Image.open(ASSETS / "outside.png"), (0, 0))
@@ -407,7 +407,7 @@ def main():
     print("Top deck rect:", DECK_RECT)
     print("Boarding rect:", BOARD_RECT)
     for deck_name, rect in KZ_RECT.items():
-        print(f"Kizaru {deck_name} rect:", rect, len(kz_cells[deck_name]), "cells")
+        print(f"Istrator {deck_name} rect:", rect, len(kz_cells[deck_name]), "cells")
     for m in markers:
         if m["name"] in ("arrival", "room_entry", "bar_door", "kreso") or m["name"].startswith(("flight_", "lower_", "deck_", "board_", "lasta")):
             print(m["name"], m["x"], m["y"])

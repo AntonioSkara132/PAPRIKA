@@ -1,6 +1,6 @@
 extends Node
 
-## The obstacles on the way to the bridge of the Kizaru ship (KizaruObstacles):
+## The obstacles on the way to the bridge of the Istrator ship (KizaruObstacles):
 ## the bridge door stays bolted until Davor leaps the hole in the Radio Room's
 ## floor to pull a lever and Donat's Glitch Dash takes him into the Armoury's
 ## cage to draw a bolt; the bolt thrower in the Records Office shoots the
@@ -22,7 +22,7 @@ func _ready() -> void:
 func _run() -> void:
 	var data_home := OS.get_environment("XDG_DATA_HOME")
 	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
-		_check(false, "Kizaru obstacle tests require an isolated save directory")
+		_check(false, "Istrator obstacle tests require an isolated save directory")
 		_finish()
 		return
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -206,5 +206,5 @@ func _check(ok: bool, message: String) -> void:
 		printerr("FAIL " + message)
 
 func _finish() -> void:
-	print("Kizaru obstacles smoke: %d checks, %d failures" % [checks, failures])
+	print("Istrator obstacles smoke: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

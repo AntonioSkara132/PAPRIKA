@@ -5,7 +5,8 @@ extends Node
 ##  - the landing plays once; nobody passes Captain Kroon before the cover story;
 ##  - every door, look and townsman can be walked to; the workers walk their rounds;
 ##  - the food market, the clothes shop (navy and gold, tulip yellow) and the forge sell;
-##  - townsfolk repeat the Republic's word on the Lastans and the new Pirate Lord;
+##  - townsfolk repeat the Republic's word on the Lastans and the new Hacker Lord;
+##  - Mašnica at her gift shop on the square only hints at what she is;
 ##  - the tavern: in and out, the argument about the Senators, Joost;
 ##  - a save keeps the party's place, in the city and in the tavern.
 ## Run headless with --fixed-fps 60 and XDG_DATA_HOME set to a test directory.
@@ -43,6 +44,15 @@ func _run() -> void:
 	rock._on_spot("veki")
 	ui._end_scene(Callable())
 	await _frames(6)
+	var flight := game.world as LastaFlightWorld
+	_check(flight != null and flight.to_dijkhaven, "the party boards the Lasta for Dijkhaven")
+	if flight == null:
+		_finish()
+		return
+	flight.talk_to("veki")
+	await _frames(1)
+	ui._end_scene(Callable())
+	await _frames(6)
 	var world := game.world as DijkhavenWorld
 	_check(world != null, "the Lasta flies to Dijkhaven")
 	if world == null:
@@ -70,7 +80,9 @@ func _run() -> void:
 	for id: String in world.markers:
 		if id.ends_with("_rect_origin") or id.ends_with("_rect_end"):
 			continue
-		var from := start if id.begins_with("dijk") else world.marker("inn_mc_at")
+		var from := start if id.begins_with("dijk") else world.marker("wrap_mc_at" if id.begins_with("wrap") else "inn_mc_at")
+		if id == "wrap_seat_at":                # her seat box stands there
+			continue
 		var at := world.marker(id)
 		var path := loader.get_walk_path(from, at)
 		if from.distance_to(at) > 12.0 and (path.is_empty() or path[-1].distance_to(at) > 12.0):
@@ -120,12 +132,24 @@ func _run() -> void:
 			for pair: Array in talk:
 				heard += String(pair[1]) + "\n"
 			await _end_scenes()
-	_check(heard.contains("Terrorists") and heard.contains("Julius") and heard.contains("Martin") and heard.contains("Dvornik") and heard.contains("new Pirate Lord"), "the Lastans are terrorists, and their captain the new Pirate Lord")
+	_check(heard.contains("Terrorists") and heard.contains("Julius") and heard.contains("Martin") and heard.contains("Dvornik") and heard.contains("new Hacker Lord"), "the Lastans are terrorists, and their captain the new Hacker Lord")
 	for id: String in DijkhavenWorld.LOOKS:
 		world.use_spot(id)
 		await _frames(1)
 		_check(_said() == DijkhavenWorld.LOOKS[id][1], "look: %s" % id)
 		await _end_scenes()
+
+	# Mašnica's gift shop on the square: she stands at its door, and the way there is open.
+	var masnica: Node2D = world.folk.get("masnica")
+	_check(masnica != null and masnica.global_position.distance_to(world.marker("dijk_masnica_at")) < 8.0, "Mašnica stands at her gift shop")
+	for at in ["dijk_masnica_at", "dijk_gifts_at"]:
+		_check(world._walkable(world.marker(at)).distance_to(world.marker(at)) < 6.0 and world.tiled_loader.get_walk_path(world.marker("dijk_fountain_at") + Vector2(0, 30), world.marker(at)).size() > 0, "%s can be walked to from the square" % at)
+	_check(heard.contains("When's his birthday") and String(DijkhavenWorld.LOOKS["gifts"][1][1][1]).contains("To Captain B"), "Mašnica only hints: Donat's birthday, the card for Captain B")
+
+	# The planet map.
+	ui.open_planet_map()
+	_check(ui.planet_map.selected_id == "dijkhaven" and ui.planet_map.detail_status.text == "YOU ARE HERE" and ui.planet_map.location_label.text.contains("Dijkhaven"), "the planet map shows them in Dijkhaven")
+	ui.close_modal()
 
 	# The tavern.
 	world.use_spot("tavern")

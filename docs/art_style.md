@@ -13,7 +13,7 @@ What the author approves and rejects (learned on the flagship rooms, 2026-12-20/
   outline on objects, lights as small bright clusters with a 1–2 px hard halo.
 - **3/4 view**, not flat top-down: walls, machines and props show their front
   face and their top, like the buildings and characters.
-- **Inspiration**: the Kizaru ship interior in `maps/smokva.tmj` (navy floors
+- **Inspiration**: the Istrator ship interior in `maps/smokva.tmj` (navy floors
   with gold dots, cream decks, thin gold outlines) for Republic ships; the
   Skoljka and Kalafat maps for detail level. Reuse existing props where they
   fit (Artichoke's `republic_cannon.png` for ship guns).

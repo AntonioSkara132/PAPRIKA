@@ -70,7 +70,7 @@ const WON_LINES := [
 	["", "Donat has gone very still."],
 	["Opto", "Who's BugBeard?"],
 	["Donat", "The Third Hacker Lord. The worst of us. Julius ran a business. BugBeard doesn't run anything. He raids, he takes what he likes, he kills whoever is standing there, and he never loses a minute's sleep over any of it."],
-	["Donat", "He isn't afraid of the Republic. The Republic is the one with the problem. The last Kizaru they sent to bring him in was found on a rock with his head where his stomach should be."],
+	["Donat", "He isn't afraid of the Republic. The Republic is the one with the problem. The last Istrator they sent to bring him in was found on a rock with his head where his stomach should be."],
 	["Opto", "Where his stomach... how do you even..."],
 	["Donat", "Don't picture it."],
 	["You", "And you flew with him."],

@@ -33,6 +33,8 @@ var health_bar: ProgressBar
 ## pulses while the meter refills slowly (Player.glitch_refill_slowed, after a
 ## hit from Gregorio's Brine Cutter), so the player sees why it fills slowly.
 var glitch_bar: ProgressBar
+## Opto's free shield material, from the cruiser escape on (OptoShapes).
+var shield_bar: ProgressBar
 var _glitch_fill_slowed := false
 var status_label: Label
 ## What _refresh_status last showed for the controlled body, so _process
@@ -238,6 +240,7 @@ func open_service(service_id: String, display_name: String) -> void:
 		"smokva_arms": _build_smokva_arms()
 		"skamp_clothing", "dijkhaven_clothing", "dijkhaven_forge": _build_gear_shop(service_id)
 		"dijkhaven_food": _build_dijkhaven_food_shop()
+		"touch_inn", "touch_bakery": _build_touch_food_shop(service_id)
 		"station_depot": _build_station_depot()
 		"station_barracks": _build_station_barracks()
 		"station_canteen": _build_station_canteen()
@@ -257,7 +260,9 @@ func open_planet_map() -> void:
 	modal_overlay.visible = true
 	modal_panel.visible = false
 	inventory_panel.visible = false
-	planet_map.show_map(GameState.current_planet)
+	# Dijkhaven's saves belong to Phoenix, but the map shows where the party really is.
+	var here := get_tree().get_first_node_in_group("game_world")
+	planet_map.show_map("dijkhaven" if here is DijkhavenWorld else ("touch" if here is TouchWorld else GameState.current_planet))
 
 func open_encyclopedia() -> void:
 	if modal_overlay.visible and _active_service_id.begins_with("encyclopedia"):
@@ -492,6 +497,14 @@ func _build_hud() -> void:
 	glitch_bar.add_theme_stylebox_override("fill", _bar_style(CYAN))
 	glitch_bar.visible = false
 	status_box.add_child(glitch_bar)
+	shield_bar = ProgressBar.new()
+	shield_bar.name = "ShieldBar"
+	shield_bar.custom_minimum_size = Vector2(176, 3)
+	shield_bar.show_percentage = false
+	shield_bar.add_theme_stylebox_override("background", _bar_style(Color("33291b")))
+	shield_bar.add_theme_stylebox_override("fill", _bar_style(GOLD))
+	shield_bar.visible = false
+	status_box.add_child(shield_bar)
 	status_label = _label("", 10, CREAM)
 	status_box.add_child(status_label)
 	equipment_label = _label("", 8, GOLD)
@@ -655,6 +668,8 @@ func refresh_location() -> void:
 	if titled_world != null and titled_world.has_method("location_title"):
 		location_label.text = titled_world.location_title()
 		_refresh_job()
+		# The gear line and the key hints can change with the place (gear_line, only_walk_and_talk).
+		_refresh_status()
 		return
 	match GameState.current_planet:
 		"brudet": location_label.text = "BRUDET RIVER CITY"
@@ -684,6 +699,14 @@ func _glitch_body() -> Node:
 func _refresh_glitch_bar() -> void:
 	if glitch_bar == null:
 		return
+	if shield_bar != null:
+		var world := get_tree().get_first_node_in_group("game_world")
+		var active: Node = world.controlled_actor() if world != null and world.has_method("controlled_actor") else null
+		var shapes: Variant = active.get("shapes") if is_instance_valid(active) and active is OptoFighter else null
+		shield_bar.visible = shapes != null and (shapes.armour_known() or shapes.knows("hammer"))
+		if shield_bar.visible:
+			shield_bar.max_value = shapes.SUPPLY
+			shield_bar.value = shapes.available
 	var body := _glitch_body()
 	_refresh_controls(body)
 	glitch_bar.visible = body != null
@@ -705,10 +728,14 @@ func _refresh_controls(body: Node) -> void:
 	if _ground_keys_label == null:
 		return
 	var ground := []
-	if body is Player:
+	var world := get_tree().get_first_node_in_group("game_world")
+	var cuffed := world != null and world.has_method("only_walk_and_talk") and bool(world.call("only_walk_and_talk"))
+	if body is Player and not cuffed:
 		for pair: Array in [["ground_trap", "hold F ground trap"], ["ground_wave", "Y ground wave (hold to steer)"], ["ground_wall", "B ground wall"]]:
 			if GameState.knows_glitch_move(String(pair[0])):
 				ground.append(pair[1])
+	if body is DonatFighter and not cuffed and GameState.knows_davor_cut():
+		ground.append("K Davor's Cut")
 	_ground_keys_label.text = "  ".join(ground)
 	_ground_keys_label.visible = not ground.is_empty() and not hud_hidden
 
@@ -754,6 +781,11 @@ func _refresh_status() -> void:
 		else:
 			equipment_label.text = "YOUR OWN BODY: HP %d/%d%s" % [GameState.health, GameState.max_health, potion]
 		return
+	# A world can replace the gear line, as when the weapons have been taken.
+	var world_now := get_tree().get_first_node_in_group("game_world")
+	if world_now != null and world_now.has_method("gear_line") and not String(world_now.call("gear_line")).is_empty():
+		equipment_label.text = String(world_now.call("gear_line"))
+		return
 	var weapon_id := String(GameState.equipment.get("weapon", ""))
 	var weapon: String = GameData.item(weapon_id).get("name", "Unarmed") if not weapon_id.is_empty() else "Unarmed"
 	var armor_id := String(GameState.equipment.get("armor", ""))
@@ -775,6 +807,7 @@ func _refresh_job() -> void:
 	var story_world := get_tree().get_first_node_in_group("game_world")
 	if story_world != null and story_world.has_method("story_status_text"):
 		job_label.text = story_world.story_status_text()
+		_shrink_job_panel.call_deferred()
 		return
 	if GameState.active_jobs.is_empty():
 		job_label.text = "JOBS\nNo active jobs — visit Town Hall or market" if GameState.current_planet == "brudet" else "JOBS\nNo active jobs — visit WORK"
@@ -783,6 +816,10 @@ func _refresh_job() -> void:
 	var definition := GameData.job(job_id)
 	var ready := " — CLAIM" if GameState.active_job_ready(job_id) else ""
 	job_label.text = "JOBS (%d) — J TO VIEW\n%s\n%d / %d%s" % [GameState.active_jobs.size(), definition.get("name", job_id), int(GameState.active_jobs[job_id]), int(definition.get("target", 1)), ready]
+
+## A long text makes the panel grow; a shorter one after it takes the room back.
+func _shrink_job_panel() -> void:
+	(job_label.get_parent() as Control).size = Vector2(228, 62)
 
 func _refresh_squad() -> void:
 	squad_panel.visible = GameState.squad_deployed and not hud_hidden
@@ -981,7 +1018,7 @@ func _scene_button(text_value: String, action: Callable) -> Button:
 func _mark_speaker(node: Variant) -> void:
 	var world := get_tree().get_first_node_in_group("game_world")
 	if world != null and world.has_method("mark_speaker"):
-		world.mark_speaker(node if node is Node2D and is_instance_valid(node) else null)
+		world.mark_speaker(node if is_instance_valid(node) and node is Node2D else null)
 
 func _open_modal(title: String) -> void:
 	_end_text_prompt()
@@ -1082,6 +1119,21 @@ func _build_dijkhaven_food_shop() -> void:
 		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
 	_add_heading("Sell food and catches")
 	for item_id: String in ["river_fish"] + goods:
+		_add_food_sell_buttons(item_id)
+
+func _build_touch_food_shop(service_id: String) -> void:
+	var goods := ["stew", "pea_soup", "berry_pie"]
+	if service_id == "touch_bakery":
+		goods = ["bread", "rye_bread", "berry_pie"]
+		_add_body("The oven is the only thing in town the locusts won't go near. The baker charges what he charged last week, siege or no siege. Food restores health.")
+	else:
+		_add_body("The Last Sheaf serves whatever was in the cellar when the locusts came. The innkeeper says there is enough for nine days, and that it was ten yesterday. Food restores health.")
+	_add_heading("Buy")
+	for item_id: String in goods:
+		var definition := GameData.item(item_id)
+		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
+	_add_heading("Sell food")
+	for item_id: String in goods:
 		_add_food_sell_buttons(item_id)
 
 func _build_skoljka_food_shop() -> void:
@@ -1891,7 +1943,7 @@ func _equip_recruit(villager_id: String, slot: String, item_id: String) -> void:
 	_reopen_service()
 
 func _reopen_service() -> void:
-	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge"]:
+	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge", "touch_inn", "touch_bakery"]:
 		open_service(_active_service_id, _active_service_name)
 	elif _active_service_id == "inventory":
 		_refresh_inventory_panel()
@@ -1998,6 +2050,10 @@ func _panel_at(panel_position: Vector2, panel_size: Vector2, border: Color = Col
 	var panel := PanelContainer.new()
 	panel.position = panel_position
 	panel.size = panel_size
+	# _place_box lays boxes out from this rectangle. Stored now, because a box
+	# with wrapping text can already be much taller by the time it is first
+	# placed, and that height would then be kept for good.
+	panel.set_meta("base_rect", Rect2(panel_position, panel_size))
 	panel.add_theme_stylebox_override("panel", _style(PANEL, border))
 	return panel
 

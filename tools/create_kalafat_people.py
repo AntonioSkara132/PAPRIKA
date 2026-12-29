@@ -293,7 +293,7 @@ SEATED = ["citizen_0", "citizen_2", "citizen_4", "citizen_6", "candle_woman", "s
 
 # Bojko on the square: his Phoenix sprite (assets/art/phoenix/bojko.png) with the white KUD
 # coat turned into a buttoned black mourning coat, and the same coat open over the obsidian
-# plate of Gregorio's Kizaru armour, for the reveal in the duel with Malko. The plate's
+# plate of Gregorio's Istrator armour, for the reveal in the duel with Malko. The plate's
 # colours are those of tools/create_gregorio_armour_concept.py (gregorio_summit.png).
 BOJKO_COAT = (40, 36, 46)
 BOJKO_COAT_EDGE = (70, 64, 78)

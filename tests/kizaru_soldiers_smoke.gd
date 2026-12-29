@@ -1,6 +1,6 @@
 extends Node
 
-## The Republic soldiers on Dvornik's Kizaru ship (KizaruSoldiers): every
+## The Republic soldiers on Dvornik's Istrator ship (KizaruSoldiers): every
 ## soldier stands in his group's room, none on the bridge or in the coat room;
 ## they wait until the party walks into their room and then rush it, archers
 ## standing where they are; a beaten soldier stays beaten after a load, and the
@@ -19,7 +19,7 @@ func _ready() -> void:
 func _run() -> void:
 	var data_home := OS.get_environment("XDG_DATA_HOME")
 	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
-		_check(false, "Kizaru soldier tests require an isolated save directory")
+		_check(false, "Istrator soldier tests require an isolated save directory")
 		_finish()
 		return
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -143,5 +143,5 @@ func _check(ok: bool, message: String) -> void:
 		printerr("FAIL " + message)
 
 func _finish() -> void:
-	print("Kizaru soldiers smoke: %d checks, %d failures" % [checks, failures])
+	print("Istrator soldiers smoke: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

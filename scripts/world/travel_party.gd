@@ -36,6 +36,8 @@ var world: GameWorld
 var companions: Array[RaidSoldier] = []
 ## Companions the player cannot take over (set_playable).
 var _not_playable: Array[RaidSoldier] = []
+## Companions who still take Q/R/T orders while they can't be taken over (set_takes_orders).
+var _takes_orders: Array[RaidSoldier] = []
 ## 0 is the player's own body, 1 and up the companions in the order added.
 var controlled := 0
 ## When on, a companion the player leaves holds where he stands instead of following.
@@ -43,7 +45,7 @@ var leave_holding := false
 ## When on, the player stays in a companion's body when he goes down.
 var keep_control_when_down := false
 ## When off, the player cannot go back to their own body (key 1), as while the
-## MC is in the brig during the fight on the Kizaru ship's bridge; a companion
+## MC is in the brig during the fight on the Istrator ship's bridge; a companion
 ## the player is in who goes down passes the player to the next one standing.
 var player_playable := true
 ## The order for the player's body while the player is in a companion's.
@@ -94,6 +96,12 @@ func set_playable(companion: RaidSoldier, on: bool) -> void:
 func playable(companion: RaidSoldier) -> bool:
 	return not _not_playable.has(companion)
 
+## A companion who can't be taken over can still be ordered about, as the cuffed on Greblo's cruiser.
+func set_takes_orders(companion: RaidSoldier, on: bool) -> void:
+	_takes_orders.erase(companion)
+	if on:
+		_takes_orders.append(companion)
+
 ## Puts the player in body `index` (0 for their own). A companion who is down,
 ## or who is not playable, cannot be taken over.
 func select(index: int) -> bool:
@@ -140,7 +148,7 @@ func give_order(order: String) -> void:
 	if not ORDERS.has(order):
 		return
 	for i in companions.size():
-		if i + 1 != controlled and is_instance_valid(companions[i]) and playable(companions[i]):
+		if i + 1 != controlled and is_instance_valid(companions[i]) and (playable(companions[i]) or _takes_orders.has(companions[i])):
 			companions[i].set_order(order)
 	if controlled != 0:
 		player_order = order
@@ -207,7 +215,7 @@ func drive_player_body(body: Player, delta: float) -> bool:
 		"hold":
 			goal = player_hold
 		"attack":
-			var target := world.nearest_foe(body.global_position, ATTACK_SIGHT)
+			var target := world.nearest_foe(body.global_position, ATTACK_SIGHT) if player_playable else null
 			if target == null:
 				goal = leader.global_position + FOLLOW_OFFSET
 			else:
@@ -281,7 +289,7 @@ func _on_downed(companion: RaidSoldier) -> void:
 					break
 		# Companions who are not playable (Davor at the palace door on Ambar)
 		# are elsewhere and do not count.
-		if companions.all(func(c: RaidSoldier) -> bool: return not is_instance_valid(c) or c.down or not playable(c)):
+		if companions.all(func(c: Variant) -> bool: return not is_instance_valid(c) or c.down or not playable(c)):
 			everyone_down.emit()
 		return
 	if _companion(controlled) == companion and not keep_control_when_down:

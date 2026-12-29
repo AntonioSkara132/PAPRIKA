@@ -1,7 +1,7 @@
 class_name KizaruAdmin
 extends SmokvaBrawler
 
-## Dvornik's two Admins, who wait for the party on the bridge of his Kizaru
+## Dvornik's two Admins, who wait for the party on the bridge of his Istrator
 ## ship with Krešo chained to the wheel in the middle of the room. Each is at
 ## Martin's level (GameData "admin_zvonko", "admin_mladen"). Each power shows a
 ## warning first, and each leaves the Admin open afterwards:
@@ -252,7 +252,7 @@ func _tick_admin(delta: float) -> void:
 		_cover_target = null
 	if is_instance_valid(_combo_target) and not KizaruSeal.on(_combo_target):
 		_combo_target = null
-	clubs = clubs.filter(func(club: Club) -> bool: return is_instance_valid(club) and not club.is_queued_for_deletion())
+	clubs = clubs.filter(func(club: Variant) -> bool: return is_instance_valid(club) and not club.is_queued_for_deletion())
 	_banter_wait -= delta
 	if _banter_wait <= 0.0:
 		_banter_wait = _rng.randf_range(8.0, 12.0)

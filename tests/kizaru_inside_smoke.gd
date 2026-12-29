@@ -1,6 +1,6 @@
 extends Node
 
-## The inside of Dvornik's Kizaru ship (SmokvaWorld, maps/smokva.tmj from
+## The inside of Dvornik's Istrator ship (SmokvaWorld, maps/smokva.tmj from
 ## tools/build_smokva_world.py and tools/kizaru_interior_map.py): crossing the
 ## chain from the Lasta, the three decks and every stair, ladder and the
 ## laundry chute between them (the whole party comes along), the bolted door
@@ -23,7 +23,7 @@ func _ready() -> void:
 func _run() -> void:
 	var data_home := OS.get_environment("XDG_DATA_HOME")
 	if data_home.is_empty() or not ProjectSettings.globalize_path(GameState.SAVE_PATH).begins_with(data_home + "/"):
-		_check(false, "Kizaru inside tests require an isolated save directory")
+		_check(false, "Istrator inside tests require an isolated save directory")
 		_finish()
 		return
 	game = (load("res://scenes/main.tscn") as PackedScene).instantiate()
@@ -48,7 +48,7 @@ func _run() -> void:
 	game._on_story_travel_requested("smokva")
 	await get_tree().process_frame
 	smokva = game.world as SmokvaWorld
-	_check(smokva != null and smokva.flight() == "skamp" and smokva.skamp_flight_flag("kizaru_ship_beaten"), "on the Lasta over Smokva, the Kizaru ship on the chain")
+	_check(smokva != null and smokva.flight() == "skamp" and smokva.skamp_flight_flag("kizaru_ship_beaten"), "on the Lasta over Smokva, the Istrator ship on the chain")
 	if smokva == null:
 		_finish()
 		return
@@ -67,8 +67,8 @@ func _check_crossing() -> void:
 	ui.cancel_scene()
 	smokva.cross_to_kizaru()
 	await _frames(2)
-	_check(smokva.area() == "kz_main" and smokva.in_kizaru() and smokva.in_ship() and smokva.in_flight(), "across the chain onto the Kizaru ship's main deck")
-	_check(smokva.location_title() == "KIZARU SHIP · MAIN DECK", "the title names the deck")
+	_check(smokva.area() == "kz_main" and smokva.in_kizaru() and smokva.in_ship() and smokva.in_flight(), "across the chain onto the Istrator ship's main deck")
+	_check(smokva.location_title() == "ISTRATOR SHIP · MAIN DECK", "the title names the deck")
 	_check(_scene_texts().contains("coat room"), "the first crossing has its scene")
 	_check(smokva.story_status_text().contains("Find the bridge"), "the status tells the player to find the bridge")
 	_check(_party_with_player(), "Donat, Davor and Opto come across too")
@@ -136,7 +136,7 @@ func _check_doors() -> void:
 	smokva.kizaru_fight_active = false
 	smokva._sync_kizaru_doors()
 	smokva.move_player(smokva.marker("kz_main_bridge_mc"))
-	_check(smokva.location_title() == "KIZARU SHIP · THE BRIDGE", "the bridge has its own title")
+	_check(smokva.location_title() == "ISTRATOR SHIP · THE BRIDGE", "the bridge has its own title")
 
 func _check_spots() -> void:
 	for id: String in SmokvaWorld.KZ_SPOTS:
@@ -163,7 +163,7 @@ func _check_load() -> void:
 	smokva.cross_to_kizaru()
 	smokva.move_player(smokva.marker("kz_upper_microphone"))
 	smokva.capture_player_position()
-	_check(GameState.save_game() and game._load_saved_game(), "saving and loading aboard the Kizaru ship")
+	_check(GameState.save_game() and game._load_saved_game(), "saving and loading aboard the Istrator ship")
 	await get_tree().process_frame
 	smokva = game.world as SmokvaWorld
 	ui.cancel_scene()
@@ -280,7 +280,7 @@ func _party_with_player() -> bool:
 			return false
 	return true
 
-## True when the room at marker `name` on the Kizaru ship has been seen.
+## True when the room at marker `name` on the Istrator ship has been seen.
 func _seen(name: String) -> bool:
 	var at := smokva.marker(name)
 	var fog: SmokvaWorld.KizaruFog = smokva.kizaru_fog.get(smokva.area(at).trim_prefix("kz_"))
@@ -309,5 +309,5 @@ func _check(ok: bool, message: String) -> void:
 		printerr("FAIL " + message)
 
 func _finish() -> void:
-	print("Kizaru inside smoke: %d checks, %d failures" % [checks, failures])
+	print("Istrator inside smoke: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)

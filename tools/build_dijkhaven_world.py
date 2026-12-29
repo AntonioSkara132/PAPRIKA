@@ -2,16 +2,27 @@
 """Builds the walkable Dijkhaven (DijkhavenWorld) from the approved drawing: maps/dijkhaven.tmj,
 dijkhaven_terrain.tsj, dijkhaven_objects.tsj and the art in assets/art/dijkhaven/.
 
-Two areas, at the size people are drawn at:
+The areas, at the size people are drawn at:
 - "dijk": the city (tools/create_dijkhaven_map.py). Open ground: the four islands, the bridges
   between them, the tavern's deck, the harbour's deck and piers, and the Lasta's landing with the
   road to the West Gate. The three bridges out into the polder are shut. What nobody can walk
   near is painted into the ground.
 - "inn": inside De Natte Eend (tools/create_dijkhaven_tavern.py).
-Markers: "dijk_*_at" and "inn_*_at", see POINTS and INN_POINTS. Run with --debug to write
-/dev/shm/dijkhaven_map.png.
+- "wrap": the packing room behind Mašnica's gift shop (tools/create_masnica_room.py).
+- "brig": the brig of Greblo's cruiser, where the Lastans are held after they surrender
+  (tools/create_cruiser_brig.py).
+- "deck": the rest of the cruiser's deck, the way out after BugBeard's hit
+  (tools/create_cruiser_deck.py).
+- "escort": inside the stolen escort (tools/create_escort_interior_concept.py).
+- "stage": the top of HeeMob's ship, a stage with a giant record (tools/create_heemob_art.py).
+New areas go last, so that the earlier ones keep their places in saved games.
+Markers: "dijk_*_at", "inn_*_at", "wrap_*_at", "brig_*_at" and "deck_*_at", see POINTS, INN_POINTS, WRAP_POINTS,
+BRIG_POINTS and DECK_POINTS. Mill Lane's mill is built
+without its sails: the game lays them over it, turning once the mill is cleared
+(tools/create_dijkhaven_jobs_art.py). Run with --debug to write /dev/shm/dijkhaven_map.png.
 """
 import sys
+import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
@@ -20,8 +31,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_flagship_world as bf  # noqa: E402
 import create_dijkhaven_map as dm  # noqa: E402
 import create_dijkhaven_tavern as inn  # noqa: E402
+import create_masnica_room as wrap  # noqa: E402
+import create_cruiser_brig as brig_art  # noqa: E402
+import create_cruiser_deck as deck_art  # noqa: E402
+import create_escort_interior_concept as escort_art  # noqa: E402
+import create_heemob_art as heemob_art  # noqa: E402
 
 ASSETS = dm.ROOT / "assets/art/dijkhaven"
+STAGE_POINTS = {"entry": (128, 190), "party": (146, 210), "middle": (292, 184), "heemob": (400, 184)}
 # across (x, y, east-west?) the canals inside the ring, and the one to the Lasta
 BRIDGES = [(220, 500, True), (488, 486, True), (972, 456, True), (864, 738, True),
            (356, 612, False), (680, 644, False), (810, 302, False)]
@@ -50,13 +67,37 @@ POINTS = {
     "eng_1": (1180, 438), "eng_2": (1098, 346), "eng_3": (1250, 480),
     "walk_1": (356, 540), "walk_2": (360, 690), "walk_3": (690, 740), "walk_4": (690, 590),
     "east_1": (1240, 640), "east_2": (1120, 744), "east_3": (1140, 470),
+    # the city's jobs (DijkhavenJobs): who gives them, the clog boat on the tavern's deck, the
+    # sailors' rowing boat under the pier, Mevrouw home again, Joost hiding at the Lasta
+    "miller": (516, 300), "foreman": (934, 812), "griet": (842, 266), "sander": (896, 272), "boat": (470, 860),
+    "plant": (1018, 884), "duck_home": (560, 848), "joost_hide": (56, 544),
+    # Mašnica's gift-wrapping shop on the square (the headhunter's front): its window, and her
+    "gifts": (922, 438), "masnica": (938, 442),
 }
 INN_POINTS = {"mc": (192, 206), "donat": (172, 208), "opto": (212, 208), "door": (192, 218), "keeper": (76, 90), "bar": (96, 144),
               "corrie": (266, 152), "huib": (306, 150), "bram": (244, 178), "fenna": (324, 184), "argue": (290, 186),
-              "joost": (152, 140), "sailor": (46, 214), "sailor_2": (110, 210), "darts": (276, 96), "stove": (340, 112), "window": (192, 96)}
+              "joost": (152, 140), "sailor": (46, 214), "sailor_2": (110, 210), "darts": (276, 96), "stove": (340, 112), "window": (192, 96),
+              "night": (176, 150)}
+# the brig on Greblo's cruiser: the cell, the interrogation room, the corridor
+BRIG_POINTS = {"mc": (116, 140), "opto": (66, 150), "donat": (164, 140), "cell_door": (172, 204), "seat": (428, 158),
+               "sevina": (428, 102), "greblo": (476, 146), "guard_1": (394, 202), "guard_2": (454, 202), "guard_3": (532, 236),
+               "guard_4": (232, 214), "door_out": (546, 236)}
+# the deck of Greblo's cruiser, the way out after BugBeard's hit (CruiserEscape)
+DECK_POINTS = {"mc": (632, 380), "opto": (652, 366), "donat": (652, 396), "bunks": (690, 230), "catwalk": (792, 188),
+               "watch": (1052, 190), "sick": (1430, 290), "veki_side": (1500, 288), "sick_back": (1462, 322),
+               "forward": (1600, 364), "galley": (1462, 432), "raja": (1560, 540), "raja_out": (1482, 612),
+               "hangar": (1690, 492), "greblo": (1880, 700), "escort": (1740, 662), "stores": (1480, 720),
+               "wardroom": (160, 740), "laundry": (440, 600), "pumps": (440, 790), "lower": (690, 640),
+               "chart": (1720, 260), "bridge_stairs": (1908, 364)}
+# the stolen escort in flight (EscortFlight), in the deck's own pixels
+ESCORT_POINTS = {"mc": (176, 156), "opto": (204, 170), "donat": (330, 104), "bunk_side": (296, 100), "helm": (411, 122),
+                 "veki_talk": (392, 124), "cards": (268, 104), "greblo": (218, 156), "engines": (82, 120), "rack": (134, 88),
+                 "washroom": (262, 168), "gun": (299, 160), "map": (396, 92), "ramp": (168, 180)}
+WRAP_POINTS = {"mc": (260, 296), "opto": (238, 298), "donat": (284, 298), "door": (260, 322), "seat": (260, 126), "rug": (260, 196)}
 
 
 def city():
+    dm.MILL_LANE_SAILS = False          # DijkhavenJobs turns them (tools/create_dijkhaven_jobs_art.py)
     img, sprites = dm.town()
     walk = dm.LAND.filter(ImageFilter.MinFilter(9))
     d = ImageDraw.Draw(walk)
@@ -109,5 +150,59 @@ def tavern():
     return bf.Area(img, walk, {f"inn_{k}_at": v for k, v in INN_POINTS.items()}, scenery)
 
 
+def packing_room():
+    img = wrap.room()
+    walk = wrap.floor_mask()
+    d = ImageDraw.Draw(walk)
+    d.rectangle((0, wrap.H - 6, wrap.W, wrap.H), fill=0)
+    scenery = []
+    for foot, s, x, solid in wrap.props():
+        d.rectangle((x + 2, foot - solid, x + s.width - 3, foot), fill=0)
+        scenery.append((foot, x, s))
+    return bf.Area(img, walk, {f"wrap_{k}_at": v for k, v in WRAP_POINTS.items()}, scenery)
+
+
+def cruiser_brig():
+    walk = brig_art.floor_mask()
+    d = ImageDraw.Draw(walk)
+    scenery = []
+    for foot, s, x, solid in brig_art.props():
+        if solid:
+            d.rectangle((x + 2, foot - solid, x + s.width - 3, foot), fill=0)
+        scenery.append((foot, x, s))
+    area = bf.Area(brig_art.room(), walk, {f"brig_{k}_at": v for k, v in BRIG_POINTS.items()}, scenery)
+    area.pockets = True          # the cell is locked
+    return area
+
+
+def cruiser_deck():
+    walk = deck_art.floor_mask()
+    d = ImageDraw.Draw(walk)
+    scenery = []
+    for foot, s, x, solid in deck_art.props():
+        if solid:
+            d.rectangle((x + 2, foot - solid, x + s.width - 3, foot), fill=0)
+        scenery.append((foot, x, s))
+    (dm.ROOT / "maps/dijkhaven_cover.json").write_text(json.dumps(deck_art.hangar_cover(), indent=2) + "\n")
+    return bf.Area(deck_art.room(), walk, {f"deck_{k}_at": v for k, v in DECK_POINTS.items()}, scenery)
+
+
+def stolen_escort():
+    walk = escort_art.floor_mask()
+    d = ImageDraw.Draw(walk)
+    px, py = escort_art.PAD
+    scenery = []
+    for foot, s, x, solid in escort_art.props():
+        d.rectangle((x + px + 2, foot + py - solid, x + px + s.width - 3, foot + py), fill=0)
+        scenery.append((foot + py, x + px, s))
+    return bf.Area(escort_art.room(), walk, {f"escort_{k}_at": (x + px, y + py) for k, (x, y) in ESCORT_POINTS.items()}, scenery)
+
+
+def heemob_stage():
+    return bf.Area(heemob_art.stage(), heemob_art.stage_floor(), {f"stage_{k}_at": v for k, v in STAGE_POINTS.items()},
+                   heemob_art.stage_props())
+
+
 if __name__ == "__main__":
-    bf.build_map({"dijk": city, "inn": tavern}, ASSETS, "dijkhaven")
+    bf.build_map({"dijk": city, "inn": tavern, "wrap": packing_room, "brig": cruiser_brig, "deck": cruiser_deck,
+                  "escort": stolen_escort, "stage": heemob_stage}, ASSETS, "dijkhaven")

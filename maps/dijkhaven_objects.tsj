@@ -2,9 +2,9 @@
   "type": "tileset",
   "version": "1.10",
   "name": "dijkhaven_objects",
-  "tilewidth": 1600,
-  "tileheight": 1416,
-  "tilecount": 165,
+  "tilewidth": 2168,
+  "tileheight": 3960,
+  "tilecount": 238,
   "columns": 0,
   "tiles": [
     {
@@ -996,6 +996,444 @@
       "image": "../assets/art/dijkhaven/inn_prop_11.png",
       "imagewidth": 14,
       "imageheight": 18
+    },
+    {
+      "id": 165,
+      "image": "../assets/art/dijkhaven/area_wrap.png",
+      "imagewidth": 520,
+      "imageheight": 332
+    },
+    {
+      "id": 166,
+      "image": "../assets/art/dijkhaven/wrap_prop_00.png",
+      "imagewidth": 78,
+      "imageheight": 62
+    },
+    {
+      "id": 167,
+      "image": "../assets/art/dijkhaven/wrap_prop_01.png",
+      "imagewidth": 80,
+      "imageheight": 62
+    },
+    {
+      "id": 168,
+      "image": "../assets/art/dijkhaven/wrap_prop_02.png",
+      "imagewidth": 86,
+      "imageheight": 62
+    },
+    {
+      "id": 169,
+      "image": "../assets/art/dijkhaven/wrap_prop_03.png",
+      "imagewidth": 72,
+      "imageheight": 62
+    },
+    {
+      "id": 170,
+      "image": "../assets/art/dijkhaven/wrap_prop_04.png",
+      "imagewidth": 16,
+      "imageheight": 58
+    },
+    {
+      "id": 171,
+      "image": "../assets/art/dijkhaven/wrap_prop_05.png",
+      "imagewidth": 16,
+      "imageheight": 58
+    },
+    {
+      "id": 172,
+      "image": "../assets/art/dijkhaven/wrap_prop_06.png",
+      "imagewidth": 104,
+      "imageheight": 48
+    },
+    {
+      "id": 173,
+      "image": "../assets/art/dijkhaven/wrap_prop_07.png",
+      "imagewidth": 22,
+      "imageheight": 46
+    },
+    {
+      "id": 174,
+      "image": "../assets/art/dijkhaven/wrap_prop_08.png",
+      "imagewidth": 22,
+      "imageheight": 46
+    },
+    {
+      "id": 175,
+      "image": "../assets/art/dijkhaven/wrap_prop_09.png",
+      "imagewidth": 40,
+      "imageheight": 46
+    },
+    {
+      "id": 176,
+      "image": "../assets/art/dijkhaven/wrap_prop_10.png",
+      "imagewidth": 38,
+      "imageheight": 44
+    },
+    {
+      "id": 177,
+      "image": "../assets/art/dijkhaven/wrap_prop_11.png",
+      "imagewidth": 86,
+      "imageheight": 58
+    },
+    {
+      "id": 178,
+      "image": "../assets/art/dijkhaven/wrap_prop_12.png",
+      "imagewidth": 100,
+      "imageheight": 64
+    },
+    {
+      "id": 179,
+      "image": "../assets/art/dijkhaven/wrap_prop_13.png",
+      "imagewidth": 96,
+      "imageheight": 62
+    },
+    {
+      "id": 180,
+      "image": "../assets/art/dijkhaven/wrap_prop_14.png",
+      "imagewidth": 92,
+      "imageheight": 60
+    },
+    {
+      "id": 181,
+      "image": "../assets/art/dijkhaven/area_brig.png",
+      "imagewidth": 560,
+      "imageheight": 300
+    },
+    {
+      "id": 182,
+      "image": "../assets/art/dijkhaven/brig_prop_00.png",
+      "imagewidth": 22,
+      "imageheight": 30
+    },
+    {
+      "id": 183,
+      "image": "../assets/art/dijkhaven/brig_prop_01.png",
+      "imagewidth": 34,
+      "imageheight": 52
+    },
+    {
+      "id": 184,
+      "image": "../assets/art/dijkhaven/brig_prop_02.png",
+      "imagewidth": 122,
+      "imageheight": 42
+    },
+    {
+      "id": 185,
+      "image": "../assets/art/dijkhaven/brig_prop_03.png",
+      "imagewidth": 22,
+      "imageheight": 30
+    },
+    {
+      "id": 186,
+      "image": "../assets/art/dijkhaven/brig_prop_04.png",
+      "imagewidth": 226,
+      "imageheight": 42
+    },
+    {
+      "id": 187,
+      "image": "../assets/art/dijkhaven/brig_prop_05.png",
+      "imagewidth": 246,
+      "imageheight": 26
+    },
+    {
+      "id": 188,
+      "image": "../assets/art/dijkhaven/area_deck.png",
+      "imagewidth": 2100,
+      "imageheight": 880
+    },
+    {
+      "id": 189,
+      "image": "../assets/art/dijkhaven/deck_prop_00.png",
+      "imagewidth": 68,
+      "imageheight": 32
+    },
+    {
+      "id": 190,
+      "image": "../assets/art/dijkhaven/deck_prop_01.png",
+      "imagewidth": 68,
+      "imageheight": 32
+    },
+    {
+      "id": 191,
+      "image": "../assets/art/dijkhaven/deck_prop_02.png",
+      "imagewidth": 490,
+      "imageheight": 18
+    },
+    {
+      "id": 192,
+      "image": "../assets/art/dijkhaven/deck_prop_03.png",
+      "imagewidth": 88,
+      "imageheight": 46
+    },
+    {
+      "id": 193,
+      "image": "../assets/art/dijkhaven/deck_prop_04.png",
+      "imagewidth": 56,
+      "imageheight": 96
+    },
+    {
+      "id": 194,
+      "image": "../assets/art/dijkhaven/deck_prop_05.png",
+      "imagewidth": 56,
+      "imageheight": 96
+    },
+    {
+      "id": 195,
+      "image": "../assets/art/dijkhaven/deck_prop_06.png",
+      "imagewidth": 56,
+      "imageheight": 96
+    },
+    {
+      "id": 196,
+      "image": "../assets/art/dijkhaven/deck_prop_07.png",
+      "imagewidth": 154,
+      "imageheight": 28
+    },
+    {
+      "id": 197,
+      "image": "../assets/art/dijkhaven/deck_prop_08.png",
+      "imagewidth": 44,
+      "imageheight": 60
+    },
+    {
+      "id": 198,
+      "image": "../assets/art/dijkhaven/deck_prop_09.png",
+      "imagewidth": 64,
+      "imageheight": 78
+    },
+    {
+      "id": 199,
+      "image": "../assets/art/dijkhaven/deck_prop_10.png",
+      "imagewidth": 16,
+      "imageheight": 66
+    },
+    {
+      "id": 200,
+      "image": "../assets/art/dijkhaven/deck_prop_11.png",
+      "imagewidth": 186,
+      "imageheight": 34
+    },
+    {
+      "id": 201,
+      "image": "../assets/art/dijkhaven/deck_prop_12.png",
+      "imagewidth": 16,
+      "imageheight": 104
+    },
+    {
+      "id": 202,
+      "image": "../assets/art/dijkhaven/deck_prop_13.png",
+      "imagewidth": 134,
+      "imageheight": 228
+    },
+    {
+      "id": 203,
+      "image": "../assets/art/dijkhaven/deck_prop_14.png",
+      "imagewidth": 48,
+      "imageheight": 54
+    },
+    {
+      "id": 204,
+      "image": "../assets/art/dijkhaven/deck_prop_15.png",
+      "imagewidth": 48,
+      "imageheight": 54
+    },
+    {
+      "id": 205,
+      "image": "../assets/art/dijkhaven/deck_prop_16.png",
+      "imagewidth": 48,
+      "imageheight": 54
+    },
+    {
+      "id": 206,
+      "image": "../assets/art/dijkhaven/deck_prop_17.png",
+      "imagewidth": 64,
+      "imageheight": 78
+    },
+    {
+      "id": 207,
+      "image": "../assets/art/dijkhaven/deck_prop_18.png",
+      "imagewidth": 168,
+      "imageheight": 48
+    },
+    {
+      "id": 208,
+      "image": "../assets/art/dijkhaven/deck_prop_19.png",
+      "imagewidth": 64,
+      "imageheight": 64
+    },
+    {
+      "id": 209,
+      "image": "../assets/art/dijkhaven/deck_prop_20.png",
+      "imagewidth": 64,
+      "imageheight": 64
+    },
+    {
+      "id": 210,
+      "image": "../assets/art/dijkhaven/deck_prop_21.png",
+      "imagewidth": 64,
+      "imageheight": 78
+    },
+    {
+      "id": 211,
+      "image": "../assets/art/dijkhaven/deck_prop_22.png",
+      "imagewidth": 16,
+      "imageheight": 86
+    },
+    {
+      "id": 212,
+      "image": "../assets/art/dijkhaven/deck_prop_23.png",
+      "imagewidth": 46,
+      "imageheight": 84
+    },
+    {
+      "id": 213,
+      "image": "../assets/art/dijkhaven/deck_prop_24.png",
+      "imagewidth": 46,
+      "imageheight": 84
+    },
+    {
+      "id": 214,
+      "image": "../assets/art/dijkhaven/deck_prop_25.png",
+      "imagewidth": 48,
+      "imageheight": 54
+    },
+    {
+      "id": 215,
+      "image": "../assets/art/dijkhaven/deck_prop_26.png",
+      "imagewidth": 64,
+      "imageheight": 50
+    },
+    {
+      "id": 216,
+      "image": "../assets/art/dijkhaven/deck_prop_27.png",
+      "imagewidth": 64,
+      "imageheight": 50
+    },
+    {
+      "id": 217,
+      "image": "../assets/art/dijkhaven/area_escort.png",
+      "imagewidth": 640,
+      "imageheight": 360
+    },
+    {
+      "id": 218,
+      "image": "../assets/art/dijkhaven/escort_prop_00.png",
+      "imagewidth": 35,
+      "imageheight": 38
+    },
+    {
+      "id": 219,
+      "image": "../assets/art/dijkhaven/escort_prop_01.png",
+      "imagewidth": 22,
+      "imageheight": 29
+    },
+    {
+      "id": 220,
+      "image": "../assets/art/dijkhaven/escort_prop_02.png",
+      "imagewidth": 37,
+      "imageheight": 37
+    },
+    {
+      "id": 221,
+      "image": "../assets/art/dijkhaven/escort_prop_03.png",
+      "imagewidth": 68,
+      "imageheight": 28
+    },
+    {
+      "id": 222,
+      "image": "../assets/art/dijkhaven/escort_prop_04.png",
+      "imagewidth": 39,
+      "imageheight": 20
+    },
+    {
+      "id": 223,
+      "image": "../assets/art/dijkhaven/escort_prop_05.png",
+      "imagewidth": 41,
+      "imageheight": 35
+    },
+    {
+      "id": 224,
+      "image": "../assets/art/dijkhaven/escort_prop_06.png",
+      "imagewidth": 24,
+      "imageheight": 26
+    },
+    {
+      "id": 225,
+      "image": "../assets/art/dijkhaven/escort_prop_07.png",
+      "imagewidth": 32,
+      "imageheight": 38
+    },
+    {
+      "id": 226,
+      "image": "../assets/art/dijkhaven/escort_prop_08.png",
+      "imagewidth": 23,
+      "imageheight": 20
+    },
+    {
+      "id": 227,
+      "image": "../assets/art/dijkhaven/escort_prop_09.png",
+      "imagewidth": 24,
+      "imageheight": 26
+    },
+    {
+      "id": 228,
+      "image": "../assets/art/dijkhaven/escort_prop_10.png",
+      "imagewidth": 41,
+      "imageheight": 35
+    },
+    {
+      "id": 229,
+      "image": "../assets/art/dijkhaven/escort_prop_11.png",
+      "imagewidth": 15,
+      "imageheight": 14
+    },
+    {
+      "id": 230,
+      "image": "../assets/art/dijkhaven/escort_prop_12.png",
+      "imagewidth": 31,
+      "imageheight": 83
+    },
+    {
+      "id": 231,
+      "image": "../assets/art/dijkhaven/escort_prop_13.png",
+      "imagewidth": 15,
+      "imageheight": 31
+    },
+    {
+      "id": 232,
+      "image": "../assets/art/dijkhaven/escort_prop_14.png",
+      "imagewidth": 19,
+      "imageheight": 27
+    },
+    {
+      "id": 233,
+      "image": "../assets/art/dijkhaven/escort_prop_15.png",
+      "imagewidth": 25,
+      "imageheight": 20
+    },
+    {
+      "id": 234,
+      "image": "../assets/art/dijkhaven/escort_prop_16.png",
+      "imagewidth": 37,
+      "imageheight": 42
+    },
+    {
+      "id": 235,
+      "image": "../assets/art/dijkhaven/area_stage.png",
+      "imagewidth": 640,
+      "imageheight": 360
+    },
+    {
+      "id": 236,
+      "image": "../assets/art/dijkhaven/stage_prop_00.png",
+      "imagewidth": 34,
+      "imageheight": 44
+    },
+    {
+      "id": 237,
+      "image": "../assets/art/dijkhaven/stage_prop_01.png",
+      "imagewidth": 34,
+      "imageheight": 44
     }
   ]
 }

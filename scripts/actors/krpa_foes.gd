@@ -80,7 +80,7 @@ class KrpaDvornik extends Dvornik:
 	const PLAIN := Dvornik.ART + "dvornik_plain.png"
 	const KRPA_BANTER := [
 		"She left me here. Fine. I'll make it count.",
-		"For the Republic. Hear that, Kizaru? For the Republic.",
+		"For the Republic. Hear that, Istrator? For the Republic.",
 		"Look at this coat. Grey. Like a clerk's.",
 		"You took my gold. You won't take this.",
 		"Ivo will hear I stood. That's enough.",

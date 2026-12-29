@@ -228,5 +228,15 @@
       32,
       32
     ]
+  },
+  {
+    "id": "dijkhaven",
+    "image": "dijkhaven.png",
+    "region": [
+      96,
+      160,
+      32,
+      32
+    ]
   }
 ]

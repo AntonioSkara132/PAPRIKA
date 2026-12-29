@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Side view of Dvornik's Kizaru ship (ship C) for when it stands on the Smokva pad.
+"""Side view of Dvornik's Istrator ship (ship C) for when it stands on the Smokva pad.
 
 The ship battle uses the top view in assets/art/ship_battle/kizaru_ship.png. This is the
 same ship seen from the side, nose right, drawn at the scale of the parked Lasta
@@ -152,7 +152,7 @@ def mockup(side):
     """The ship on the Smokva pad, beside the bar, at the game's 2x map scale."""
     outside = Image.open(OUT / "outside.png").convert("RGBA")
     scene = outside.resize((outside.width * 2, outside.height * 2), Image.NEAREST)
-    # The Kizaru ship where the Lasta usually stands; she is still in the air on the hook's chain.
+    # The Istrator ship where the Lasta usually stands; she is still in the air on the hook's chain.
     scene.alpha_composite(side, (32, 270))
     return scene.crop((0, 120, 640, 480))
 
@@ -168,7 +168,7 @@ def main():
     pad = mockup(hurt)
     sheet = Image.new("RGBA", (W * 3 * 2 + 60, 20 + H * 3 + 30 + top.height * 3 + 30 + pad.height * 2 + 30 - 160), (22, 20, 36, 255))
     d = ImageDraw.Draw(sheet)
-    d.text((20, 6), "KIZARU SHIP C, SIDE VIEW (for the Smokva pad). Left: as it lifts off. Right: after the fight, coming down.", fill=WHITE)
+    d.text((20, 6), "ISTRATOR SHIP C, SIDE VIEW (for the Smokva pad). Left: as it lifts off. Right: after the fight, coming down.", fill=WHITE)
     sheet.alpha_composite(whole.resize((W * 3, H * 3), Image.NEAREST), (20, 22))
     sheet.alpha_composite(hurt.resize((W * 3, H * 3), Image.NEAREST), (40 + W * 3, 22))
     y = 22 + H * 3 + 10

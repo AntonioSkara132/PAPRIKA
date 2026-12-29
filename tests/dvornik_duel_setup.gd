@@ -1,7 +1,7 @@
 extends RefCounted
 
 ## The story flags and loadout for the tests of the Dvornik duel: the whole
-## story up to the Admins beaten on the Kizaru ship's bridge, Glitching I
+## story up to the Admins beaten on the Istrator ship's bridge, Glitching I
 ## (Evade, Combo), Donat's Repeat drill (Repeat learned; Phase Strike is still
 ## to be found in the duel) and Davor's drills, and the iron sword and iron armor from
 ## the shops, the arena's default MC loadout.

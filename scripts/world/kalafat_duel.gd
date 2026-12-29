@@ -16,14 +16,14 @@ extends Node
 ##    seconds have passed.
 ## 3. "pull": they stop and walk back to duel_west and duel_east.
 ## 4. "reveal": Bojko opens his mourning coat over the obsidian plate of
-##    Gregorio's Kizaru armour (bojko_kizaru.png), a few lines, and the
+##    Gregorio's Istrator armour (bojko_kizaru.png), a few lines, and the
 ##    armour's bonuses (ARMOUR_*).
 ## 5. "two": the fight goes on with nothing scripted until one of them is
 ##    beaten (ArenaTeams.is_beaten: a KUD fighter is beaten at his floor
 ##    health, 10% of his maximum, and stops there).
 ## 6. "done": `finished` is emitted with "bojko" or "malko".
 
-## The Kizaru armour's bonuses, the same as the Kizaru Elite Armor's
+## The Istrator armour's bonuses, the same as the Istrator Elite Armor's
 ## ("elite_armor" in GameData.ITEMS) that GameState.wear_elite_armor gives
 ## Davor: armour 6, +200 health, +15 damage. Bojko already has armour 7 of his
 ## own; the plate adds its 6 to that (7 + 6 = 13), and the 15 goes on every
@@ -171,7 +171,7 @@ func _reveal() -> void:
 	at_reveal = {"malko": malko.health, "malko_max": malko.max_health, "bojko": bojko.health, "bojko_max": bojko.max_health}
 	(bojko._sprite as Sprite2D).texture = load(KIZARU_ART) as Texture2D
 	await world._say_lines([
-		["", "Bojko steps back and unbuttons his mourning coat. Under it is a breastplate of black obsidian with red seams: the plate of Gregorio's Kizaru armour."],
+		["", "Bojko steps back and unbuttons his mourning coat. Under it is a breastplate of black obsidian with red seams: the plate of Gregorio's Istrator armour."],
 		["", "A murmur runs round the square."],
 		["Olgra", "That's Gregorio's armour. From the stand in the council chamber."],
 		["Bojko", "He left it to Breecia. I'm Breecia's fighter."],
@@ -183,7 +183,7 @@ func _reveal() -> void:
 	bojko.frozen = false
 	phase = "two"
 
-## The Kizaru armour on `body`: its protection added to his armour, its health
+## The Istrator armour on `body`: its protection added to his armour, its health
 ## to his maximum and current health, its damage to each of his blows.
 static func wear_armour(body: KudFighter) -> void:
 	if body.has_meta("kizaru_armour"):

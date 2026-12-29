@@ -366,8 +366,9 @@ def lock_gate(w):
     return img
 
 
-def mill(angle, s=1.0, body=BRICK, cap=SLATE):
-    """A tower mill from the front: tapering body, a stage, a boat-shaped cap and four sails."""
+def mill(angle, s=1.0, body=BRICK, cap=SLATE, sails=True):
+    """A tower mill from the front: tapering body, a stage, a boat-shaped cap and four sails
+    (`sails` False: the mill without its sails and hub, which mill_sails draws apart)."""
     r = int(48 * s)
     bw, bh = int(17 * s), int(70 * s)
     w = 2 * r + 6
@@ -388,6 +389,12 @@ def mill(angle, s=1.0, body=BRICK, cap=SLATE):
     c = int(13 * s)
     d.polygon([(cx - c, hub + 5), (cx - c + 2, hub - 6), (cx - 5, hub - c), (cx + 5, hub - c), (cx + c - 2, hub - 6), (cx + c, hub + 5)],
               fill=cap, outline=INK)
+    if sails:
+        _sails(d, cx, hub, r, s, angle)
+    return img
+
+
+def _sails(d, cx, hub, r, s, angle):
     for k in range(4):
         a = angle + k * math.pi / 2
         ux, uy = math.cos(a), math.sin(a)
@@ -400,7 +407,21 @@ def mill(angle, s=1.0, body=BRICK, cap=SLATE):
             d.line((at(r * t, 1), at(r * t, 9 * s)), fill=BROWN)
         d.line((at(0, 0), at(r - 1, 0)), fill=BROWN_DARK, width=3)
     d.ellipse((cx - 4, hub - 4, cx + 4, hub + 4), fill=GOLD, outline=INK)
+
+
+def mill_sails(angle, s=1.0):
+    """Only the sails and hub of mill(angle, s), on a canvas of the same size, to lay over a
+    mill drawn with sails=False."""
+    r = int(48 * s)
+    bh = int(70 * s)
+    w = 2 * r + 6
+    img, d = canvas(w, r + bh + 6)
+    _sails(d, w // 2, r + 2, r, s, angle)
     return img
+
+
+# Mill Lane's mill turns in the game (DijkhavenJobs), so the builder draws it without its sails.
+MILL_LANE_SAILS = True
 
 
 # ---------- the shops: whole buildings with their name over the door, as in every other town ----------
@@ -408,7 +429,7 @@ def mill(angle, s=1.0, body=BRICK, cap=SLATE):
 GLYPHS = {"F": "1111 1... 111. 1... 1...", "O": ".11. 1..1 1..1 1..1 .11.", "D": "111. 1..1 1..1 1..1 111.",
           "C": ".111 1... 1... 1... .111", "L": "1... 1... 1... 1... 1111", "T": "111. .1.. .1.. .1.. .1..",
           "H": "1..1 1..1 1111 1..1 1..1", "E": "1111 1... 111. 1... 1111", "S": ".111 1... .11. ...1 111.",
-          "R": "111. 1..1 111. 1.1. 1..1", "G": ".111 1... 1.11 1..1 .111"}
+          "R": "111. 1..1 111. 1.1. 1..1", "G": ".111 1... 1.11 1..1 .111", "I": "111. .1.. .1.. .1.. 111."}
 
 
 def name_board(d, cx, y, text, fg=(255, 246, 222), rim=GOLD):
@@ -473,6 +494,31 @@ def clothes_shop():
         d.line((x + 10, 68, x + 10, 78), fill=trim)
         d.line((x + 7, 76, x + 14, 76), fill=trim)
     door(d, 42, 88, 13, 22, NAVY)
+    return img
+
+
+def gift_shop():
+    """Mašnica's gift-wrapping shop (DijkhavenWorld, the headhunter's front): a canal house tied
+    up like a present, a ribbon down the front and across it, a bow on the gable, wrapped boxes in
+    the window."""
+    ribbon, knot = (222, 52, 60), (150, 30, 40)
+    img = canal_house(32, 3, "step", (236, 226, 246), ROOFS[2], ribbon)
+    d = ImageDraw.Draw(img)
+    w, h = img.size
+    bs = h - 3
+    cx = w // 2
+    for x in (cx - 1, cx):                                        # the ribbon down the front
+        d.line((x, bs - 66, x, bs - 24), fill=ribbon)
+    d.line((5, bs - 45, w - 6, bs - 45), fill=ribbon)             # and across it
+    d.line((5, bs - 44, w - 6, bs - 44), fill=knot)
+    d.polygon([(cx, bs - 70), (cx - 9, bs - 76), (cx - 9, bs - 65)], fill=ribbon, outline=INK)
+    d.polygon([(cx, bs - 70), (cx + 9, bs - 76), (cx + 9, bs - 65)], fill=ribbon, outline=INK)
+    d.rectangle((cx - 2, bs - 72, cx + 2, bs - 68), fill=knot, outline=INK)
+    for x, y, c, band in ((8, bs - 11, (90, 120, 220), GOLD), (12, bs - 13, (60, 150, 90), ribbon),
+                          (16, bs - 10, GOLD, (90, 120, 220))):   # presents in the window
+        d.rectangle((x, y, x + 4, bs - 6), fill=c, outline=INK)
+        d.line((x + 2, y, x + 2, bs - 6), fill=band)
+    name_board(d, cx, bs - 36, "GIFTS", rim=ribbon)
     return img
 
 
@@ -1004,7 +1050,7 @@ def town():
     row(262, 368, [(36, 3, "step", 2, 1), (38, 3, "bell", 0, 0)], -14)
     row(338, 332, [(34, 3, "neck", 4, 1), (38, 2, "spout", 1, 0)], -14)
     row(394, 574, [(38, 2, "bell", 5, 1, TILES), (30, 2, "step", 3, 0)])
-    put(mill(.78, 1.15, (244, 226, 188), TILES), 484, 284, "MILL LANE", solid=18)
+    put(mill(.78, 1.15, (244, 226, 188), TILES, MILL_LANE_SAILS), 484, 284, "MILL LANE", solid=18)
     row(588, 232, [(38, 3, "step", 1, 1), (34, 2, "bell", 6, 0), (40, 3, "neck", 2, 1), (34, 3, "spout", 3, 2),
                    (44, 2, "bell", 0, 0, NAVY), (34, 3, "step", 4, 1)])
     put(chapel(), 894, 246, "CHAPEL", solid=60)
@@ -1015,7 +1061,8 @@ def town():
     put(food_market(), 566, 430, solid=54)
     keep_dice(1)
     put(clothes_shop(), 872, 428, solid=54)
-    row(909, 428, [(32, 3, "step", 2, 2)])
+    put(gift_shop(), 909 + 20, 428, solid=69)          # where a plain house stood, as solid as it was
+    keep_dice(1)
     put(notice_board(), 588, 456)
     row(532, 584, [(36, 2, "spout", 6, 0), (38, 3, "neck", 2, 1), (34, 2, "bell", 0, 2, NAVY)])
     row(806, 580, [(40, 2, "step", 1, 1, TILES), (36, 3, "bell", 4, 0)])

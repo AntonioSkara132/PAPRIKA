@@ -463,6 +463,7 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	health = maxi(0, health - applied)
 	if applied > 0:
 		GameState.note_hit(self, source_position)
+		GameAudio.hurt(enemy_id, health == 0)
 	_label.visible = true
 	_label.text = "%s  Lv.%d  %d/%d" % [_display_name(), int(definition.get("level", 1)), health, max_health]
 	_sprite.modulate = Color.WHITE

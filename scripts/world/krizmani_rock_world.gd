@@ -36,13 +36,16 @@ extends GameWorld
 ##    knockout starts it again (LOST_LINES).
 ## 5. Won (WON_LINES): who they were, the beacon that gave the Lastans away,
 ##    and Veki's cracked engine coil: Veki has a friend in Dijkhaven. DONE_FLAG,
-##    saved. Then Veki at the Lasta flies them there (fly_on): FLOWN_FLAG.
+##    saved. Then Veki at the Lasta takes them aboard (fly_on): the flight
+##    to Dijkhaven plays in her control room (LastaFlightWorld), which sets
+##    FLOWN_FLAG when the Lasta sets off.
 ## Saves keep the party's place in Phoenix (this is an area of the Phoenix
 ## save, as the raid is); Main.world_area brings a save here from the raid's
 ## end on.
 
-## Veki is ready to fly on: Dijkhaven (Main opens DijkhavenWorld).
-signal dijkhaven_requested
+## Veki is ready to fly on: the party boards the Lasta (Main opens
+## LastaFlightWorld, which flies on to Dijkhaven).
+signal lasta_flight_requested
 
 const MAP := "res://maps/krizmani_rock.tmj"
 const FLAG_PREFIX := PhoenixWorld.FLAG_PREFIX
@@ -119,7 +122,7 @@ const AMBUSH_LINES := [
 	["", "A violet bolt comes out of nothing, straight at Donat's chest. He glitches, and it passes through where he sat."],
 	["Donat", "Now! Banishing!"],
 	["", "The two stone Krizmani left step down off their plinths, and the stone runs off them like dust."],
-	["Greblo", "(A grey figure steps out of the shimmer, in dulled Kizaru armour.) Quick. They told me you were quick."],
+	["Greblo", "(A grey figure steps out of the shimmer, in dulled Istrator armour.) Quick. They told me you were quick."],
 	["Greblo", "A Senator's son, warming his hands at his father's flame. We laid the fire, and you sat down."],
 	["Greblo", "Greblo, of the Krizmani. Two hackers and a Brine, by order of the Republic. The hackers we banish. The Brine we bring home."],
 	["Opto", "I'd rather not be banished, thank you."],
@@ -138,8 +141,8 @@ const WON_LINES := [
 	["Donat", "That's what the Krizmani are for. The Republic doesn't arrest hackers it's afraid of. It erases them."],
 	["You", "Their blades did nothing to me."],
 	["Donat", "You're a Brine. Banishing can't touch you. That's why they brought swords as well."],
-	["Opto", "And the one in charge? The grey Kizaru armour?"],
-	["Donat", "Greblo. The only soldier in the Republic who wears Kizaru armour without being an Admin. They gave it to him. He'll never forgive us for making him run."],
+	["Opto", "And the one in charge? The grey Istrator armour?"],
+	["Donat", "Greblo. The only soldier in the Republic who wears Istrator armour without being an Admin. They gave it to him. He'll never forgive us for making him run."],
 	["Opto", "How did they even know we'd land here?"],
 	["", "On the rim of the basin, the old survey beacon's red lamp blinks. It has been blinking the whole time."],
 	["Donat", "Republic space. Every rock has a beacon, and every beacon has ears. We landed in their front yard."],
@@ -151,7 +154,7 @@ const WON_LINES := [
 	["Veki", "Where did you think they got the parts? If there's a coil to be had, my friend knows which crate it's in. We ask at the tavern, De Natte Eend, and we're quick about it."],
 ]
 const FLY_LINES := [
-	["Veki", "One and a half engines. Strap in, sit still, and if anything falls off, tell me what colour it was."],
+	["", "Veki goes up the Lasta's ramp first. Donat and Opto follow you aboard, and the ramp comes up behind you."],
 ]
 const LOST_LINES := [
 	["", "You go down in the dust. A grey boot turns you over."],
@@ -469,7 +472,7 @@ func _creep(foe: Enemy, seconds: float = CREEP_SECONDS) -> void:
 	_creeping.append(tween)
 
 func _statues() -> Array:
-	return foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe.has_meta("plinth"))
+	return foes.filter(func(foe: Variant) -> bool: return is_instance_valid(foe) and foe.has_meta("plinth"))
 
 ## "*gone": the first stone Krizman leaves his plinth, unseen, and creeps in to the fire.
 func _statue_gone() -> void:
@@ -532,7 +535,7 @@ func _offer_flight() -> void:
 	var spot := RockSpot.new()
 	spot.name = "Spot_veki"
 	spot.spot_id = "veki"
-	spot.text = "Fly on to Dijkhaven with Veki"
+	spot.text = "Board the Lasta for Dijkhaven"
 	spot.global_position = _walkable(marker("rock_veki_at"))
 	spot.used.connect(_on_spot)
 	actors_root.add_child(spot)
@@ -541,8 +544,7 @@ func _offer_flight() -> void:
 
 func fly_on() -> void:
 	_scene(_lines(FLY_LINES), func() -> void:
-		set_flag(FLOWN_FLAG)
-		dijkhaven_requested.emit())
+		lasta_flight_requested.emit())
 
 func _on_spot(id: String) -> void:
 	if _scene_on or fight != "":
@@ -862,7 +864,7 @@ func _line(speaker: String, text: String) -> Dictionary:
 		"*":
 			# The narrator, on one of the Krizmani creeping in (another each time).
 			speaker = ""
-			var them := foes.filter(func(foe: Enemy) -> bool: return is_instance_valid(foe) and foe != greblo and not foe.has_meta("plinth"))
+			var them := foes.filter(func(foe: Variant) -> bool: return is_instance_valid(foe) and foe != greblo and not foe.has_meta("plinth"))
 			if not them.is_empty():
 				focus = them[(_shimmers * 3) % them.size()]
 				_shimmers += 1

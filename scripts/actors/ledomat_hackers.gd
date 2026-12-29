@@ -310,7 +310,7 @@ class TwoTone extends SokolEnemy:
 		_leave_tracks()
 
 	func copies() -> Array[Node]:
-		return get_tree().get_nodes_in_group(COPY_GROUP).filter(func(n: Node) -> bool: return is_instance_valid(n) and not n.is_queued_for_deletion())
+		return get_tree().get_nodes_in_group(COPY_GROUP).filter(func(n: Variant) -> bool: return is_instance_valid(n) and not n.is_queued_for_deletion())
 
 	func _split() -> void:
 		var world := get_tree().get_first_node_in_group("game_world")

@@ -31,7 +31,7 @@ extends GameWorld
 ##    the ones who took the Protector's life; Bojko offers a duel of champions
 ##    and Malko takes it. The duel follows at once (KalafatDuel): Malko and
 ##    Bojko fight on their own while the party watches, and halfway through
-##    Bojko opens his coat over Gregorio's Kizaru armour.
+##    Bojko opens his coat over Gregorio's Istrator armour.
 ##  - "square_met" with "duel_lost" (Malko beaten) or "duel_malko_won", and
 ##    "duel_at_<x>_<y>_<x>_<y>" (where Malko and Bojko stood at the end) are
 ##    set together when the duel ends; the meeting and the duel are not saved
@@ -43,7 +43,7 @@ extends GameWorld
 ##    more, and the player chooses who fights Bojko: the MC or Olgra.
 ##    The choice sets "second_choice_mc" or "second_choice_olgra" and saves.
 ##  - The second fight (KalafatSecondFight, start_second_fight): the player
-##    controls the chosen fighter against Bojko in the Kizaru armour; nobody
+##    controls the chosen fighter against Bojko in the Istrator armour; nobody
 ##    else joins. A defeat loads the save made at the choice, so the fight
 ##    starts again. A win sets "second_won_mc" or "second_won_olgra" and
 ##    "second_at_<x>_<y>" (where Bojko knelt), and saves. Malko beating Bojko
@@ -1298,7 +1298,7 @@ func choose_fighter(id: String) -> void:
 	GameState.save_game(false)
 	start_second_fight(id)
 
-## The chosen fighter against Bojko in the Kizaru armour (KalafatSecondFight).
+## The chosen fighter against Bojko in the Istrator armour (KalafatSecondFight).
 ## Donat and Opto stand still at the side; Olgra's stand-in steps out for her
 ## fighter when she fights, the MC waits at the side.
 func start_second_fight(id: String) -> void:

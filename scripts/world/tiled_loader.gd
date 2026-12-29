@@ -430,7 +430,7 @@ func _add_group_layer(group_id: String, layer_node: Node2D) -> void:
 	_groups[group_id]["layers"].append(layer_node)
 
 ## Adds a door group over `cells`, blocked, for a door or obstacle the world
-## draws itself rather than a "Door ..." layer of the map (the Kizaru ship's
+## draws itself rather than a "Door ..." layer of the map (the Istrator ship's
 ## obstacles). Does nothing if the group exists.
 ## With `collision` false the group only blocks the walking grids, for an
 ## obstacle that has its own collision (the MC's Ground Wall).

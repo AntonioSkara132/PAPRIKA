@@ -85,6 +85,7 @@ const ICON_PATHS := {
 	"pickled_herring": "res://assets/art/items/pickled_herring.png",
 	"syrup_waffle": "res://assets/art/items/syrup_waffle.png",
 	"pea_soup": "res://assets/art/items/pea_soup.png",
+	"republic_uniform": "res://assets/art/items/republic_uniform.png",
 	"military_uniform": "res://assets/art/items/military_uniform.png",
 	"practice_mine": "res://assets/art/items/practice_mine.png",
 	"service_bow": "res://assets/art/items/service_bow.png",

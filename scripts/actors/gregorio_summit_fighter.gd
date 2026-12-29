@@ -39,7 +39,7 @@ extends GregorioFighter
 ##   meter maximum and halves the meter's refill for CUTTER_SLOW_SECONDS; a new
 ##   hit restarts that time (Player.drain_glitch, Player.slow_glitch_refill).
 ##
-## Kizaru armor prototype, the obsidian plate with red seams he wears under
+## Istrator armor prototype, the obsidian plate with red seams he wears under
 ## his mantle the whole fight (SUMMIT_ART; elsewhere in the game he wears no
 ## armour): outside his
 ## openings the plate turns most of a blow and he takes guard_share() of it,

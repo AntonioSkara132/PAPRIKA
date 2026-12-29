@@ -29,7 +29,7 @@ player can talk to him. What he can reveal:
   and it **cannot make new ones**: Admins were appointed through the power of
   **the Block**, and the Block was destroyed. Every Admin lost (the eight in
   the Brain) is gone for good.
-- **The First Kizaru**, commander of **the First Fleet**, is probably **the
+- **The First Istrator**, commander of **the First Fleet**, is probably **the
   strongest soldier in the world** (level 20). He wields a **Light Sword** that
   can cut a cruiser in two with one swing.
 - **He has just conquered the Saint Confederation** and destroyed its army
@@ -142,7 +142,7 @@ Lasta's door in Phoenix asks to set off (PhoenixAftermath.depart): the farewell,
 opens the raid until it is won (tools/godot/play_coyotes.tscn jumps straight there). After the fight Donat tells who
 BugBeard is (the author's lines): the Third Hacker Lord, the worst of the hackers,
 who raids and kills with no remorse; even the Republic has trouble stopping him: the
-last Kizaru sent to catch him was found with his head where his stomach should be.
+last Istrator sent to catch him was found with his head where his stomach should be.
 
 Concept: tools/create_coyotes_concept.py (the four, a plain rider and their
 skiffs, hover-bikes with steer horns on the nose).
@@ -161,16 +161,16 @@ small dark hood with a mask and violet eye slits, a violet Banishing blade,
 crossbow or throwing knives; under the potion only the eyes and weapons show.
 
 **Their leader is Greblo** (the author, 2026-12-21): the only Republic soldier
-who is not an Admin and still wears **Kizaru armour** (the Elite Armor of the
+who is not an Admin and still wears **Istrator armour** (the Elite Armor of the
 game: what the MC took from Dvornik, what Bojko wore at Kalafat). The armour is
 what makes him about **level 12**; an Admin in it would be level 15 or more. As
-the game has it, Kizaru armour holds against Banishing, so the leader of a unit
+the game has it, Istrator armour holds against Banishing, so the leader of a unit
 that kills with Banishing cannot be Banished himself, as the MC cannot.
 - **Why he has it:** the armour was given to him for his many achievements in
   the army and for showing amazing prospects.
 - **What he is like:** a proud soldier.
-- **His look:** neutral colours, not the gold of the Kizaru, so he can hide
-  better (his Kizaru armour dulled to match).
+- **His look:** neutral colours, not the gold of the Istrators, so he can hide
+  better (his Istrator armour dulled to match).
 - **He drinks the invisibility potions too**, like his men. The game already
 has the pieces: Cena's invisibility (scripts/actors/cena_boss.gd), Martin's
 Tvrdium guards (republic_tvrdium_guard), and the Banishing knife and bolts
@@ -251,13 +251,24 @@ The author approved the plan below with these decisions:
 - In the tavern the regulars argue about the Senators; townsfolk go about their daily work.
 - The Republic's propaganda calls the Lastans terrorists who ruin every place they go and who
   beat even Julius, Martin and Dvornik; people hope they never come here, and some say the
-  player is the new Pirate Lord.
+  player is the new Hacker Lord.
 
 **Built** (DijkhavenWorld, tools/build_dijkhaven_world.py): the whole city and the inside of the
 tavern to walk in, Veki's flight there from the rock, the landing, Kroon's questions and the
 cover story at the West Gate, the three shops, the townsfolk and their talk, the argument about
-the Senators, BugBeard's men in the harbour and the tavern, and Joost (part 1). **Not built:** the
-jobs, the night of the coil and BugBeard's attack (parts 2 to 4).
+the Senators, BugBeard's men in the harbour and the tavern, and Joost (part 1). The five jobs
+(part 2, DijkhavenJobs, tests/dijkhaven_jobs_smoke.gd): the locusts in Mill Lane's mill; the
+sailors on the harbour deck, talked down, beaten at darts or fought; Mevrouw followed by clog
+boat to the sea locks, where she quacks at a hidden Krizman; Griet and Sander at the chapel,
+settled by Opto; and Kroon's smuggler, where the party gives Joost up (he gets out through the
+tavern window and hides in the Lasta's hold, and still leaves with the squad), plants the
+winding Joost gives them in the sailors' rowing boat, or takes Kroon up the town hall tower to
+the Krizmani's lookout, where she reads their note about her. Any three jobs open the engine
+works. Each job sets a flag that part 3 can read for the night: the miller's smoke pots, the
+dockers' crane over the works wall, Mevrouw quacking where a Krizman is, Sander's knowledge of
+the guards' rounds and the coal door, Kroon's pass (Joost or the planted winding) or Kroon's
+police on the dyke all night (the tower). **Not built:** the night of the coil and BugBeard's
+attack (parts 3 and 4).
 
 **The people**
 - **Joost**, Veki's friend: a round, cheerful cheese merchant on the market square whom
@@ -326,6 +337,43 @@ hive kegs that burst into swarms; in ship battles the swarm boards first and
 chews through hull and crew; in the story, the buzzing that tells the Lastans
 he is close, and the swarm that finds Donat anywhere.
 
+**Two powers, and only two** (the author, 2026-12-29): he talks with insects, and his glitch
+enlarges objects, which is how his locusts get so big. His beard is made of locusts, and when he
+sends them out he loses it. One enlarged grain of wheat ends his last battle.
+
+**Donat's fight on the great silo of Touch, first part** (built 2026-12-29; scripts/world/
+silo_roof.gd, scripts/actors/bugbeard_boss.gd, tests/touch_silo_smoke.tscn): Donat keeps him
+talking while the MC and Opto empty the tunnels, then fights him until BugBeard is at three
+quarters of his health or Donat falls. The story goes on either way.
+
+**BugBeard's ship** (built 2026-12-29; scripts/world/ship_quay.gd, scripts/actors/locust_ship.gd,
+scripts/actors/big_locust.gd, tests/touch_ship_smoke.tscn): an iron locust, and a machine (the
+author, 2026-12-29). When the tunnels are empty BugBeard calls his deckhands aboard by radio, and
+they start it. The MC and Opto fight it on the harbour quay: a Ground Trap on the red ring holds a
+foot, the Hammer breaks its knee, three times. The locusts from its hatch are real ones that his
+glitch enlarges: a jumper, a shellback and a spitter. The ship falls into the great silo, the
+deckhands climb out unhurt, and its back is the way up to the roof.
+
+**The last battle on the broken roof** (built 2026-12-29; scripts/world/last_battle.gd,
+scripts/actors/bugbeard_last.gd, tests/touch_last_battle_smoke.tscn): the MC, Opto and Donat against
+BugBeard, who starts with the health Donat left him. The MC's Ground Trap holds him so that
+everybody can hit him.
+- Down to half he plays, with the moves of the duel.
+- Down to a fifth he is angry. The Locust Net (the author's idea): small locusts land in random
+  places and the lines between them glitch the floor; beating a locust puts out its lines, and he
+  can travel along them. The Plague: the whole swarm on the roof, and only Opto's shield is safe.
+  Locusts that chew armor. A nail, a coin or a mug that lands as big as a cart. A cutlass that gets
+  longer with each stroke. Big locusts from the ship climb over the wall.
+- Then the beard is gone for good, and he has only the cutlass.
+
+**His end** (the grain of wheat approved by the author, 2026-12-29): he finds one grain of wheat that
+was stuck in his beard and enlarges it to the size of a house. It breaks up through the roof, and his
+locusts fly to it and stop listening to him. Alone with Donat he offers him his old place once more.
+Donat says no with Davor's Cut, and BugBeard dies. The people come back from the barges, and the town
+has bread for years. Žeravica is in the baker's cellar, improving the oven; Hank is on the smith's
+bell until there is a garrison to take him; a duck has sat down on Raja, and he won't move. The
+sergeant says that a Republic ship is two days away. Flag: touch_bugbeard_beaten.
+
 **He is also a Glitching Master** (the author, 2026-12-21). In the game Donat
 teaches the MC Glitching on the Lasta; proposed, not yet decided: this pirate
 is where Donat learned it, in his years on the crew, so the master hunts the
@@ -344,6 +392,107 @@ green glitch, is what he looks like while he makes a move.
 **He has a very large Glitch meter** (the author): far more than Donat's or the
 MC's, so he can evade, dash and combo again and again where they must wait for
 their meters (GameData.GLITCH["meter_max"] is the usual size).
+
+### BugBeard's crew and the headhunter
+
+The author's design (2026-12-24): BugBeard's own team is **completely loco**:
+three strong hackers with him, two at level 15 and one at level 16. Decided so far:
+- **An American smoker** who complains about nonsense: about "those damn
+  hackers" while he is one himself, or about America being the greatest country
+  in the world when it no longer exists.
+- **A man who thinks he is a reincarnated tiger**: hates water, wants to eat ducks.
+- **A pyromaniac woman.**
+- **Mašnica**, the girl who wraps everyone up as presents, is **not** in the
+  team: she is a **headhunter** working on her own.
+
+Proposed, not yet decided (names, levels, powers): Hank (16, right hand; smoke
+rings, smoke screen, fireworks), Raja (15; tiger claws, pounce, roar, panics
+beside water, wants Mevrouw), Žeravica (15, the pyromaniac), and Mašnica after
+BugBeard's bounty on Donat, meaning to deliver him gift-wrapped.
+
+**Mašnica** (the author, 2026-12-25): about **level 15**; she comes **before
+BugBeard**, probably in the next step (Dijkhaven), either catching the whole team
+or one of them off guard, or as an NPC the player can set off at any time.
+Beaten, she is left **unconscious** and does not come back (perhaps only in some
+special edition).
+
+**Look approved** (the author, 2026-12-25): tools/create_bugbeard_crew_concept.py,
+art/concepts/bugbeard_crew_concept.png (Hank, Raja, Žeravica, Mašnica, and Donat
+gift-wrapped), sprites in art/concepts/bugbeard_crew/.
+
+**How she comes in** (the author, 2026-12-25): she keeps a **gift-wrapping shop**
+in Dijkhaven, which is only foreshadowing; there is no fight there. **The fight is
+on the night of the coil:** she catches Donat off guard, and the MC and Opto find
+a Donat-shaped present in an alley with Mašnica beside it.
+
+**Built (2026-12-25):** the shop, a canal house tied up like a present with a GIFTS
+sign, on the north side of the market square next to the clothes shop
+(create_dijkhaven_map.gift_shop). Mašnica stands at its door (DijkhavenWorld FOLK
+"masnica": the free paper, Donat's birthday, the cow, measuring Donat, "however much it
+wriggles"), and its window (LOOKS "gifts") shows a box as big as a wardrobe with air
+holes and a card starting "To Captain B...". No fight there.
+
+### Mašnica's game
+
+Built 2026-12-25 on the author's idea (a battle of wits with presents), for the author to play
+blind: how it is solved is only in scripts/world/masnica_game.gd. It starts the night of the
+coil: "Wait for the night" at the middle table of De Natte Eend, once the engine works are open
+and the warning about the four foreigners is heard. Afterwards the party has a card, "To Captain
+BugBeard. One Donat.", and Donat puts off explaining it. The coil and BugBeard's attack come
+next. Tests: tests/masnica_smoke.tscn, tests/masnica_puzzles_smoke.gd. How hard the last part is
+has not been measured in real runs.
+
+### Sevina and BugBeard
+
+The author's design (2026-12-24): **Sevina tells BugBeard where she thinks the
+Lastans will be**, hoping he gets rid of them for her. Sevina and BugBeard each
+have plans against the other.
+
+Proposed, not yet decided:
+- **How Sevina knows:** the Krizmani's reports. The men in grey coats who ask
+  about four foreigners in Dijkhaven (DijkhavenJobs.JOOST_WARNING, KROON_WARNING)
+  write it down, and the report reaches her.
+- **Her plan against him:** if BugBeard burns a Republic city to get at Donat,
+  the Republic has its reason to hunt him with everything it has, and whoever
+  is left standing after he meets the Lastans is weaker for her. This could
+  lead to the proposed three-way battle near the border.
+- **His plan against her:** he takes the tip and knows where it came from. He
+  means to use her information, then go for Sevina herself (what is left of
+  the Second Fleet, or Sevina in person).
+- **How the Lastans find out:** a captured pirate in part 4, or BugBeard
+  himself in the market square ("Your Admin friend sends her regards").
+
+### HeeMob
+
+The author's design (2026-12-28), approved and built the same day. **HeeMob** is a headhunter
+and an inventor, inspired by Michael Jackson; a woman, in a black sequin jacket and hat. She
+meets the Lastans in the stolen escort, on the way from Dijkhaven to Engineeria:
+
+1. **The rescue.** She calls for help from a wreck. She really is in it. The Lastans take her
+   aboard, she mends the left engine and asks a lot of questions; Donat doesn't trust her.
+2. **The theft.** Veki has had **Olgra's letter** for the Engineering Board the whole time, in
+   the lining of her jacket. The lights go out, a song starts, and HeeMob jumps through the
+   cockpit window with the letter. Her own ship catches her. The letter is **bait**: she is
+   after the Lastans.
+3. **The ship battle.** She wants them on her stage, not sunk, so her guns slow the escort down.
+   A spotlight runs ahead of it, stops and turns red, and shells fall there. At about a third of
+   her hull her engine coughs and the escort's hook (R) holds.
+4. **The stage.** The **MC and Donat** go aboard. **Opto stays on the escort with Veki** (if he
+   is with them at all). The stage is a giant record whose slices light up yellow, then red; red
+   shocks everybody, HeeMob too. Her moves: the Glide, the Lean, the magnet Glove, the Spin and
+   the Hat.
+5. **The end.** Her ship is dead for real, and she stays on it, with air and food, calling for
+   help that nobody believes. Her radio brings the news that BugBeard is ahead, asking for the
+   Lastans. The letter goes back to Veki.
+
+The Spin and the Hat, her lines and the BugBeard news on the radio are proposals that were built
+without the author having seen them first.
+
+Code: scripts/world/heemob_chapter.gd, heemob_stage.gd, scripts/actors/heemob_boss.gd,
+scripts/ship_battle/heemob_battle.gd. Tests: tests/heemob_smoke.tscn (the whole chapter),
+tests/heemob_balance.tscn (whole fights played by bots). In real runs on 2026-12-28 a bot that
+dodges won 28 of 30 fights on the stage and 20 of 20 ship battles; a bot that never dodges won
+0 of 30 and 2 of 20.
 
 ## 4. Back to the Tower: the mission's report
 
@@ -365,7 +514,7 @@ The report answers each objection:
   is Breecia, Engineeria and the Cauliflower Confederation.
 - The Republic's weakness and its threat, from Dvornik: about fifty Admins
   left and no way to make more since the Block was destroyed, so there is a
-  window to strike; and the First Kizaru with his Light Sword, so waiting is
+  window to strike; and the First Istrator with his Light Sword, so waiting is
   worse.
 - Davor: the MC must tell the Board he died on Ambar. Branko Stit, who did not
   trust him, hears that Davor was right.
@@ -376,7 +525,7 @@ The report answers each objection:
   hidden there).
 - Sevina's attack: in what ship, and with whom (what is left of the Second
   Fleet, the escaped Admins)?
-- BugBeard's crew and ship; which locust moves he has;
+- What becomes of BugBeard's crew after Touch;
   exactly why Donat deserted him (proposed: Donat sailed
   with him as a young hacker and deserted when a raid went too far, then hid in
   Krešo's bar on Smokva, which is why he wanted no part of anyone's fight).

@@ -213,6 +213,11 @@ var _run_hit: Array[Node2D] = []
 var _ball_fx: Node2D
 ## True while the player holds G in his body to keep a Ball Run going.
 var _ball_key_held := false
+const Shapes := preload("res://scripts/actors/opto_shapes.gd")
+var shapes: Shapes
+## Set by the hacker arena for the cruiser Opto: fights for him on his own, in
+## place of the AI below.
+var brain: ArenaOptoAi
 
 func _ready() -> void:
 	super._ready()
@@ -331,7 +336,7 @@ static func ball_moves_text() -> String:
 	return ""
 
 ## Opto's moves learned through the story with their keys, for the inventory:
-## the shield ball and the Shield Link; "" if none.
+## the shield ball, Shield Link and the shapes he can make; "" if none.
 static func moves_text() -> String:
 	var parts := []
 	var ball := ball_moves_text()
@@ -339,6 +344,9 @@ static func moves_text() -> String:
 		parts.append(ball.trim_prefix("Opto: "))
 	if GameState.knows_opto_move("shield_link"):
 		parts.append("Z Shield Link")
+	for shape: String in Shapes.KEYS:
+		if Shapes.knows(shape):
+			parts.append(Shapes.KEYS[shape])
 	return "" if parts.is_empty() else "Opto: " + "  ".join(parts)
 
 func rolling() -> bool:
@@ -457,6 +465,8 @@ func glitch_combo() -> bool:
 
 ## C in his body after the training: the Golden Armor.
 func glitch_evade() -> bool:
+	if shapes != null and Shapes.armour_known():
+		return shapes.toggle_armour()
 	return golden_armor()
 
 func _cast_ring(kind: String, radius: float, seconds: float) -> void:
@@ -475,8 +485,15 @@ func _cast_ring(kind: String, radius: float, seconds: float) -> void:
 func raise_shield() -> bool:
 	if not shield_ready():
 		return false
+	if shapes != null and Shapes.armour_known():
+		var armour_back := Shapes.ARMOUR_RESERVE if shapes.armour_on else 0
+		if shapes.available + armour_back < Shapes.SHIELD_COST:
+			shapes.short_of(Shapes.SHIELD_COST, "The big shield")
+			return false
 	shield_cooldown = SHIELD_COOLDOWN
 	end_golden_armor()
+	if shapes != null:
+		shapes.armour_on = false
 	_start_cast("shield", SHIELD_WARN_SECONDS)
 	_cast_fx = Node2D.new()
 	_cast_fx.z_index = 899
@@ -739,15 +756,25 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	if rolling():
 		return
 	var before := health
+	if shapes != null:
+		amount = shapes.absorb(amount)
+		if amount <= 0:
+			return
 	super.take_damage(amount, source_position)
 	if down:
 		return
-	# On his own, a blow that gets through with no shield up brings the Golden Armor.
-	if health < before and not controlled and not shield_up() and armor_ready():
-		golden_armor()
+	# On his own, a blow that gets through with no shield up brings his armour.
+	if health < before and not controlled and brain == null and not shield_up():
+		if shapes != null and Shapes.armour_known():
+			if not shapes.armour_on and shapes.locked.is_empty():
+				shapes.toggle_armour()
+		elif armor_ready():
+			golden_armor()
 
 ## Down, his shield, his Golden Armor and any power he was starting all end.
 func _fall() -> void:
+	if shapes != null:
+		shapes.reset()
 	end_ball_run()
 	if linked():
 		link.end()
@@ -759,6 +786,11 @@ func _fall() -> void:
 		_clear_cast_fx()
 
 func _physics_process(delta: float) -> void:
+	if shapes == null and (Shapes.armour_known() or (controlled and Shapes.knows("hammer"))):
+		shapes = Shapes.new()
+		add_child(shapes)
+	if shapes != null:
+		shapes.step(delta)
 	ring_cooldown = maxf(0.0, ring_cooldown - delta)
 	small_ring_cooldown = maxf(0.0, small_ring_cooldown - delta)
 	shield_cooldown = maxf(0.0, shield_cooldown - delta)
@@ -771,6 +803,8 @@ func _physics_process(delta: float) -> void:
 			end_ball_run()
 		else:
 			_step_ball_run(delta)
+			if brain != null and not controlled and rolling():
+				brain.while_rolling(self, _world)
 			return
 	if golden_left > 0.0:
 		golden_left -= delta
@@ -789,6 +823,10 @@ func _physics_process(delta: float) -> void:
 			_finish_cast()
 		return
 	if not controlled and not down and charmed_left <= 0.0 and _world != null and _world.player != null:
+		if brain != null:
+			if not brain.step(self, _world, delta):
+				super._physics_process(delta)
+			return
 		_ai_powers()
 		if casting != "":
 			return
@@ -838,6 +876,8 @@ func _wants_support() -> bool:
 ## more enemies (one while supporting), and after the training the Small Ring
 ## for one close enemy.
 func _ai_powers() -> void:
+	if not fights:
+		return
 	if shield_ready() and _someone_hurt_nearby():
 		raise_shield()
 		return
@@ -928,10 +968,23 @@ func _someone_hurt_nearby() -> bool:
 			return true
 	return false
 
+## With the Hammer or the Hand out he strikes with that and not with the boat hook,
+## so the arena's Evades have to read its reach and its swings.
+func seconds_until_hit(target: Node2D) -> float:
+	if brain != null and not controlled and shapes != null and not shapes.held.is_empty():
+		if down or returning or not fights or charmed_left > 0.0 or target == null:
+			return INF
+		return brain.seconds_until_blow(self, target)
+	return super.seconds_until_hit(target)
+
 ## The attack key in his body: the ring (the Small Ring after the training)
 ## when it is ready, otherwise the boat hook.
 func _strike(target: Node2D) -> void:
 	if rolling():
+		return
+	if controlled and shapes != null and shapes.swing():
+		return
+	if controlled and shapes != null and not shapes.held.is_empty():
 		return
 	if controlled and (small_ring_attack() if new_powers() else ring_attack()):
 		return
@@ -948,6 +1001,9 @@ func _strike(target: Node2D) -> void:
 ## game paused, the dream).
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or event.is_echo():
+		return
+	if shapes != null and shapes.handle(event):
+		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_released("glitch_phase"):
 		if _ball_key_held:
@@ -990,6 +1046,8 @@ func _input(event: InputEvent) -> void:
 
 ## Ends a warning under way, as when the world holds the fight for a scene.
 func cancel_cast() -> void:
+	if shapes != null:
+		shapes.reset()
 	end_ball_run()
 	casting = ""
 	_cast_left = 0.0

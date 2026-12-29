@@ -383,6 +383,38 @@ func _bridge(world: FlagshipWorld) -> void:
 	mc.global_position.y += 24
 	await _seconds(0.9)
 	_check(GameState.health == full, "a step across the arrow dodges the lunge")
+	# Between the specials: two basic attacks, then the next special.
+	sevina.global_position = center
+	mc.global_position = center + Vector2(34, 0)
+	GameState.restore_health()
+	sevina._begin("step", 5.0)
+	sevina._basics = SevinaBoss.BASICS
+	sevina._choose(mc.global_position)
+	_check(sevina.move == "thrust" and sevina.seconds_until_hit(mc) < INF, "close by, her basic attack is a spear thrust")
+	await _seconds(0.2)
+	_check(GameState.health == full, "the thrust gives a short warning")
+	await _seconds(0.2)
+	var after_thrust := GameState.health
+	_check(after_thrust < full, "then it hits")
+	await _seconds(0.1)
+	sevina._begin("step", 5.0)
+	GameState.restore_health()
+	mc.global_position = center + Vector2(110, 0)
+	sevina._choose(mc.global_position)
+	_check(sevina.move == "throw" and sevina._basics == 0, "from further away she throws a spear")
+	await _seconds(1.0)
+	_check(GameState.health < full and full - GameState.health <= full - after_thrust, "the thrown spear flies and hits, for no more than the thrust")
+	_check(not sevina.move in ["thrust", "throw", "open"], "after two basics she goes on to a special: %s" % sevina.move)
+	await _seconds(1.6)
+	GameState.restore_health()
+	sevina._begin("step", 5.0)
+	sevina._cast("throw", mc.global_position)
+	mc.global_position.y += 24
+	await _seconds(0.9)
+	_check(GameState.health == full, "a step aside dodges the thrown spear")
+	sevina._basics = 0
+	for fx in get_tree().get_nodes_in_group(FlagshipAdmin.FX_GROUP):
+		fx.queue_free()
 	# Vault: the dark eye and outside edge are safe, not the gold band.
 	sevina.global_position = center - Vector2(50, 0)
 	mc.global_position = center

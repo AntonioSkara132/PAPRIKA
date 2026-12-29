@@ -5,6 +5,10 @@ extends RefCounted
 const LIFE_POTION_HEALTH := 16
 const STARTING_MAX_HEALTH := 20
 
+## Davor's Cut (Player.davor_cut): a strip this long and this wide to each side, for `damage_share`
+## of the weapon's own damage.
+const DAVOR_CUT := {"reach": 64.0, "half_width": 12.0, "damage_share": 2.2, "cooldown": 4.0}
+
 ## Glitching (the Art of Glitching), the hacker way of slipping out of the moment.
 ## A glitcher has a meter that refills over time; each move costs part of it.
 ## Evade: a short phase in which no hit lands and other bodies pass through.
@@ -200,7 +204,7 @@ const ITEMS := {
 	"iron_armor": {"name": "Iron Armor", "kind": "armor", "buy": 360, "protection": 3},
 	"tvrdium_armor": {"name": "Tvrdium Armor", "kind": "armor", "buy": 0, "sell": 300, "protection": 5},
 	# Dvornik's gold parade armor, taken from him on Smokva.
-	# Only three in the game, worn by the Kizaru; never sold in shops. On Davor
+	# Only three in the game, worn by the Istrators; never sold in shops. On Davor
 	# (GameState.dress_davor) it adds 200 health and 15 attack.
 	"elite_armor": {"name": "Elite Armor", "kind": "armor", "buy": 0, "sell": 400, "protection": 6, "health_bonus": 200, "damage_bonus": 15},
 	"red_tunic": {"name": "Red Villager Tunic", "kind": "clothing", "buy": 18, "color": "red"},
@@ -215,6 +219,7 @@ const ITEMS := {
 	"pine_tunic": {"name": "Pine Skamp Tunic", "kind": "clothing", "buy": 32, "color": "pine"},
 	"navy_gold_tunic": {"name": "Republic Navy-and-Gold Tunic", "kind": "clothing", "buy": 45, "color": "navy_gold"},
 	"tulip_tunic": {"name": "Tulip-Yellow Dijkhaven Tunic", "kind": "clothing", "buy": 34, "color": "tulip"},
+	"republic_uniform": {"name": "Republic Soldier Uniform", "kind": "clothing", "buy": 0, "sell": 20, "color": "republic_uniform"},
 	"military_uniform": {"name": "Military Training Uniform", "kind": "clothing", "buy": 0, "sell": 0, "color": "green"},
 	"practice_mine": {"name": "Practice Mine", "kind": "training", "buy": 0, "sell": 0, "station_only": true},
 	"service_bow": {"name": "Service Bow", "kind": "weapon", "buy": 0, "sell": 0, "power": 2, "reach": 170.0, "cooldown": 0.66, "ranged": true},
@@ -433,19 +438,50 @@ const ENEMIES := {
 	"coyote_dolly": {"name": "Dolly", "level": 12, "max_health": 760, "damage": 20, "dynamite_damage": 32, "power": "dynamite", "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"coyote_deadeye": {"name": "Deadeye", "level": 13, "max_health": 700, "damage": 18, "arrow_damage": 38, "power": "longbow", "speed": 52.0, "reach": 26.0, "armor": 2, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	"coyote_rider": {"name": "Coyote Rider", "level": 11, "max_health": 300, "damage": 18, "speed": 54.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 15},
+	# Dijkhaven's jobs (DijkhavenJobs): BugBeard's locusts, and his men passing for sailors in the harbour.
+	"dijk_locust": {"name": "Locust", "level": 6, "max_health": 60, "damage": 7, "speed": 76.0, "reach": 18.0, "armor": 0, "attack_cooldown": 0.8, "event": "", "reward": 3},
+	# The Republic's garrison at the west gate of Touch (TouchWorld): what BugBeard left of it.
+	"touch_sergeant": {"name": "Republic Sergeant", "level": 12, "max_health": 420, "damage": 24, "speed": 48.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 40},
+	"touch_soldier": {"name": "Garrison Soldier", "level": 11, "max_health": 220, "damage": 18, "speed": 50.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 18},
+	"touch_spearman": {"name": "Garrison Spearman", "level": 11, "max_health": 200, "damage": 20, "speed": 46.0, "reach": 42.0, "armor": 3, "attack_cooldown": 1.2, "event": "", "reward": 18},
+	# Raja of BugBeard's crew as a tiger man in the galley of Greblo's cruiser (RajaTiger).
+	"touch_hank": {"name": "Hank", "level": 16, "max_health": 900, "damage": 24, "rocket_damage": 22, "speed": 58.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "", "reward": 0},
+	"touch_zeravica": {"name": "Žeravica", "level": 15, "max_health": 950, "damage": 22, "fireball_damage": 20, "whip_damage": 24, "spin_damage": 26, "scorch_damage": 14, "fire_damage": 8, "hot_air_damage": 4, "speed": 56.0, "reach": 40.0, "armor": 3, "attack_cooldown": 1.2, "event": "", "reward": 0},
+	"touch_raja": {"name": "Raja", "level": 15, "max_health": 1000, "damage": 30, "pounce_damage": 34, "claw_damage": 14, "roar_damage": 18, "tail_damage": 20, "speed": 64.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.1, "event": "", "reward": 0},
+	"raja_tiger": {"name": "Raja", "level": 15, "max_health": 1000, "damage": 30, "pounce_damage": 34, "claw_damage": 14, "roar_damage": 18, "speed": 64.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.1, "event": "", "reward": 0},
+	# BugBeard on the great silo of Touch: Donat's duel (BugbeardBoss) takes the first quarter of his health, the
+	# last battle (BugbeardLast) the rest. "plague_damage" is one bite, and it goes through armor.
+	"touch_bugbeard": {"name": "BugBeard", "level": 20, "max_health": 4400, "damage": 19, "swarm_damage": 11, "grown_damage": 18, "thing_damage": 34, "net_damage": 14, "plague_damage": 12, "speed": 58.0, "reach": 40.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	# A locust he has just enlarged; it brings no gold, as he can go on making them.
+	"silo_locust": {"name": "Locust", "level": 6, "max_health": 60, "damage": 7, "speed": 76.0, "reach": 18.0, "armor": 0, "attack_cooldown": 0.8, "event": "", "reward": 0},
+	# BugBeard's ship on the quay (LocustShip) is not an Enemy; these are its numbers.
+	"touch_ship": {"name": "BugBeard's ship", "level": 20, "max_health": 3, "damage": 40, "bite_damage": 40, "landing_damage": 50, "speed": 0.0, "reach": 0.0, "armor": 0, "attack_cooldown": 1.2, "event": "", "reward": 0},
+	"touch_jumper": {"name": "Big jumper", "level": 9, "max_health": 60, "damage": 22, "speed": 40.0, "reach": 18.0, "armor": 0, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"touch_shellback": {"name": "Shellback", "level": 11, "max_health": 90, "damage": 20, "speed": 40.0, "reach": 22.0, "armor": 0, "attack_cooldown": 1.3, "event": "", "reward": 0},
+	"touch_spitter": {"name": "Spitter", "level": 10, "max_health": 60, "damage": 14, "puddle_damage": 5, "speed": 46.0, "reach": 170.0, "armor": 0, "attack_cooldown": 2.6, "event": "", "reward": 0},
+	"bugbeard_blade": {"name": "BugBeard's Sailor", "level": 10, "max_health": 250, "damage": 18, "speed": 54.0, "reach": 28.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 14},
+	"bugbeard_harpoon": {"name": "BugBeard's Harpooner", "level": 10, "max_health": 240, "damage": 20, "speed": 50.0, "reach": 40.0, "armor": 2, "attack_cooldown": 1.2, "event": "", "reward": 14},
+	"bugbeard_hook": {"name": "BugBeard's Hook", "level": 10, "max_health": 260, "damage": 16, "speed": 56.0, "reach": 26.0, "armor": 3, "attack_cooldown": 0.9, "event": "", "reward": 14},
+	# Mašnica's packing room (MasnicaGame): the presents that bite, and Mašnica herself (MasnicaBoss).
+	"gift_snapper": {"name": "Biting Present", "level": 9, "max_health": 130, "damage": 16, "speed": 84.0, "reach": 20.0, "armor": 1, "attack_cooldown": 0.9, "event": "", "reward": 4},
+	# HeemobBoss: "damage" is her spin, "hat_damage" the thrown hat (out and back), "tug_damage" the
+	# glove on somebody with nothing made of metal.
+	"heemob_boss": {"name": "HeeMob", "level": 15, "max_health": 2100, "damage": 28, "hat_damage": 24, "tug_damage": 10, "speed": 62.0, "reach": 34.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
+	"masnica_boss": {"name": "Mašnica", "level": 15, "max_health": 1080, "damage": 30, "lash_damage": 28, "sheet_damage": 22, "parcel_damage": 24, "speed": 150.0, "reach": 34.0, "armor": 3, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	# The Krizmani, the Republic's assassins, on the rock (KrizmaniRockWorld, scripts/actors/krizman.gd):
 	# Banishing weapons, Tvrdium armour (a quarter of a melee blow goes back), invisibility potions.
 	"krizman_blade": {"name": "Krizman", "level": 11, "max_health": 270, "damage": 14, "sabre_damage": 14, "knife_damage": 14, "speed": 60.0, "reach": 30.0, "armor": 3, "tvrdium": true, "power": "sabres", "attack_cooldown": 1.1, "event": "", "reward": 20},
 	"krizman_crossbow": {"name": "Krizman Crossbowman", "level": 11, "max_health": 220, "damage": 11, "knife_damage": 18, "speed": 56.0, "reach": 30.0, "armor": 2, "tvrdium": true, "power": "crossbow", "attack_cooldown": 1.2, "event": "", "reward": 20},
 	"krizman_knives": {"name": "Krizman Knifeman", "level": 11, "max_health": 235, "damage": 12, "knife_damage": 9, "speed": 62.0, "reach": 30.0, "armor": 2, "tvrdium": true, "power": "knives", "attack_cooldown": 1.1, "event": "", "reward": 20},
-	"greblo": {"name": "Greblo", "level": 12, "max_health": 900, "damage": 22, "sabre_damage": 20, "knife_damage": 27, "speed": 62.0, "reach": 32.0, "armor": 6, "tvrdium": true, "power": "lunge", "attack_cooldown": 1.0, "event": "", "reward": 60},
+	"greblo_double": {"name": "Greblo", "level": 12, "max_health": 1, "damage": 0, "speed": 0.0, "armor": 0, "reward": 0, "event": ""},
+	"greblo": {"name": "Greblo", "level": 12, "max_health": 900, "damage": 22, "sabre_damage": 20, "knife_damage": 27, "explode_damage": 32, "bolt_damage": 15, "curve_damage": 22, "speed": 62.0, "reach": 32.0, "armor": 6, "tvrdium": true, "power": "lunge", "attack_cooldown": 1.0, "event": "", "reward": 60},
 	"admin_gunner": {"name": "Gunner", "level": 12, "max_health": 700, "damage": 22, "ball_damage": 30, "bounce_damage": 18, "power": "ball", "speed": 44.0, "reach": 28.0, "armor": 5, "attack_cooldown": 1.2, "event": "", "reward": 0},
 	"admin_bosun": {"name": "Bosun", "level": 12, "max_health": 650, "damage": 22, "knife_damage": 14, "power": "knives", "banishing": true, "speed": 54.0, "reach": 28.0, "armor": 4, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"admin_shieldmaiden": {"name": "Shieldmaiden", "level": 12, "max_health": 750, "damage": 22, "bash_damage": 30, "power": "shield", "speed": 46.0, "reach": 30.0, "armor": 6, "attack_cooldown": 1.1, "event": "", "reward": 0},
 	"admin_warden": {"name": "Warden", "level": 12, "max_health": 680, "damage": 20, "trident_damage": 34, "power": "net", "speed": 50.0, "reach": 40.0, "armor": 4, "attack_cooldown": 1.2, "event": "", "reward": 0},
 	"admin_fencer": {"name": "Fencing Master", "level": 12, "max_health": 620, "damage": 20, "sabre_damage": 18, "power": "sabres", "banishing": true, "speed": 60.0, "reach": 30.0, "armor": 3, "attack_cooldown": 0.8, "event": "", "reward": 0},
 	"admin_misko": {"name": "Miško", "level": 10, "max_health": 520, "damage": 18, "power": "heal", "speed": 50.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.1, "event": "", "reward": 0},
-	"boss_sevina": {"name": "Sevina", "level": 17, "max_health": 1600, "damage": 24, "vault_damage": 29, "ring_damage": 26, "phalanx_damage": 27, "field_damage": 28, "speed": 76.0, "armor": 6, "event": "", "reward": 0},
+	"boss_sevina": {"name": "Sevina", "level": 17, "max_health": 1600, "damage": 54, "thrust_damage": 32, "throw_damage": 27, "vault_damage": 66, "ring_damage": 59, "phalanx_damage": 62, "field_damage": 63, "camera_damage": 72, "speed": 76.0, "armor": 6, "event": "", "reward": 0},
 	"admin_samurai": {"name": "Samurai", "level": 12, "max_health": 650, "damage": 24, "star_damage": 12, "power": "stars", "speed": 58.0, "reach": 30.0, "armor": 4, "attack_cooldown": 0.9, "event": "", "reward": 0},
 	# The Breecians who board with the party, on its side: soldiers of Bojko's warship, and Dvornik, who
 	# left the Republic after Sevina abandoned him on Krpa (in his plain coat, without his Elite Armor).
@@ -494,11 +530,11 @@ const ENEMIES := {
 	"ky_drill": {"name": "Drill Instructor", "level": 6, "max_health": 110, "damage": 11, "speed": 48.0, "reach": 30.0, "armor": 3, "attack_cooldown": 1.0, "event": "breecian_soldier_defeated", "reward": 30},
 	"ky_stairs_sergeant": {"name": "Stairs Sergeant", "level": 6, "max_health": 150, "damage": 11, "speed": 46.0, "reach": 32.0, "armor": 2, "attack_cooldown": 1.05, "event": "breecian_soldier_defeated", "reward": 24},
 	"kud_olgra": {"name": "Olgra", "level": 16, "max_health": 720, "damage": 30, "weapon": "Sword", "weapon_damage": 48, "speed": 70.0, "reach": 30.0, "armor": 6, "attack_cooldown": 0.9, "floor_share": 0.1, "event": "", "reward": 0},
-	# Dvornik's two Admins on the bridge of his Kizaru ship (scripts/actors/kizaru_admin.gd),
+	# Dvornik's two Admins on the bridge of his Istrator ship (scripts/actors/kizaru_admin.gd),
 	# each at Martin's level. club_damage is one of Zvonko's thrown clubs.
 	"admin_zvonko": {"name": "Zvonko", "level": 11, "max_health": 700, "damage": 24, "club_damage": 20, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
 	"admin_mladen": {"name": "Mladen", "level": 11, "max_health": 700, "damage": 24, "speed": 52.0, "reach": 30.0, "armor": 5, "attack_cooldown": 1.0, "event": "", "reward": 0},
-	# Dvornik, Kizaru of the Republic, in his duel with the MC in the yard on Smokva
+	# Dvornik, Istrator of the Republic, in his duel with the MC in the yard on Smokva
 	# (scripts/actors/dvornik.gd). The strongest enemy so far. damage is his backhand;
 	# throw_damage a thrown barrel or table, dash_damage the gold dash, explode_damage the
 	# exploding bolt, bolt_damage each of the five Banishing bolts (ordinary damage on a
@@ -572,20 +608,26 @@ const SHIPS := {
 		"harpoon_first": 14.0, "harpoon_cooldown": 6.0, "harpoon_range": 140.0, "harpoon_speed": 150.0, "hook_side": true, "hook_warn": 1.0,
 		"board_share": 0.25, "board_result": "harpooned", "hook_player_share": 0.3,
 		"colour": "68b4d8", "beaten_text": "HOOKED", "harpoon_text": "HOOKED"},
-	# Dvornik's Kizaru ship over Smokva, crewed by his two Admins: faster and tougher than anything
+	# Dvornik's Istrator ship over Smokva, crewed by his two Admins: faster and tougher than anything
 	# before it. It sends one escort, then two more, and waits off the Lasta until all three are
 	# down. Then it stands off and fires a fan of five bolts, an exploding bolt to a red circle, and a
 	# bolt that turns once. It has no hook of its own. It can't be sunk: the battle is won by catching it
 	# with the Lasta's hook, and then the Squad boards it.
-	"kizaru_ship": {"name": "Kizaru Dvornik", "art": "res://assets/art/ship_battle/kizaru_ship.png", "hull": 220, "max_speed": 86.0, "accel": 56.0, "turn_rate": 2.0, "radius": 26.0,
+	"kizaru_ship": {"name": "Istrator Dvornik", "art": "res://assets/art/ship_battle/kizaru_ship.png", "hull": 220, "max_speed": 86.0, "accel": 56.0, "turn_rate": 2.0, "radius": 26.0,
 		"tactic": "standoff", "keep_distance": 165.0, "bolt_colour": "f5c34c",
 		"volley_damage": 4, "volley_cooldown": 3.4, "boom_damage": 12, "boom_cooldown": 6.5, "boom_range": 260.0, "turn_damage": 7, "turn_cooldown": 5.5,
 		"escort_ship": "kizaru_escort", "escort_waves": [1, 2],
 		"board_on_hook": true, "colour": "e8c35a", "beaten_text": "BOARDING"},
-	# The Kizaru ship's escorts: small Republic ships that keep off the Lasta's nose or tail and
+	# The Istrator ship's escorts: small Republic ships that keep off the Lasta's nose or tail and
 	# fire a chain shot down a red lane. Sprite: the cutter, tools/create_kizaru_escort_concept.py.
 	"kizaru_escort": {"name": "Republic Escort", "art": "res://assets/art/ship_battle/kizaru_escort.png", "hull": 40, "max_speed": 80.0, "accel": 50.0, "turn_rate": 2.3, "radius": 12.0,
 		"keep_distance": 120.0, "chain_damage": 5, "chain_cooldown": 3.5, "colour": "8fa8e0"},
+	# HeeMob's chapter (scripts/ship_battle/heemob_battle.gd): the escort the Lastans stole, and her
+	# ship. Her only weapon, the spotlight with the shells, is in HeemobBattle.
+	"stolen_escort": {"name": "Escort", "art": "res://assets/art/ship_battle/kizaru_escort.png", "hull": 100, "max_speed": 80.0, "accel": 50.0, "turn_rate": 2.1, "radius": 12.0,
+		"launchers": 1, "tnt_damage": 12, "reload": 2.2, "lost_text": "THE ESCORT CAN'T TAKE MORE"},
+	"heemob_ship": {"name": "HeeMob", "art": "res://assets/art/ship_battle/heemob_ship.png", "hull": 150, "max_speed": 70.0, "accel": 44.0, "turn_rate": 1.8, "radius": 18.0,
+		"tactic": "standoff", "keep_distance": 125.0, "colour": "6fe0f0", "beaten_text": "HOOKED. GO ACROSS!"},
 	"hacker_ship": {"name": "Hackers", "art": "res://assets/art/ship_battle/hacker_ship.png", "hull": 160, "max_speed": 84.0, "accel": 52.0, "turn_rate": 1.9, "radius": 17.0,
 		"tactic": "standoff", "keep_distance": 170.0, "close_in_after": 75.0, "bolt_damage": 4, "bolt_cooldown": 3.0, "bolt_colour": "5fd6d3",
 		"harpoon_first": 22.0, "harpoon_cooldown": 8.0, "harpoon_range": 160.0, "harpoon_speed": 130.0, "board_share": 0.35,

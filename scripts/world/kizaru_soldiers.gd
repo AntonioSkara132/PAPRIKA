@@ -1,7 +1,7 @@
 class_name KizaruSoldiers
 extends Node
 
-## Republic soldiers on Dvornik's Kizaru ship (SmokvaWorld), in groups of one
+## Republic soldiers on Dvornik's Istrator ship (SmokvaWorld), in groups of one
 ## to three in rooms along the way to the bridge and in some rooms off it, on
 ## all three decks. None are on the bridge or in the coat room where the party
 ## climbs in.
@@ -207,7 +207,7 @@ func _all_beaten() -> bool:
 				return false
 	return true
 
-## Where a knockout wakes the player: in the Kizaru ship's coat room when he is
+## Where a knockout wakes the player: in the Istrator ship's coat room when he is
 ## aboard it, in the Lasta's control room when he is on the Lasta in flight,
 ## and in Smokva otherwise.
 func _set_respawn() -> void:
@@ -222,7 +222,7 @@ func _set_respawn() -> void:
 	match place:
 		"kizaru":
 			world.player.respawn_position = world.marker("kz_main_entry")
-			world.player.respawn_location_name = "the Kizaru ship's coat room"
+			world.player.respawn_location_name = "the Istrator ship's coat room"
 		"lasta":
 			world.player.respawn_position = world.marker("flight_entry")
 			world.player.respawn_location_name = "the Lasta's control room"

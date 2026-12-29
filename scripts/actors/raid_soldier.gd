@@ -61,6 +61,8 @@ var health := MAX_HEALTH
 ## Taken off every hit, but a hit always does at least 1 damage. Soldiers wear
 ## wooden armor (1); Sapper Vuk wears padded armor (2).
 var armor := 1
+## Times this, every hit before the armor (BugBeard's locusts have chewed on it: BugbeardLast.Chewers).
+var damage_scale := 1.0
 var speed := SPEED
 ## Damage of each sword or spear strike, and seconds between strikes; 0 uses the weapon's own.
 var strike_damage := 0
@@ -146,6 +148,11 @@ var talk := Callable()
 ## Seconds left of Sandro's mind control: the companion attacks the nearest of
 ## the party instead of the enemy (see charm).
 var charmed_left := 0.0
+
+## Shows or hides the weapon in the soldier's hand, as when it has been taken away.
+func show_gear(on: bool) -> void:
+	if _gear != null:
+		_gear.visible = on
 
 func configure(id: String, display_name: String, texture_path: String, position: Vector2, weapon_kind: String, formation_slot: int, world: GameWorld) -> void:
 	soldier_id = id
@@ -265,8 +272,9 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	amount = OptoFighter.link_absorbs(self, amount)
 	if amount <= 0:
 		return
-	health = maxi(0, health - GameData.armored_damage(amount, armor))
+	health = maxi(0, health - GameData.armored_damage(roundi(amount * damage_scale), armor))
 	GameState.note_hit(self, source_position)
+	GameAudio.play("grunt", 400)
 	_refresh_health_bar()
 	if health == 0:
 		_fall()

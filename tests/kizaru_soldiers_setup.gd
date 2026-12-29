@@ -1,6 +1,6 @@
 class_name KizaruSoldiersSetup
 
-## Story flags for a test that starts on the Lasta over Smokva with the Kizaru
+## Story flags for a test that starts on the Lasta over Smokva with the Istrator
 ## ship on the hook's chain, as in tests/kizaru_inside_smoke.gd.
 static func flags() -> void:
 	GameState.defeated_persistent_enemies.append(GameState.PASSAGE_FLAG)
