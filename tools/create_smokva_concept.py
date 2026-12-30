@@ -434,6 +434,11 @@ def back_wall(d, x0, x1, y, h=12, color=WALL_RED):
     d.line((x0, y + h, x1, y + h), fill=WALL_RED_DARK)
 
 
+# Middles of the bar's tables. They stand on the 8-pixel walking grid with an open row between
+# the rows of tables and an open lane between the tables of a row (build_smokva_world.room_walk).
+BAR_TABLES = ((120, 66), (160, 66), (136, 90), (176, 90), (120, 114), (160, 114))
+
+
 def interior():
     """Inside the bar: one room. The bar with the drinks in the top right, a couch in the top
     left under the TV, tables in the middle, table soccer on the left and darts low on the
@@ -490,7 +495,7 @@ def interior():
             d.point((x, y), fill=team)
     d.point((24, 71), fill=(250, 250, 250))
     # tables with rattan chairs in the middle, the jukebox by the back-room door
-    for cx, cy in ((122, 66), (158, 68), (138, 88), (172, 90), (124, 110), (156, 112)):
+    for cx, cy in BAR_TABLES:
         table(d, cx, cy, 5, DARK_WOOD)
         chair(d, cx - 7, cy + 1, True)
         chair(d, cx + 7, cy + 1, True)

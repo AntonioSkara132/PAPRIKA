@@ -209,6 +209,11 @@ var iskra_storage: Dictionary = {}
 ## The lockers on the Lasta's lower deck: item id -> count. The same lockers are
 ## reached in the ship on Otpornik and on Smokva.
 var lasta_storage: Dictionary = {}
+## Hull points the Lasta is missing. It is the damage that is kept, not the hull, so new plates
+## come whole and a save from before this loads with a full hull.
+var lasta_damage := 0
+## The parts bought for the Lasta (GameData.LASTA_PARTS).
+var lasta_parts: Array[String] = []
 var iskra_gang_state: Dictionary = {}
 ## Where the party stands in Dijkhaven ([x, y] on its map), or [] (DijkhavenWorld, an area of the Phoenix save).
 var dijkhaven_position: Array = []
@@ -259,11 +264,45 @@ var team_job_id := ""
 var team_defeated_ids: Array[String] = []
 var legacy_camp_roster := false
 
+## Fullness: each meal or bandage fills the eater's stomach by its heal as a
+## share of his max health, and food that would take it past FULLNESS_CAP
+## (40% of max health) is refused. An empty stomach always takes one meal, so
+## a low-health eater can still eat food bigger than his cap; it fills him to
+## the cap, no further, so he never waits longer than 20 s. The stomach
+## empties by FULLNESS_DRAIN (2% of max health) a second, so a full one is
+## empty after 20 s. 40% lets the MC eat one big meal or two small ones at once
+## and the drain limits food to 2% of max health a second over a long fight,
+## so food helps without outhealing the fight. Both are shares of max health,
+## so this feels the same at 20 health and at 300.
+## Each eater has his own stomach: "mc", a companion id or a recruit id. The
+## drain runs in _process, which stops while the tree is paused (menus). Not saved.
+const FULLNESS_CAP := 0.4
+const FULLNESS_DRAIN := 0.02
+var fullness: Dictionary = {}
+
+## How full `eater` is, as a share of his max health (0 to about FULLNESS_CAP).
+func fullness_of(eater: String) -> float:
+	return float(fullness.get(eater, 0.0))
+
+## True when food healing `heal` would overfill `eater`, whose max health is `max_hp`.
+func too_full(eater: String, heal: int, max_hp: int) -> bool:
+	var now := fullness_of(eater)
+	return now > 0.0 and now + float(heal) / float(maxi(1, max_hp)) > FULLNESS_CAP
+
+## Fills `eater`'s stomach with `heal`. The inventory greys out food that
+## would overfill it, so callers ask too_full first and refuse silently.
+func fill(eater: String, heal: int, max_hp: int) -> void:
+	fullness[eater] = minf(FULLNESS_CAP, fullness_of(eater) + float(heal) / float(maxi(1, max_hp)))
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 
 func _process(delta: float) -> void:
 	play_seconds += delta
+	for eater: String in fullness.keys():
+		fullness[eater] = float(fullness[eater]) - FULLNESS_DRAIN * delta
+		if float(fullness[eater]) <= 0.0:
+			fullness.erase(eater)
 	var ready_fields: Array[String] = []
 	for field_id: String in field_regrowth:
 		field_regrowth[field_id] = maxf(0.0, float(field_regrowth[field_id]) - delta)
@@ -287,6 +326,7 @@ func start_new_game() -> void:
 	max_health = GameData.STARTING_MAX_HEALTH
 	health = max_health
 	potion_health = 0
+	fullness.clear()
 	gold = 0
 	inventory = {"stick": 1, "bread": 1}
 	equipment = {"weapon": "stick", "armor": "", "clothing": ""}
@@ -304,6 +344,8 @@ func start_new_game() -> void:
 	military_storage.clear()
 	iskra_storage.clear()
 	lasta_storage.clear()
+	lasta_damage = 0
+	lasta_parts.clear()
 	iskra_gang_state.clear()
 	dijkhaven_position = []
 	touch_position = []
@@ -581,6 +623,74 @@ func take_from_lasta(item_id: String, amount: int) -> bool:
 		lasta_storage[item_id] = stored - amount
 	return true
 
+# ---------- the Lasta's hull and parts ----------
+
+## The share of her hull Veki patches the Lasta to, for nothing, before a battle.
+const LASTA_FREE_PATCH := 0.5
+
+func owns_lasta() -> bool:
+	return defeated_persistent_enemies.has(ROCK_UNLOCK_FLAG) or smokva_course_set()
+
+## The Lasta's numbers in a battle with the Phoenix refit and her parts, as if `extra` were fitted too.
+func lasta_stats(extra: String = "") -> Dictionary:
+	var ship := GameData.ship("lasta")
+	var stats := {"hull": int(ship["hull"]), "tnt_damage": int(ship["tnt_damage"]), "reload": float(ship["reload"]), "hook_cooldown": ShipBattle.HOOK_COOLDOWN}
+	if defeated_persistent_enemies.has(BattleShip.REFIT_FLAG):
+		stats["hull"] += BattleShip.REFIT_HULL_BONUS
+		stats["tnt_damage"] += BattleShip.REFIT_DAMAGE_BONUS
+	for part_id: String in GameData.LASTA_PARTS:
+		if part_id == extra or lasta_parts.has(part_id):
+			var adds: Dictionary = GameData.LASTA_PARTS[part_id]["adds"]
+			for stat: String in adds:
+				stats[stat] += adds[stat]
+	return stats
+
+func lasta_max_hull() -> int:
+	return int(lasta_stats()["hull"])
+
+func lasta_hull() -> int:
+	return maxi(1, lasta_max_hull() - lasta_damage)
+
+## Keeps what is left of the hull after a battle, or after repairs.
+func set_lasta_hull(hull: int) -> void:
+	lasta_damage = lasta_max_hull() - clampi(hull, 1, lasta_max_hull())
+
+## True when a yard can offer `part_id`: the winch only once she has a hook to wind.
+func lasta_part_offered(part_id: String) -> bool:
+	return owns_lasta() and (part_id != "winch" or defeated_persistent_enemies.has(ShipBattle.HOOK_FLAG))
+
+func can_buy_lasta_part(part_id: String) -> bool:
+	if not GameData.LASTA_PARTS.has(part_id) or lasta_parts.has(part_id) or not lasta_part_offered(part_id):
+		return false
+	var needs := String(GameData.LASTA_PARTS[part_id].get("needs", ""))
+	return needs.is_empty() or lasta_parts.has(needs)
+
+func buy_lasta_part(part_id: String) -> bool:
+	if not can_buy_lasta_part(part_id) or not spend_gold(int(GameData.LASTA_PARTS[part_id]["price"])):
+		return false
+	lasta_parts.append(part_id)
+	notify("Fitted to the Lasta: %s." % GameData.LASTA_PARTS[part_id]["name"])
+	return true
+
+## The hull points a yard can put back now: all that are missing, or as many as the gold pays for.
+func lasta_repair_points() -> int:
+	return mini(lasta_max_hull() - lasta_hull(), gold / GameData.LASTA_REPAIR_GOLD) if owns_lasta() else 0
+
+## Repairs those points for gold and returns how many they were.
+func repair_lasta() -> int:
+	var points := lasta_repair_points()
+	if points <= 0 or not spend_gold(points * GameData.LASTA_REPAIR_GOLD):
+		return 0
+	set_lasta_hull(lasta_hull() + points)
+	notify("The Lasta's hull: %d of %d." % [lasta_hull(), lasta_max_hull()])
+	return points
+
+## Veki's own repairs before a battle, up to LASTA_FREE_PATCH of the hull. Returns the points she put back.
+func patch_lasta() -> int:
+	var before := lasta_hull()
+	set_lasta_hull(maxi(before, ceili(lasta_max_hull() * LASTA_FREE_PATCH)))
+	return lasta_hull() - before
+
 func discard_item(item_id: String, amount: int = 1) -> bool:
 	if not can_discard_item(item_id) or amount <= 0 or amount > free_item_count(item_id) or not remove_item(item_id, amount):
 		return false
@@ -671,10 +781,13 @@ func lose_potion_health() -> void:
 
 func use_food(item_id: String) -> bool:
 	var definition := GameData.item(item_id)
-	if definition.get("kind", "") != "food" or health >= max_health:
+	if definition.get("kind", "") != "food" or health >= max_health or not inventory.has(item_id):
+		return false
+	if too_full("mc", int(definition.get("heal", 0)), max_health):
 		return false
 	if not remove_item(item_id):
 		return false
+	fill("mc", int(definition.get("heal", 0)), max_health)
 	health = mini(max_health, health + int(definition.get("heal", 0)))
 	health_changed.emit(health, max_health)
 	notify("Bandaged your wounds." if item_id == "bandage" else "Ate %s." % definition["name"])
@@ -854,10 +967,15 @@ func davor_wounded() -> bool:
 func feed_companion(id: String, item_id: String) -> bool:
 	var definition := GameData.item(item_id)
 	var body := companion_node(id)
-	if definition.get("kind", "") != "food" or not companion_wounded(id) or not remove_item(item_id):
+	if definition.get("kind", "") != "food" or not companion_wounded(id) or not inventory.has(item_id):
 		return false
 	var heal := int(definition.get("heal", 0))
 	var display_name := String(body.get("soldier_name")) if body.get("soldier_name") != null else id.capitalize()
+	if too_full(id, heal, int(body.max_health)):
+		return false
+	if not remove_item(item_id):
+		return false
+	fill(id, heal, int(body.max_health))
 	if bool(body.down):
 		body.revive(int(body.max_health) / 4 + heal)
 		set(id + "_health", _autonomous_health(body))
@@ -1187,8 +1305,14 @@ func heal_recruit(villager_id: String, item_id: String) -> bool:
 		return false
 	var member: Dictionary = squad_members[villager_id]
 	var food := GameData.item(item_id)
-	if food.get("kind", "") != "food" or int(member["health"]) >= int(member["max_health"]) or not remove_item(item_id):
+	if food.get("kind", "") != "food" or int(member["health"]) >= int(member["max_health"]) or not inventory.has(item_id):
 		return false
+	var heal := int(food.get("heal", 0))
+	if too_full(villager_id, heal, int(member["max_health"])):
+		return false
+	if not remove_item(item_id):
+		return false
+	fill(villager_id, heal, int(member["max_health"]))
 	member["health"] = mini(int(member["max_health"]), int(member["health"]) + int(food.get("heal", 0)))
 	squad_members[villager_id] = member
 	squad_changed.emit()
@@ -1756,6 +1880,8 @@ func save_game(announce: bool = true) -> bool:
 		"military_storage": military_storage,
 		"iskra_storage": iskra_storage,
 		"lasta_storage": lasta_storage,
+		"lasta_damage": lasta_damage,
+		"lasta_parts": lasta_parts,
 		"iskra_gang_state": iskra_gang_state,
 		"dijkhaven_position": dijkhaven_position,
 		"touch_position": touch_position,
@@ -1980,6 +2106,10 @@ func load_game(path: String = "") -> bool:
 	lasta_storage = data.get("lasta_storage", {}).duplicate(true)
 	for item_id in lasta_storage:
 		lasta_storage[item_id] = int(lasta_storage[item_id])
+	lasta_damage = int(data.get("lasta_damage", 0))
+	lasta_parts.clear()
+	for part_id in data.get("lasta_parts", []):
+		lasta_parts.append(String(part_id))
 	military_stored_equipment = data.get("military_stored_equipment", {"weapon": "", "armor": "", "clothing": ""}).duplicate(true)
 	military_meal_credits = int(data.get("military_meal_credits", 0))
 	military_cannon_hits.clear()
@@ -2175,6 +2305,15 @@ func _valid_save(data: Variant) -> bool:
 	for item_id in ship_storage:
 		var count = ship_storage[item_id]
 		if not can_store_on_lasta(String(item_id)) or not _is_number(count) or float(count) <= 0.0 or float(count) != float(int(count)):
+			return false
+	var hull_damage = data.get("lasta_damage", 0)
+	if not _is_number(hull_damage) or float(hull_damage) < 0.0 or float(hull_damage) != float(int(hull_damage)):
+		return false
+	var ship_parts = data.get("lasta_parts", [])
+	if not ship_parts is Array:
+		return false
+	for part_id in ship_parts:
+		if not part_id is String or not GameData.LASTA_PARTS.has(part_id) or ship_parts.count(part_id) > 1:
 			return false
 	if schema >= SQUAD_SAVE_SCHEMA and not _valid_squad_save(data, jobs, item_counts, gear):
 		return false

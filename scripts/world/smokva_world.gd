@@ -122,6 +122,7 @@ extends GameWorld
 const SMOKVA_MAP := "res://maps/smokva.tmj"
 const ART := "res://assets/art/smokva/"
 const FLAG_PREFIX := "smokva_"
+const TouchControls := preload("res://scripts/ui/touch_controls.gd")
 const DartsGameScript = preload("res://scripts/ui/darts_game.gd")
 const TableSoccerScript = preload("res://scripts/ui/table_soccer_game.gd")
 ## The rock and the room in map pixels (tools/build_smokva_world.py).
@@ -177,6 +178,7 @@ const HACKERS := {
 		"This is Ekran. Say hello, Ekran. (The monitor grins at you.)",
 		"Plug the cables in and I run all night. That's not a figure of speech.",
 		"Out here the only network is the stars. Slow, but honest.",
+		"Ekran welds, too. Plates, motors, anything that holds still. Bring gold, he eats a lot of power.",
 	]},
 	"rainbow_clown": {"name": "Bonbon", "lines": [
 		"Honk. That's hello. Honking is free; at Smokva nothing else is.",
@@ -195,9 +197,9 @@ const HACKERS := {
 ## table. Krešo's end of the counter (stools 140 to 160) stays free for the
 ## player.
 const PLACES := {
-	"table_1_left": ["room", Vector2(115, 69)], "table_3_right": ["room", Vector2(145, 91)],
-	"table_4_right": ["room", Vector2(179, 93)], "table_5_left": ["room", Vector2(117, 113)],
-	"table_6_right": ["room", Vector2(163, 115)],
+	"table_1_left": ["room", Vector2(113, 69)], "table_3_right": ["room", Vector2(143, 93)],
+	"table_4_right": ["room", Vector2(183, 93)], "table_5_left": ["room", Vector2(113, 117)],
+	"table_6_right": ["room", Vector2(167, 117)],
 	"stool_120": ["room", Vector2(120, 55)], "stool_130": ["room", Vector2(130, 55)],
 	"stool_170": ["room", Vector2(170, 55)], "stool_180": ["room", Vector2(180, 55)],
 	"stool_190": ["room", Vector2(190, 55)],
@@ -1097,6 +1099,9 @@ func place(id: String) -> Vector2:
 
 ## The regular who sells arrows from his coat (game_ui "smokva_arms").
 const ARMS_DEALER := "cap_stack"
+## The regular who repairs the Lasta and sells the faster loaders, out in the lounge; Fivecap
+## sells the stronger TNT (GameData.LASTA_YARDS).
+const WELDER := "cable_durag"
 
 func talk_to_hacker(id: String) -> void:
 	var hacker: Dictionary = HACKERS[id]
@@ -1106,7 +1111,20 @@ func talk_to_hacker(id: String) -> void:
 			var ui := _ui()
 			if ui != null:
 				ui.open_service("smokva_arms", "Fivecap's Coat")), _choice("Never mind", func() -> void: pass)]
+		if lasta_in_reach():
+			choices.insert(1, _choice("Anything stronger, for the ship?", _open_yard.bind("smokva_fivecap")))
+	elif id == WELDER and lasta_in_reach():
+		choices = [_choice("Can Ekran work on the Lasta?", _open_yard.bind("smokva_plug")), _choice("Never mind", func() -> void: pass)]
 	_tell(String(hacker["name"]), next_line(id, hacker["lines"]), choices)
+
+## True while the Lasta stands on the pad.
+func lasta_in_reach() -> bool:
+	return GameState.owns_lasta() and not in_flight() and not dvornik_waiting()
+
+func _open_yard(yard_id: String) -> void:
+	var ui := _ui()
+	if ui != null:
+		ui.open_service("shipyard_" + yard_id, String(GameData.LASTA_YARDS[yard_id]["title"]))
 
 ## Before Donat joins, the Lasta goes nowhere from Smokva; Otpornik is behind
 ## the party now. With Donat aboard, Veki takes off, and the Purple Parrots'
@@ -2328,7 +2346,7 @@ func _talk_to_donat_in_flight() -> void:
 			_scene([
 				_line("Donat", "The old man's finished with the kid? Good. My turn, and this one's for you."),
 				_line("Donat", "Glitching isn't only slipping through things. You can copy things. A swing, for instance."),
-				_line("Donat", "Hit something, press Z straight after, and walk off. A copy of you stays and does it again half a second later. Same arrow, too, and it doesn't come out of your pack."),
+				_line("Donat", "Hit something, %s straight after, and walk off. A copy of you stays and does it again half a second later. Same arrow, too, and it doesn't come out of your pack." % ("tap Repeat" if TouchControls.wanted() else "press Z")),
 				_line("Davor", "Two of him. The Republic has my sympathy."),
 				_line("Donat", "Straw man's on the top deck. Three clean ones and it's yours."),
 			], func() -> void: _talk_to_skamp_teacher("donat"))
@@ -2350,12 +2368,12 @@ func _talk_to_donat_in_flight() -> void:
 		_scene([
 			_line("Donat", "Right. Glitching. Every hacker learns it first, or they don't stay hackers long."),
 			_line("Donat", "The world is code under the paint. If you know where to look, you can slip out of it for a moment: half here, half nowhere."),
-			_line("Donat", "Half nowhere, a blade goes through you. That's Evade. Press C as it comes. It eats your glitch meter, the cyan bar, so don't waste it."),
-			_line("Donat", "And while you're slipping, you can hit from three places at once. That's Combo: X, and the strikes come one after another, each harder than the last."),
+			_line("Donat", "Half nowhere, a blade goes through you. That's Evade. %s as it comes. It eats your glitch meter, the cyan bar, so don't waste it." % ("Tap Evade" if TouchControls.wanted() else "Press C")),
+			_line("Donat", "And while you're slipping, you can hit from three places at once. That's Combo%s, and the strikes come one after another, each harder than the last." % (", the button above Hit" if TouchControls.wanted() else ": X")),
 			_line("Donat", "Dash is mine. You get Evade and Combo. Show me you can use them."),
 		], func() -> void:
 			GameState.learn_glitch(1)
-			GameState.notify("You learned Glitching I: Evade (C) and Combo (X).")
+			GameState.notify("You learned Glitching I: Evade and Combo." if TouchControls.wanted() else "You learned Glitching I: Evade (C) and Combo (X).")
 			_refresh_status()
 			_offer_donat_drills())
 		return
@@ -3378,17 +3396,17 @@ func _on_phase_strike_found() -> void:
 
 func _phase_strike_scene() -> void:
 	if not dvornik_duel_active or _dvornik_ending:
-		GameState.notify("You learned Phase Strike (G).")
+		GameState.notify("You learned Phase Strike: slide from Phase onto Hit." if TouchControls.wanted() else "You learned Phase Strike (G).")
 		return
 	_hold_dvornik_duel(true)
 	_scene([
 		_line("", "The blade blurs cyan for a moment and goes through the gold plate as if it weren't there."),
 		_line("Donat", "(from the Lasta's rail) You went through it! Do that again!"),
 		_line("Dvornik", "That... was polished this morning."),
-		_line("Donat", "G! Glitch the blade before the blow. It eats meter, so pick your moment!"),
+		_line("Donat", "Put your thumb on Phase and slide it onto Hit! Don't lift it on the way. A quick tap on Phase still dodges. It eats meter, so pick your moment!" if TouchControls.wanted() else "G! Glitch the blade before the blow. It eats meter, so pick your moment!"),
 	], func() -> void:
 		_hold_dvornik_duel(false)
-		GameState.notify(("You learned Phase Strike (G): the next blow in %.1f s goes through armor and shields. " % float(GameData.GLITCH.phase_seconds)) + ("Glitching II complete." if GameState.glitch_level() >= 2 else "")))
+		GameState.notify(("You learned Phase Strike: slide from Phase onto Hit to strike through armor and shields; tap Phase to evade. " if TouchControls.wanted() else "You learned Phase Strike (G): the next blow in %.1f s goes through armor and shields. " % float(GameData.GLITCH.phase_seconds)) + ("Glitching II complete." if GameState.glitch_level() >= 2 else "")))
 
 func _on_dvornik_beaten(_who: Dvornik) -> void:
 	if not dvornik_duel_active or _dvornik_ending:

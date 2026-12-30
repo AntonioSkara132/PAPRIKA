@@ -141,7 +141,7 @@ func _run() -> void:
 	ui.cancel_scene()
 	GameState.restore_health()
 
-	# Food to take away: ordinary food items for the pack, eaten with H.
+	# Food to take away: ordinary food items for the pack.
 	world.food_menu()
 	_check(ui.scene_playing() and ui._scene_choices.size() == 4, "Krešo sells toast, burek and ćevapi")
 	ui.cancel_scene()
@@ -208,6 +208,7 @@ func _run() -> void:
 			expected.append(world.place(String(stop[0])))
 		expected = expected.slice(1) + expected.slice(0, 2)
 		_check(visited == expected, name + " walks the whole round and comes back")
+	await _walk_between_tables()
 	# Talking to a hacker or opening a game stops them where they are.
 	var luster: SmokvaHacker = world.hackers["chandelier"]
 	luster.wait_left = 0.0
@@ -1013,6 +1014,27 @@ func _check_quiet(ok: bool, message: String) -> void:
 		return
 	_quiet_failed[message] = true
 	_check(false, message)
+
+## The player's own body walks every lane between the bar's tables, held on the
+## movement keys. Points are in the room, at half size (ROOM_RECT).
+func _walk_between_tables() -> void:
+	for lane: Array in [
+		[Vector2(100, 80), Vector2(184, 80)], [Vector2(100, 104), Vector2(184, 104)], [Vector2(100, 128), Vector2(176, 128)],
+		[Vector2(140, 56), Vector2(140, 80)], [Vector2(180, 56), Vector2(180, 80)], [Vector2(156, 80), Vector2(156, 104)],
+		[Vector2(116, 80), Vector2(116, 104)], [Vector2(140, 104), Vector2(140, 128)], [Vector2(176, 104), Vector2(176, 128)],
+	]:
+		for way: Array in [lane, [lane[1], lane[0]]]:
+			var goal: Vector2 = SmokvaWorld.ROOM_RECT.position + (way[1] as Vector2) * 2.0
+			world.player.global_position = SmokvaWorld.ROOM_RECT.position + (way[0] as Vector2) * 2.0
+			var toward: Vector2 = (way[1] as Vector2) - (way[0] as Vector2)
+			var key := ("move_right" if toward.x > 0.0 else "move_left") if absf(toward.x) > 0.0 else ("move_down" if toward.y > 0.0 else "move_up")
+			Input.action_press(key)
+			for i in 240:
+				await get_tree().physics_frame
+				if world.player.global_position.distance_to(goal) < 4.0:
+					break
+			Input.action_release(key)
+			_check(world.player.global_position.distance_to(goal) < 4.0, "the lane between the bar tables from %s to %s is open (stopped %s)" % [way[0], way[1], world.player.global_position])
 
 func _check(ok: bool, message: String) -> void:
 	checks += 1

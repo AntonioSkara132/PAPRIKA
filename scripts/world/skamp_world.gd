@@ -156,10 +156,11 @@ const SPOTS := {
 	"fish_market": "Look at the fish market",
 	"terrace_pergola": "Sit under the vine",
 	"tavern_grill": "Look at the grill",
-	"tavern_counter": "Look at the counter",
+	"tavern_counter": "Order food in the tavern",
 	"tavern_balcony": "Look out from the balcony",
-	"store_boat": "Look at the boat",
+	"store_boat": "Look at the boat and the workbench",
 	"loft_hoist": "Look out of the loft door",
+	"fishing_boat": "Go fishing with the boat",
 }
 const LOOKS := {
 	"well": "A round stone well with an iron crank. Someone has hung a bucket of pumpkins on the hook instead of water.",
@@ -169,19 +170,20 @@ const LOOKS := {
 	"breakwater": "Waves break on the rocks of the breakwater. Inside it the boats rock on calm water, with red leaves floating between them.",
 	"kiwi_ship": "A round brown ship shaped like a bird, with a long beak for a bow. The beak is bent, the hull is dented, and smoke still rises from the back. Nobody from the village goes near it.",
 	"fish_market": "Crates of ice and the morning's catch under a tiled roof. Mare grills langoustines at the end of the counter; the smell stays all day.",
-	"tavern_grill": "Fish and langoustines on the grill over vine cuttings. The cook does not look up.",
-	"tavern_counter": "Wine from the barrels, poured into whatever glass is clean.",
+	"tavern_grill": "Fish and langoustines on the grill over vine cuttings. Tonka turns them without looking; you order at the counter.",
 	"tavern_balcony": "From the balcony you see the whole harbour, the breakwater and the lighthouse, and the sea going on to the edge of the Sea of Propuh.",
-	"store_boat": "A fishing boat up on trestles for the winter, half scraped, with a barrel of tar in it.",
+	"store_boat": "A fishing boat up on trestles for the winter, half scraped, with a barrel of tar in it. Beside it is a workbench with plates, caulking iron and a tar tin with a slot in the lid.",
 	"loft_hoist": "The loft door opens over the quay. A hoist hangs above it for lifting nets.",
 }
-## The two shops, each a shopkeeper standing at a fixed spot: Mare's fish
-## counter at the fish market on the quay (food), and Nedo the tailor on the
-## upper street (the russet and pine tunics). They are far apart and away from
-## Opto's house. Both shut while the Kiwis are about (shops_open).
+## The shops, each a shopkeeper standing at a fixed spot: Mare's fish
+## counter at the fish market on the quay (food), Nedo the tailor on the
+## upper street (the russet and pine tunics), and Tonka behind the tavern's
+## counter (cooked dishes; "behind" is the marker she stands across from). They
+## are far apart and away from Opto's house. All shut while the Kiwis are about (shops_open).
 const SHOPS := {
 	"skamp_food": {"name": "Mare", "title": "Skamp Fish Market", "art": "market_keeper", "at": Vector2(878, 664), "action": "Buy food from Mare"},
 	"skamp_clothing": {"name": "Nedo", "title": "Nedo's Cloth and Nets", "art": "sky_courier", "at": Vector2(920, 326), "action": "Buy clothes from Nedo"},
+	"skamp_tavern": {"name": "Tonka", "title": "The Tavern", "art": "police_clerk", "behind": "tavern_counter", "action": "Order food from Tonka"},
 }
 ## Villagers on their rounds: sprite, name, the markers they walk between, and
 ## the lines they say in turn.
@@ -189,6 +191,7 @@ const VILLAGERS := {
 	"fisher": {"name": "Fisher", "art": "dock_mechanic", "route": ["walk_quay_w", "walk_quay_m", "walk_quay_e", "walk_harbour_stairs"], "lines": [
 		"The langoustines went deep this year. You go deep after them, or you eat sardines.",
 		"Mind the nets on the quay. Step on one and the whole harbour knows by noon.",
+		"Holes in your ship? There are plates in the boat store, under the net loft. Pay into the tar tin.",
 	]},
 	"stall_keeper": {"name": "Stall keeper", "art": "greenhouse_worker", "route": ["walk_square_w", "walk_square_e", "walk_square_s", "walk_middle_w"], "lines": [
 		"Figs, dried or fresh. Fresh ones are gone by tomorrow, so are the dried ones if you keep asking.",
@@ -289,6 +292,8 @@ var lasta_sprite: Sprite2D
 var villagers: Dictionary = {}
 ## The shopkeepers by shop id (SHOPS).
 var shopkeepers: Dictionary = {}
+## The fishing trip on screen, if any (go_fishing).
+var fishing: FishingGame
 ## Opto and Dalibor when they are not fighting: they stand and talk.
 var opto: StationStaff
 var dalibor: StationStaff
@@ -491,6 +496,7 @@ func capture_player_position() -> void:
 
 func apply_loaded_state() -> void:
 	close_ship_battle()
+	stop_fishing()
 	_end_raid_part()
 	_update_old_flags()
 	player.global_position = _safe_loaded_position(GameState.player_position)
@@ -641,9 +647,20 @@ func _on_spot(id: String) -> void:
 		return
 	match id:
 		"lasta_door": talk_to_veki()
+		"tavern_counter": open_shop("skamp_tavern")
+		"fishing_boat": go_fishing()
 		"terrace_pergola":
 			GameState.restore_health()
 			_tell("", "You sit in the shade of the vine on Opto's terrace. Below, the whole village drops away to the harbour. You feel rested.")
+		"store_boat":
+			# The bench is the harbour's own: anyone repairs a ship there and pays into the tin.
+			_tell("", LOOKS[id], [
+				_choice("Work on the Lasta", func() -> void:
+					var ui := _ui()
+					if ui != null:
+						ui.open_service("shipyard_skamp", String(GameData.LASTA_YARDS["skamp"]["title"]))),
+				_choice("Leave it", Callable()),
+			] if GameState.owns_lasta() else [])
 		_:
 			if LOOKS.has(id):
 				_tell("", LOOKS[id])
@@ -782,7 +799,7 @@ func _spawn_shops() -> void:
 		var info: Dictionary = SHOPS[id]
 		var keeper := StationStaff.new()
 		keeper.name = "Shop_" + id
-		keeper.configure("skamp:" + id, String(info["name"]), VILLAGER_ART + String(info["art"]) + ".png", _walkable(info["at"]))
+		keeper.configure("skamp:" + id, String(info["name"]), VILLAGER_ART + String(info["art"]) + ".png", _walkable(info["at"]) if info.has("at") else marker(info["behind"]) - Vector2(0, 22))
 		keeper.interaction_text = String(info["action"])
 		actors_root.add_child(keeper)
 		keeper.service_requested.connect(func(_id: String, _title: String) -> void: open_shop(id))
@@ -800,6 +817,28 @@ func open_shop(id: String) -> void:
 	var ui := _ui()
 	if ui != null:
 		ui.open_service(id, String(SHOPS[id]["title"]))
+
+func fishing_open() -> bool:
+	return is_instance_valid(fishing) and not fishing.is_queued_for_deletion()
+
+## Out with the boat from the west pier (FishingGame), as often as you like.
+func go_fishing() -> void:
+	if not shops_open() or raid_part != "":
+		GameState.notify("Nobody takes a boat out with the Kiwis about.")
+		return
+	stop_fishing()
+	_ensure_battle_layer()
+	fishing = FishingGame.new()
+	fishing.name = "Fishing"
+	var sprite := player.get("_sprite") as Sprite2D
+	if sprite != null:
+		fishing.angler = sprite.texture
+	_battle_layer.add_child(fishing)
+
+func stop_fishing() -> void:
+	if fishing_open():
+		fishing.queue_free()
+	fishing = null
 
 func _spawn_julius() -> void:
 	julius = Node2D.new()
@@ -1655,7 +1694,7 @@ func attack_as(actor: CharacterBody2D) -> void:
 
 ## 1, 2, 3 (and 4 once Opto has joined) and Q, R, T for the party (TravelParty).
 func _unhandled_input(event: InputEvent) -> void:
-	if party != null and player != null and not player.ui_is_open() and not get_tree().paused:
+	if party != null and player != null and not player.ui_is_open() and not get_tree().paused and not fishing_open():
 		if _party_key_blocked(event):
 			get_viewport().set_input_as_handled()
 			return

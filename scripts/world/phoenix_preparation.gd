@@ -39,7 +39,13 @@ func sync() -> void:
 			engineer.configure("phoenix:engineer_%d" % i, "Breecian engineer", "res://assets/art/iskra/npcs/dock_mechanic.png", world._walkable(world.marker("veki_post") + Vector2(24 + i * 18, 16)))
 			world.actors_root.add_child(engineer)
 			engineer.service_requested.connect(func(_id: String, _title: String) -> void:
-				world._tell("Breecian engineer", "Veki checks every mounting herself. Stronger cannons, extra hull plating, and a short-burst turbo. Her ship, her rules."))
+				world._tell("Breecian engineer", "Veki checks every mounting herself. Stronger cannons, extra hull plating, and a short-burst turbo. Her ship, her rules.", [
+					{"label": "Repair the Lasta", "action": func() -> void:
+						var ui: GameUI = world._ui()
+						if ui != null:
+							ui.open_service("shipyard_phoenix", String(GameData.LASTA_YARDS["phoenix"]["title"]))},
+					{"label": "Never mind", "action": Callable()},
+				] if GameState.owns_lasta() else []))
 			engineers.append(engineer)
 	for engineer in engineers:
 		world._show(engineer, world.has_flag("donat_left"))
@@ -308,6 +314,9 @@ func finish_training() -> void:
 		GameState.notify(status()))
 
 func refit_scene() -> void:
+	var now := GameState.lasta_stats()
+	var refit := "Lasta refit: hull %d → %d; cannon damage %d → %d. In ship battles, Shift activates the turbo. You keep steering." % [
+		now["hull"], now["hull"] + BattleShip.REFIT_HULL_BONUS, now["tnt_damage"], now["tnt_damage"] + BattleShip.REFIT_DAMAGE_BONUS]
 	world._scene(world._lines([
 		["", "Veki and the Breecian engineers finish checking the Lasta's reinforced cannon mounts and hull plates."],
 		["Veki", "Harder-hitting cannons. Extra plating. And a turbo. Short bursts."],
@@ -315,7 +324,7 @@ func refit_scene() -> void:
 		["Veki", "You get out and push."],
 		["Breecian engineer", "The cut-off handles that. Two seconds of extra thrust, eight seconds cooling afterward."],
 		["Veki", "Good. I prefer having an engine. Go see Gregorio; I'll finish the checks."],
-		["", "Lasta refit: hull 100 → 135; cannon damage 9 → 13. In ship battles, Shift activates the turbo. You keep steering."],
+		["", refit],
 	]), func() -> void:
 		world.set_flag("lasta_refitted")
 		GameState.notify(status()))

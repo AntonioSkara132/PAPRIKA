@@ -1672,7 +1672,7 @@ func draw_kit() -> bool:
 	_top_up("field_mine", KIT_MINES)
 	_top_up("bandage", KIT_BANDAGES)
 	_set_flag(KIT_FLAG)
-	GameState.notify("The quartermaster issues a service bow, an iron spear, wooden armor, %d field mines and %d bandages. You wear the armor and hold the bow; switch to the spear in your inventory (I). H uses a bandage when you have no food." % [KIT_MINES, KIT_BANDAGES])
+	GameState.notify("The quartermaster issues a service bow, an iron spear, wooden armor, %d field mines and %d bandages. You wear the armor and hold the bow; switch to the spear in your inventory (I). Bandages are used from there too." % [KIT_MINES, KIT_BANDAGES])
 	_refresh_front_hud()
 	return true
 

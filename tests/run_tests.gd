@@ -781,6 +781,7 @@ func _test_northern_products() -> void:
 		var definition := GameData.item(item_id)
 		_check(definition.get("kind", "") == "food" and int(definition.get("buy", 0)) > 0 and int(definition.get("heal", 0)) > 0, "%s is purchasable healing food" % item_id)
 		state.health = 1
+		state.fullness.clear()
 		if state.add_item(item_id):
 			_check(state.use_food(item_id) and state.health > 1 and not state.inventory.has(item_id), "%s restores health and is consumed" % item_id)
 	var cloth := GameData.item("purple_cloth")

@@ -133,6 +133,25 @@ const WINE_PRICE := 10
 const WINE_SELLER := 3
 const BODY_REPATH_SECONDS := 0.4
 
+## The parts of the base the squad has not been in yet are dark, so nobody can
+## see from the camera where Davor is held. Each part is a list of rectangles,
+## cut to BASE_OUTLINE and stopping above the south wall (y 540); a part shows once the MC or Donat stands in it and stays
+## shown (saved as flags "bavarin_seen_<part>"). The east strip, from the broken
+## wall up the alley to the pad guards, is one part, so the guards Donat has to
+## time are in view as soon as the squad is over the wall. Plain Polygon2Ds,
+## which the Compatibility renderer of the phone build draws like any other node.
+const DARK_PARTS := {
+	"east_walk": [Rect2(1150, 470, 130, 70), Rect2(1245, 0, 35, 470)],
+	"prison": [Rect2(980, 400, 265, 70), Rect2(980, 470, 170, 70)],
+	"hangars": [Rect2(990, 190, 255, 210)],
+	"pad": [Rect2(960, 0, 285, 190)],
+	"parade": [Rect2(760, 190, 230, 350)],
+	"headquarters": [Rect2(760, 0, 200, 190)],
+	"west": [Rect2(500, 0, 260, 540)],
+}
+const DARK_COLOR := Color("0d0b14")
+const DARK_FADE_SECONDS := 0.4
+
 const LASTA_TEXTURE := "res://assets/art/otpornik/lasta.png"
 const LASTA_SCALE := 0.75
 const CANYON_LASTA_AT := Vector2(40, 718)
@@ -224,6 +243,9 @@ var _chained_davor: Sprite2D
 var _chain: Line2D
 var _drill: Array = []
 var _shown_title := ""
+## Polygon2D per DARK_PARTS part, and the parts shown so far.
+var _dark_parts: Dictionary = {}
+var _parts_seen: Dictionary = {}
 var _gate: Sprite2D
 var _lever: Sprite2D
 ## The hints shown since the world loaded: Donat's at the alley, and the MC's
@@ -262,6 +284,7 @@ func _ready() -> void:
 	_spawn_spots()
 	_spawn_watch()
 	_spawn_storm()
+	_spawn_dark()
 	GameState.health_changed.connect(_on_health_changed)
 	apply_loaded_state()
 
@@ -492,6 +515,7 @@ func _sync_story() -> void:
 		sentry.cone.visible = not beaten
 	for light: BavarinSearchlight in searchlights:
 		light.visible = not beaten
+	_sync_dark()
 	_refresh_spots()
 	_refresh_status()
 
@@ -1664,6 +1688,7 @@ func _physics_process(delta: float) -> void:
 	if title != _shown_title:
 		_shown_title = title
 		_refresh_status()
+	watch_dark()
 	if fight_active:
 		if not _fight_ending:
 			_step_fight(delta)
@@ -1680,6 +1705,67 @@ func _physics_process(delta: float) -> void:
 	if not splitting() and is_instance_valid(donat_fighter) and donat_fighter.global_position.distance_to(player.global_position) > 160.0:
 		# Donat is carried along if he falls far behind.
 		_bring_donat()
+
+# ---------- the dark over the parts of the base not yet entered ----------
+
+func _spawn_dark() -> void:
+	var base := PackedVector2Array(BASE_OUTLINE)
+	for id: String in DARK_PARTS:
+		var part := Node2D.new()
+		part.name = "Dark_" + id
+		# Above every actor (z 100 + y) and the bomb lights; Godot caps z_index at 4096.
+		part.z_index = 4090
+		part.z_as_relative = false
+		for rect: Rect2 in DARK_PARTS[id]:
+			var corners := PackedVector2Array([rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)])
+			for piece: PackedVector2Array in Geometry2D.intersect_polygons(corners, base):
+				var dark := Polygon2D.new()
+				dark.polygon = piece
+				dark.color = DARK_COLOR
+				part.add_child(dark)
+		add_child(part)
+		_dark_parts[id] = part
+
+## The DARK_PARTS part `at` lies in, or "" outside the base.
+func dark_part_at(at: Vector2) -> String:
+	if not in_base(at):
+		return ""
+	for id: String in DARK_PARTS:
+		for rect: Rect2 in DARK_PARTS[id]:
+			if rect.has_point(at):
+				return id
+	return ""
+
+func part_seen(id: String) -> bool:
+	return _parts_seen.has(id)
+
+## Shows the saved parts, or every part once Davor is free and the base is taken.
+func _sync_dark() -> void:
+	var all := has_flag("davor_freed")
+	for id: String in _dark_parts:
+		var seen := all or has_flag("seen_" + id)
+		if seen:
+			_parts_seen[id] = true
+		else:
+			_parts_seen.erase(id)
+		(_dark_parts[id] as Node2D).modulate.a = 0.0 if seen else 1.0
+		(_dark_parts[id] as Node2D).visible = not seen
+
+## Lifts the dark off the parts where the MC and Donat stand.
+func watch_dark() -> void:
+	var squad: Array = [player]
+	if is_instance_valid(donat_fighter):
+		squad.append(donat_fighter)
+	for body: Node2D in squad:
+		var id := dark_part_at(body.global_position)
+		if id.is_empty() or part_seen(id):
+			continue
+		_parts_seen[id] = true
+		set_flag("seen_" + id)
+		var part: Node2D = _dark_parts[id]
+		var fade := part.create_tween()
+		fade.tween_property(part, "modulate:a", 0.0, DARK_FADE_SECONDS)
+		fade.tween_callback(part.hide)
 
 func _step_fight(delta: float) -> void:
 	if _fight_held:

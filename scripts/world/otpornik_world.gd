@@ -17,8 +17,14 @@ extends GameWorld
 const OTPORNIK_MAP := "res://maps/otpornik.tmj"
 const FLAG_PREFIX := "otpornik_"
 const LASTA_PRICE := 2000
+## The scavenger attack in the construction bay happens once and pays once
+## (the "yard_paid_0" flag). After it the foreman offers the scrap sorting
+## job: dull, repeatable work for a player who is short of the Lasta's price.
 const YARD_PAY := 250
-const YARD_RUNS := 5
+const YARD_RUNS := 1
+const SORT_JOB := "otpornik_scrap_sorting"
+const SORT_ISSUER := "otpornik_foreman"
+const SORT_EVENT := "otpornik_crate_sorted"
 const SCAVENGERS := [
 	["yard_scavenger_sword", "res://assets/art/iskra/npcs/punk_leather.png"],
 	["yard_scavenger_spear", "res://assets/art/iskra/npcs/punk_denim.png"],
@@ -72,6 +78,9 @@ var _drive_frames: Array[Texture2D] = []
 var _drive_time := 0.0
 var _yard_enemies: Array = []
 var _ship_spots: Array[Node2D] = []
+## True while the player carries a scrap crate from the heap to the sorting racks. Not saved.
+var carrying_crate := false
+var _carried_sprite: Sprite2D
 
 func _ready() -> void:
 	add_to_group("game_world")
@@ -98,6 +107,7 @@ func _ready() -> void:
 	_spawn_staff()
 	_spawn_ship_spots()
 	_spawn_drive()
+	_spawn_sorting_yard()
 	apply_loaded_state()
 	call_deferred("_arrival_scene")
 
@@ -155,7 +165,10 @@ func story_status_text() -> String:
 		return "The Lasta is yours. Talk to Veki at the helm when you are ready to fly."
 	var text := "Buy an interplanetary ship at the Ship Broker: the Lasta costs %d gold." % LASTA_PRICE
 	if GameState.gold < LASTA_PRICE:
-		text += "\nEarn the rest from the Yard Foreman at the construction bay (%d/%d jobs)." % [yard_runs_done(), YARD_RUNS]
+		if yard_runs_done() < YARD_RUNS:
+			text += "\nThe Yard Foreman at the construction bay pays fighters to chase off scrap thieves."
+		else:
+			text += "\nShort of gold? The Yard Foreman pays a little for sorting scrap crates."
 	if not _yard_enemies.is_empty():
 		text += "\nYard job: drive the scavengers out of the construction bay (%d left)." % _yard_enemies.size()
 	return text
@@ -171,6 +184,7 @@ func capture_player_position() -> void:
 func apply_loaded_state() -> void:
 	close_ship_battle()
 	_clear_yard_job()
+	_set_carrying(false)
 	player.global_position = _safe_loaded_position(GameState.player_position)
 	GameState.player_position = player.global_position
 	_place_companions()
@@ -178,6 +192,7 @@ func apply_loaded_state() -> void:
 
 func _on_player_respawned() -> void:
 	_clear_yard_job()
+	_set_carrying(false)
 	super._on_player_respawned()
 	_place_companions()
 	refresh_camera()
@@ -430,7 +445,8 @@ func buy_lasta() -> bool:
 	if not GameState.spend_gold(LASTA_PRICE):
 		_scene([
 			_line("Ship Broker", "You have %d gold. The Lasta costs %d. Come back when you have it all." % [GameState.gold, LASTA_PRICE]),
-			_line("Veki", "The Yard Foreman at the construction bay pays fighters to chase scrap thieves out of the yards. That is where the rest of the money is."),
+			_line("Veki", "The Yard Foreman at the construction bay pays fighters to chase scrap thieves out of the yards. That is where the rest of the money is." if yard_runs_done() < YARD_RUNS
+				else "The Yard Foreman pays a little for sorting scrap. Slow money, but it adds up."),
 		])
 		return false
 	set_flag("lasta_bought")
@@ -452,14 +468,17 @@ func _foreman() -> void:
 			_tell("Yard Foreman", "They are still in the construction bay. %d of them. Get them out and I will pay you." % _yard_enemies.size())
 		return
 	if has_flag("lasta_bought"):
-		_tell("Yard Foreman", "You bought the Lasta? Then you are a ship owner now, not my hired help. Good luck out there.")
+		_tell("Yard Foreman", "You bought the Lasta? Then you are a ship owner now, not my hired help. Ship owners pay me. What does she need?", [
+			_choice("Work on the Lasta", func() -> void: _ui().open_service("shipyard_otpornik", GameData.LASTA_YARDS["otpornik"]["title"])),
+			_choice("Nothing today", Callable()),
+		])
 		return
 	if yard_runs_done() >= YARD_RUNS:
-		_tell("Yard Foreman", "The thieves have learned to stay away from my yard. I have no more work for you.")
+		_sorting_foreman()
 		return
 	_scene([
 		_line("Yard Foreman", "Scrap thieves. They come over the fence and strip the plates off the hulls in the construction bay."),
-		_line("Yard Foreman", "Drive them out and I pay %d gold. They come back every few hours, so there is more work after that." % YARD_PAY),
+		_line("Yard Foreman", "Drive them out and I pay %d gold. Once they have had a beating, they will not come back." % YARD_PAY),
 	], Callable(), [
 		_choice("Clear the construction bay", start_yard_job),
 		_choice("Not now", Callable()),
@@ -487,7 +506,7 @@ func _pay_yard_job() -> void:
 	_remove_flag("yard_active")
 	set_flag("yard_paid_%d" % run)
 	GameState.add_gold(YARD_PAY)
-	_tell("Yard Foreman", "That is the last of them for today. Here are %d gold." % YARD_PAY)
+	_tell("Yard Foreman", "That is the last of them. They will not try my fence again. Here are %d gold. If you still need money, I always have scrap to sort, but it pays badly." % YARD_PAY)
 	GameState.notify("The Yard Foreman paid you %d gold." % YARD_PAY)
 
 func _remove_flag(id: String) -> void:
@@ -502,6 +521,79 @@ func _clear_yard_job() -> void:
 	_yard_enemies.clear()
 	if has_flag("yard_active"):
 		_remove_flag("yard_active")
+
+# ---------- scrap sorting ----------
+
+## The scrap heap at the east end of the construction bay and the sorting
+## racks at the west end. Each crate carried from one to the other counts
+## for SORT_JOB in GameData.JOBS; the foreman pays when a load is done.
+func _spawn_sorting_yard() -> void:
+	for entry in [["sort_heap", "res://assets/art/engineeria/supply_crates.png", "Pick up a scrap crate", "scavenger_5"],
+			["sort_racks", "res://assets/art/skoljka/company_crates.png", "Put the crate in the sorting racks", "scavenger_0"]]:
+		var spot := ShipSpot.new()
+		spot.name = "Spot_" + String(entry[0])
+		spot.spot_id = String(entry[0])
+		spot.text = String(entry[2])
+		spot.global_position = marker(String(entry[3])) + Vector2(0, -20)
+		spot.enabled = _can_pick_crate if entry[0] == "sort_heap" else _can_drop_crate
+		var sprite := Sprite2D.new()
+		sprite.texture = load(String(entry[1])) as Texture2D
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.scale = Vector2(2, 2)
+		sprite.offset = Vector2(0, -11)
+		spot.add_child(sprite)
+		spot.z_index = 100 + int(spot.global_position.y)
+		actors_root.add_child(spot)
+		spot.used.connect(_on_sorting_spot)
+		_ship_spots.append(spot)
+	_carried_sprite = Sprite2D.new()
+	_carried_sprite.name = "CarriedCrate"
+	_carried_sprite.texture = load("res://assets/art/iskra/gang_crate.png") as Texture2D
+	_carried_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_carried_sprite.position = Vector2(0, -30)
+	_carried_sprite.z_index = 1
+	_carried_sprite.visible = false
+	player.add_child(_carried_sprite)
+
+func _can_pick_crate() -> bool:
+	return not carrying_crate and GameState.active_jobs.has(SORT_JOB) and not GameState.active_job_ready(SORT_JOB)
+
+func _can_drop_crate() -> bool:
+	return carrying_crate
+
+func _set_carrying(value: bool) -> void:
+	carrying_crate = value
+	if _carried_sprite != null:
+		_carried_sprite.visible = value
+
+func _on_sorting_spot(id: String) -> void:
+	if id == "sort_heap" and _can_pick_crate():
+		_set_carrying(true)
+	elif id == "sort_racks" and carrying_crate:
+		_set_carrying(false)
+		GameState.record_event(SORT_EVENT)
+
+func _sorting_foreman() -> void:
+	var definition := GameData.job(SORT_JOB)
+	if GameState.active_job_ready(SORT_JOB):
+		GameState.claim_job(SORT_ISSUER, SORT_JOB)
+		_tell("Yard Foreman", "%d crates sorted. Here are your %d gold. There is always more, if you want it." % [int(definition["target"]), int(definition["reward"])])
+		return
+	if GameState.active_jobs.has(SORT_JOB):
+		_tell("Yard Foreman", "Crates from the heap at the east end, into the racks at the west end. %d/%d so far." % [int(GameState.active_jobs[SORT_JOB]), int(definition["target"])])
+		return
+	_scene([
+		_line("Yard Foreman", "The thieves are gone, but the scrap is not. Carry crates from the heap to the sorting racks across the bay."),
+		_line("Yard Foreman", "%d gold for every %d crates. It is dull work and it pays like dull work." % [int(definition["reward"]), int(definition["target"])]),
+	], Callable(), [
+		_choice("Sort scrap", start_sorting_job),
+		_choice("Not now", Callable()),
+	])
+
+func start_sorting_job() -> bool:
+	if yard_runs_done() < YARD_RUNS or has_flag("lasta_bought"):
+		return false
+	return GameState.accept_job(SORT_JOB)
 
 # ---------- the Lasta ----------
 

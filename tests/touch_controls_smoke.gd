@@ -75,11 +75,15 @@ func _run() -> void:
 	await get_tree().process_frame
 	_touch(5, side, false)
 	_check(player.is_phasing(), "touching Evade makes the MC evade")
+	await _glitch_buttons(player, side)
 	GameState.defeated_persistent_enemies.erase(GameState.GLITCH_MOVE_PREFIX + "evade")
+	for own: Array in touch.OWN_MOVE_BUTTONS.values():
+		for other: Array in touch.FOOT_BUTTONS + touch.SIDE_BUTTONS.values() + touch.MULTIPLY_BUTTONS.values() + touch.SPECIAL_BUTTONS.values():
+			_check((own[3] as Vector2).distance_to(other[3]) > float(own[4]) + float(other[4]) + touch.HIT_MARGIN / touch.SCALE, "%s does not overlap %s" % [own[1], other[1]])
 	for id: String in touch.SPECIAL_BUTTONS:
 		var extra: Array = touch.SPECIAL_BUTTONS[id]
 		_check(InputMap.has_action(extra[0]), id + ": the button's action exists")
-		for other: Array in touch.FOOT_BUTTONS + touch.SIDE_BUTTONS.values():
+		for other: Array in touch.FOOT_BUTTONS + touch.SIDE_BUTTONS.values() + touch.MULTIPLY_BUTTONS.values():
 			_check((extra[3] as Vector2).distance_to(other[3]) > float(extra[4]) + float(other[4]) + touch.HIT_MARGIN / touch.SCALE, "%s does not overlap %s" % [id, other[1]])
 	_touch(2, touch.MENU_CENTER, true)
 	_touch(2, touch.MENU_CENTER, false)
@@ -125,6 +129,76 @@ func _run() -> void:
 	_check(touch.hit(Vector2(320, 40)) == "", "the middle of the screen is left to the game")
 	await _ship_battle()
 	_finish()
+
+## The two glitch buttons: Combo or Repeat above Hit, Evade or Phase Strike left of Swap.
+func _glitch_buttons(player: Player, side: Vector2) -> void:
+	var multiply: Vector2 = touch.VIEW + (touch.MULTIPLY_BUTTONS["combo"][3] as Vector2) * touch.SCALE
+	_check(touch.hit(multiply) == "", "no button above Hit before the MC knows a multiplying move")
+	for entry: Array in touch.FOOT_BUTTONS:
+		_check(entry[1] != "Food", "no Food button")
+	for move: String in ["combo", "repeat", "phase_strike"]:
+		GameState.defeated_persistent_enemies.append(GameState.GLITCH_MOVE_PREFIX + move)
+	var used: Array[String] = []
+	var note := func(move: String) -> void: used.append(move)
+	player.glitch_move_used.connect(note)
+	player._end_evade()
+	player._repeat_window_left = 0.0
+	_check(touch.hit(multiply) == "glitch_combo", "Combo above Hit")
+	_check(touch.hit(side) == touch.PHASE_BLOW, "the phasing button is Phase")
+	var strike: Vector2 = touch.pad_buttons()[0][3]
+	player.glitch_meter = 100.0
+	player._attack_cooldown = 0.0
+	_touch(5, side, true)
+	await get_tree().process_frame
+	_check(used.is_empty(), "holding Phase does nothing yet")
+	_drag(5, side + (strike - side) * 0.45)
+	await get_tree().process_frame
+	_check(used.is_empty(), "nor does the way to Hit")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME") + "/slide.png")
+	_touch(5, side + (strike - side) * 0.45, false)
+	await get_tree().process_frame
+	_check(used.is_empty() and not touch._held.has(touch.PHASE_BLOW), "lifting between them does nothing")
+	_touch(5, side, true)
+	_drag(5, strike)
+	await get_tree().process_frame
+	_check(used == (["phase_strike"] as Array[String]), "sliding onto Hit uses Phase Strike (%s)" % [used])
+	_check(not player.phase_strike_ready() and player.can_repeat() and player._last_blow["phased"], "and strikes the phased blow at once")
+	_drag(5, side)
+	_drag(5, strike)
+	_touch(5, strike, false)
+	await get_tree().process_frame
+	_check(used.size() == 1 and not touch._held.has("attack"), "once for each slide")
+	_check(touch.hit(multiply) == "glitch_repeat", "right after a blow the button is Repeat")
+	player.glitch_meter = 100.0
+	_touch(5, multiply, true)
+	await get_tree().process_frame
+	_touch(5, multiply, false)
+	await get_tree().process_frame
+	_check(used.has("repeat"), "touching Repeat copies the blow (%s)" % [used])
+	_check(touch.hit(multiply) == "glitch_combo", "then it is Combo again")
+	_touch(0, touch.STICK_HOME, true)
+	_drag(0, touch.STICK_HOME + Vector2(60, 0))
+	_check(touch.hit(side) == touch.PHASE_BLOW, "with the joystick pushed it is still Phase")
+	player._end_evade()
+	player.glitch_meter = 100.0
+	_touch(5, side, true)
+	_touch(5, side, false)
+	await get_tree().process_frame
+	_check(used.has("evade") and used.count("phase_strike") == 1, "a tap on Phase is Evade (%s)" % [used])
+	player._end_evade()
+	player.glitch_meter = 100.0
+	player._attack_cooldown = 0.0
+	_touch(5, side, true)
+	_drag(5, strike)
+	_touch(5, strike, false)
+	await get_tree().process_frame
+	_check(used.count("phase_strike") == 2, "the slide works while moving")
+	_touch(0, touch.STICK_HOME + Vector2(60, 0), false)
+	player.glitch_move_used.disconnect(note)
+	for move: String in ["combo", "repeat", "phase_strike"]:
+		GameState.defeated_persistent_enemies.erase(GameState.GLITCH_MOVE_PREFIX + move)
 
 ## The buttons of a ship battle are drawn over it, and they fly and fire.
 func _ship_battle() -> void:

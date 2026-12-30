@@ -21,6 +21,7 @@ var _opto_moves: Label
 var _detail: Control
 var _confirm_layer: Control
 var _selected_id := ""
+var _shown_food_state := ""
 var _buttons: Dictionary = {}
 
 func setup(ui: CanvasLayer) -> void:
@@ -207,7 +208,45 @@ func _add_slot(slot: String, item_id: String, title: String) -> void:
 	label.clip_text = true
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
+## Everyone but the MC who can be given food now: hurt or downed companions,
+## and hurt recruits who are on their feet.
+func _hurt_eaters() -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for id: String in GameState.wounded_companions():
+		var body := GameState.companion_node(id)
+		found.append({"id": id, "name": String(body.get("soldier_name")) if body.get("soldier_name") != null else id.capitalize(),
+			"shown": "down" if bool(body.down) else "%d/%d" % [int(body.health), int(body.max_health)], "max_health": int(body.max_health),
+			"feed": func(item_id: String) -> void: GameState.feed_companion(id, item_id)})
+	for i in GameState.squad_recruits.size():
+		var id := String(GameState.squad_recruits[i])
+		var member: Dictionary = GameState.squad_members.get(id, {})
+		if member.is_empty() or GameState.recruit_recovering(id) or int(member["health"]) >= int(member["max_health"]):
+			continue
+		found.append({"id": id, "name": "Recruit %d" % (i + 1), "shown": "%d/%d" % [int(member["health"]), int(member["max_health"])],
+			"max_health": int(member["max_health"]), "feed": func(item_id: String) -> void: GameState.heal_recruit(id, item_id)})
+	return found
+
+## What the food buttons depend on, so they are rebuilt while the bag is open
+## when a stomach has emptied enough or a blow has landed (_process).
+func _food_state() -> String:
+	var definition := GameData.item(_selected_id)
+	if String(definition.get("kind", "")) != "food":
+		return ""
+	var heal := int(definition.get("heal", 0))
+	var state := "%d %s %d" % [GameState.health, GameState.too_full("mc", heal, GameState.max_health), _percent_full()]
+	for eater in _hurt_eaters():
+		state += " %s %s %s" % [eater["id"], eater["shown"], GameState.too_full(eater["id"], heal, eater["max_health"])]
+	return state
+
+func _percent_full() -> int:
+	return roundi(100.0 * GameState.fullness_of("mc") / GameState.FULLNESS_CAP)
+
+func _process(_delta: float) -> void:
+	if visible and not _confirm_layer.visible and _food_state() != _shown_food_state:
+		_build_detail()
+
 func _build_detail() -> void:
+	_shown_food_state = _food_state()
 	for child in _detail.get_children():
 		_detail.remove_child(child)
 		child.queue_free()
@@ -230,7 +269,7 @@ func _build_detail() -> void:
 	match kind:
 		"weapon": info = "Damage %d · Reach %d · Recovery %.2fs" % [4 if bool(definition.get("ranged", false)) else GameData.weapon_damage(definition), int(definition.get("reach", 24)), float(definition.get("cooldown", 0.5))]
 		"armor": info = "Armor %d" % int(definition.get("protection", 0))
-		"food": info = "Restores %d health" % int(definition.get("heal", 0))
+		"food": info = "Restores %d health · %d%% full" % [int(definition.get("heal", 0)), _percent_full()]
 		"ammo":
 			info = "%d damage with any bow · %d left" % [int(definition.get("damage", 0)), owned]
 			if definition.has("blast_damage"):
@@ -251,18 +290,22 @@ func _build_detail() -> void:
 		var arrow := _button("Use Arrows", Vector2(action_x, 45), Vector2(94, 20), func() -> void: GameState.select_arrows(_selected_id); refresh(), _detail)
 		arrow.disabled = GameState.selected_arrows == _selected_id
 	elif kind == "food":
-		var use := _button("Eat" if _selected_id != "bandage" else "Use", Vector2(action_x, 45), Vector2(65, 20), func() -> void: GameState.use_food(_selected_id); refresh(), _detail)
-		use.disabled = GameState.health >= GameState.max_health
+		# The Eat button says when the MC is too full for this food.
+		var too_full: bool = GameState.too_full("mc", int(definition.get("heal", 0)), GameState.max_health)
+		var verb := "Full" if too_full else ("Eat" if _selected_id != "bandage" else "Use")
+		var use := _button(verb, Vector2(action_x, 45), Vector2(65, 20), func() -> void: GameState.use_food(_selected_id); refresh(), _detail)
+		use.disabled = GameState.health >= GameState.max_health or too_full
 		action_x += 70
-		# One button for each companion who is hurt or down, with his health.
-		var wounded := GameState.wounded_companions()
-		var width := minf(150.0, (354.0 - action_x - 4.0 * (wounded.size() - 1)) / maxf(1.0, wounded.size()))
-		for id: String in wounded:
-			var body := GameState.companion_node(id)
-			var who := String(body.get("soldier_name")) if body.get("soldier_name") != null else id.capitalize()
-			var shown := "down" if bool(body.down) else "%d/%d" % [int(body.health), int(body.max_health)]
-			var give := _button(("Give to %s %s" if width >= 130.0 else "%s %s") % [who, shown], Vector2(action_x, 45), Vector2(width, 20), func() -> void: GameState.feed_companion(id, _selected_id); refresh(), _detail)
-			give.tooltip_text = "Give to %s (%s)" % [who, "down" if bool(body.down) else "health " + shown]
+		# One button for each companion or recruit who is hurt or down, with
+		# his health; it reads "full" when this food would not fit him.
+		var hurt := _hurt_eaters()
+		var width := minf(150.0, (354.0 - action_x - 4.0 * (hurt.size() - 1)) / maxf(1.0, hurt.size()))
+		for eater: Dictionary in hurt:
+			var stuffed: bool = GameState.too_full(eater["id"], int(definition.get("heal", 0)), eater["max_health"])
+			var shown := "full" if stuffed else String(eater["shown"])
+			var give := _button(("Give to %s %s" if width >= 130.0 else "%s %s") % [eater["name"], shown], Vector2(action_x, 45), Vector2(width, 20), func() -> void: eater["feed"].call(_selected_id); refresh(), _detail)
+			give.disabled = stuffed
+			give.tooltip_text = "Give to %s (%s)" % [eater["name"], shown]
 			action_x += int(width) + 4
 	elif kind == "potion":
 		var drink := _button("Drink", Vector2(action_x, 45), Vector2(67, 20), func() -> void: GameState.drink_life_potion(); refresh(), _detail)

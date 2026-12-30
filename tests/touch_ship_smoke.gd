@@ -238,7 +238,7 @@ func _rules() -> void:
 	_check(opto().shapes.cast("hammer", way), "the Hammer")
 	_check(leg.blows == 1 and leg.mode == "held", "does not break it with one blow")
 	for i in LocustShip.KNEE_BLOWS[0] - 1:
-		await _frames(26)
+		await _frames(32)
 		if i == 0:
 			await _shot("dented")
 		opto().facing = way

@@ -130,7 +130,7 @@ func _check_cruiser_pair() -> void:
 			node.set_physics_process(false)
 	var mc_health := GameState.health
 	await _wait_game_seconds(20.0)
-	_check(int(opto_used.get("hammer", 0)) > 5 and opto_used.has("cage") and opto_used.has("armour"), "the cruiser Opto uses Shield Armour, Hammer and Cage (%s)" % [opto_used])
+	_check(int(opto_used.get("hammer", 0)) > 5 and not opto_used.has("cage") and opto_used.has("armour"), "the cruiser Opto uses Shield Armour and Hammer, and no Cage (%s)" % [opto_used])
 	_check(mc_used.has("trap"), "the cruiser MC uses Ground Trap (%s)" % [mc_used])
 	_check(GameState.health == mc_health and int(optos_health[0].health) == int(optos_health[1]), "the two do not hurt each other")
 	# A foe on the MC's own line, so that a Ground Wave along it can reach.

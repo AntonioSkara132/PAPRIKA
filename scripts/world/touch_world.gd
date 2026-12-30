@@ -795,8 +795,17 @@ func talk_to(id: String) -> void:
 			_service("touch_inn", "The Last Sheaf")
 		"sergeant", "guard_1", "guard_2" when not has_flag(GATE_FLAG):
 			gate()
+		"smith" when GameState.owns_lasta():
+			_say_next(id, _talks_of(id), [
+				{"label": "Cut plates for the Lasta", "action": func() -> void: _service("shipyard_touch", String(GameData.LASTA_YARDS["touch"]["title"]))},
+				{"label": "Not now", "action": Callable()},
+			])
 		_:
-			_say_next(id, LastBattle.AFTER_TALKS[id] if top.done() and LastBattle.AFTER_TALKS.has(id) else folk[id].get_meta("talks"))
+			_say_next(id, _talks_of(id))
+
+## What `id` says now: something else once the siege is over.
+func _talks_of(id: String) -> Array:
+	return LastBattle.AFTER_TALKS[id] if top.done() and LastBattle.AFTER_TALKS.has(id) else folk[id].get_meta("talks")
 
 func _service(id: String, title: String) -> void:
 	var ui := _ui()
@@ -1242,10 +1251,10 @@ func _refresh_status() -> void:
 	if ui != null:
 		ui.refresh_location()
 
-func _say_next(who: String, talks: Array) -> void:
+func _say_next(who: String, talks: Array, choices: Array = []) -> void:
 	var count: int = _talks.get(who, 0)
 	_talks[who] = count + 1
-	_play(talks[count % talks.size()], Callable(), [], folk.get(who))
+	_play(talks[count % talks.size()], Callable(), choices, folk.get(who))
 
 func _speaker(who: String) -> Node2D:
 	var below := tunnels.speaker(who) if area == "tunnels" else null

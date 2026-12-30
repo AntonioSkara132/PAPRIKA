@@ -4,8 +4,9 @@ extends CanvasLayer
 ## InputEventAction, so the game itself does not know about touch.
 ##
 ## Left: a floating joystick (move_left/right/up/down, with strength).
-## Right: Hit (attack), Use (interact), Weapon, Food and Evade (Run in the
-## station's running drill); on a ship Fire,
+## Right: Hit (attack), Use (interact), Weapon and two glitch buttons, the
+## phone's Shift and Ctrl: a multiplying move (multiply_button) and a phasing
+## one (side_button; Run in the station's running drill); on a ship Fire,
 ## Fire L, Fire R, Hook and Turbo instead. Top right: Esc (pause / back) and
 ## a menu drawer with every other action (menus, save, party, orders, powers).
 ## Drawer buttons are held like keys: pressed on touch, released on lift.
@@ -36,6 +37,7 @@ const STICK_ZONE := Rect2(0, 140, 250, 220)
 const STICK_RADIUS := 38.0 * SCALE
 ## The joystick ring ends at y 330, above the ship battles' bottom bars.
 const STICK_HOME := Vector2(12.0 + STICK_RADIUS, 330.0 - STICK_RADIUS)
+const STICK_DEAD_ZONE := 0.2
 const KNOB_RADIUS := 15.0 * SCALE
 ## Extra touch margin around each round button.
 const HIT_MARGIN := 4.0 * SCALE
@@ -53,14 +55,30 @@ const FOOT_BUTTONS := [
 	["attack", "Hit", "Space", Vector2(-40, -49), 26.0],
 	["interact", "Use", "E", Vector2(-92, -29), 20.0],
 	["switch_weapon", "Swap", "V", Vector2(-85, -82), 15.5],
-	["use_food", "Food", "H", Vector2(-31, -108), 15.5],
 ]
+## The multiplying glitch button, above Hit (multiply_button).
+const MULTIPLY_BUTTONS := {
+	"combo": ["glitch_combo", "Combo", "X", Vector2(-31, -108), 15.5],
+	"ring": ["glitch_combo", "Ring", "X", Vector2(-31, -108), 15.5],
+	"repeat": ["glitch_repeat", "Repeat", "Z", Vector2(-31, -108), 15.5],
+}
+## The Phase button. A tap is Evade, on lifting; a finger that slides from it
+## onto Hit does Phase Strike and the blow at once, as Ctrl + Space on the keys
+## (_slide_phase). Donat teaches the slide on Smokva with Phase Strike.
+const PHASE_BLOW := "phase_blow"
 ## The button left of Swap (side_button). Running exists only in the military
-## station's running drill, so Run shows only there; otherwise it is Evade,
-## for a body that can use it.
+## station's running drill, so Run shows only there; otherwise it is the
+## phasing glitch button.
 const SIDE_BUTTONS := {
 	"run": ["station_sprint", "Run", "Shift", Vector2(-128, -62), 15.5],
 	"evade": ["glitch_evade", "Evade", "C", Vector2(-128, -62), 15.5],
+	"phase": [PHASE_BLOW, "Phase", "slide", Vector2(-128, -62), 15.5],
+}
+## The body's own move (Shift on the keys), above Swap: Donat's Dash and
+## Davor's leap (own_move_button). Opto's is his shield, in SPECIAL_BUTTONS.
+const OWN_MOVE_BUTTONS := {
+	"dash": ["glitch_dash", "Dash", "", Vector2(-112, -110), 15.5],
+	"leap": ["glitch_dash", "Leap", "", Vector2(-112, -110), 15.5],
 }
 ## One more button on foot, above the others, for the power a fight turns on: Davor's Cut in
 ## Donat's body, the shield in Opto's, and the Ground Wall for the MC in Touch's grain tunnels (special_button).
@@ -145,6 +163,8 @@ var _taps := {}
 var _order_time := 0
 var _order_open := false
 var _order_point := Vector2.ZERO
+## Where the finger that began on Phase is now.
+var _phase_point := Vector2.ZERO
 
 ## Whether the touch layer should be shown on this device.
 static func wanted() -> bool:
@@ -226,7 +246,7 @@ func _ship_battle_on() -> bool:
 ## where HUD boxes can sit without going under the touch controls.
 static func free_band() -> Vector2:
 	var right := VIEW.x
-	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values():
+	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + MULTIPLY_BUTTONS.values():
 		right = minf(right, VIEW.x + (button[3] as Vector2).x * SCALE - float(button[4]) * SCALE)
 	return Vector2(STICK_HOME.x + STICK_RADIUS + 6.0, right - 6.0)
 
@@ -238,6 +258,12 @@ func pad_buttons() -> Array:
 	var side := "" if ship_mode or bar_game else side_button()
 	if side != "":
 		buttons = buttons + [SIDE_BUTTONS[side]]
+	var multiply := "" if ship_mode or bar_game else multiply_button()
+	if multiply != "":
+		buttons = buttons + [MULTIPLY_BUTTONS[multiply]]
+	var own_move := "" if ship_mode or bar_game else own_move_button()
+	if own_move != "":
+		buttons = buttons + [OWN_MOVE_BUTTONS[own_move]]
 	var special := "" if ship_mode or bar_game else special_button()
 	if special != "":
 		buttons = buttons + [SPECIAL_BUTTONS[special]]
@@ -280,8 +306,37 @@ func side_button() -> String:
 		return ""
 	var body: Variant = world.controlled_actor()
 	if body is Player:
+		if GameState.knows_glitch_move("phase_strike"):
+			return "phase"
 		return "evade" if GameState.knows_glitch_move("evade") else ""
 	return "evade" if is_instance_valid(body) and body.has_method("glitch_evade") else ""
+
+## Which of MULTIPLY_BUTTONS shows now, or "": right after a blow Repeat, while
+## it can still copy it, otherwise Combo.
+func multiply_button() -> String:
+	var world := _world()
+	if world == null or not world.has_method("controlled_actor"):
+		return ""
+	var body: Variant = world.controlled_actor()
+	if body is Player:
+		if (GameState.knows_glitch_move("repeat") or body.glitch_practice == "repeat") and body.can_repeat():
+			return "repeat"
+		return "combo" if GameState.knows_glitch_move("combo") else ""
+	if body is OptoFighter:
+		return "ring" if body.new_powers() else ""
+	return "combo" if is_instance_valid(body) and body.has_method("glitch_combo") else ""
+
+## Which of OWN_MOVE_BUTTONS shows now, or "".
+func own_move_button() -> String:
+	var world := _world()
+	if world == null or not world.has_method("controlled_actor"):
+		return ""
+	var body: Variant = world.controlled_actor()
+	if body is Player or not is_instance_valid(body):
+		return ""
+	if body.has_method("glitch_dash"):
+		return "dash"
+	return "leap" if body is RaidSoldier and body.can_leap and not body is OptoFighter else ""
 
 ## Which of SPECIAL_BUTTONS shows now, or "".
 func special_button() -> String:
@@ -403,6 +458,9 @@ func _input(event: InputEvent) -> void:
 		elif _fingers.get(event.index, "") == "orders":
 			_move_orders(event.position)
 			get_viewport().set_input_as_handled()
+		elif _fingers.get(event.index, "") == PHASE_BLOW:
+			_slide_phase(event.index, event.position)
+			get_viewport().set_input_as_handled()
 		if _taps.has(event.index) and event.position.distance_to(_taps[event.index]["at"]) > TAP_SLACK:
 			_taps.erase(event.index)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
@@ -413,6 +471,8 @@ func _input(event: InputEvent) -> void:
 				_move_stick(event.position)
 			elif _fingers.get(-1, "") == "orders":
 				_move_orders(event.position)
+			elif _fingers.get(-1, "") == PHASE_BLOW:
+				_slide_phase(-1, event.position)
 			if _taps.has(-1) and event.position.distance_to(_taps[-1]["at"]) > TAP_SLACK:
 				_taps.erase(-1)
 		get_viewport().set_input_as_handled()
@@ -458,6 +518,7 @@ func _touch(index: int, point: Vector2, pressed: bool) -> void:
 			_stick_center = point
 			_move_stick(point)
 		else:
+			_phase_point = point
 			_press(target)
 		get_viewport().set_input_as_handled()
 	elif _fingers.has(index):
@@ -468,7 +529,13 @@ func _touch(index: int, point: Vector2, pressed: bool) -> void:
 		elif target == "orders":
 			_order_point = point
 			_give_order()
-		elif target != "menu" and target != "body":
+		elif target == PHASE_BLOW:
+			_held.erase(PHASE_BLOW)
+			if _on_button(PHASE_BLOW, point):
+				_tap_key("glitch_evade")
+			elif _on_button("attack", point):
+				_phase_blow()
+		elif target not in ["menu", "body", "used"]:
 			_release(target)
 		if _taps.has(index):
 			var tap: Dictionary = _taps[index]
@@ -480,6 +547,25 @@ func _touch(index: int, point: Vector2, pressed: bool) -> void:
 func _tap_key(action: String) -> void:
 	_send(action, true)
 	_send(action, false)
+
+## The finger that began on Phase has moved. On Hit it strikes, once: the finger
+## then holds nothing until it lifts.
+func _slide_phase(index: int, point: Vector2) -> void:
+	_phase_point = point
+	if _on_button("attack", point):
+		_fingers[index] = "used"
+		_held.erase(PHASE_BLOW)
+		_phase_blow()
+
+func _phase_blow() -> void:
+	_tap_key("glitch_phase")
+	_tap_key("attack")
+
+func _on_button(action: String, point: Vector2) -> bool:
+	for button: Array in pad_buttons():
+		if button[0] == action:
+			return point.distance_to(button[3]) <= float(button[4]) + HIT_MARGIN
+	return false
 
 func _move_orders(point: Vector2) -> void:
 	_order_point = point
@@ -512,7 +598,7 @@ func _move_stick(point: Vector2) -> void:
 ## handlers that wait for a key press see one; after that only its strength
 ## changes. Below the dead zone it is released with an event.
 func _set_axis(action: String, strength: float) -> void:
-	var down := strength >= 0.2
+	var down := strength >= STICK_DEAD_ZONE
 	var was_down := bool(_stick_actions.get(action, false))
 	if down and not was_down:
 		_stick_actions[action] = true
@@ -526,6 +612,8 @@ func _set_axis(action: String, strength: float) -> void:
 func _press(action: String) -> void:
 	_held[action] = int(_held.get(action, 0)) + 1
 	if _held[action] == 1:
+		if action == PHASE_BLOW:
+			return
 		_send(action, true)
 
 func _release(action: String) -> void:
@@ -549,7 +637,7 @@ func _send(action: String, pressed: bool, strength: float = 1.0) -> void:
 ## The menu, Esc and drawer fingers stay.
 func _release_buttons() -> void:
 	var pad_actions := {}
-	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
+	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + MULTIPLY_BUTTONS.values() + OWN_MOVE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
 	for action: String in PartyTouch.SELECT_ACTIONS:
 		pad_actions[action] = true
@@ -567,7 +655,7 @@ func _release_buttons() -> void:
 ## Lets go of the right-hand buttons only, as when the drawer covers them.
 func _release_pad_buttons() -> void:
 	var pad_actions := {}
-	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
+	for button: Array in FOOT_BUTTONS + SIDE_BUTTONS.values() + MULTIPLY_BUTTONS.values() + OWN_MOVE_BUTTONS.values() + SHIP_BUTTONS + SPECIAL_BUTTONS.values():
 		pad_actions[String(button[0])] = true
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
@@ -581,7 +669,7 @@ func _release_pad_buttons() -> void:
 func _exit_tree() -> void:
 	for index: int in _fingers.keys():
 		var target: String = _fingers[index]
-		if target not in ["stick", "menu", "orders", "body"]:
+		if target not in ["stick", "menu", "orders", "body", "used"]:
 			_release(target)
 	_fingers.clear()
 	_move_stick(_stick_center)
@@ -618,7 +706,20 @@ func _draw_controls() -> void:
 	if drawer_open:
 		return
 	for button: Array in pad_buttons():
+		if button[0] == PHASE_BLOW:
+			_draw_slide(button)
 		_round_button(button[3], button[4], button[1], button[2], _held.has(button[0]), font)
+
+## The way from Phase to Hit: a small arrow beside Phase, and while a finger
+## holds Phase a gold line from it to the finger and a gold ring round Hit.
+func _draw_slide(phase: Array) -> void:
+	var hit_button: Array = pad_buttons()[0]
+	var way: Vector2 = ((hit_button[3] as Vector2) - (phase[3] as Vector2)).normalized()
+	var tip: Vector2 = phase[3] + way * (float(phase[4]) + 7.0)
+	_root.draw_colored_polygon(PackedVector2Array([tip, tip - way * 6.0 + way.orthogonal() * 4.0, tip - way * 6.0 - way.orthogonal() * 4.0]), GOLD if _held.has(PHASE_BLOW) else LINE)
+	if _held.has(PHASE_BLOW):
+		_root.draw_line(phase[3], _phase_point, GOLD, 4.0)
+		_root.draw_arc(hit_button[3], float(hit_button[4]) + 2.0, 0.0, TAU, 40, GOLD, 3.0)
 
 ## One face for each body the player can be in, with its health under it. The
 ## body they are in has a gold ring; someone who is down is grey.
@@ -659,6 +760,8 @@ func _round_button(center: Vector2, radius: float, label: String, hint: String, 
 	_root.draw_circle(center, radius, GOLD if held else INK)
 	_root.draw_arc(center, radius, 0.0, TAU, 32, LINE, 1.5)
 	var size := roundi((12 if radius >= 20.0 * SCALE else 10) * SCALE)
+	while size > 8 and font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > radius * 1.8:
+		size -= 1
 	var colour := INK if held else TEXT
 	if hint.is_empty():
 		_text(center + Vector2(0, size * 0.35), label, size, font, colour)

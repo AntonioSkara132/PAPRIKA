@@ -804,7 +804,7 @@ func _check_nikola_caps() -> void:
 	ui._end_scene(Callable())
 	await _frames(3)
 	var nikola := world._nikola()
-	_check(nikola != null and nikola.max_health == 1200 and int(nikola.definition["armor"]) == 6, "Nikola: 1200 health, armour 6")
+	_check(nikola != null and nikola.max_health == 1500 and int(nikola.definition["armor"]) == 6, "Nikola: 1500 health, armour 6")
 	if nikola == null:
 		return
 	_check(world.teams.entry_of(world.party_donat).is_empty() and world.area(world.party_donat.global_position) == "palace_ballroom", "the MC is alone: Donat and Opto are still in the palace")
@@ -950,6 +950,15 @@ func _check_ballroom_fight() -> void:
 	_check(flasta.blow() > 30 and flasta.blow() < FlastaBoss.RAGE_DAMAGE and float(flasta.definition["attack_cooldown"]) < 1.2, "hurt, she hits harder (%d) and faster" % flasta.blow())
 	flasta.take_damage(1)
 	_check(pjeskers.hurt_allies().has(flasta), "Pjeskers cooks for her too")
+	# The shield raised above would keep Donat's and Opto's hits off them
+	# (OptoFighter.shielded); the checks below are about Flasta and losing.
+	world.party_opto.cancel_cast()
+	world.party_opto.end_shield()
+	for node in world.actors_root.get_children():
+		if node is OptoFighter.OptoShield:
+			world.teams.shields.erase(node)
+			node.queue_free()
+	await _frames(2)
 	# The pink echo strikes the spot again.
 	var donat := world.party_donat
 	var before := donat.health

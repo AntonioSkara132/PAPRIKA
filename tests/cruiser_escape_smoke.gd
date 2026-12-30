@@ -280,20 +280,15 @@ func _raja() -> void:
 	_check(world.party_opto.test_move(Transform2D(0.0, hangar), Vector2(40, 0)), "the hangar door is shut while he fights")
 	var seen := {}
 	var opto := world.party_opto
+	_check(world.has_flag(CruiserEscape.CAGE_FLAG) and not opto.shapes.knows("cage") and not opto.shapes.cast("cage", Vector2.RIGHT), "no Shield Cage, even with its flag")
 	opto.global_position = escape.deck(Vector2(1470, 504))
 	raja.global_position = opto.global_position + Vector2(56,0)
-	_check(opto.shapes.cast("cage", Vector2.RIGHT) and raja in opto.shapes.caught, "Raja is inside the chosen cage")
-	await _frames(15)
-	_check(opto.shapes.available == 50.0 and opto.shapes.cage_left > 0, "the cage takes up 50 while it stands")
-	await _shot("cage")
-	await _frames(100)
-	_check(opto.shapes.cage_left == 0 and opto.shapes.available == 50.0, "Raja breaks the cage early; its 50 stays locked")
 	var health := opto.health
 	for i in 600:
 		await _frames(1)
 		if raja.attack != "":
 			seen[raja.attack] = true
-		if opto.health < health:
+		if opto.health < health and not seen.is_empty():
 			break
 	_check(not seen.is_empty(), "his moves are shown first: %s" % [seen.keys()])
 	_check(opto.health < health, "and they hurt (%d of %d)" % [opto.health, health])

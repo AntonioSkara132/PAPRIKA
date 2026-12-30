@@ -16,7 +16,11 @@ const RADIUS := 32.0
 const REACH := 92.0
 const WIDTH := 16.0
 const CAGE_SECONDS := 4.0
-const IMPACT_SECONDS := 0.36
+## The Shield Cage is taken out for now, in the story and in the arena: with this off
+## nobody knows it, even in a save that has its flag (knows). It may come back later.
+const CAGE_ON := false
+## One blow of the Hammer or the Hand; the next starts after it.
+const IMPACT_SECONDS := 0.48
 ## Once the Hammer or the Hand has shoved an enemy, neither moves it again for this long.
 const PUSH_REST := 3.0
 ## Shield Armour, from the cruiser escape on: plates that stay on and hold ARMOUR_RESERVE
@@ -140,7 +144,7 @@ func absorb(amount: int) -> int:
 	return amount - taken
 
 static func knows(shape: String) -> bool:
-	return GameState.defeated_persistent_enemies.has("phoenix_cruiser_" + shape)
+	return (CAGE_ON or shape != "cage") and GameState.defeated_persistent_enemies.has("phoenix_cruiser_" + shape)
 
 func _ready() -> void:
 	opto = get_parent() as OptoFighter

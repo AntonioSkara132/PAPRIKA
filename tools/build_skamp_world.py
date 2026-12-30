@@ -29,8 +29,10 @@ Changes from the concept for play:
   Lasta and the people; the people sweeping leaves are gone, their leaf piles stay;
 - the warm light from the west is a CanvasModulate in the world script instead of a
   gradient over the picture, so the rooms get the same light as the outside;
-- streets are walkable at least 16 px wide, so the 8 px alleys between the blocks let
-  the player through; their edges overlap the house walls by a few pixels.
+- streets are open at least STREET_OPEN px wide, so that every street, stair lane and
+  8 px alley between the blocks is at least two cells of the walk grid across (the
+  player's feet are 8 px wide and stick in a one-cell gap); their edges overlap the
+  house walls by a few pixels.
 
 Walking is an 8-pixel grid in the "Walls" tile layer (1 = blocked): the alleys and
 stair lanes are only 8 to 20 px wide. Points the world script needs are in the
@@ -103,6 +105,7 @@ OUTSIDE_POINTS = {
     # places to look at, and the well on the square
     "well": (564, 452), "nettle_tree": (500, 476), "chapel": (518, 214), "lighthouse": (900, 830),
     "kiwi_ship": (1160, 394), "fish_market": (902, 652), "breakwater": (960, 780),
+    "fishing_boat": (732, 744),  # on the west pier, beside the boat with the sail
     # the placeholder figures: at Opto's stall on the square, and in Dalibor's yard
     "opto_stall": (448, 446), "dalibor_yard": (700, 244),
     # where the villagers walk (SkampWorld.VILLAGERS)
@@ -129,10 +132,13 @@ STAND_PREFIXES = ("walk_", "arrival", "respawn", "veki_post", "opto_stall", "dal
 # all at 1x from the area's top left. The first point is where the area's flood starts.
 
 
-def tbl_boxes(x, y, w=12, h=8):
-    """A table and its four chairs, as create_skamp_concept.tbl draws them."""
+def tbl_boxes(x, y, w=12, h=8, sides=True):
+    """A table and its four chairs, as create_skamp_concept.tbl draws them. Without
+    `sides` the chairs at its ends are walked past, as they stand in the only ways between
+    the tables of the tavern's upper room."""
+    chairs = ((x - 4, y + 2), (x + w + 1, y + 2)) if sides else ()
     return [(x, y, x + w, y + h)] + [(cx, cy, cx + 3, cy + 3) for cx, cy in
-                                     ((x - 4, y + 2), (x + w + 1, y + 2), (x + w // 2 - 1, y - 4), (x + w // 2 - 1, y + h + 1))]
+                                     chairs + ((x + w // 2 - 1, y - 4), (x + w // 2 - 1, y + h + 1))]
 
 
 def roof_area():
@@ -177,21 +183,23 @@ AREAS = {
                     points={"kitchen_door_at": (59, 42), "kitchen_door": (59, 48), "kitchen_stairs": (60, 27), "kitchen_stairs_at": (58, 33),
                             # where Opto and Dalibor stand in the kitchen scenes, either side of the table
                             "seat_opto": (15, 32), "seat_dalibor": (46, 32)}),
+    # The bed by the door in the middle wall blocks from 2 px in from its left edge, so
+    # that the way past it to the door is two cells wide.
     "bedrooms": dict(draw=c.opto_bedrooms, slot=(0, 1), walk=[(2, 9, 67, 49)],
-                     blocked=[(32, 8, 34, 31), (32, 43, 34, 50), (4, 10, 14, 26), (41, 32, 52, 48), (18, 10, 28, 16),
+                     blocked=[(32, 8, 34, 31), (32, 43, 34, 50), (4, 10, 14, 26), (43, 36, 52, 48), (18, 10, 28, 16),
                               (4, 38, 12, 46), (38, 10, 52, 18), (54, 8, 66, 26), (54, 36, 64, 44)],
                      points={"bedroom_stairs_at": (58, 31), "bedroom_stairs": (60, 27), "bedroom_hatch": (59, 40), "bedroom_hatch_at": (51, 41)}),
     "terrace": dict(draw=c.opto_terrace, slot=(1, 1), walk=[(3, 9, 66, 48)],
                     blocked=[(14, 20, 30, 26), (47, 38, 64, 46), (50, 8, 64, 20), (54, 26, 64, 34)],
                     points={"terrace_hatch_at": (46, 30), "terrace_hatch": (59, 30), "terrace_pergola": (22, 30)}),
     "tavern_room": dict(draw=c.tavern_room, slot=(0, 2), walk=[(2, 9, 81, 51)],
-                        blocked=[(4, 9, 24, 20), (28, 20, 56, 25), (60, 9, 81, 21)] + tbl_boxes(10, 34) + tbl_boxes(34, 36) + tbl_boxes(60, 34),
+                        blocked=[(4, 9, 24, 20), (28, 20, 56, 25), (60, 9, 81, 21)] + tbl_boxes(10, 34, sides=False) + tbl_boxes(34, 36, sides=False) + tbl_boxes(60, 34, sides=False),
                         points={"tavern_room_door_at": (52, 47), "tavern_room_door": (42, 50), "tavern_grill": (14, 24), "tavern_counter": (42, 28)}),
     "tavern_upper": dict(draw=c.tavern_upper, slot=(1, 2), walk=[(2, 9, 81, 44)],
-                         blocked=tbl_boxes(10, 16) + tbl_boxes(36, 16) + tbl_boxes(60, 22),
+                         blocked=tbl_boxes(10, 16, sides=False) + tbl_boxes(36, 16, sides=False) + tbl_boxes(60, 22, sides=False),
                          points={"tavern_upper_door_at": (72, 15), "tavern_upper_door": (80, 17), "tavern_balcony": (40, 41)}),
     "loft_store": dict(draw=c.loft_store, slot=(0, 3), walk=[(2, 9, 67, 49)],
-                       blocked=[(8, 21, 48, 33), (10, 33, 14, 38), (38, 33, 42, 38), (50, 10, 67, 28), (57, 32, 64, 48)],
+                       blocked=[(12, 21, 48, 33), (12, 33, 14, 38), (38, 33, 42, 38), (50, 10, 67, 28), (57, 32, 64, 48)],
                        points={"store_door_at": (25, 44), "store_door": (25, 49), "store_ladder": (60, 40), "store_ladder_at": (52, 42), "store_boat": (28, 40)}),
     "loft_upper": dict(draw=c.loft_upper, slot=(1, 3), walk=[(2, 9, 67, 49)],
                        blocked=[(4, 14, 52, 24), (4, 28, 52, 38), (54, 36, 64, 44)],
@@ -206,6 +214,9 @@ LEFT_OUT = ("lasta", "person")
 # Otpornik drawing at 0.75); her hull blocks this strip.
 LASTA_TOP_LEFT = (70, 217)
 LASTA_BLOCK = (88, 286, 218, 300)
+STREET_OPEN = 22
+# The walk along the breakwater starts on the quay.
+BREAKWATER_PATH = [(1004, 656)] + c.BREAKWATER
 
 
 def footprint(kind, x, bottom, img):
@@ -341,16 +352,28 @@ def outside():
         rect = footprint(kind, x, bottom, sprite)
         if rect:
             md.rectangle(rect, fill=0)
-    # The streets stay open at least 16 px wide, through the house walls' edges if need be.
-    for pts, width, _ in c.STREETS:
-        md.line(pts, fill=255, width=max(width, 16), joint="curve")
+    # The streets stay open at least STREET_OPEN px wide, through the house walls' edges if
+    # need be: a cell is open when its middle and the points 2 px round it are, so a 22 px
+    # band opens cells over 18 px, two cells at any angle.
+    # The breakwater too, from the quay: the rocks along it are props, but its top is a path.
+    for pts, width, _ in c.STREETS + [(BREAKWATER_PATH, STREET_OPEN, "")]:
+        md.line(pts, fill=255, width=max(width, STREET_OPEN), joint="curve")
         for p in pts[1:-1]:
-            r = max(width, 16) / 2
+            r = max(width, STREET_OPEN) / 2
             md.ellipse((p[0] - r, p[1] - r, p[0] + r, p[1] + r), fill=255)
     # Props that stand on a street are walked round all the same.
+    # Only where the prop is drawn: a street that runs past a building's empty corner, as
+    # the lane down to the tavern does past its outside stairs, stays open.
     for bottom, sprite, x, kind in out:
         if kind in ("tree", "special"):
-            md.rectangle(footprint(kind, x, bottom, sprite), fill=0)
+            x0, y0, x1, y1 = (int(round(v)) for v in footprint(kind, x, bottom, sprite))
+            top = int(bottom - sprite.height + 1)
+            drawn = sprite.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+            for py in range(y0, y1 + 1):
+                for px in range(x0, x1 + 1):
+                    sx, sy = px - int(x), py - top
+                    if 0 <= sx < sprite.width and 0 <= sy < sprite.height and drawn.getpixel((sx, sy)):
+                        mask.putpixel((px, py), 0)
     return ground, out, mask, ship
 
 
@@ -415,6 +438,30 @@ def main():
                         0 <= sx + dx < m.width and 0 <= sy + dy < m.height and m.getpixel((sx + dx, sy + dy))
                         for dx, dy in ((0, 0), (-1, 0), (1, 0), (0, -1), (0, 1)))
 
+    # Gaps one cell wide outside, between two houses or between a house and a prop, look
+    # like a way through but the player's 8 px feet stick in them: they are closed, and so
+    # are notches open on one side only, until none is left. Those on a street or the
+    # breakwater are listed, as a prop on the street leaves too little room past it.
+    street_band = Image.new("L", (OUT_W, OUT_H), 0)
+    sd = ImageDraw.Draw(street_band)
+    for pts, width, _ in c.STREETS + [(BREAKWATER_PATH, STREET_OPEN, "")]:
+        sd.line(pts, fill=255, width=max(width, STREET_OPEN), joint="curve")
+    narrow = []
+    changed = True
+    while changed:
+        changed = False
+        for row in range(1, OUT_H // CELL - 1):
+            for col in range(1, W - 1):
+                if not walk[row][col]:
+                    continue
+                left, right, up, down = walk[row][col - 1], walk[row][col + 1], walk[row - 1][col], walk[row + 1][col]
+                # (A way one cell high is kept: the feet are only 6 px high.)
+                if (not left and not right) or left + right + up + down <= 1:
+                    if street_band.getpixel((col * CELL + 4, row * CELL + 4)):
+                        narrow.append((col * CELL + 4, row * CELL + 4))
+                    walk[row][col] = False
+                    changed = True
+
     def flood(start):
         seen = {start}
         todo = deque([start])
@@ -450,7 +497,14 @@ def main():
                 walk[cell[1]][cell[0]] = False
         for pname, (px, py) in points.items():
             x, y = origin[0] + px * scale, origin[1] + py * scale
-            best = min(reached, key=lambda q: (q[0] * CELL + 4 - x) ** 2 + (q[1] * CELL + 4 - y) ** 2)
+            near = lambda q: (q[0] * CELL + 4 - x) ** 2 + (q[1] * CELL + 4 - y) ** 2
+            best = min(reached, key=near)
+            # A place to stand or arrive at has room round it: the player's feet (8 x 6,
+            # their bottom at the middle of the cell) reach into the cells either side and
+            # above, so those are open too, and nobody arrives stuck between two walls.
+            roomy = [q for q in reached if all((q[0] + dx, q[1] + dy) in reached for dx in (-1, 0, 1) for dy in (-1, 0))]
+            if (pname.endswith("_at") or pname.startswith(STAND_PREFIXES)) and roomy:
+                best = min(roomy, key=near)
             bx, by = best[0] * CELL + 4, best[1] * CELL + 4
             distance = math.hypot(bx - x, by - y)
             # A spot can stand on furniture (the stairs, a hatch): it only has to be in reach.
@@ -476,6 +530,8 @@ def main():
     for m in markers:
         if m["name"].endswith("_at") and not walk[int(m["y"]) // CELL][int(m["x"]) // CELL]:
             problems.append(f"{m['name']} is on a blocked cell")
+    for p in sorted(set(narrow)):
+        print(f"closed a one-cell gap or notch on a street at {p}")
     if problems and not debug:
         raise AssertionError("\n".join(problems))
     for p in problems:

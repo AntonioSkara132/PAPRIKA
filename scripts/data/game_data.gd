@@ -149,6 +149,12 @@ const ITEMS := {
 	"copper_pot_roast": {"name": "Copper-Pot Roast", "kind": "food", "buy": 24, "sell": 10, "heal": 26},
 	"grilled_langoustines": {"name": "Grilled Langoustines", "kind": "food", "buy": 13, "sell": 5, "heal": 15},
 	"dried_figs": {"name": "Dried Figs", "kind": "food", "buy": 4, "sell": 1, "heal": 4},
+	"black_risotto": {"name": "Black Risotto", "kind": "food", "buy": 26, "sell": 10, "heal": 29},
+	"gregada": {"name": "Gregada", "kind": "food", "buy": 20, "sell": 8, "heal": 22},
+	"fritule": {"name": "Fritule", "kind": "food", "buy": 7, "sell": 2, "heal": 8},
+	"sardines": {"name": "Sardines", "kind": "food", "buy": 0, "sell": 2, "heal": 5},
+	"sea_bream": {"name": "Sea Bream", "kind": "food", "buy": 0, "sell": 6, "heal": 12},
+	"octopus": {"name": "Octopus", "kind": "food", "buy": 0, "sell": 10, "heal": 18},
 	"toast": {"name": "Toast", "kind": "food", "buy": 10, "sell": 4, "heal": 12},
 	"burek": {"name": "Burek", "kind": "food", "buy": 16, "sell": 6, "heal": 20},
 	"cevapi": {"name": "Ćevapi", "kind": "food", "buy": 28, "sell": 11, "heal": 32},
@@ -362,6 +368,18 @@ const JOBS := {
 		"issuer": "river_market",
 		"repeatable": true,
 	},
+	# Otpornik's scrap sorting: low pay on purpose, for a player short of the
+	# Lasta's 2000 gold (OtpornikWorld). One crate is a walk across the bay.
+	"otpornik_scrap_sorting": {
+		"name": "Sort Scrap Crates",
+		"description": "Carry five scrap crates from the heap to the sorting racks in Otpornik's construction bay.",
+		"location_hint": "The construction bay, by the Yard Foreman.",
+		"event": "otpornik_crate_sorted",
+		"target": 5,
+		"reward": 50,
+		"issuer": "otpornik_foreman",
+		"repeatable": true,
+	},
 }
 
 const ENEMIES := {
@@ -390,7 +408,7 @@ const ENEMIES := {
 	"palace_crossbow": {"name": "Palace Crossbowman", "level": 11, "max_health": 200, "damage": 20, "speed": 50.0, "reach": 150.0, "ranged": true, "armor": 3, "attack_cooldown": 1.6, "event": "monster_defeated", "reward": 80},
 	"pjeskers": {"name": "Colonel Pjeskers", "level": 13, "max_health": 700, "damage": 24, "dish_heal": 40, "speed": 50.0, "reach": 26.0, "armor": 5, "attack_cooldown": 1.1, "event": "hacker_defeated", "reward": 0},
 	"flasta": {"name": "Flasta", "level": 15, "max_health": 760, "damage": 30, "speed": 62.0, "reach": 26.0, "armor": 3, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
-	"nikola": {"name": "Nikola", "level": 16, "max_health": 1200, "damage": 30, "speed": 70.0, "reach": 20.0, "armor": 6, "attack_cooldown": 1.5, "event": "hacker_defeated", "reward": 0},
+	"nikola": {"name": "Nikola", "level": 16, "max_health": 1500, "damage": 30, "speed": 70.0, "reach": 20.0, "armor": 6, "attack_cooldown": 1.5, "event": "hacker_defeated", "reward": 0},
 	"cena": {"name": "Cena", "level": 13, "max_health": 380, "damage": 50, "speed": 66.0, "reach": 24.0, "armor": 2, "attack_cooldown": 2.0, "event": "hacker_defeated", "reward": 0},
 	"ledomat_bailiff": {"name": "The Bailiff", "level": 11, "max_health": 520, "damage": 22, "speed": 58.0, "reach": 24.0, "armor": 4, "attack_cooldown": 1.2, "event": "hacker_defeated", "reward": 0},
 	"ledomat_two_tone": {"name": "Two-Tone", "level": 10, "max_health": 420, "damage": 18, "speed": 64.0, "reach": 22.0, "armor": 2, "attack_cooldown": 1.0, "event": "hacker_defeated", "reward": 0},
@@ -684,6 +702,38 @@ const SHIPS := {
 		"hull": 40, "max_speed": 88.0, "accel": 60.0, "turn_rate": 2.3, "nose_launchers": 2, "dynamite_damage": 3, "reload": 3.2, "colour": "e2ba46"},
 	"republic_escort_light": {"name": "Republic Escort", "art": "res://assets/art/fleet_battle/republic_escort_light.png", "fleet_class": "escort", "soldiers": 3,
 		"hull": 34, "max_speed": 100.0, "accel": 70.0, "turn_rate": 2.6, "nose_launchers": 1, "dynamite_damage": 3, "reload": 2.6, "colour": "e2ba46"},
+}
+
+## Parts for the Lasta. Each is bought once (GameState.buy_lasta_part) and works in every battle
+## she fights. "adds" is what it changes in GameState.lasta_stats: "hull", "tnt_damage" a barrel,
+## "reload" and "hook_cooldown" in seconds. "needs" is a part that has to be on her first.
+const LASTA_PARTS := {
+	"plating_1": {"name": "Hull plating I", "price": 800, "adds": {"hull": 20}, "about": "A second skin of plates over the old ones."},
+	"plating_2": {"name": "Hull plating II", "price": 1800, "adds": {"hull": 25}, "needs": "plating_1", "about": "Thicker plates, riveted onto the first set."},
+	"loaders": {"name": "Faster loaders", "price": 1000, "adds": {"reload": -0.6}, "about": "Motors on the launchers, so the next barrels are in sooner."},
+	"tnt": {"name": "Stronger TNT", "price": 1200, "adds": {"tnt_damage": 2}, "about": "The same barrels, packed better."},
+	"winch": {"name": "Better hook winch", "price": 900, "adds": {"hook_cooldown": -4.0}, "about": "Winds the grappling hook back in faster."},
+}
+## Gold for one point of the Lasta's hull.
+const LASTA_REPAIR_GOLD := 5
+## Where the Lasta is repaired, and which parts are sold there (GameUI "shipyard_<id>").
+const LASTA_YARDS := {
+	"otpornik": {"title": "Otpornik Yard", "parts": ["plating_1"],
+		"about": "The foreman walks along the Lasta's side, knocks on the hull every few steps and writes down the hollow ones."},
+	"smokva_plug": {"title": "Plug and Ekran", "parts": ["loaders"],
+		"about": "Plug clips two cables to the Lasta's hull and Ekran shows a welding spark. \"He does plates. He does motors. He does it all night, if nobody unplugs him.\""},
+	"smokva_fivecap": {"title": "Fivecap's Other Pocket", "parts": ["tnt"], "repair": false,
+		"about": "\"Project number three.\" Fivecap looks round, then shows you a very small barrel. \"The big ones are behind the fig tree. Don't smoke there.\""},
+	"skamp": {"title": "Skamp Boat Store", "parts": ["winch"],
+		"about": "Plates, tar and caulking iron lie on the bench by the boat. A slate says: TAKE WHAT YOUR SHIP NEEDS, PUT THE GOLD IN THE TAR TIN. WE COUNT ON SUNDAYS."},
+	"phoenix": {"title": "Phoenix Spaceport", "parts": ["plating_1", "plating_2", "winch"],
+		"about": "The engineers keep a stack of Breecian plates by the pad, painted red on one side. They promise to put the red side in."},
+	"kalafat": {"title": "Kalafat Building Berths", "parts": [],
+		"about": "Master Ante has plates left over from the flagship. He looks at the Lasta the way a doctor looks at a man who says he feels fine."},
+	"dijkhaven": {"title": "Dijkhaven Engine Works", "parts": ["plating_1", "plating_2", "winch"],
+		"about": "Coils are the Navy's. Plates and winches the works sells at the side door, to anyone with gold and a ship on the wrong side of a dike."},
+	"touch": {"title": "Touch Smithy", "parts": [],
+		"about": "The Lasta isn't here, but Veki knows every plate on her by heart. The smith cuts them to her numbers and marks each one, so they fit when you are back with her."},
 }
 
 const CROP_BY_TILE_ID := {

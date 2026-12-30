@@ -175,8 +175,7 @@ const RAJA_LINES := [
 	["Raja", "Good. I hoped you'd say that."],
 	["", "Raja's back cracks. He grows, and stripes come up on his skin, and his hands are claws. He always said he was a tiger. Now he looks like one."],
 	["Raja", "RRRAAAH!"],
-	["Opto", "Donat, get Veki back. I'm putting bars around him."],
-	["", "Shield Cage: hold B to aim and release to trap anyone inside the circle. It takes up 50 material while it stands. Raja can break out."],
+	["Opto", "Donat, get Veki back. I'll keep him busy."],
 ]
 const SPRINKLER_LINES := [
 	["", "Smoke rolls in under the stores door: Žeravica's fire has come down the passage from the hall. A bell rings, and the ceiling opens."],

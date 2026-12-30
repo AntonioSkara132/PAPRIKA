@@ -73,9 +73,7 @@ func _run() -> void:
 	world._foreman()
 	_check(GameState.gold == before + OtpornikWorld.YARD_PAY and world.yard_runs_done() == 1 and not world.has_flag("yard_active"), "the foreman pays for a cleared bay")
 	ui.cancel_scene()
-	_check(world.start_yard_job() and world._yard_enemies.size() == 4, "a later job brings more scavengers")
-	world.apply_loaded_state()
-	_check(world._yard_enemies.is_empty() and not world.has_flag("yard_active"), "a load drops an unfinished job")
+	_check(not world.start_yard_job() and world._yard_enemies.is_empty(), "the scavengers attack only once")
 
 	# Buying the Lasta.
 	GameState.gold = 2100

@@ -197,6 +197,42 @@ def draw_icon(item_id):
         for x in (3, 8, 12):
             d.polygon([(x, 4), (x + 3, 9), (x + 1, 13), (x - 2, 13), (x - 3, 9)], fill="#7a4a5a", outline=INK)
             d.point((x - 1, 10), fill="#c98f7a")
+    elif item_id == "black_risotto":
+        # Rice black with cuttlefish ink, a ring of squid and a lemon slice.
+        d.ellipse((0, 4, 15, 14), fill="#e3dac2", outline=INK)
+        d.ellipse((3, 5, 12, 11), fill="#2b2733")
+        d.point([(5, 7), (8, 6), (10, 9), (6, 9)], fill="#5b5468")
+        d.ellipse((6, 6, 9, 9), outline="#f0d9d2")
+        d.polygon([(11, 9), (14, 9), (13, 12)], fill="#f3cf4e")
+    elif item_id == "gregada":
+        # White fish and potatoes in a clay pot.
+        d.polygon([(1, 6), (14, 6), (12, 14), (3, 14)], fill="#a6552f", outline=INK)
+        d.ellipse((1, 3, 14, 9), fill="#ecd79a", outline=INK)
+        d.rectangle((4, 5, 6, 6), fill="#fbf4e2")
+        d.rectangle((8, 4, 11, 5), fill="#dcab4c")
+        d.point([(7, 7), (10, 7), (3, 6)], fill="#5e8a3a")
+    elif item_id == "fritule":
+        # Small fried doughnuts under sugar.
+        for x, y in ((1, 8), (9, 8), (5, 8), (3, 4), (7, 4)):
+            d.ellipse((x, y, x + 5, y + 5), fill="#c98540", outline=INK)
+            d.point([(x + 2, y + 1), (x + 3, y + 2)], fill="#fbf4e2")
+    elif item_id == "sardines":
+        for y in (2, 6, 10):
+            d.ellipse((3, y, 13, y + 3), fill="#9fb6c9", outline=INK)
+            d.line((1, y, 1, y + 3), fill=INK)
+            d.line((5, y + 1, 10, y + 1), fill="#e6eef4")
+    elif item_id == "sea_bream":
+        d.polygon([(4, 8), (0, 4), (0, 12)], fill="#a9a6b8", outline=INK)
+        d.ellipse((2, 3, 15, 13), fill="#c9c8d6", outline=INK)
+        d.line((6, 4, 11, 4), fill="#7f7c94")
+        d.line((5, 9, 10, 10), fill="#eeedf4")
+        d.point([(12, 7)], fill=INK)
+        d.line((11, 5, 12, 5), fill="#e8b84a")
+    elif item_id == "octopus":
+        d.ellipse((4, 1, 11, 8), fill="#b4576a", outline=INK)
+        for x in (3, 6, 9, 12):
+            d.line((8 if x > 7 else 7, 8, x, 11, x - 1 if x < 7 else x + 1, 14), fill="#b4576a", width=2)
+        d.point([(6, 5), (9, 5)], fill="#fbf4e2")
     elif item_id == "toast":
         # Krešo's ham-and-cheese toast, cut corner to corner.
         d.polygon([(2, 4), (13, 4), (13, 13), (2, 13)], fill="#d9a35c", outline=INK)
@@ -263,6 +299,7 @@ ITEM_IDS = (
     "fish_stew", "olive_bread", "citrus", "tomato_soup", "stuffed_peppers",
     "ale", "orange_cloth", "kelp_broth", "shellfish_stew", "greenhouse_salad",
     "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs",
+    "black_risotto", "gregada", "fritule", "sardines", "sea_bream", "octopus",
     "toast", "burek", "cevapi",
     "dijkhaven_cheese", "pickled_herring", "syrup_waffle", "pea_soup",
     "life_potion", "sea_glass_cloth",

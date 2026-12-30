@@ -79,6 +79,7 @@ func _run() -> void:
 	await _check_save_and_load()
 	await _check_party()
 	_check_shops()
+	await _check_tavern_and_fishing()
 	await _check_travel_back()
 	_finish()
 
@@ -322,6 +323,65 @@ func _sprites_under(node: Node) -> Array:
 			found.append(child)
 		found.append_array(_sprites_under(child))
 	return found
+
+## Tonka's dishes at the tavern's counter, and the fishing trip from the west pier.
+func _check_tavern_and_fishing() -> void:
+	var tonka: StationStaff = world.shopkeepers.get("skamp_tavern")
+	_check(tonka != null and world.area(tonka.global_position) == "tavern_room" and tonka.global_position.y < world.marker("tavern_counter").y, "Tonka stands behind the tavern's counter")
+	GameState.gold = 100
+	world._on_spot("tavern_counter")
+	_check(ui._active_service_id == "skamp_tavern" and ui.modal_overlay.visible, "the counter opens the tavern's menu")
+	var risotto := int(GameState.inventory.get("black_risotto", 0))
+	GameState.buy_item("black_risotto")
+	_check(GameState.gold == 74 and int(GameState.inventory["black_risotto"]) == risotto + 1, "a black risotto costs 26 gold")
+	ui.close_modal()
+	var pier := world.marker("fishing_boat")
+	var stand := world.tiled_loader.nearest_walkable_position(pier)
+	_check(stand.distance_to(pier) < 20.0, "the boat is in reach from the pier (%d px)" % stand.distance_to(pier))
+	world._on_spot("fishing_boat")
+	var trip: FishingGame = world.fishing
+	_check(world.fishing_open() and world.player.ui_is_open(), "the boat goes out and the player stands still")
+	trip.rng.seed = 5
+	trip.set_process(false)
+	trip.pull()
+	_check(trip.state == "wait", "Space casts")
+	trip.pull()
+	_check(trip.state == "missed" and trip.catches.is_empty(), "pulling too early catches nothing")
+	trip._process(1.0)
+	trip.pull()
+	trip._process(FishingGame.WAIT_MAX)
+	_check(trip.state == "bite", "then a fish bites")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME") + "/fishing.png")
+	trip._process(1.0)
+	_check(trip.state == "missed" and trip.catches.is_empty(), "too late and it is gone")
+	var before := {}
+	for id: String in FishingGame.FISH:
+		before[id] = int(GameState.inventory.get(id, 0))
+	for cast in 40:
+		trip._process(1.0)
+		trip.pull()
+		trip._process(FishingGame.WAIT_MAX)
+		trip.pull()
+	var caught := 0
+	for id: String in FishingGame.FISH:
+		_check(int(trip.catches.get(id, 0)) > 0 and int(GameState.inventory.get(id, 0)) == before[id] + int(trip.catches[id]), "%s: %d caught and in the pack" % [id, int(trip.catches.get(id, 0))])
+		caught += int(trip.catches.get(id, 0))
+		GameState.remove_item(id, int(trip.catches.get(id, 0)))
+	_check(caught == 40, "a pull at every bite is a fish every time")
+	GameState.remove_item("black_risotto")
+	if DisplayServer.get_name() != "headless":
+		trip.queue_redraw()
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME") + "/caught.png")
+	trip.close()
+	await get_tree().process_frame
+	_check(not world.fishing_open() and not world.player.ui_is_open(), "Esc is back on the pier")
+	world.set_flag("kiwis_spotted")
+	world._on_spot("fishing_boat")
+	_check(not world.fishing_open(), "no fishing with the Kiwis about")
+	GameState.defeated_persistent_enemies.erase(SkampWorld.FLAG_PREFIX + "kiwis_spotted")
 
 ## Mare's fish counter on the quay and Nedo's cloth shop on the upper street:
 ## apart from each other and from Opto's house, each sells its goods, and

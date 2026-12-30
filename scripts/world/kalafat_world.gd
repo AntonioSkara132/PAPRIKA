@@ -258,7 +258,8 @@ const PEOPLE := {
 	"npc_ante": {"name": "Master Ante", "art": "shipwright", "lines": [
 		"The flagship's refit is half done. Bojko wants her ready before the Second Fleet arrives. She'll be ready.",
 		"Traitors killed the Protector. Bojko will find them, and I'd lend him my best caulking iron for it.",
-		"Mind the plates. They're still hot from the forge."],
+		"Mind the plates. They're still hot from the forge.",
+		"That patched thing on the landing pad is yours? I have plates over. Bring gold and I'll make her decent."],
 		"olgra": "Madam President. The yard works for the fleet, and the fleet answers to Bojko now."},
 	"npc_wright_2": {"art": "shipwright"},
 	"npc_rivet_2": {"art": "riveter"},
@@ -780,6 +781,9 @@ func olgra_near(node: Node2D) -> bool:
 	var at := olgra.global_position
 	return at.distance_to(node.global_position) <= OLGRA_NEAR and area(at) == area(node.global_position)
 
+## Who repairs the Lasta here.
+const SHIPWRIGHT := "npc_ante"
+
 func talk_to(id: String) -> void:
 	var info: Dictionary = PEOPLE.get(id, SENTRIES.get(id, {}))
 	if not info.has("lines"):
@@ -788,16 +792,23 @@ func talk_to(id: String) -> void:
 	var text := next_line(id, info["lines"])
 	if olgra_near(node) and (info.has("olgra") or SENTRIES.has(id)):
 		text = String(info.get("olgra", SENTRY_OLGRA))
-	_say(node, String(info["name"]), text)
+	var choices := []
+	if id == SHIPWRIGHT and GameState.owns_lasta():
+		choices = [{"label": "Repair the Lasta", "action": func() -> void:
+			var ui := _ui()
+			if ui != null:
+				ui.open_service("shipyard_kalafat", String(GameData.LASTA_YARDS["kalafat"]["title"]))},
+			{"label": "Not now", "action": Callable()}]
+	_say(node, String(info["name"]), text, choices)
 
 func talk_to_seller() -> void:
 	_say(seller, SELLER_NAME, SELLER_OLGRA if olgra_near(seller) else next_line("newspaper_seller", SELLER_LINES))
 
-func _say(node: Node2D, speaker: String, text: String) -> void:
+func _say(node: Node2D, speaker: String, text: String, choices: Array = []) -> void:
 	var lines := [{"speaker": speaker, "text": text, "focus": node}]
 	var ui := _ui()
 	if ui != null:
-		ui.play_scene(lines, Callable(), [])
+		ui.play_scene(lines, Callable(), choices)
 	else:
 		GameState.notify(text)
 

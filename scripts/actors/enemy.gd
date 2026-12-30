@@ -448,7 +448,9 @@ func _river_navigation() -> TiledLoader:
 	return world.tiled_loader if world != null else null
 
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if health <= 0:
+	# An Enemy fighting for the party (the Turtles, Mr. CarrotNose's snowmen)
+	# takes nothing inside Opto's bubble.
+	if health <= 0 or OptoFighter.shielded(self):
 		return
 	# A wearer of Tvrdium armor sends a quarter of a melee hit back to whoever
 	# struck it. Melee attackers pass their own position as the source, so the

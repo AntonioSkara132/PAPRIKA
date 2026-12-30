@@ -511,7 +511,6 @@ func _ensure_input_actions() -> void:
 		"jobs": [KEY_J],
 		"encyclopedia": [KEY_N],
 		"planet_map": [KEY_M],
-		"use_food": [KEY_H],
 		"party_player": [KEY_1],
 		"party_first": [KEY_2],
 		"party_second": [KEY_3],
