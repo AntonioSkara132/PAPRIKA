@@ -918,7 +918,7 @@ func factor(mover: Node) -> float:
 func start_trap(index: int) -> void:
 	var from := boxes[index].global_position if index < boxes.size() else world.marker("wrap_rug_at")
 	_offer_boxes("")
-	world.jobs._begin_fight(TRAP, Vector2.ZERO, false, false)
+	world.jobs._begin_fight(TRAP, Vector2.ZERO, false)
 	world.jobs.foes.append_array(_snappers(1 + bows, from))
 	if bows >= 2:
 		_tie_opto()
@@ -1201,7 +1201,6 @@ func _finale_won() -> void:
 		world.set_flag(DONE_FLAG)
 		GameState.add_gold(PURSE)
 		world.jobs._end_fight()
-		GameState.restore_health()
 		loose = false
 		_clear_room()
 		_down.position = lying
@@ -1232,6 +1231,7 @@ func fight_lost(which: String) -> void:
 	if which == FINALE:
 		var again := part
 		_clear_fight()
+		GameState.restore_health()
 		start_finale(again, MasnicaLines.FINALE_LOST)
 		return
 	_clear_fight()

@@ -2707,7 +2707,6 @@ func start_fight(id: String) -> void:
 	if not again:
 		wave = 0
 	_fight_ending = false
-	GameState.restore_health()
 	var info: Dictionary = FIGHTS[id]
 	if bool(info.get("alone", false)) and not again and not bool(info.get("stay", false)):
 		move_player(_walkable(marker(String(info.get("start", "palace_gate_inside")))))
@@ -3401,7 +3400,9 @@ func _fight_lost() -> void:
 			_line("", "You never see the blow. You are on the floor, and a line of footprints walks away from you."),
 			_line("Pumpoo", "Up! Stand close to the others. He picks whoever is alone."),
 		]
-	_scene(lines, func() -> void: start_fight(id))
+	_scene(lines, func() -> void:
+		GameState.restore_health()
+		start_fight(id))
 
 # ---------- the party ----------
 

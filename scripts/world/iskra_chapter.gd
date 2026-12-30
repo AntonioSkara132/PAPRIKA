@@ -302,7 +302,7 @@ func _bed() -> void:
 		_tell("Davor", "We should ask at the Tower before turning in. Perhaps someone is still there.")
 		return
 	_tell("Your bed — room 12", "Sleep until morning? You can still finish the city jobs tomorrow." if not has_flag("morning") else "Rest in your own bed? The Board will send word when it has a decision.", [
-		{"label": "Sleep until morning" if not has_flag("morning") else "Rest and recover", "action": sleep_in_room},
+		{"label": "Sleep until morning" if not has_flag("morning") else "Rest", "action": sleep_in_room},
 		{"label": "Keep exploring", "action": Callable()},
 	])
 
@@ -312,12 +312,10 @@ func sleep_in_room() -> bool:
 	if has_flag("morning"):
 		if world.investigation != null and world.investigation.rest_in_room():
 			return true
-		GameState.restore_health()
 		_tell("", "You rest. Downstairs, cups and plates clatter in Kinova's kitchen.")
 	else:
 		_scene([_line("", "You lock the door. Davor takes the other bed. The city lamps shine through the shutters long after the music has stopped."), _line("", "Morning. There are footsteps in the corridor and breakfast downstairs. The Tower's public offices are open.")], func() -> void:
 			set_flag("morning")
-			GameState.restore_health()
 			refresh_location())
 	return true
 

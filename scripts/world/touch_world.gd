@@ -1171,6 +1171,8 @@ func _clear_fires() -> void:
 		node.queue_free()
 
 func _fight_lost(id: String) -> void:
+	if fight.solo == null or fight.solo == player:
+		GameState.restore_health()
 	match id:
 		"wheat": _play(WHEAT_LOST, _start_wheat)
 		"gate": _play(GATE_LOST, _start_gate)

@@ -211,7 +211,6 @@ func finish() -> void:
 	_wreck()
 	world.set_flag(SHIP_FLAG)
 	world._play(WON_LINES, func() -> void:
-		GameState.restore_health()
 		world._save()
 		GameState.notify(status()))
 

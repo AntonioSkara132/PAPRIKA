@@ -650,8 +650,7 @@ func _on_spot(id: String) -> void:
 		"tavern_counter": open_shop("skamp_tavern")
 		"fishing_boat": go_fishing()
 		"terrace_pergola":
-			GameState.restore_health()
-			_tell("", "You sit in the shade of the vine on Opto's terrace. Below, the whole village drops away to the harbour. You feel rested.")
+			_tell("", "You sit in the shade of the vine on Opto's terrace. Below, the whole village drops away to the harbour.")
 		"store_boat":
 			# The bench is the harbour's own: anyone repairs a ship there and pays into the tin.
 			_tell("", LOOKS[id], [
@@ -1145,7 +1144,6 @@ func start_raid_part(id: String) -> void:
 	raid_time = 0.0
 	_fight_ending = false
 	_opto_out = false
-	GameState.restore_health()
 	var part: Dictionary = RAID_PARTS[id]
 	move_player(_raid_point(part["party"]))
 	for companion in _companions():
@@ -1595,7 +1593,9 @@ func _fight_lost() -> void:
 				_line("Davor", "(Shouting up from the street.) Up! Get up! They're thieves, not killers. Get up and show them out!"),
 				_line("", "You drag yourself up."),
 			]
-	_scene(lines, func() -> void: start_raid_part(id))
+	_scene(lines, func() -> void:
+		GameState.restore_health()
+		start_raid_part(id))
 
 func movement_factor(at: Vector2, mover: Node = null) -> float:
 	if mover is SkampKiwi:

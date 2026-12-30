@@ -10,7 +10,7 @@
   "tilewidth": 16,
   "tileheight": 16,
   "nextlayerid": 6,
-  "nextobjectid": 139,
+  "nextobjectid": 152,
   "layers": [
     {
       "id": 1,
@@ -25,6 +25,149 @@
           "y": 3516,
           "width": 2752,
           "height": 3516,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 2,
+          "name": "smokva_scenery",
+          "gid": 101,
+          "x": 458,
+          "y": 382,
+          "width": 132,
+          "height": 116,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 3,
+          "name": "smokva_scenery",
+          "gid": 102,
+          "x": 608,
+          "y": 354,
+          "width": 58,
+          "height": 34,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 4,
+          "name": "smokva_scenery",
+          "gid": 103,
+          "x": 748,
+          "y": 254,
+          "width": 34,
+          "height": 38,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 5,
+          "name": "smokva_scenery",
+          "gid": 104,
+          "x": 888,
+          "y": 294,
+          "width": 34,
+          "height": 38,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 6,
+          "name": "smokva_scenery",
+          "gid": 105,
+          "x": 888,
+          "y": 430,
+          "width": 34,
+          "height": 38,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 7,
+          "name": "smokva_scenery",
+          "gid": 106,
+          "x": 428,
+          "y": 430,
+          "width": 34,
+          "height": 38,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 8,
+          "name": "smokva_scenery",
+          "gid": 107,
+          "x": 396,
+          "y": 342,
+          "width": 34,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 9,
+          "name": "smokva_scenery",
+          "gid": 108,
+          "x": 872,
+          "y": 478,
+          "width": 34,
+          "height": 32,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 10,
+          "name": "smokva_scenery",
+          "gid": 109,
+          "x": 412,
+          "y": 328,
+          "width": 190,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 11,
+          "name": "smokva_scenery",
+          "gid": 110,
+          "x": 600,
+          "y": 328,
+          "width": 162,
+          "height": 64,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 12,
+          "name": "smokva_scenery",
+          "gid": 111,
+          "x": 760,
+          "y": 348,
+          "width": 122,
+          "height": 84,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 13,
+          "name": "smokva_scenery",
+          "gid": 112,
+          "x": 408,
+          "y": 268,
+          "width": 362,
+          "height": 80,
+          "rotation": 0,
+          "visible": true
+        },
+        {
+          "id": 14,
+          "name": "smokva_scenery",
+          "gid": 113,
+          "x": 636,
+          "y": 1046,
+          "width": 34,
+          "height": 32,
           "rotation": 0,
           "visible": true
         }
@@ -113081,7 +113224,7 @@
       "type": "objectgroup",
       "objects": [
         {
-          "id": 2,
+          "id": 15,
           "name": "arrival",
           "type": "marker",
           "point": true,
@@ -113092,7 +113235,7 @@
           "visible": true
         },
         {
-          "id": 3,
+          "id": 16,
           "name": "respawn",
           "type": "marker",
           "point": true,
@@ -113103,7 +113246,7 @@
           "visible": true
         },
         {
-          "id": 4,
+          "id": 17,
           "name": "lasta",
           "type": "marker",
           "point": true,
@@ -113114,7 +113257,7 @@
           "visible": true
         },
         {
-          "id": 5,
+          "id": 18,
           "name": "veki_post",
           "type": "marker",
           "point": true,
@@ -113125,7 +113268,7 @@
           "visible": true
         },
         {
-          "id": 6,
+          "id": 19,
           "name": "dock_sign",
           "type": "marker",
           "point": true,
@@ -113136,7 +113279,7 @@
           "visible": true
         },
         {
-          "id": 7,
+          "id": 20,
           "name": "bridge",
           "type": "marker",
           "point": true,
@@ -113147,7 +113290,7 @@
           "visible": true
         },
         {
-          "id": 8,
+          "id": 21,
           "name": "gate",
           "type": "marker",
           "point": true,
@@ -113158,7 +113301,7 @@
           "visible": true
         },
         {
-          "id": 9,
+          "id": 22,
           "name": "bar_door",
           "type": "marker",
           "point": true,
@@ -113169,7 +113312,7 @@
           "visible": true
         },
         {
-          "id": 10,
+          "id": 23,
           "name": "olive",
           "type": "marker",
           "point": true,
@@ -113180,7 +113323,7 @@
           "visible": true
         },
         {
-          "id": 11,
+          "id": 24,
           "name": "swing",
           "type": "marker",
           "point": true,
@@ -113191,7 +113334,7 @@
           "visible": true
         },
         {
-          "id": 12,
+          "id": 25,
           "name": "fig",
           "type": "marker",
           "point": true,
@@ -113202,7 +113345,7 @@
           "visible": true
         },
         {
-          "id": 13,
+          "id": 26,
           "name": "lounge",
           "type": "marker",
           "point": true,
@@ -113213,7 +113356,7 @@
           "visible": true
         },
         {
-          "id": 14,
+          "id": 27,
           "name": "lasta_ramp",
           "type": "marker",
           "point": true,
@@ -113224,7 +113367,7 @@
           "visible": true
         },
         {
-          "id": 15,
+          "id": 28,
           "name": "room_entry",
           "type": "marker",
           "point": true,
@@ -113235,7 +113378,7 @@
           "visible": true
         },
         {
-          "id": 16,
+          "id": 29,
           "name": "room_door",
           "type": "marker",
           "point": true,
@@ -113246,7 +113389,7 @@
           "visible": true
         },
         {
-          "id": 17,
+          "id": 30,
           "name": "bar",
           "type": "marker",
           "point": true,
@@ -113257,7 +113400,7 @@
           "visible": true
         },
         {
-          "id": 18,
+          "id": 31,
           "name": "couch",
           "type": "marker",
           "point": true,
@@ -113268,7 +113411,7 @@
           "visible": true
         },
         {
-          "id": 19,
+          "id": 32,
           "name": "jukebox",
           "type": "marker",
           "point": true,
@@ -113279,7 +113422,7 @@
           "visible": true
         },
         {
-          "id": 20,
+          "id": 33,
           "name": "darts",
           "type": "marker",
           "point": true,
@@ -113290,7 +113433,7 @@
           "visible": true
         },
         {
-          "id": 21,
+          "id": 34,
           "name": "table_soccer",
           "type": "marker",
           "point": true,
@@ -113301,7 +113444,7 @@
           "visible": true
         },
         {
-          "id": 22,
+          "id": 35,
           "name": "wc_door",
           "type": "marker",
           "point": true,
@@ -113312,7 +113455,7 @@
           "visible": true
         },
         {
-          "id": 23,
+          "id": 36,
           "name": "photo",
           "type": "marker",
           "point": true,
@@ -113323,7 +113466,7 @@
           "visible": true
         },
         {
-          "id": 24,
+          "id": 37,
           "name": "flight_entry",
           "type": "marker",
           "point": true,
@@ -113334,7 +113477,7 @@
           "visible": true
         },
         {
-          "id": 25,
+          "id": 38,
           "name": "flight_helm",
           "type": "marker",
           "point": true,
@@ -113345,7 +113488,7 @@
           "visible": true
         },
         {
-          "id": 26,
+          "id": 39,
           "name": "flight_davor",
           "type": "marker",
           "point": true,
@@ -113356,7 +113499,7 @@
           "visible": true
         },
         {
-          "id": 27,
+          "id": 40,
           "name": "flight_donat",
           "type": "marker",
           "point": true,
@@ -113367,7 +113510,7 @@
           "visible": true
         },
         {
-          "id": 28,
+          "id": 41,
           "name": "flight_dummy",
           "type": "marker",
           "point": true,
@@ -113378,7 +113521,7 @@
           "visible": true
         },
         {
-          "id": 29,
+          "id": 42,
           "name": "flight_ring_0",
           "type": "marker",
           "point": true,
@@ -113389,7 +113532,7 @@
           "visible": true
         },
         {
-          "id": 30,
+          "id": 43,
           "name": "flight_ring_1",
           "type": "marker",
           "point": true,
@@ -113400,7 +113543,7 @@
           "visible": true
         },
         {
-          "id": 31,
+          "id": 44,
           "name": "flight_ring_2",
           "type": "marker",
           "point": true,
@@ -113411,7 +113554,7 @@
           "visible": true
         },
         {
-          "id": 32,
+          "id": 45,
           "name": "flight_ring_3",
           "type": "marker",
           "point": true,
@@ -113422,7 +113565,7 @@
           "visible": true
         },
         {
-          "id": 33,
+          "id": 46,
           "name": "flight_ring_4",
           "type": "marker",
           "point": true,
@@ -113433,7 +113576,7 @@
           "visible": true
         },
         {
-          "id": 34,
+          "id": 47,
           "name": "flight_table",
           "type": "marker",
           "point": true,
@@ -113444,7 +113587,7 @@
           "visible": true
         },
         {
-          "id": 35,
+          "id": 48,
           "name": "flight_drive",
           "type": "marker",
           "point": true,
@@ -113455,7 +113598,7 @@
           "visible": true
         },
         {
-          "id": 36,
+          "id": 49,
           "name": "flight_posters",
           "type": "marker",
           "point": true,
@@ -113466,7 +113609,7 @@
           "visible": true
         },
         {
-          "id": 37,
+          "id": 50,
           "name": "flight_airlock",
           "type": "marker",
           "point": true,
@@ -113477,7 +113620,7 @@
           "visible": true
         },
         {
-          "id": 38,
+          "id": 51,
           "name": "flight_stairs",
           "type": "marker",
           "point": true,
@@ -113488,7 +113631,7 @@
           "visible": true
         },
         {
-          "id": 39,
+          "id": 52,
           "name": "flight_ladder",
           "type": "marker",
           "point": true,
@@ -113499,7 +113642,7 @@
           "visible": true
         },
         {
-          "id": 40,
+          "id": 53,
           "name": "lower_entry",
           "type": "marker",
           "point": true,
@@ -113510,7 +113653,7 @@
           "visible": true
         },
         {
-          "id": 41,
+          "id": 54,
           "name": "lower_stairs",
           "type": "marker",
           "point": true,
@@ -113521,7 +113664,7 @@
           "visible": true
         },
         {
-          "id": 42,
+          "id": 55,
           "name": "lower_bunk",
           "type": "marker",
           "point": true,
@@ -113532,7 +113675,7 @@
           "visible": true
         },
         {
-          "id": 43,
+          "id": 56,
           "name": "lower_store",
           "type": "marker",
           "point": true,
@@ -113543,7 +113686,7 @@
           "visible": true
         },
         {
-          "id": 44,
+          "id": 57,
           "name": "lower_locker",
           "type": "marker",
           "point": true,
@@ -113554,7 +113697,7 @@
           "visible": true
         },
         {
-          "id": 45,
+          "id": 58,
           "name": "deck_entry",
           "type": "marker",
           "point": true,
@@ -113565,7 +113708,7 @@
           "visible": true
         },
         {
-          "id": 46,
+          "id": 59,
           "name": "deck_hatch",
           "type": "marker",
           "point": true,
@@ -113576,7 +113719,7 @@
           "visible": true
         },
         {
-          "id": 47,
+          "id": 60,
           "name": "deck_ladder",
           "type": "marker",
           "point": true,
@@ -113587,7 +113730,7 @@
           "visible": true
         },
         {
-          "id": 48,
+          "id": 61,
           "name": "deck_mast",
           "type": "marker",
           "point": true,
@@ -113598,7 +113741,7 @@
           "visible": true
         },
         {
-          "id": 49,
+          "id": 62,
           "name": "deck_dummy",
           "type": "marker",
           "point": true,
@@ -113609,7 +113752,7 @@
           "visible": true
         },
         {
-          "id": 50,
+          "id": 63,
           "name": "deck_davor",
           "type": "marker",
           "point": true,
@@ -113620,7 +113763,7 @@
           "visible": true
         },
         {
-          "id": 51,
+          "id": 64,
           "name": "deck_donat",
           "type": "marker",
           "point": true,
@@ -113631,7 +113774,7 @@
           "visible": true
         },
         {
-          "id": 52,
+          "id": 65,
           "name": "deck_ring_0",
           "type": "marker",
           "point": true,
@@ -113642,7 +113785,7 @@
           "visible": true
         },
         {
-          "id": 53,
+          "id": 66,
           "name": "deck_ring_1",
           "type": "marker",
           "point": true,
@@ -113653,7 +113796,7 @@
           "visible": true
         },
         {
-          "id": 54,
+          "id": 67,
           "name": "deck_ring_2",
           "type": "marker",
           "point": true,
@@ -113664,7 +113807,7 @@
           "visible": true
         },
         {
-          "id": 55,
+          "id": 68,
           "name": "deck_ring_3",
           "type": "marker",
           "point": true,
@@ -113675,7 +113818,7 @@
           "visible": true
         },
         {
-          "id": 56,
+          "id": 69,
           "name": "deck_ring_4",
           "type": "marker",
           "point": true,
@@ -113686,7 +113829,7 @@
           "visible": true
         },
         {
-          "id": 57,
+          "id": 70,
           "name": "board_party_mc",
           "type": "marker",
           "point": true,
@@ -113697,7 +113840,7 @@
           "visible": true
         },
         {
-          "id": 58,
+          "id": 71,
           "name": "board_party_donat",
           "type": "marker",
           "point": true,
@@ -113708,7 +113851,7 @@
           "visible": true
         },
         {
-          "id": 59,
+          "id": 72,
           "name": "board_party_davor",
           "type": "marker",
           "point": true,
@@ -113719,7 +113862,7 @@
           "visible": true
         },
         {
-          "id": 60,
+          "id": 73,
           "name": "board_party_opto",
           "type": "marker",
           "point": true,
@@ -113730,7 +113873,7 @@
           "visible": true
         },
         {
-          "id": 61,
+          "id": 74,
           "name": "board_hook",
           "type": "marker",
           "point": true,
@@ -113741,7 +113884,7 @@
           "visible": true
         },
         {
-          "id": 62,
+          "id": 75,
           "name": "board_plank_west",
           "type": "marker",
           "point": true,
@@ -113752,7 +113895,7 @@
           "visible": true
         },
         {
-          "id": 63,
+          "id": 76,
           "name": "board_plank_east",
           "type": "marker",
           "point": true,
@@ -113763,7 +113906,7 @@
           "visible": true
         },
         {
-          "id": 64,
+          "id": 77,
           "name": "board_winch",
           "type": "marker",
           "point": true,
@@ -113774,7 +113917,7 @@
           "visible": true
         },
         {
-          "id": 65,
+          "id": 78,
           "name": "board_pump",
           "type": "marker",
           "point": true,
@@ -113785,7 +113928,7 @@
           "visible": true
         },
         {
-          "id": 66,
+          "id": 79,
           "name": "board_pumpoo",
           "type": "marker",
           "point": true,
@@ -113796,7 +113939,7 @@
           "visible": true
         },
         {
-          "id": 67,
+          "id": 80,
           "name": "board_sandro",
           "type": "marker",
           "point": true,
@@ -113807,7 +113950,7 @@
           "visible": true
         },
         {
-          "id": 68,
+          "id": 81,
           "name": "board_fidger",
           "type": "marker",
           "point": true,
@@ -113818,7 +113961,7 @@
           "visible": true
         },
         {
-          "id": 69,
+          "id": 82,
           "name": "board_carrotnose",
           "type": "marker",
           "point": true,
@@ -113829,7 +113972,7 @@
           "visible": true
         },
         {
-          "id": 70,
+          "id": 83,
           "name": "board_shelly",
           "type": "marker",
           "point": true,
@@ -113840,7 +113983,7 @@
           "visible": true
         },
         {
-          "id": 71,
+          "id": 84,
           "name": "kz_main_entry",
           "type": "marker",
           "point": true,
@@ -113851,7 +113994,7 @@
           "visible": true
         },
         {
-          "id": 72,
+          "id": 85,
           "name": "kz_main_hole",
           "type": "marker",
           "point": true,
@@ -113862,7 +114005,7 @@
           "visible": true
         },
         {
-          "id": 73,
+          "id": 86,
           "name": "kz_main_boot_sign",
           "type": "marker",
           "point": true,
@@ -113873,7 +114016,7 @@
           "visible": true
         },
         {
-          "id": 74,
+          "id": 87,
           "name": "kz_main_cupboard",
           "type": "marker",
           "point": true,
@@ -113884,7 +114027,7 @@
           "visible": true
         },
         {
-          "id": 75,
+          "id": 88,
           "name": "kz_main_gallery",
           "type": "marker",
           "point": true,
@@ -113895,7 +114038,7 @@
           "visible": true
         },
         {
-          "id": 76,
+          "id": 89,
           "name": "kz_main_mirrors",
           "type": "marker",
           "point": true,
@@ -113906,7 +114049,7 @@
           "visible": true
         },
         {
-          "id": 77,
+          "id": 90,
           "name": "kz_main_bath",
           "type": "marker",
           "point": true,
@@ -113917,7 +114060,7 @@
           "visible": true
         },
         {
-          "id": 78,
+          "id": 91,
           "name": "kz_main_laundry",
           "type": "marker",
           "point": true,
@@ -113928,7 +114071,7 @@
           "visible": true
         },
         {
-          "id": 79,
+          "id": 92,
           "name": "kz_main_armoury",
           "type": "marker",
           "point": true,
@@ -113939,7 +114082,7 @@
           "visible": true
         },
         {
-          "id": 80,
+          "id": 93,
           "name": "kz_main_trophies",
           "type": "marker",
           "point": true,
@@ -113950,7 +114093,7 @@
           "visible": true
         },
         {
-          "id": 81,
+          "id": 94,
           "name": "kz_main_shortcut",
           "type": "marker",
           "point": true,
@@ -113961,7 +114104,7 @@
           "visible": true
         },
         {
-          "id": 82,
+          "id": 95,
           "name": "kz_main_shortcut_gallery",
           "type": "marker",
           "point": true,
@@ -113972,7 +114115,7 @@
           "visible": true
         },
         {
-          "id": 83,
+          "id": 96,
           "name": "kz_main_desk",
           "type": "marker",
           "point": true,
@@ -113983,7 +114126,7 @@
           "visible": true
         },
         {
-          "id": 84,
+          "id": 97,
           "name": "kz_main_bridge_door",
           "type": "marker",
           "point": true,
@@ -113994,7 +114137,7 @@
           "visible": true
         },
         {
-          "id": 85,
+          "id": 98,
           "name": "kz_main_bridge_mc",
           "type": "marker",
           "point": true,
@@ -114005,7 +114148,7 @@
           "visible": true
         },
         {
-          "id": 86,
+          "id": 99,
           "name": "kz_main_bridge_donat",
           "type": "marker",
           "point": true,
@@ -114016,7 +114159,7 @@
           "visible": true
         },
         {
-          "id": 87,
+          "id": 100,
           "name": "kz_main_bridge_davor",
           "type": "marker",
           "point": true,
@@ -114027,7 +114170,7 @@
           "visible": true
         },
         {
-          "id": 88,
+          "id": 101,
           "name": "kz_main_bridge_opto",
           "type": "marker",
           "point": true,
@@ -114038,7 +114181,7 @@
           "visible": true
         },
         {
-          "id": 89,
+          "id": 102,
           "name": "kz_main_bridge_zvonko",
           "type": "marker",
           "point": true,
@@ -114049,7 +114192,7 @@
           "visible": true
         },
         {
-          "id": 90,
+          "id": 103,
           "name": "kz_main_bridge_mladen",
           "type": "marker",
           "point": true,
@@ -114060,7 +114203,7 @@
           "visible": true
         },
         {
-          "id": 91,
+          "id": 104,
           "name": "kz_main_bridge_wheel",
           "type": "marker",
           "point": true,
@@ -114071,7 +114214,7 @@
           "visible": true
         },
         {
-          "id": 92,
+          "id": 105,
           "name": "kz_main_servants",
           "type": "marker",
           "point": true,
@@ -114082,7 +114225,7 @@
           "visible": true
         },
         {
-          "id": 93,
+          "id": 106,
           "name": "kz_main_C1",
           "type": "marker",
           "point": true,
@@ -114093,7 +114236,7 @@
           "visible": true
         },
         {
-          "id": 94,
+          "id": 107,
           "name": "kz_main_C2",
           "type": "marker",
           "point": true,
@@ -114104,7 +114247,7 @@
           "visible": true
         },
         {
-          "id": 95,
+          "id": 108,
           "name": "kz_main_C3",
           "type": "marker",
           "point": true,
@@ -114115,7 +114258,7 @@
           "visible": true
         },
         {
-          "id": 96,
+          "id": 109,
           "name": "kz_main_C4",
           "type": "marker",
           "point": true,
@@ -114126,7 +114269,7 @@
           "visible": true
         },
         {
-          "id": 97,
+          "id": 110,
           "name": "kz_main_C5",
           "type": "marker",
           "point": true,
@@ -114137,7 +114280,7 @@
           "visible": true
         },
         {
-          "id": 98,
+          "id": 111,
           "name": "kz_main_C6",
           "type": "marker",
           "point": true,
@@ -114148,7 +114291,7 @@
           "visible": true
         },
         {
-          "id": 99,
+          "id": 112,
           "name": "kz_upper_tea",
           "type": "marker",
           "point": true,
@@ -114159,7 +114302,7 @@
           "visible": true
         },
         {
-          "id": 100,
+          "id": 113,
           "name": "kz_upper_bedroom",
           "type": "marker",
           "point": true,
@@ -114170,7 +114313,7 @@
           "visible": true
         },
         {
-          "id": 101,
+          "id": 114,
           "name": "kz_upper_microphone",
           "type": "marker",
           "point": true,
@@ -114181,7 +114324,7 @@
           "visible": true
         },
         {
-          "id": 102,
+          "id": 115,
           "name": "kz_upper_scoreboard",
           "type": "marker",
           "point": true,
@@ -114192,7 +114335,7 @@
           "visible": true
         },
         {
-          "id": 103,
+          "id": 116,
           "name": "kz_upper_hats",
           "type": "marker",
           "point": true,
@@ -114203,7 +114346,7 @@
           "visible": true
         },
         {
-          "id": 104,
+          "id": 117,
           "name": "kz_upper_cards",
           "type": "marker",
           "point": true,
@@ -114214,7 +114357,7 @@
           "visible": true
         },
         {
-          "id": 105,
+          "id": 118,
           "name": "kz_upper_C1",
           "type": "marker",
           "point": true,
@@ -114225,7 +114368,7 @@
           "visible": true
         },
         {
-          "id": 106,
+          "id": 119,
           "name": "kz_upper_C2",
           "type": "marker",
           "point": true,
@@ -114236,7 +114379,7 @@
           "visible": true
         },
         {
-          "id": 107,
+          "id": 120,
           "name": "kz_upper_C5",
           "type": "marker",
           "point": true,
@@ -114247,7 +114390,7 @@
           "visible": true
         },
         {
-          "id": 108,
+          "id": 121,
           "name": "kz_lower_galley",
           "type": "marker",
           "point": true,
@@ -114258,7 +114401,7 @@
           "visible": true
         },
         {
-          "id": 109,
+          "id": 122,
           "name": "kz_lower_bunks",
           "type": "marker",
           "point": true,
@@ -114269,7 +114412,7 @@
           "visible": true
         },
         {
-          "id": 110,
+          "id": 123,
           "name": "kz_lower_engine",
           "type": "marker",
           "point": true,
@@ -114280,7 +114423,7 @@
           "visible": true
         },
         {
-          "id": 111,
+          "id": 124,
           "name": "kz_lower_dirty_water",
           "type": "marker",
           "point": true,
@@ -114291,7 +114434,7 @@
           "visible": true
         },
         {
-          "id": 112,
+          "id": 125,
           "name": "kz_lower_brig",
           "type": "marker",
           "point": true,
@@ -114302,7 +114445,7 @@
           "visible": true
         },
         {
-          "id": 113,
+          "id": 126,
           "name": "kz_lower_anchor",
           "type": "marker",
           "point": true,
@@ -114313,7 +114456,7 @@
           "visible": true
         },
         {
-          "id": 114,
+          "id": 127,
           "name": "kz_lower_springs",
           "type": "marker",
           "point": true,
@@ -114324,7 +114467,7 @@
           "visible": true
         },
         {
-          "id": 115,
+          "id": 128,
           "name": "kz_lower_C3",
           "type": "marker",
           "point": true,
@@ -114335,7 +114478,7 @@
           "visible": true
         },
         {
-          "id": 116,
+          "id": 129,
           "name": "kz_lower_C4",
           "type": "marker",
           "point": true,
@@ -114346,7 +114489,7 @@
           "visible": true
         },
         {
-          "id": 117,
+          "id": 130,
           "name": "kz_lower_C6",
           "type": "marker",
           "point": true,
@@ -114357,7 +114500,7 @@
           "visible": true
         },
         {
-          "id": 118,
+          "id": 131,
           "name": "kz_kreso",
           "type": "marker",
           "point": true,
@@ -114368,7 +114511,7 @@
           "visible": true
         },
         {
-          "id": 119,
+          "id": 132,
           "name": "flight_machine",
           "type": "marker",
           "point": true,
@@ -114379,7 +114522,7 @@
           "visible": true
         },
         {
-          "id": 120,
+          "id": 133,
           "name": "kreso",
           "type": "marker",
           "point": true,
@@ -114390,7 +114533,7 @@
           "visible": true
         },
         {
-          "id": 121,
+          "id": 134,
           "name": "room_rect_origin",
           "type": "marker",
           "point": true,
@@ -114401,7 +114544,7 @@
           "visible": true
         },
         {
-          "id": 122,
+          "id": 135,
           "name": "room_rect_end",
           "type": "marker",
           "point": true,
@@ -114412,7 +114555,7 @@
           "visible": true
         },
         {
-          "id": 123,
+          "id": 136,
           "name": "flight_rect_origin",
           "type": "marker",
           "point": true,
@@ -114423,7 +114566,7 @@
           "visible": true
         },
         {
-          "id": 124,
+          "id": 137,
           "name": "flight_rect_end",
           "type": "marker",
           "point": true,
@@ -114434,7 +114577,7 @@
           "visible": true
         },
         {
-          "id": 125,
+          "id": 138,
           "name": "lower_rect_origin",
           "type": "marker",
           "point": true,
@@ -114445,7 +114588,7 @@
           "visible": true
         },
         {
-          "id": 126,
+          "id": 139,
           "name": "lower_rect_end",
           "type": "marker",
           "point": true,
@@ -114456,7 +114599,7 @@
           "visible": true
         },
         {
-          "id": 127,
+          "id": 140,
           "name": "deck_rect_origin",
           "type": "marker",
           "point": true,
@@ -114467,7 +114610,7 @@
           "visible": true
         },
         {
-          "id": 128,
+          "id": 141,
           "name": "deck_rect_end",
           "type": "marker",
           "point": true,
@@ -114478,7 +114621,7 @@
           "visible": true
         },
         {
-          "id": 129,
+          "id": 142,
           "name": "board_rect_origin",
           "type": "marker",
           "point": true,
@@ -114489,7 +114632,7 @@
           "visible": true
         },
         {
-          "id": 130,
+          "id": 143,
           "name": "board_rect_end",
           "type": "marker",
           "point": true,
@@ -114500,7 +114643,7 @@
           "visible": true
         },
         {
-          "id": 131,
+          "id": 144,
           "name": "kz_main_rect_origin",
           "type": "marker",
           "point": true,
@@ -114511,7 +114654,7 @@
           "visible": true
         },
         {
-          "id": 132,
+          "id": 145,
           "name": "kz_main_rect_end",
           "type": "marker",
           "point": true,
@@ -114522,7 +114665,7 @@
           "visible": true
         },
         {
-          "id": 133,
+          "id": 146,
           "name": "kz_upper_rect_origin",
           "type": "marker",
           "point": true,
@@ -114533,7 +114676,7 @@
           "visible": true
         },
         {
-          "id": 134,
+          "id": 147,
           "name": "kz_upper_rect_end",
           "type": "marker",
           "point": true,
@@ -114544,7 +114687,7 @@
           "visible": true
         },
         {
-          "id": 135,
+          "id": 148,
           "name": "kz_lower_rect_origin",
           "type": "marker",
           "point": true,
@@ -114555,7 +114698,7 @@
           "visible": true
         },
         {
-          "id": 136,
+          "id": 149,
           "name": "kz_lower_rect_end",
           "type": "marker",
           "point": true,
@@ -114566,7 +114709,7 @@
           "visible": true
         },
         {
-          "id": 137,
+          "id": 150,
           "name": "kz_bridge_rect_origin",
           "type": "marker",
           "point": true,
@@ -114577,7 +114720,7 @@
           "visible": true
         },
         {
-          "id": 138,
+          "id": 151,
           "name": "kz_bridge_rect_end",
           "type": "marker",
           "point": true,

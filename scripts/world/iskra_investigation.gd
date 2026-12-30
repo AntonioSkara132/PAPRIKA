@@ -676,7 +676,6 @@ func rest_in_room() -> bool:
 		_line("Tower Messenger", "Captain? The Engineering Board will see you and Davor at the Tower this morning. A guest from the Confederation has arrived as well."),
 	], func() -> void:
 		set_flag("board_summoned")
-		GameState.restore_health()
 		sync())
 	return true
 

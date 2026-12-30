@@ -671,7 +671,7 @@ func _saves() -> void:
 	world = game.world as PhoenixWorld
 	conf = world.confrontation
 	_check(conf.fighting() and conf.fighters.size() == 4, "the fight starts again")
-	_check(GameState.health == GameState.max_health and world.controlled_actor().global_position.distance_to(world.marker("upper_mc")) < 24.0, "with the MC at the foot of the table at full health")
+	_check(GameState.health == 20 and world.controlled_actor().global_position.distance_to(world.marker("upper_mc")) < 24.0, "with the MC at the foot of the table and the health the save has")
 	_check(conf.fighters.all(func(f: KudFighter) -> bool: return f.health == f.max_health), "and the four at full health")
 	_check(not world.has_flag("jailed") and not world.has_flag("kud_won"), "and the knockout still to come")
 	conf._clear_fighters()

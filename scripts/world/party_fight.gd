@@ -3,7 +3,7 @@ extends Node
 
 ## A fight of the travelling party against enemies in a story world, on AmbarTeams' two teams.
 ## The world gives `teams`, `party`, `player`, `actors_root`, `party_donat` and `party_opto` (null
-## when he is away). begin() brings everybody up to full health, add_foe() and add_locusts() put the
+## when he is away). begin() brings the companions up to full health (the player keeps theirs), add_foe() and add_locusts() put the
 ## enemies in, hold() stops everyone while a scene plays. `won` comes when nobody of theirs is left,
 ## `lost` when the player's own health is gone: it never reloads the game (the world's
 ## fight_blocks_reload() asks running()). end() takes the enemies away and must follow both.
@@ -47,7 +47,6 @@ func begin(id: String, party_at: Vector2, alone: Node2D = null) -> void:
 	end()
 	fight = id
 	solo = alone
-	GameState.restore_health()
 	world.teams.mc = world.player
 	world.teams.mc_beaten = false
 	if solo != null:

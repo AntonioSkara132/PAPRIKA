@@ -10,7 +10,7 @@ extends Node
 ## target is the fighter (the one body left in "party_target", and his
 ## focus_target).
 ##
-## Both start at full health, the fighter on duel_west and Bojko on duel_east,
+## Bojko and Olgra start at full health, the MC with the health they have; the fighter on duel_west and Bojko on duel_east,
 ## where Malko and Bojko stood for the reveal, with the same health bars as
 ## Malko's duel: the fighter's on the left, Bojko's on the right. Bojko stands
 ## still for START_PAUSE first, so a player coming out of the choice or a load

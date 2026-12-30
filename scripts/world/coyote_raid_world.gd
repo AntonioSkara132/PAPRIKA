@@ -378,7 +378,6 @@ func start_fight(first: bool = false) -> void:
 	_end_fight()
 	fight = "deck"
 	_fight_ending = false
-	GameState.restore_health()
 	_place_party()
 	teams.mc = player
 	teams.mc_beaten = false
@@ -536,6 +535,7 @@ func _fight_lost() -> void:
 	if fight == "":
 		return
 	_hold_fight(true)
+	GameState.restore_health()
 	start_fight(false)
 
 ## Lasso's rope holds whom it pulls in.

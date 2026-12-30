@@ -679,11 +679,11 @@ func start_fight(id: String) -> void:
 	match id:
 		"bunks":
 			world.set_flag(HAMMER_FLAG)
-			jobs._begin_fight(FIGHT + id, Vector2.ZERO, true, false)
+			jobs._begin_fight(FIGHT + id, Vector2.ZERO, false)
 			jobs.foes.append_array(jobs._spawn_locusts(5, deck(Vector2(690, 160)), 50.0))
 			_held(BUNKS_LINES)
 		"forward":
-			jobs._begin_fight(FIGHT + id, Vector2.ZERO, true, false)
+			jobs._begin_fight(FIGHT + id, Vector2.ZERO, false)
 			jobs.foes.append_array(jobs._spawn_locusts(4, deck(Vector2(1700, 356)), 40.0))
 			jobs.foes.append_array(jobs._spawn_locusts(3, deck(Vector2(1820, 356)), 30.0))
 			_held(FORWARD_LINES)
@@ -711,7 +711,7 @@ func start_fight(id: String) -> void:
 				GameState.health_changed.emit(GameState.health, GameState.max_health)
 				for body: RaidSoldier in [world.party_donat, world.party_opto]:
 					body.revive(int(_greblo_health[body]))
-			jobs._begin_fight(FIGHT + id, _fight_spot, false, true, false)
+			jobs._begin_fight(FIGHT + id, _fight_spot, true, false)
 			_spawned += 1
 			greblo = HangarGreblo.new()
 			greblo.configure("greblo", KRIZMANI_ART % "greblo", world._walkable(at("greblo")), "story_cruiser_greblo_%d" % _spawned)

@@ -203,6 +203,36 @@ def export_art():
     parrots.donat().save(ASSETS / "donat.png")
 
 
+def cut_out_tall_things(ground):
+    """Copies of the yard's trees, flags and terrace frame, cut from the finished picture, so each
+    can be drawn over whoever is behind it. A picture reaches down to the thing's foot, because
+    the map loader sorts a sprite by its bottom edge. Returns (file name, x, y, size) at half size."""
+    folder = ASSETS / "tall"
+    folder.mkdir(exist_ok=True)
+    placed = []
+    things = [(name, foot, draw, (0, 0)) for name, foot, draw in concept.tall_things()]
+    room_at = (ROOM_AT[0] // SCALE, ROOM_AT[1] // SCALE)
+    things.append(("room_palm", 126, lambda d: concept.palm_pot(d, 186, 124), room_at))
+    for name, foot, draw, (ox, oy) in things:
+        shape = Image.new("1", (OUT_W, OUT_H), 0)
+        # A drawn pixel is any that ends up the same over two different grounds.
+        layers = [Image.new("RGB", shape.size, c) for c in ((255, 0, 255), (0, 255, 0))]
+        for layer in layers:
+            draw(ImageDraw.Draw(layer))
+        a, b = (layer.load() for layer in layers)
+        px = shape.load()
+        for y in range(OUT_H):
+            for x in range(OUT_W):
+                px[x, y] = a[x, y] == b[x, y]
+        x0, y0, x1, y1 = shape.getbbox()
+        box = (x0, y0, x1, max(y1, foot))
+        cut = Image.new("RGBA", (box[2] - box[0], box[3] - box[1]))
+        cut.paste(ground.crop((box[0] + ox, box[1] + oy, box[2] + ox, box[3] + oy)), (0, 0), shape.crop(box))
+        cut.save(folder / f"{name}.png")
+        placed.append((name, box[0] + ox, box[1] + oy, cut.size))
+    return placed
+
+
 def main():
     export_art()
     walk_out = outside_walk()
@@ -382,18 +412,23 @@ def main():
     Image.new("RGBA", (16, 16)).save(ASSETS / "collision.png")
     backdrop = dict(id=0, name="ground_backdrop", gid=100, x=0, y=MAP_H, width=MAP_W, height=MAP_H, rotation=0, visible=True)
     tiles = [dict(id=0, image="../assets/art/smokva/ground.png", imagewidth=full.width, imageheight=full.height)]
-    layers = [dict(id=1, name="Background", type="objectgroup", objects=[backdrop], visible=True, opacity=1),
+    scenery = []
+    for i, (name, x, y, (w, h)) in enumerate(cut_out_tall_things(full), 1):
+        tiles.append(dict(id=i, image=f"../assets/art/smokva/tall/{name}.png", imagewidth=w, imageheight=h))
+        scenery.append(dict(id=0, name="smokva_scenery", gid=100 + i, x=x * SCALE, y=(y + h) * SCALE,
+                            width=w * SCALE, height=h * SCALE, rotation=0, visible=True))
+    layers = [dict(id=1, name="Background", type="objectgroup", objects=[backdrop] + scenery, visible=True, opacity=1),
               dict(id=2, name="Walls", type="tilelayer", width=W, height=H, x=0, y=0, opacity=1, visible=True, data=blockers),
               dict(id=3, name="Markers", type="objectgroup", objects=markers, visible=True, opacity=1)]
     for i, layer in enumerate(door_layers):
         layers.insert(2 + i, dict(id=4 + i, **layer))
-    everything = [backdrop] + markers
+    everything = [backdrop] + scenery + markers
     for i, item in enumerate(everything, 1):
         item["id"] = i
     terrain = dict(type="tileset", version="1.10", name="smokva_terrain", tilewidth=16, tileheight=16, tilecount=1, columns=1,
                    image="../assets/art/smokva/collision.png", imagewidth=16, imageheight=16, margin=0, spacing=0)
     objectset = dict(type="tileset", version="1.10", name="smokva_objects", tilewidth=MAP_W, tileheight=MAP_H,
-                     tilecount=1, columns=0, tiles=tiles)
+                     tilecount=len(tiles), columns=0, tiles=tiles)
     world = dict(type="map", version="1.10", tiledversion="1.11.0", orientation="orthogonal", renderorder="right-down",
                  infinite=False, width=W, height=H, tilewidth=16, tileheight=16, nextlayerid=4 + len(door_layers), nextobjectid=len(everything) + 1,
                  layers=layers, tilesets=[dict(firstgid=1, source="smokva_terrain.tsj"), dict(firstgid=100, source="smokva_objects.tsj")])

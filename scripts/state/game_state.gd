@@ -1343,6 +1343,12 @@ func restore_health() -> void:
 	health = max_health
 	health_changed.emit(health, max_health)
 
+## More max health. The MC gets the points gained and keeps his wounds.
+func _grow_max_health(gained: int) -> void:
+	max_health += gained
+	health = mini(health + gained, max_health)
+	health_changed.emit(health, max_health)
+
 func is_brine() -> bool:
 	return defeated_persistent_enemies.has(BRINE_FLAG)
 
@@ -1432,16 +1438,15 @@ func glitch_moves_text() -> String:
 			parts.append(pair[1])
 	return "  ".join(parts)
 
-## Dalibor's thanks when Opto joins the party on Skamp: more max health and full
-## health, once (SKAMP_THANKS_FLAG).
+## Dalibor's thanks when Opto joins the party on Skamp: more max health,
+## once (SKAMP_THANKS_FLAG).
 func give_skamp_thanks() -> bool:
 	if defeated_persistent_enemies.has(SKAMP_THANKS_FLAG):
 		return false
 	defeated_persistent_enemies.append(SKAMP_THANKS_FLAG)
 	# While the player is in a companion's body the MC's own health is shown
 	# doubled (player_body_doubled), so the gain is doubled with it.
-	max_health += GameData.SKAMP_THANKS_HEALTH * (2 if player_body_doubled() else 1)
-	restore_health()
+	_grow_max_health(GameData.SKAMP_THANKS_HEALTH * (2 if player_body_doubled() else 1))
 	military_changed.emit()
 	return true
 
@@ -1470,8 +1475,7 @@ func complete_phoenix_training() -> bool:
 	if defeated_persistent_enemies.has(PHOENIX_TRAINING_REWARD_FLAG):
 		return false
 	defeated_persistent_enemies.append(PHOENIX_TRAINING_REWARD_FLAG)
-	max_health += PHOENIX_MC_HEALTH_BONUS * (2 if player_body_doubled() else 1)
-	restore_health()
+	_grow_max_health(PHOENIX_MC_HEALTH_BONUS * (2 if player_body_doubled() else 1))
 	var opto := opto_node()
 	if opto != null and opto.has_method("grow_to_full_health"):
 		opto.grow_to_full_health()
@@ -1481,15 +1485,14 @@ func complete_phoenix_training() -> bool:
 func davor_drills_done() -> bool:
 	return defeated_persistent_enemies.has(DAVOR_DRILLS_FLAG)
 
-## Davor's drills on the Lasta: more max health, full health, and from then on
+## Davor's drills on the Lasta: more max health, and from then on
 ## faster walking and quicker attacks (move_speed_scale, attack_speed_scale).
 ## Happens once.
 func complete_davor_drills() -> bool:
 	if davor_drills_done():
 		return false
 	defeated_persistent_enemies.append(DAVOR_DRILLS_FLAG)
-	max_health += GameData.DAVOR_DRILL_HEALTH
-	restore_health()
+	_grow_max_health(GameData.DAVOR_DRILL_HEALTH)
 	military_changed.emit()
 	return true
 
