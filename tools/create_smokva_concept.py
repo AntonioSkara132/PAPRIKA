@@ -117,12 +117,12 @@ def paving(d, box, rng):
 def olive_tree(d, img, x, y):
     """The big old olive tree in its round bed: a pebble rim, low green plants, a twisted trunk
     lit from below, and a wide grey-green crown."""
+    rng = random.Random(7)
     d.ellipse((x - 26, y - 12, x + 26, y + 14), fill=LIMESTONE_DARK, outline=INK)
     for i in range(36):
         a = i / 36 * math.tau
         d.point((x + math.cos(a) * 25, y + 1 + math.sin(a) * 12), fill=LIMESTONE_LIGHT)
     d.ellipse((x - 22, y - 9, x + 22, y + 11), fill=LEAF)
-    rng = random.Random(7)
     for _ in range(50):
         px, py = x + rng.randint(-20, 20), y + rng.randint(-8, 9)
         d.point((px, py), fill=rng.choice((LEAF_LIGHT, (60, 96, 56))))
@@ -130,6 +130,10 @@ def olive_tree(d, img, x, y):
     glow = Image.new("RGBA", img.size)
     ImageDraw.Draw(glow).ellipse((x - 14, y - 30, x + 14, y + 4), fill=(255, 226, 150, 110))
     img.alpha_composite(glow.filter(ImageFilter.GaussianBlur(5)))
+    olive_trunk_and_crown(d, x, y, rng)
+
+
+def olive_trunk_and_crown(d, x, y, rng):
     d.polygon([(x - 6, y + 2), (x - 3, y - 18), (x + 3, y - 18), (x + 7, y + 2)], fill=BARK, outline=INK)
     d.line((x - 1, y - 2, x - 2, y - 16), fill=(150, 140, 124))
     d.line((x + 3, y, x + 2, y - 12), fill=(80, 72, 64))
@@ -408,6 +412,34 @@ def exterior(lasta=True):
     night = Image.new("RGBA", img.size, (10, 8, 30, 70))
     img.alpha_composite(night)
     return img
+
+
+def tall_things():
+    """What stands above the yard's ground and covers whoever walks behind it: a name, the y of
+    its foot, and a function that draws its shape. exterior() draws the same things at the same
+    places; build_smokva_world cuts them out of the finished picture along these shapes."""
+    things = [("olive", 190, lambda d: olive_trunk_and_crown(d, 262, 188, random.Random(7))),
+              ("swing", 176, lambda d: swing(d, 318, 170))]
+    for name, x, y in (("lounge_tree_west", 382, 126), ("lounge_tree_north", 452, 146),
+                       ("lounge_tree_south", 452, 214), ("fig", 222, 214)):
+        things.append((name, y, lambda d, x=x, y=y: small_tree(d, x, y)))
+    for name, x, y in (("palm_gate", 206, 168), ("palm_lounge", 444, 236)):
+        things.append((name, y + 2, lambda d, x=x, y=y: palm_pot(d, x, y)))
+    # The flags hang about a person's height over the ground, so their foot is that much lower.
+    for i, (a, b, sag) in enumerate((((206, 132), (300, 150), 6), ((300, 150), (380, 132), 6), ((380, 132), (440, 160), 4))):
+        things.append((f"flags_{i}", max(a[1], b[1]) + 14, lambda d, a=a, b=b, sag=sag: flag_string(d, a, b, sag)))
+
+    def terrace_frame(d):
+        x0, _y0, x1, y1 = BAR_BOX
+        left, right, front = x0 - 4, x1 + 4, y1 + 34
+        for x in range(left, right + 1, 32):
+            d.line((x, y1 - 2, x, front), fill=TIMBER_DARK)
+        d.line((left, front, right, front), fill=TIMBER, width=3)
+        for x in range(left, right + 1, 32):
+            d.rectangle((x - 2, front - 3, x + 2, front + 3), fill=ORANGE, outline=INK)
+
+    things.append(("terrace_frame", BAR_BOX[3] + 38, terrace_frame))
+    return things
 
 
 # ---------- the interior ----------

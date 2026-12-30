@@ -613,7 +613,6 @@ func _begin(lines: Array, again: bool) -> void:
 		return
 	fight = "rock"
 	_fight_ending = false
-	GameState.restore_health()
 	teams.mc = player
 	teams.mc_beaten = false
 	_join_team(player)
@@ -807,6 +806,7 @@ func _fight_lost() -> void:
 	if fight == "":
 		return
 	_hold_fight(true)
+	GameState.restore_health()
 	start_fight(LOST_LINES)
 
 func movement_factor(_at: Vector2, mover: Node = null) -> float:

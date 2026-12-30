@@ -602,7 +602,6 @@ func start_fight(id: String) -> void:
 	if not again:
 		wave = 0
 	_fight_ending = false
-	GameState.restore_health()
 	teams.mc = player
 	teams.mc_beaten = false
 	_join_team(player)
@@ -1094,7 +1093,9 @@ func _fight_lost() -> void:
 	if id == "":
 		return
 	_hold_fight(true)
-	_scene(_lines(LOST_LINES), func() -> void: start_fight(id))
+	_scene(_lines(LOST_LINES), func() -> void:
+		GameState.restore_health()
+		start_fight(id))
 
 func _standing(list: Array) -> int:
 	var count := 0

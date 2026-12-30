@@ -237,9 +237,8 @@ const FIGHT_PARROTS := [Vector2(-56, 150), Vector2(0, 170), Vector2(56, 150)]
 ## The five hackers who do not fight watch from round the yard.
 const WATCH_PLACES := ["garden_1", "garden_2", "garden_3", "lounge_1", "swing"]
 ## The duel ends when Donat is down to this share of his health (his guard is
-## broken) or when the player has stood this many seconds.
-const DUEL_GUARD_SHARE := 0.6
-const DUEL_HOLD_SECONDS := 45.0
+## broken) or when he knocks the player down.
+const DUEL_GUARD_SHARE := 0.5
 ## In the fight with the Parrots only one of them attacks at a time; the turn
 ## passes on after this many seconds.
 const PARROT_TURN_SECONDS := 5.0
@@ -350,6 +349,8 @@ var markers: Dictionary = {}
 var veki: StationStaff
 var kreso_sprite: Sprite2D
 var lasta_sprite: Sprite2D
+## The olive tree's trunk and crown over the ground picture (_watch_olive).
+var olive_cover: Node2D
 var bar_game: Control
 var _game_layer: CanvasLayer
 var _spots: Dictionary = {}
@@ -365,7 +366,6 @@ var party_davor: RaidSoldier
 var party_opto: OptoFighter
 var parrot_fight_active := false
 var duel_active := false
-var duel_time := 0.0
 ## The Parrots fighting in the yard (Ruff's decoy is not counted).
 var _parrots: Array = []
 var donat_fighter: DonatFighter
@@ -446,6 +446,9 @@ func _ready() -> void:
 	_spawn_player(GameState.SMOKVA_ARRIVAL, "res://art/concepts/source/player.png")
 	player.respawn_position = marker("respawn")
 	player.respawn_location_name = "Smokva"
+	for thing: Node in tiled_loader._object_root.get_children():
+		if (thing.get_child(0) as Sprite2D).texture.resource_path.ends_with("tall/olive.png"):
+			olive_cover = thing as Node2D
 	lasta_sprite = _sprite_at("res://assets/art/otpornik/lasta.png", LASTA_AT, 1.0, LASTA_AT.y + 112.0)
 	lasta_sprite.name = "Lasta"
 	kreso_sprite = _sprite_at(ART + "kreso.png", marker("kreso") - Vector2(8, 22), 1.0, marker("kreso").y)
@@ -572,7 +575,7 @@ func story_status_text() -> String:
 	if parrot_fight_active:
 		return "Fight the Purple Parrots (%d left). You are in %s." % [_parrots.size(), "Donat's body" if bodies_switched else "your own body"]
 	if duel_active:
-		return "Duel with Donat: break his guard, or stay on your feet for %d seconds." % ceili(maxf(0.0, DUEL_HOLD_SECONDS - duel_time))
+		return "Duel with Donat: bring him down to half of his health."
 	if training != null and training.running():
 		return training.status_text()
 	if in_flight():
@@ -827,15 +830,13 @@ func _on_spot(id: String) -> void:
 		"flight_table": _tell("", "Veki's charts of the Sea of Propuh, pinned under a mug. Smokva is circled twice, Bavarin crossed out hard.")
 		"flight_posters": _tell("", "Old posters on the wood panels: a dust-race, a fish market, a band nobody aboard has heard of.")
 		"lower_bunk":
-			GameState.restore_health()
-			_tell("", "You lie down on a narrow bunk. The drive hums through the hull. You feel rested.")
+			_tell("", "You lie down on a narrow bunk. The drive hums through the hull.")
 		"lower_locker": _open_lockers()
 		"lower_store": _tell("", "Crates of dried figs, water, rope and spare filters, strapped down against the jumps.")
 		"dock_sign": _tell("", "SMOKVA, painted in gold on an old plank. Under it, smaller: \"Landing free. Drinks are not.\"")
 		"olive": _tell("", "An old olive tree in a round bed, its trunk twisted like rope. A lamp in the grass lights it from below.")
 		"swing":
-			GameState.restore_health()
-			_tell("", "You sit on the swing under its green canopy and rock for a while. The flags flutter over the yard. You feel rested.")
+			_tell("", "You sit on the swing under its green canopy and rock for a while. The flags flutter over the yard.")
 		"fig": _tell("", "A young fig tree in the lawn. The bar is named after it, or it was planted for the name. Nobody remembers which.")
 		"lounge": _tell("", "Barrel tables on artificial grass under a dark awning. Purple and cyan lamps shine up into the trees.")
 		"bar_door": move_player(marker("room_entry"))
@@ -846,8 +847,7 @@ func _on_spot(id: String) -> void:
 			else:
 				_talk_to_kreso()
 		"couch":
-			GameState.restore_health()
-			_tell("", "You sink into the couch under the TV. A match from some other planet is on, with the sound off. You feel rested.")
+			_tell("", "You sink into the couch under the TV. A match from some other planet is on, with the sound off.")
 		"jukebox": _tell("", "The jukebox glows pink. Most of the buttons are worn blank. The one that still works plays the same old song.")
 		"darts": open_darts()
 		"table_soccer": open_table_soccer()
@@ -1545,8 +1545,7 @@ func _on_kizaru_spot(id: String) -> void:
 				_tell("", "Bolted from the other side. Through the keyhole: gold cups and boots on plinths.")
 			return
 		"kz_lower_bunks":
-			GameState.restore_health()
-			_tell("", "You lie down on a soldier's bunk. The sheets are ironed into points, but it's a bed. You feel rested.")
+			_tell("", "You lie down on a soldier's bunk. The sheets are ironed into points, but it's a bed.")
 			return
 	if KZ_LOOKS.has(id):
 		var lines := []
@@ -1592,7 +1591,6 @@ func start_kizaru_fight(first: bool = false) -> void:
 	kizaru_fight_active = true
 	_kizaru_ending = false
 	set_skamp_flight_flag("kizaru_bridge_seen")
-	GameState.restore_health()
 	party.select(0)
 	move_player(marker("kz_main_bridge_mc"))
 	var spots := {party_donat: "kz_main_bridge_donat", party_davor: "kz_main_bridge_davor", party_opto: "kz_main_bridge_opto"}
@@ -1744,7 +1742,9 @@ func _kizaru_fight_lost() -> void:
 		_line("", "Up on the bridge, three thumps, one after another. Then Zvonko, counting to ten."),
 		_line("Zvonko", "And DOWN they go! Ten points each! Mladen, get them up, the show isn't over."),
 		_line("Mladen", "Regulation twelve: an unfinished fight is started again from the beginning."),
-	], func() -> void: start_kizaru_fight())
+	], func() -> void:
+		GameState.restore_health()
+		start_kizaru_fight())
 
 ## Both Admins sit on the bridge floor. Krešo comes off the wheel.
 func _kizaru_won() -> void:
@@ -1793,7 +1793,6 @@ func start_turtle_fight(first: bool = false) -> void:
 	training.stop()
 	turtle_fight_active = true
 	_turtles_ending = false
-	GameState.restore_health()
 	party.select(0)
 	move_player(marker("board_party_mc"))
 	var spots := {party_donat: "board_party_donat", party_davor: "board_party_davor", party_opto: "board_party_opto"}
@@ -1898,7 +1897,6 @@ func _turtles_won() -> void:
 	for companion in _companions():
 		companion.end_charm()
 		companion.revive(maxi(companion.health, companion.max_health / 2))
-	GameState.restore_health()
 	_scene([
 		_line("", "The last Turtle sits down hard on the ice, and the roofs go quiet but for the chain creaking between the ships."),
 		_line("Pumpoo", "(He gets up, rubbing his jaw, and laughs.) Ow. Fair. Good. Very good. Better than we heard."),
@@ -1957,7 +1955,9 @@ func _turtle_fight_lost() -> void:
 	_scene([
 		_line("", "Your feet go out from under you on the ice, and a Turtle's blow puts you flat on the deck."),
 		_line("Pumpoo", "(He offers you a big teal hand and pulls you up.) Again! You were almost interesting."),
-	], func() -> void: start_turtle_fight())
+	], func() -> void:
+		GameState.restore_health()
+		start_turtle_fight())
 
 const TURTLE_ATTACKERS := 2
 const TURTLE_TURN_SECONDS := 6.0
@@ -2223,11 +2223,29 @@ func _spawn_drive() -> void:
 	drive_sprite.z_index = 100 + int(drive_sprite.position.y + _drive_frames[0].get_height() * 2)
 	add_child(drive_sprite)
 
+const OLIVE_SEE_THROUGH := 0.5
+
 func _process(delta: float) -> void:
 	# The drive pumps in flight and stands still on the pad.
 	if drive_sprite != null and in_flight():
 		_drive_time += delta
 		drive_sprite.texture = _drive_frames[int(_drive_time * 6.0) % _drive_frames.size()]
+	_watch_olive(delta)
+
+## The olive's crown is wide enough to hide a whole person, so it goes half see-through while the
+## player, a companion or an enemy stands behind it.
+func _watch_olive(delta: float) -> void:
+	if olive_cover == null:
+		return
+	var sprite := olive_cover.get_child(0) as Sprite2D
+	var cover := Rect2(olive_cover.position, sprite.texture.get_size() * sprite.scale)
+	var hides := false
+	for actor: Node in get_tree().get_nodes_in_group("party_target") + get_tree().get_nodes_in_group("damageable") + [player]:
+		var body := actor as Node2D
+		if body != null and cover.has_point(body.global_position - Vector2(0, 12)) and body.z_index < olive_cover.z_index:
+			hides = true
+			break
+	olive_cover.modulate.a = move_toward(olive_cover.modulate.a, OLIVE_SEE_THROUGH if hides else 1.0, delta * 4.0)
 
 ## Veki flies the Lasta from the helm, and waits by her on the pad otherwise.
 func _sync_veki() -> void:
@@ -2681,7 +2699,6 @@ func start_parrot_fight() -> bool:
 	_end_fights()
 	yard_standoff = true
 	_fight_ending = false
-	GameState.restore_health()
 	var door := marker("bar_door")
 	move_player(_walkable(door + FIGHT_PLAYER))
 	donat.visible = false
@@ -2942,14 +2959,8 @@ func _physics_process(delta: float) -> void:
 			_pass_parrot_turns(delta)
 			_tick_body_switch(delta)
 	if duel_active and not _fight_ending:
-		var seconds := int(duel_time)
-		duel_time += delta
-		if int(duel_time) != seconds:
-			_refresh_status()
 		if is_instance_valid(donat_duel) and donat_duel.health <= int(donat_duel.max_health * DUEL_GUARD_SHARE):
 			end_duel("guard")
-		elif duel_time >= DUEL_HOLD_SECONDS:
-			end_duel("held")
 
 ## One Parrot at a time goes for the player; the other two fight Donat, or,
 ## while he is down, circle the player and wait. The turn goes round every
@@ -3016,7 +3027,9 @@ func _parrots_win() -> void:
 		_line("", "The yard spins and goes dark. Then a bucket of cold water hits you in the face."),
 		_line("Krešo", "Up! Up! I've got money on you. Not much. Some."),
 		_line("", "You are back in your own body, soaking wet. Across the yard the Parrots are catching their breath."),
-	], start_parrot_fight)
+	], func() -> void:
+		GameState.restore_health()
+		start_parrot_fight())
 
 func parrots_beaten() -> void:
 	set_flag("parrots_beaten")
@@ -3026,7 +3039,6 @@ func parrots_beaten() -> void:
 	_sync_story()
 	donat.visible = true
 	donat.global_position = at
-	GameState.restore_health()
 	_scene([
 		_line("", "Luster pulls himself up by the fence, his chandelier hanging off one ear."),
 		_line("Luster", "Julius will hear about this. Julius hears about everything."),
@@ -3047,9 +3059,7 @@ func start_duel() -> bool:
 		return false
 	_end_fights()
 	duel_active = true
-	duel_time = 0.0
 	_fight_ending = false
-	GameState.restore_health()
 	var door := marker("bar_door")
 	move_player(_walkable(door + FIGHT_PLAYER + Vector2(0, 40)))
 	donat.visible = false
@@ -3058,12 +3068,11 @@ func start_duel() -> bool:
 	donat_duel.configure("donat_duel", ART + "donat.png", _walkable(door + FIGHT_PARROTS[1]), "story_smokva_donat_duel")
 	donat_duel.relentless = true
 	actors_root.add_child(donat_duel)
-	GameState.notify("Duel with Donat. Break his guard, or stay on your feet for %d seconds." % int(DUEL_HOLD_SECONDS))
+	GameState.notify("Duel with Donat. Bring him down to half of his health.")
 	_refresh_status()
 	return true
 
-## Ends the duel: "guard" when the player broke Donat's guard, "held" when
-## they stood long enough, "down" when Donat won. He joins either way.
+## Ends the duel: "guard" when the player broke Donat's guard, "down" when Donat won. He joins either way.
 func end_duel(how: String) -> void:
 	if not duel_active:
 		return
@@ -3072,7 +3081,6 @@ func end_duel(how: String) -> void:
 	set_flag("donat_joined")
 	donat.visible = true
 	donat.global_position = at
-	GameState.restore_health()
 	var lines := []
 	match how:
 		"guard":
@@ -3080,11 +3088,8 @@ func end_duel(how: String) -> void:
 				_line("", "Your blow knocks Donat's blade wide, and for a moment he is wide open."),
 				_line("Donat", "(He stares at his blade.) Lucky. That was luck. ...Fine. It wasn't luck."),
 			]
-		"held":
-			lines = [
-				_line("Donat", "(He steps back and lowers the blade.) %d seconds. You're annoying to hit. That's not a compliment." % int(DUEL_HOLD_SECONDS)),
-			]
 		_:
+			GameState.restore_health()
 			lines = [
 				_line("", "You land on your back in the grass. Donat's blade stops a finger's width from your nose."),
 				_line("Donat", "Got you. In my own body, the way it should be."),
@@ -3322,7 +3327,6 @@ func start_dvornik_duel(first: bool = false) -> void:
 	dvornik_duel_active = true
 	_dvornik_ending = false
 	set_flag("dvornik_met")
-	GameState.restore_health()
 	if party != null:
 		party.select(0)
 	move_player(_walkable(DVORNIK_MC_AT))
@@ -3423,7 +3427,9 @@ func _dvornik_duel_lost() -> void:
 		_line("", "The yard tips over and the gravel comes up to meet you."),
 		_line("Dvornik", "Down. Naturally. (He steps back so nothing gets on his boots.) Somebody pick it up. I'm not touching it."),
 		_line("", "Two soldiers haul you to your feet and walk you back into the yard."),
-	], func() -> void: start_dvornik_duel())
+	], func() -> void:
+		GameState.restore_health()
+		start_dvornik_duel())
 
 ## Dvornik sits down in the gravel. The MC takes his Elite Armor, and he leaves
 ## in a Republic launch in his navy underclothes and white gloves. Then Veki

@@ -880,8 +880,7 @@ func _on_spot(id: String, actor: Node = null) -> void:
 		"lasta_spot":
 			_tell("", "The Lasta sits in the shade of the canyon wall, her ramp down and a tarp over her nose. From above she must look like one more rock.")
 		"well":
-			GameState.restore_health()
-			_tell("", "You pull up a bucket from the well. The water is cold and tastes of stone. You feel rested.")
+			_tell("", "You pull up a bucket from the well. The water is cold and tastes of stone.")
 		"wreck":
 			_tell("", "The ribs of an old ship stick out of the sand, older than the Republic's base. Nobody has bothered to take it apart.")
 		"arch":
@@ -1387,7 +1386,6 @@ func start_fight() -> bool:
 	_fight_ending = false
 	suspicion = 0.0
 	_alarm_label.visible = false
-	GameState.restore_health()
 	move_player(marker("fight_player"))
 	_spawn_follower()
 	donat_fighter.global_position = marker("fight_donat")
@@ -1803,7 +1801,9 @@ func _fight_lost() -> void:
 		_line("", "The flat of Martin's sword cracks across your back and the ground comes up hard." if fight_stage_lost == "duel" else "A guard's boot catches you in the ribs and the ground comes up hard."),
 		_line("Davor", "Up! Get up! He's not done, and neither are you!"),
 		_line("", "You drag yourself up. Martin raises his sword again." if fight_stage_lost == "duel" else "You drag yourself up. Martin's men close in again."),
-	], start_fight)
+	], func() -> void:
+		GameState.restore_health()
+		start_fight())
 
 ## Martin is down to a quarter of his health: the bombs go off, his men drag
 ## him away, and Davor is freed.
@@ -1835,7 +1835,6 @@ func martin_beaten() -> void:
 func _after_fight() -> void:
 	_end_fight()
 	_sync_story()
-	GameState.restore_health()
 	GameState.notify("Martin is beaten. Free Davor from his chain.")
 
 func free_davor() -> void:

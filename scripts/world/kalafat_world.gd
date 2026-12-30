@@ -1321,7 +1321,6 @@ func start_second_fight(id: String) -> void:
 	bojko.remove_from_group("interactable")
 	if party != null:
 		party.select(0)
-	GameState.restore_health()
 	var body: CharacterBody2D = player
 	if id == "olgra":
 		olgra.visible = false

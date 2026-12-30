@@ -67,8 +67,21 @@ func _run() -> void:
 	ui.cancel_scene()
 	GameState.health = 3
 	world._on_spot("swing")
-	_check(GameState.health == GameState.max_health, "the swing restores health")
+	_check(GameState.health == 3, "the swing is a rest, not a heal")
 	ui.cancel_scene()
+
+	# Behind the olive tree the player is covered by it, and in front of it is not.
+	var stood := world.player.global_position
+	world.player.global_position = Vector2(524, 344)
+	for i in 20:
+		await get_tree().process_frame
+	_check(world.olive_cover != null and world.player.z_index < world.olive_cover.z_index, "the olive tree covers whoever is behind it")
+	_check(is_equal_approx(world.olive_cover.modulate.a, SmokvaWorld.OLIVE_SEE_THROUGH), "and its leaves go see-through over them")
+	world.player.global_position = Vector2(524, 416)
+	for i in 20:
+		await get_tree().process_frame
+	_check(world.player.z_index > world.olive_cover.z_index and world.olive_cover.modulate.a == 1.0, "in front of the olive tree the player covers it")
+	world.player.global_position = stood
 
 	# Into the bar and back.
 	world._on_spot("bar_door")
@@ -833,17 +846,14 @@ func _story() -> void:
 	_check(_scene_texts().contains("Bavarin"), "Veki talks of Bavarin")
 	ui.cancel_scene()
 
-	# The other two endings of the duel.
+	# The duel has no time limit, and losing it is the other ending.
 	world.player.global_position = world.marker("bar_door") + Vector2(0, 80)
 	GameState.defeated_persistent_enemies.erase(SmokvaWorld.FLAG_PREFIX + "donat_joined")
-	_check(world.start_duel(), "a second duel for the other endings")
-	world.duel_time = SmokvaWorld.DUEL_HOLD_SECONDS
+	_check(world.start_duel(), "a second duel for the other ending")
+	world.donat_duel.health = int(world.donat_duel.max_health * 0.55)
 	await get_tree().physics_frame
 	await get_tree().process_frame
-	_check(_scene_texts().contains("annoying to hit") and world.has_flag("donat_joined"), "holding out also ends it")
-	ui.cancel_scene()
-	GameState.defeated_persistent_enemies.erase(SmokvaWorld.FLAG_PREFIX + "donat_joined")
-	world.start_duel()
+	_check(world.duel_active, "at 55% of his health Donat fights on")
 	world.player._invulnerability = 0.0
 	GameState.health = 2
 	world.player.take_damage(200)

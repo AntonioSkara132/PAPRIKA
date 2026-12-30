@@ -217,7 +217,6 @@ func enter() -> void:
 	_put_party(["mc", "opto", "donat"])
 	for companion in world.fight.companions():
 		companion.revive(companion.max_health)
-	GameState.restore_health()
 	world.party_donat.facing = Vector2.LEFT
 	world.player.facing = Vector2.LEFT
 	if reached() < 3:

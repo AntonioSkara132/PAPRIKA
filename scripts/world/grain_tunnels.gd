@@ -269,7 +269,6 @@ func _place(index: int) -> void:
 	for i in index + 1:
 		_lamps[lamps[i]] = true
 	_clear_people()
-	GameState.restore_health()
 	if world.with_opto():
 		world.party_opto.revive(world.party_opto.max_health)
 		world.party_opto.cancel_cast()
@@ -640,6 +639,7 @@ func _fail(lines: Array) -> void:
 	world._cut(func() -> void:
 		_clear_danger()
 		_fired = _fired_at_lamp.duplicate()
+		GameState.restore_health()
 		_place(lamp), func() -> void:
 		say(pick, func() -> void:
 			_busy = false

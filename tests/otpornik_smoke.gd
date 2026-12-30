@@ -113,7 +113,7 @@ func _run() -> void:
 	await _capture("lower_floor")
 	GameState.health = 1
 	world._on_ship_spot("ship_lower_bunk")
-	_check(GameState.health == GameState.max_health, "a bunk restores health")
+	_check(GameState.health == 1, "a bunk is a rest, not a heal")
 	ui.cancel_scene()
 
 	# A save inside the ship loads back aboard.

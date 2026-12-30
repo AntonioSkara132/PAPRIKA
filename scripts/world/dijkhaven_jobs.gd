@@ -863,14 +863,12 @@ func start_harbour_fight() -> void:
 		_hold_fight(false)
 		world._refresh_status())
 
-## `heal` and `move` false: the fight starts where everybody stands, with the health they have.
-## `heal`: MC back to full health; `revive_all`: the companions too (otherwise only the downed get up).
-func _begin_fight(id: String, party_at: Vector2, heal: bool = true, move: bool = true, revive_all: bool = true) -> void:
+## `move` false: the fight starts where everybody stands.
+## The MC keeps the health they have. `revive_all`: every companion back to full health (otherwise only the downed get up).
+func _begin_fight(id: String, party_at: Vector2, move: bool = true, revive_all: bool = true) -> void:
 	_end_fight()
 	fight = id
 	_fight_ending = false
-	if heal:
-		GameState.restore_health()
 	var cruiser := id.begins_with(CruiserEscape.FIGHT)
 	if not cruiser:
 		world.party.select(0)
@@ -1050,6 +1048,7 @@ func _fight_lost() -> void:
 		world.heemob.fight_lost()
 		return
 	if fight == "mill":
+		GameState.restore_health()
 		start_mill_fight(true)
 		return
 	_end_fight()

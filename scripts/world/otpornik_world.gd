@@ -627,10 +627,7 @@ func _on_ship_spot(id: String) -> void:
 			_line("Veki", "The last crew had fifty years of long flights. They stay."),
 		])
 		"ship_lower_bunk":
-			GameState.restore_health()
-			if davor != null:
-				davor.health = davor.max_health
-			_tell("", "You rest for a while in a bunk that smells of old wool and engine oil. You feel fully rested.")
+			_tell("", "You rest for a while in a bunk that smells of old wool and engine oil.")
 		"ship_lower_captain_bed": _tell("", "A narrow bed in the bow behind a red curtain, with a sea chest at its foot. The captain's place, and the captain is you now.")
 		"ship_lower_locker":
 			if _ui() != null:

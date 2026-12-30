@@ -26,7 +26,7 @@ extends Node
 ## Saves and loads:
 ##  - before "confronted": nothing is saved in the room; walking in plays the scene.
 ##  - "confronted" but not "kud_won": the fight starts again from the start,
-##    the MC at "upper_mc" with full health and the four at full health.
+##    the MC at "upper_mc" and the four at full health.
 ##  - "kud_won" but not "jailed": the knockout scene plays again, then the cell.
 ##  - "jailed": the MC is in the cell.
 
@@ -245,11 +245,10 @@ func confront_scene() -> void:
 
 # ---------- the fight ----------
 
-## Starts the fight: the MC at full health, the four at full health.
+## Starts the fight: the MC with the health they have, the four at full health.
 func start_fight() -> void:
 	_clear_fighters()
 	KudFighter.reset_shared()
-	GameState.restore_health()
 	_fighting = true
 	_knocked = false
 	for who: Node2D in [world.malko, world.guests["olgra"], bojko, stipki]:

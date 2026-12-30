@@ -4,7 +4,7 @@
   "name": "smokva_objects",
   "tilewidth": 2752,
   "tileheight": 3516,
-  "tilecount": 1,
+  "tilecount": 14,
   "columns": 0,
   "tiles": [
     {
@@ -12,6 +12,84 @@
       "image": "../assets/art/smokva/ground.png",
       "imagewidth": 1376,
       "imageheight": 1758
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/smokva/tall/olive.png",
+      "imagewidth": 66,
+      "imageheight": 58
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/smokva/tall/swing.png",
+      "imagewidth": 29,
+      "imageheight": 17
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/smokva/tall/lounge_tree_west.png",
+      "imagewidth": 17,
+      "imageheight": 19
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/smokva/tall/lounge_tree_north.png",
+      "imagewidth": 17,
+      "imageheight": 19
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/smokva/tall/lounge_tree_south.png",
+      "imagewidth": 17,
+      "imageheight": 19
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/smokva/tall/fig.png",
+      "imagewidth": 17,
+      "imageheight": 19
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/smokva/tall/palm_gate.png",
+      "imagewidth": 17,
+      "imageheight": 16
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/smokva/tall/palm_lounge.png",
+      "imagewidth": 17,
+      "imageheight": 16
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/smokva/tall/flags_0.png",
+      "imagewidth": 95,
+      "imageheight": 32
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/smokva/tall/flags_1.png",
+      "imagewidth": 81,
+      "imageheight": 32
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/smokva/tall/flags_2.png",
+      "imagewidth": 61,
+      "imageheight": 42
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/smokva/tall/terrace_frame.png",
+      "imagewidth": 181,
+      "imageheight": 40
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/smokva/tall/room_palm.png",
+      "imagewidth": 17,
+      "imageheight": 16
     }
   ]
 }
