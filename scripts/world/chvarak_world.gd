@@ -501,12 +501,15 @@ func _place_envoys_at_pad() -> void:
 			envoy.global_position = BOARD_POSITION + Vector2(36 + index * 18, 14)
 
 func _on_player_respawned() -> void:
-	# With a save, main.gd's one-life rule loads it and the flight is cancelled.
-	# Without one, being downed in flight brings the ship down.
-	if _flying and not _crashing and not FileAccess.file_exists(GameState.SAVE_PATH):
+	# The fight aboard can't be won, so being downed in it brings the ship down
+	# and the story goes on (fight_blocks_reload keeps the save from loading).
+	if _flying:
 		crash()
 		return
 	super._on_player_respawned()
+
+func fight_blocks_reload() -> bool:
+	return _flying
 
 func capture_player_position() -> void:
 	super.capture_player_position()
