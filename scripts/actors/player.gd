@@ -342,13 +342,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("glitch_evade") or event.is_action_pressed("glitch_combo") or event.is_action_pressed("glitch_dash"):
 		_glitch_key("glitch_evade" if event.is_action_pressed("glitch_evade") else ("glitch_combo" if event.is_action_pressed("glitch_combo") else "glitch_dash"), active)
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("use_food"):
-		for food_id in ["bread", "stew", "rye_bread", "berry_pie", "smoked_fish", "olive_bread", "fish_stew", "citrus", "kelp_broth", "shellfish_stew", "greenhouse_salad", "dock_dumplings", "copper_pot_roast", "grilled_langoustines", "dried_figs", "toast", "burek", "cevapi", "bandage"]:
-			if active == self and GameState.use_food(food_id):
-				break
-			if active is Villager and GameState.heal_recruit(active.villager_id, food_id):
-				break
-		get_viewport().set_input_as_handled()
 
 ## The glitch moves on Shift and Ctrl, beside their own keys (X, C, Z, G):
 ## - Shift + Space: Combo (X). Shift pressed just after a blow, while Repeat

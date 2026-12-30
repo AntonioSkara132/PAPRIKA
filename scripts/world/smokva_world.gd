@@ -177,6 +177,7 @@ const HACKERS := {
 		"This is Ekran. Say hello, Ekran. (The monitor grins at you.)",
 		"Plug the cables in and I run all night. That's not a figure of speech.",
 		"Out here the only network is the stars. Slow, but honest.",
+		"Ekran welds, too. Plates, motors, anything that holds still. Bring gold, he eats a lot of power.",
 	]},
 	"rainbow_clown": {"name": "Bonbon", "lines": [
 		"Honk. That's hello. Honking is free; at Smokva nothing else is.",
@@ -195,9 +196,9 @@ const HACKERS := {
 ## table. Krešo's end of the counter (stools 140 to 160) stays free for the
 ## player.
 const PLACES := {
-	"table_1_left": ["room", Vector2(115, 69)], "table_3_right": ["room", Vector2(145, 91)],
-	"table_4_right": ["room", Vector2(179, 93)], "table_5_left": ["room", Vector2(117, 113)],
-	"table_6_right": ["room", Vector2(163, 115)],
+	"table_1_left": ["room", Vector2(113, 69)], "table_3_right": ["room", Vector2(143, 93)],
+	"table_4_right": ["room", Vector2(183, 93)], "table_5_left": ["room", Vector2(113, 117)],
+	"table_6_right": ["room", Vector2(167, 117)],
 	"stool_120": ["room", Vector2(120, 55)], "stool_130": ["room", Vector2(130, 55)],
 	"stool_170": ["room", Vector2(170, 55)], "stool_180": ["room", Vector2(180, 55)],
 	"stool_190": ["room", Vector2(190, 55)],
@@ -1097,6 +1098,9 @@ func place(id: String) -> Vector2:
 
 ## The regular who sells arrows from his coat (game_ui "smokva_arms").
 const ARMS_DEALER := "cap_stack"
+## The regular who repairs the Lasta and sells the faster loaders, out in the lounge; Fivecap
+## sells the stronger TNT (GameData.LASTA_YARDS).
+const WELDER := "cable_durag"
 
 func talk_to_hacker(id: String) -> void:
 	var hacker: Dictionary = HACKERS[id]
@@ -1106,7 +1110,20 @@ func talk_to_hacker(id: String) -> void:
 			var ui := _ui()
 			if ui != null:
 				ui.open_service("smokva_arms", "Fivecap's Coat")), _choice("Never mind", func() -> void: pass)]
+		if lasta_in_reach():
+			choices.insert(1, _choice("Anything stronger, for the ship?", _open_yard.bind("smokva_fivecap")))
+	elif id == WELDER and lasta_in_reach():
+		choices = [_choice("Can Ekran work on the Lasta?", _open_yard.bind("smokva_plug")), _choice("Never mind", func() -> void: pass)]
 	_tell(String(hacker["name"]), next_line(id, hacker["lines"]), choices)
+
+## True while the Lasta stands on the pad.
+func lasta_in_reach() -> bool:
+	return GameState.owns_lasta() and not in_flight() and not dvornik_waiting()
+
+func _open_yard(yard_id: String) -> void:
+	var ui := _ui()
+	if ui != null:
+		ui.open_service("shipyard_" + yard_id, String(GameData.LASTA_YARDS[yard_id]["title"]))
 
 ## Before Donat joins, the Lasta goes nowhere from Smokva; Otpornik is behind
 ## the party now. With Donat aboard, Veki takes off, and the Purple Parrots'

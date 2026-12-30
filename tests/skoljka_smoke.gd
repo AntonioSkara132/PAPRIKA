@@ -122,11 +122,8 @@ func _run() -> void:
 		for food_id in ["bread", "stew", "rye_bread", "berry_pie", "smoked_fish", "olive_bread", "fish_stew", "citrus"]:
 			earlier_food[food_id] = int(GameState.inventory.get(food_id, 0))
 			GameState.inventory[food_id] = 0
-		var eat := InputEventAction.new()
-		eat.action = "use_food"
-		eat.pressed = true
-		world.player._unhandled_input(eat)
-		_check(GameState.health == mini(GameState.max_health, injured_health + 13) and int(GameState.inventory.get("kelp_broth", 0)) == 0, "H consumes kelp broth and restores health")
+		GameState.use_food("kelp_broth")
+		_check(GameState.health == mini(GameState.max_health, injured_health + 13) and int(GameState.inventory.get("kelp_broth", 0)) == 0, "eating kelp broth uses it up and restores health")
 		for food_id in earlier_food:
 			GameState.inventory[food_id] = earlier_food[food_id]
 		GameState.restore_health()
@@ -594,6 +591,9 @@ func _combat_input() -> void:
 		combat_attacks += 1
 
 func _fight_crew(prefix: String) -> bool:
+	# A player rests between chambers until he can eat again; the test skips
+	# that wait (GameState.FULLNESS_CAP).
+	GameState.fullness.clear()
 	for frame in range(1800):
 		if _story_crew_count(prefix) == 0:
 			await get_tree().process_frame

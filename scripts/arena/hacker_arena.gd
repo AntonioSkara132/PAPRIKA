@@ -58,7 +58,7 @@ extends Node2D
 ## gold slot (or starts the fight on FIGHT), Del or Backspace empties the slot,
 ## Tab moves to the next slot, Left/Right on a slot with the MC changes his
 ## weapon, L switches him between the "now", "cruiser", "breecia" and "early" loadouts
-## and Opto between "Opto (cruiser)", with Shield Armour, Hammer, Cage and Hand
+## and Opto between "Opto (cruiser)", with Shield Armour, Hammer and Hand
 ## (default), "Opto (storm)", with everything he has by the storm, and
 ## "Opto (Skamp)", without Ball Run, Ball Roll, Shield Link and Gregorio's
 ## +20% (ArenaRoster.SKAMP_OPTO), G puts a
@@ -105,7 +105,7 @@ const NOTES := [
 	"Every Enemy is relentless (chases across the whole deck); in the story the basic Hacker and Phase Hacker are not.",
 	"Companions (Donat, Davor, Opto) have the order \"hunt\" with no hunt area, so they go for the nearest opponent, at their full health. Opto has his Skamp-flight powers, and in the storm version (the default) also Ball Run, Ball Roll, Shield Link and Gregorio's training (+60 health, +20% damage, 20% faster attacks).",
 	"The MC in batch runs is the reference MC: as he arrives at Skamp in the story (100 health from graduating, Brine and Davor's drills; Glitching I; Iron Armor; plain arrows), with the Iron Sword, Iron Spear or Service Bow. An arena AI fights for him through the real Player node (scripts/arena/arena_mc_ai.gd); it reacts to a warning only after 0.2 s, shoots with no lead and only along the four directions.",
-	"The cruiser Opto (opto:cruiser) is Opto as he leaves Greblo's cruiser: 220 health, +44% damage, Shield Armour, Hammer, Cage and Hand from 100 shield material, and an arena AI (scripts/arena/arena_opto_ai.gd) that sees a warning 0.2 s late, swings at most every 0.6 s and waits 6 s between two Cages. The cruiser MC (mc:<weapon>:cruiser) has 150 health, Glitching I-III and an AI that uses Ground Wave, Trap and Wall (scripts/arena/arena_mc_ground_ai.gd). Neither is in the batch's own list of fighters.",
+	"The cruiser Opto (opto:cruiser) is Opto as he leaves Greblo's cruiser: 220 health, +44% damage, Shield Armour, Hammer and Hand from 100 shield material, and an arena AI (scripts/arena/arena_opto_ai.gd) that sees a warning 0.2 s late and swings at most every 0.8 s. The cruiser MC (mc:<weapon>:cruiser) has 150 health, Glitching I-III and an AI that uses Ground Wave, Trap and Wall (scripts/arena/arena_mc_ground_ai.gd). Neither is in the batch's own list of fighters.",
 	"The early MC: 100 health, no Brine, no drills, no Glitching, Bronze Armor, plain arrows, with the Bronze Sword, Bronze Spear or Bronze Bow.",
 	"Opto's shield protects his own team, whoever is on it, and stops the other team's shots; in the story it protects the party and stops the hackers' shots.",
 	"Sandro's mind control works only on companions (RaidSoldier), as in the story.",

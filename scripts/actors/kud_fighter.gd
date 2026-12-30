@@ -458,7 +458,7 @@ func can_be_hit() -> bool:
 ## Like Enemy.take_damage, but health stops at floor_health() and the fighter
 ## goes on.
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if not can_be_hit():
+	if not can_be_hit() or OptoFighter.shielded(self):
 		return
 	if fake_left > 0.0 and blow_from_beside(source_position):
 		return

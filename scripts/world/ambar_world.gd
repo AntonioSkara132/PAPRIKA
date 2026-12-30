@@ -3591,7 +3591,13 @@ func order_ice() -> bool:
 			return true
 	return false
 
+## Test hook: an ArenaMcAi that plays the MC in the Nikola fights (tests/arena_nikola).
+var fight_ai: ArenaMcAi
+
 func drive_player_body(body: Player, delta: float) -> bool:
+	if fight_ai != null and fight in ["nikola_market", "nikola_air"] and not _fight_held and party.controlled == 0:
+		fight_ai.step(body, self, delta)
+		return true
 	return party != null and party.drive_player_body(body, delta)
 
 ## Who a fighter of either team may pick: as in ArenaWorld, a Turtle hidden in

@@ -434,7 +434,9 @@ func _live_assault() -> void:
 		if distance <= float(GameState.weapon_definition().get("reach", 24.0)) and world.player.facing.dot((target.global_position - world.player.global_position).normalized()) >= 0.15:
 			_send_action("attack")
 		if GameState.health <= 20:
-			_send_action("use_food")
+			for item_id: String in GameState.inventory.keys():
+				if GameState.use_food(item_id):
+					break
 		if not screenshot_taken and live_phases > 0:
 			await _capture("live_hacker_assault")
 			screenshot_taken = true

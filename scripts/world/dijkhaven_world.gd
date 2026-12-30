@@ -205,6 +205,7 @@ const FOLK := {
 	"engineer": ["Engineer", "engineer", "wrench", ["eng_1", "eng_2", "eng_3"], [
 		[["Engineer", "Coils, that's what we make. For the Navy. You can't buy one, you can't look at one, and please don't lean on one."]],
 		[["Engineer", "Dvornik's yard ordered twelve coils. Then the Lastans happened to Dvornik. Now we have twelve coils and no Dvornik."]],
+		[["Engineer", "Plates and winches I can sell. Side door, gold in the hand. The Navy counts coils. Nobody counts plates."]],
 	]],
 	"walker": ["Baker", "innkeeper", "basket", ["walk_1", "walk_2", "walk_3", "walk_4"], [
 		[["Baker", "Fresh waffles, for the police post. Captain Kroon pays for hers. The last captain didn't."]],
@@ -638,6 +639,8 @@ func talk_to(id: String) -> void:
 				[["Veki", "Three farmers offered to buy her as a hen house. I said I'd think about it, so she'd try harder."]]])
 		"corrie", "huib", "bram", "fenna":
 			argue()
+		"engineer":
+			talk_to_engineer(FOLK[id][4])
 		_:
 			_say_next(id, (FOLK[id] if FOLK.has(id) else INN_FOLK[id])[4])
 
@@ -766,11 +769,21 @@ func _refresh_status() -> void:
 	if ui != null:
 		ui.refresh_location()
 
-func _say_next(who: String, talks: Array) -> void:
+## The engineer's line, then the works' side door for the Lasta (GameData.LASTA_YARDS).
+func talk_to_engineer(talks: Array) -> void:
+	_say_next("engineer", talks, [
+		{"label": "Plates and winches for our ship", "action": func() -> void:
+			var ui := _ui()
+			if ui != null:
+				ui.open_service("shipyard_dijkhaven", String(GameData.LASTA_YARDS["dijkhaven"]["title"]))},
+		{"label": "Not now", "action": Callable()},
+	] if GameState.owns_lasta() else [])
+
+func _say_next(who: String, talks: Array, choices: Array = []) -> void:
 	var count: int = _talks.get(who, 0)
 	_talks[who] = count + 1
 	var last: Node2D = folk.get(who)
-	_play(talks[count % talks.size()], Callable(), [], last)
+	_play(talks[count % talks.size()], Callable(), choices, last)
 
 func _lasta_sprite() -> Node2D:
 	var hull := marker("dijk_lasta_at") + Vector2(0, -40)

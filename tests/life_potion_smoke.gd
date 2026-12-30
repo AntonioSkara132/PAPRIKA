@@ -87,6 +87,7 @@ func _run() -> void:
 	GameState.gold = 100
 	_check(GameState.buy_item("dock_dumplings") and GameState.gold == 85, "Iskra food can be bought")
 	GameState.health = 10
+	GameState.fullness.clear() # the bread above still fills the stomach
 	_check(GameState.use_food("dock_dumplings") and GameState.health == 26, "dock crew dumplings restore sixteen")
 	_finish()
 

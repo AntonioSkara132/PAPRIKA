@@ -208,6 +208,10 @@ func open_service(service_id: String, display_name: String) -> void:
 		_build_council_member(service_id.trim_prefix(PomidorWorld.COUNCIL_SERVICE_PREFIX))
 		_add_close_button()
 		return
+	if service_id.begins_with(SHIPYARD_PREFIX):
+		_build_shipyard(service_id.trim_prefix(SHIPYARD_PREFIX))
+		_add_close_button()
+		return
 	match service_id:
 		"food", "north_food": _build_food_shop(service_id == "north_food")
 		"skoljka_food": _build_skoljka_food_shop()
@@ -237,6 +241,7 @@ func open_service(service_id: String, display_name: String) -> void:
 		"pomidor_forge", "pomidor_clothing", "bavarin_forge", "bavarin_clothing": _build_gear_shop(service_id)
 		"bavarin_food": _build_bavarin_food_shop()
 		"skamp_food": _build_skamp_food_shop()
+		"skamp_tavern": _build_skamp_tavern()
 		"smokva_arms": _build_smokva_arms()
 		"skamp_clothing", "dijkhaven_clothing", "dijkhaven_forge": _build_gear_shop(service_id)
 		"dijkhaven_food": _build_dijkhaven_food_shop()
@@ -574,7 +579,7 @@ func _build_hud() -> void:
 	order_row.add_child(order_input)
 	order_bar.visible = false
 
-	var controls := _label("WASD move  E interact  SPACE attack/mine  V weapon  I pack  J jobs  N people  M planets  H eat  1/2/3 party  Q/R/T orders  TAB hide HUD  F5/F9 save/load", 6, Color(0.92, 0.88, 0.78, 0.92))
+	var controls := _label("WASD move  E interact  SPACE attack/mine  V weapon  I pack  J jobs  N people  M planets  1/2/3 party  Q/R/T orders  TAB hide HUD  F5/F9 save/load", 6, Color(0.92, 0.88, 0.78, 0.92))
 	_controls_label = controls
 	controls.position = Vector2(8, 349)
 	controls.size = Vector2(624, 10)
@@ -1107,7 +1112,17 @@ func _build_skamp_food_shop() -> void:
 		var definition := GameData.item(item_id)
 		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
 	_add_heading("Sell food and catches")
-	for item_id in ["river_fish", "grilled_langoustines", "smoked_fish", "fish_stew", "olive_bread", "dried_figs"]:
+	for item_id: String in ["river_fish", "sardines", "sea_bream", "octopus", "grilled_langoustines", "smoked_fish", "fish_stew", "olive_bread", "dried_figs"]:
+		_add_food_sell_buttons(item_id)
+
+func _build_skamp_tavern() -> void:
+	_add_body("Tonka cooks what the boats bring in: rice black with cuttlefish ink, gregada of fish and potatoes, and fritule, small fried doughnuts, for whoever still has room. She buys fresh fish too. Food restores health.")
+	_add_heading("Order")
+	for item_id: String in ["black_risotto", "gregada", "fritule"]:
+		var definition := GameData.item(item_id)
+		_add_action_button("%s — %d gold (restores %d)" % [definition["name"], definition["buy"], definition["heal"]], func() -> void: GameState.buy_item(item_id); _reopen_service())
+	_add_heading("Sell fresh fish")
+	for item_id: String in ["sardines", "sea_bream", "octopus", "river_fish"]:
 		_add_food_sell_buttons(item_id)
 
 func _build_dijkhaven_food_shop() -> void:
@@ -1234,6 +1249,51 @@ func _build_smokva_arms() -> void:
 		var owned := int(GameState.inventory.get(arrow_id, 0))
 		var button := _add_action_button("Buy %d %s — %d gold (you have %d)" % [int(arrows["bundle_count"]), arrows["name"], int(arrows["bundle_price"]), owned], func() -> void: GameState.buy_arrow_bundle(arrow_id); _reopen_service())
 		button.disabled = GameState.gold < int(arrows["bundle_price"])
+
+const SHIPYARD_PREFIX := "shipyard_"
+## How the Lasta's numbers read in a yard.
+const SHIP_STATS := {"hull": "hull", "tnt_damage": "damage a barrel", "reload": "s between broadsides", "hook_cooldown": "s between hook shots"}
+
+## A yard from GameData.LASTA_YARDS: the Lasta's hull, repairs by the point, and the yard's parts.
+func _build_shipyard(yard_id: String) -> void:
+	var yard: Dictionary = GameData.LASTA_YARDS[yard_id]
+	_add_body(String(yard["about"]))
+	if not GameState.owns_lasta():
+		_add_body("You have no ship to work on.")
+		return
+	_add_heading("The Lasta's hull: %d of %d" % [GameState.lasta_hull(), GameState.lasta_max_hull()])
+	if yard.get("repair", true):
+		var missing := GameState.lasta_max_hull() - GameState.lasta_hull()
+		if missing == 0:
+			_add_body("Every plate is whole.")
+		else:
+			var points := GameState.lasta_repair_points()
+			_add_body("A repair costs %d gold a point. Before a battle Veki patches her to half for nothing." % GameData.LASTA_REPAIR_GOLD)
+			if points < missing:
+				_add_body("The whole hull costs %d gold. You have %d." % [missing * GameData.LASTA_REPAIR_GOLD, GameState.gold])
+			var button := _add_action_button("Repair %s — %d gold" % ["all %d points" % missing if points == missing else "%d points" % maxi(1, points), maxi(1, points) * GameData.LASTA_REPAIR_GOLD], func() -> void: GameState.repair_lasta(); _reopen_service())
+			button.disabled = points <= 0
+	var parts: Array = Array(yard["parts"]).filter(func(part_id: String) -> bool: return GameState.lasta_part_offered(part_id))
+	if parts.is_empty():
+		return
+	_add_heading("Parts")
+	for part_id: String in parts:
+		var part: Dictionary = GameData.LASTA_PARTS[part_id]
+		if GameState.lasta_parts.has(part_id):
+			_add_action_button("%s — fitted" % part["name"], func() -> void: pass).disabled = true
+			continue
+		var now := GameState.lasta_stats()
+		var then := GameState.lasta_stats(part_id)
+		var changes := PackedStringArray()
+		for stat: String in part["adds"]:
+			# Whole numbers read as whole numbers; only the reload has a tenth.
+			var digits := 1 if stat == "reload" else 0
+			changes.append("%.*f → %.*f %s" % [digits, now[stat], digits, then[stat], SHIP_STATS[stat]])
+		_add_body("%s %s." % [part["about"], ", ".join(changes)])
+		var needs := String(part.get("needs", ""))
+		if not needs.is_empty() and not GameState.lasta_parts.has(needs):
+			_add_body("Needs %s first." % GameData.LASTA_PARTS[needs]["name"])
+		_add_action_button("%s — %d gold" % [part["name"], part["price"]], func() -> void: GameState.buy_lasta_part(part_id); _reopen_service()).disabled = not GameState.can_buy_lasta_part(part_id) or GameState.gold < int(part["price"])
 
 func _build_job_board(service_id: String) -> void:
 	_add_body("Accept several jobs at once. Return here to claim jobs issued here.")
@@ -1943,7 +2003,7 @@ func _equip_recruit(villager_id: String, slot: String, item_id: String) -> void:
 	_reopen_service()
 
 func _reopen_service() -> void:
-	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge", "touch_inn", "touch_bakery"]:
+	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_tavern", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge", "touch_inn", "touch_bakery"] or _active_service_id.begins_with(SHIPYARD_PREFIX):
 		open_service(_active_service_id, _active_service_name)
 	elif _active_service_id == "inventory":
 		_refresh_inventory_panel()

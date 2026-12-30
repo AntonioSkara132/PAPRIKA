@@ -607,7 +607,7 @@ func talk_to(id: String) -> bool:
 				return true
 		"engineer":
 			if has(WORKS_FLAG):
-				world._say_next(id, ENGINEER_AFTER)
+				world.talk_to_engineer(ENGINEER_AFTER)
 				return true
 	return false
 

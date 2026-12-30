@@ -432,12 +432,40 @@ func ball_run_ready() -> bool:
 func ball_roll_ready() -> bool:
 	return knows_ball("ball_roll") and ball_roll_cooldown <= 0.0 and casting == "" and not down and not rolling() and not KizaruSeal.stops(self)
 
-## True when `body` stands inside one of Opto's shields.
+## True when `body` stands inside one of Opto's shields and is on his side.
+## Every take_damage of the party asks this (Player, RaidSoldier, Enemy for the
+## Turtles and other allied Enemies, KudFighter, squad Villagers), so a blow,
+## a blast, a thrown building or a wall slam all stop at the bubble.
+## In a fight run by ArenaTeams (the arena, Ambar and the other team fights)
+## the bubbles are in ArenaTeams.shields with a team, and they protect
+## everyone of that team at any moment, inside the slots or not. The group
+## "opto_shield" is switched per slot there for the shot checks of other
+## scripts, so it is not asked for those bubbles. Any other bubble protects
+## everyone in it but the hostile Enemies.
 static func shielded(body: Node2D) -> bool:
 	if body == null or not body.is_inside_tree():
 		return false
-	for shield in body.get_tree().get_nodes_in_group("opto_shield"):
-		if shield is OptoShield and (shield as OptoShield).covers(body.global_position):
+	var tree := body.get_tree()
+	var world := tree.get_first_node_in_group("game_world")
+	var teams = world.get("teams") if world != null else null
+	var arena: ArenaTeams = teams if teams is ArenaTeams else null
+	if arena != null and not arena.shields.is_empty():
+		var team := arena.team_of(body)
+		if team < 0 and body is Player:
+			team = 0
+		if team >= 0:
+			for shield in arena.shields:
+				if is_instance_valid(shield) and shield is OptoShield and not shield.is_queued_for_deletion() \
+						and int(arena.helper_team.get(shield.get_instance_id(), -1)) == team and (shield as OptoShield).covers(body.global_position):
+					return true
+	for shield in tree.get_nodes_in_group("opto_shield"):
+		if not shield is OptoShield or arena != null and arena.shields.has(shield):
+			continue
+		if body is Enemy and arena == null:
+			continue
+		if arena != null and body is Enemy and arena.team_of(body) != 0:
+			continue
+		if (shield as OptoShield).covers(body.global_position):
 			return true
 	return false
 
@@ -752,8 +780,9 @@ func ring_targets(radius: float = RING_RADIUS) -> Array[Node2D]:
 	return found
 
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	# Nothing gets through the ball.
-	if rolling():
+	# Nothing gets through the ball, nor into his bubble (asked before the
+	# Shapes armour so a blow inside it costs the armour nothing).
+	if rolling() or OptoFighter.shielded(self):
 		return
 	var before := health
 	if shapes != null:
@@ -1124,9 +1153,15 @@ class OptoShield extends Node2D:
 		z_index = 898
 		add_child(OptoShield.bubble_shape(radius))
 
-	## True when `at` (someone's feet) is inside the bubble.
+	## True when `at` (someone's feet) is inside the bubble as drawn
+	## (bubble_shape: an ellipse `radius` wide and 0.75 of it high, its middle
+	## a quarter of the radius above the bubble's position). A bubble that
+	## follows Opto is measured from where he stands now, not from where the
+	## last physics step put it, so a blow in the same frame after he moved
+	## still meets it.
 	func covers(at: Vector2) -> bool:
-		var offset := at - global_position
+		var center := follow.global_position if is_instance_valid(follow) and follow.is_inside_tree() else global_position
+		var offset := at - (center + Vector2(0, -radius * 0.25))
 		return Vector2(offset.x, offset.y / 0.75).length() <= radius
 
 	func _physics_process(delta: float) -> void:

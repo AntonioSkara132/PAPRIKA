@@ -59,7 +59,7 @@ extends Control
 ##
 ## Once the Snow Turtles have fitted their grappling hook to the Lasta
 ## (HOOK_FLAG in the save), R fires it straight out of the side facing the
-## nearest enemy ship. It does not lead it, and it reloads for HOOK_COOLDOWN
+## nearest enemy ship. It does not lead it, and it reloads for hook_cooldown
 ## seconds. If it catches, that ship is held on the chain for HOOK_HOLD
 ## seconds: it can't steer or get away, though its guns still fire.
 ##
@@ -131,6 +131,7 @@ const HOOK_FLAG := "skamp_flight_hook"
 const HOOK_SPEED := 200.0
 const HOOK_RANGE := 170.0
 const HOOK_COOLDOWN := 15.0
+const PATCH_LINE := "I've patched the worst holes. She's at half her hull, so keep her moving."
 const HOOK_HOLD := 4.0
 const RAM_DAMAGE := 4
 const RAM_COOLDOWN := 0.8
@@ -239,6 +240,8 @@ var turn_wait := 6.0
 var player_hook := false
 ## Seconds until the hook can be fired again.
 var hook_wait := 0.0
+## Seconds between the player's hook shots; the Lasta's better winch shortens it.
+var hook_cooldown := HOOK_COOLDOWN
 ## The player's hook in flight, {pos, vel, life, side}; empty when there is none.
 var player_harpoon: Dictionary = {}
 ## Escort ships, each {ship, definition, wait, warn, aim, slot, disabled,
@@ -302,6 +305,7 @@ func start(ship_id: String = "parrot_ship") -> void:
 	player_definition = GameData.ship(player_id)
 	player = BattleShip.new(player_id, Vector2(420, 620), -0.35)
 	player.speed = player.max_speed * 0.5
+	var patched := _fit_lasta()
 	enemy = BattleShip.new(enemy_id, Vector2(980, 330), PI * 0.85)
 	enemy.speed = enemy.max_speed * 0.6
 	enemy_definition = GameData.ship(enemy_id)
@@ -326,11 +330,28 @@ func start(ship_id: String = "parrot_ship") -> void:
 	_said.clear()
 	_follow_camera()
 	_say("start")
+	if patched > 0:
+		_radio_queue.append(["Veki", PATCH_LINE])
 	escorts.clear()
 	escort_wave = 0
 	escort_waves = Array(enemy_definition.get("escort_waves", [])).duplicate()
 	if not escort_waves.is_empty():
 		_next_escort_wave()
+
+## Gives the Lasta her parts and the hull she has left (GameState), after Veki's free repairs.
+## Returns the points Veki put back. Other ships fly as GameData.SHIPS has them.
+func _fit_lasta() -> int:
+	hook_cooldown = HOOK_COOLDOWN
+	if player_id != "lasta":
+		return 0
+	var patched := GameState.patch_lasta()
+	var stats := GameState.lasta_stats()
+	player.max_hull = int(stats["hull"])
+	player.hull = GameState.lasta_hull()
+	player.tnt_damage = int(stats["tnt_damage"])
+	player.reload_seconds = float(stats["reload"])
+	hook_cooldown = float(stats["hook_cooldown"])
+	return patched
 
 func _process(delta: float) -> void:
 	if not paused:
@@ -448,7 +469,7 @@ func fire_hook() -> bool:
 	var direction := player.side_direction(side)
 	player_harpoon = {"pos": player.position + direction * player.radius, "vel": direction * HOOK_SPEED + player.forward() * player.speed,
 		"life": HOOK_RANGE / HOOK_SPEED, "side": side}
-	hook_wait = HOOK_COOLDOWN
+	hook_wait = hook_cooldown
 	GameAudio.play("chain")
 	return true
 
@@ -1104,9 +1125,13 @@ func _end(result: String) -> void:
 		escort["warn"] = 0.0
 	_say(result)
 
+## The Lasta keeps her damage after the battle, except after a lost one, so that
+## another try starts with the same hull.
 func _finish() -> void:
 	var result := state
 	state = "over"
+	if player_id == "lasta" and result != "lost":
+		GameState.set_lasta_hull(player.hull)
 	finished.emit(result)
 	queue_free()
 
@@ -1489,7 +1514,7 @@ func _draw_controls() -> void:
 		_text(Vector2(14, 347), "Q fire left   E fire right   R hook")
 		var hook_ready := hook_wait <= 0.0 and player_harpoon.is_empty() and hold_left <= 0.0
 		_text(Vector2(206, 347), "HOOK", GOLD if hook_ready else MUTED)
-		_bar(Rect2(240, 342, 60, 6), 1.0 - hook_wait / HOOK_COOLDOWN, GOLD if hook_ready else RED)
+		_bar(Rect2(240, 342, 60, 6), 1.0 - hook_wait / hook_cooldown, GOLD if hook_ready else RED)
 	else:
 		_panel(Rect2(8, 334, 252, 18), GOLD)
 		_text(Vector2(14, 347), "Q fire left   E fire right   SHOT: TNT")

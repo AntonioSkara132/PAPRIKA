@@ -44,23 +44,23 @@ signal landed(at: Vector2, radius: float)
 const ART := "res://assets/art/ambar/nikola.png"
 const LIFT := 26.0
 const HIGH_LIFT := 44.0
-const HOVER_SECONDS := Vector2(0.5, 0.9)
+const HOVER_SECONDS := Vector2(0.3, 0.6)
 const HOVER_SPEED := 90.0
 const HOVER_GAP := 70.0
 const SWOOP_WARN_SECONDS := 0.45
 ## Each swoop after the first in a row turns straight round at the MC again.
 const SWOOP_CHAIN_WARN_SECONDS := 0.3
-const SWOOPS_IN_ROW := Vector2i(2, 3)
+const SWOOPS_IN_ROW := Vector2i(2, 4)
 const SWOOP_SPEED := 360.0
 const SWOOP_LENGTH := 240.0
 const SWOOP_WIDTH := 13.0
-const SWOOP_DAMAGE := 38
+const SWOOP_DAMAGE := 46
 const DIVE_WARN_SECONDS := 0.6
 ## The ring follows the MC until this long before he drops.
 const DIVE_LOCK_SECONDS := 0.3
 const DIVE_SECONDS := 0.22
 const DIVE_RADIUS := 20.0
-const DIVE_DAMAGE := 36
+const DIVE_DAMAGE := 44
 const OPEN_SECONDS := 0.6
 const BRAWL_SECONDS := 4.5
 const BRAWL_HITS := 5
@@ -68,10 +68,10 @@ const BRAWL_SPEED := 72.0
 const PUNCH_REACH := 22.0
 const PUNCH_WARN_SECONDS := 0.3
 const PUNCH_EVERY := 0.8
-const PUNCH_DAMAGE := 22
+const PUNCH_DAMAGE := 26
 const KICK_EVERY := 3
 const KICK_WARN_SECONDS := 0.45
-const KICK_DAMAGE := 29
+const KICK_DAMAGE := 36
 const KICK_THROW := 96.0
 const SWOOP_THROW := 72.0
 const DIVE_THROW := 40.0
@@ -79,7 +79,7 @@ const DIVE_THROW := 40.0
 ## LAND_RADIUS (outside the dive's own ring) takes LAND_DAMAGE and is thrown
 ## LAND_THROW away from him.
 const LAND_RADIUS := 64.0
-const LAND_DAMAGE := 26
+const LAND_DAMAGE := 30
 const LAND_THROW := 36.0
 const SMASH_WARN_SECONDS := 1.0
 const SMASH_DAMAGE := 48
@@ -87,24 +87,24 @@ const SMASH_THROW := 56.0
 const RISE_SECONDS := 0.3
 ## In the market he sometimes flies to a stall or a small house, lands, lifts
 ## it over his head and throws it (AmbarWorld chooses what, nikola_prop).
-const PROP_CHANCE := 0.4
+const PROP_CHANCE := 0.55
 const FETCH_SPEED := 220.0
 const FETCH_SECONDS := 2.0
 const HEAVE_SECONDS := 0.5
 ## A house is heavy: he walks slowly towards the MC with it before he throws.
 const CARRY_SECONDS := 2.2
 const CARRY_SPEED := 26.0
-const STALL_AIM_SECONDS := 0.75
-const HOUSE_AIM_SECONDS := 1.3
+const STALL_AIM_SECONDS := 0.6
+const HOUSE_AIM_SECONDS := 1.0
 ## The red line or ring stops following the target this long before the throw.
 const AIM_LOCK_SECONDS := 0.3
 const HURL_SECONDS := 0.45
 const HELD_HEIGHT := 30.0
 const STALL_WIDTH := 12.0
-const STALL_DAMAGE := 44
+const STALL_DAMAGE := 52
 const STALL_THROW := 70.0
 const HOUSE_RADIUS := 46.0
-const HOUSE_DAMAGE := 70
+const HOUSE_DAMAGE := 80
 const HOUSE_THROW := 90.0
 const WARN_COLOR := Color(1.0, 0.2, 0.2, 0.6)
 const STREAK_COLOR := Color(1.0, 1.0, 1.0, 0.8)
@@ -418,7 +418,8 @@ func _land(target: Node2D) -> void:
 
 ## Only the MC's blows matter here: never takes him below 1 health.
 func _hit(target: Node2D, amount: int, throw: Vector2 = Vector2.ZERO) -> void:
-	if not target.has_method("take_damage"):
+	# Inside Opto's bubble: no damage, and no throw out of it into a wall.
+	if not target.has_method("take_damage") or OptoFighter.shielded(target):
 		return
 	if target is Player and spare_mc:
 		amount = mini(amount, GameState.health - 1)

@@ -13,7 +13,7 @@ extends RefCounted
 ##   - the bubble when his plates are nearly gone, or he or an ally near him is hurt;
 ##   - Shield Link to a hurt ally (OptoFighter._ai_link);
 ##   - the Large Ring for two or more opponents, or for one while his hands are empty;
-##   - the Cage: he takes the armour off for the material, shuts his target in
+##   - the Cage, while OptoShapes.CAGE_ON is on (it is off): he takes the armour off for the material, shuts his target in
 ##     and hammers it from outside its reach until the bars go;
 ##   - Ball Roll at an opponent further off than the Hammer reaches;
 ##   - the Hand instead of the Hammer while he is hurt and either has little or no
@@ -27,7 +27,7 @@ extends RefCounted
 ## no cooldown in the game; he waits CAGE_REST between two.
 
 const DODGE_LEAD := 0.12
-const SWING_SECONDS := 0.6
+const SWING_SECONDS := 0.8
 const SWAP_SECONDS := 0.25
 const CAGE_REST := 6.0
 const HAMMER_STAND := 58.0
@@ -190,7 +190,7 @@ func _take_out(shapes: Node2D, shape: String) -> void:
 
 ## The Cage round the target, with the Hammer kept in hand. True when it goes up.
 func _cage(opto: OptoFighter, shapes: Node2D, target: Node2D, offset: Vector2) -> bool:
-	if shapes.cage_left > 0.0 or _cage_rest > 0.0 or shapes.impact_left > 0.0 or _swap_left > 0.0 or opto.shield_up() or not shapes.locked.is_empty():
+	if not shapes.knows("cage") or shapes.cage_left > 0.0 or _cage_rest > 0.0 or shapes.impact_left > 0.0 or _swap_left > 0.0 or opto.shield_up() or not shapes.locked.is_empty():
 		return false
 	if absf(offset.length() - 56.0) > OptoFighter.Shapes.RADIUS - 10.0 or not shapes._clear(opto.global_position + offset.normalized() * 56.0) or not shapes._clear(target.global_position):
 		return false

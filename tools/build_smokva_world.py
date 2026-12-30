@@ -184,7 +184,7 @@ def room_walk():
     for box in ((6, 18, 66, 34), (112, 18, IN_W - 6, 46), (8, 56, 40, 88), (84, 24, 92, 34), (182, 118, 190, 128),
                 (4, 100, 20, 130)):
         d.rectangle(box, fill=0)
-    for cx, cy in ((122, 66), (158, 68), (138, 88), (172, 90), (124, 110), (156, 112)):
+    for cx, cy in concept.BAR_TABLES:
         d.rectangle((cx - 11, cy - 4, cx + 11, cy + 5), fill=0)
     return mask
 

@@ -310,7 +310,7 @@ func is_civilian_target() -> bool:
 	return not squad_member and _civilian_recovery_time <= 0.0 and visible
 
 func take_damage(raw_damage: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if _invulnerability > 0.0:
+	if _invulnerability > 0.0 or squad_member and OptoFighter.shielded(self):
 		return
 	if not squad_member:
 		if _civilian_recovery_time > 0.0:

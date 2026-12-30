@@ -104,7 +104,7 @@ const POWERS := {
 	"bailiff": "cuffs on a chain", "two_tone": "copies, tracks", "sleeper": "slow bubble, yawns",
 	"donat_duel": "slash, glitch dash, evade", "donat": "slash, glitch", "donat_ledomat": "slash, glitch, crosscut", "davor": "sword, leap", "opto": "rings, shield, gold armor",
 	"olgra": "counter, chat overflow, double repeat",
-	"opto_cruiser": "shield armour, hammer, cage, hand, rings, balls",
+	"opto_cruiser": "shield armour, hammer, hand, rings, balls",
 	"opto_storm": "rings, shield, gold armor, ball run/roll, shield link, +20%",
 }
 const GROUPS := {
@@ -172,7 +172,7 @@ static var opto_new_powers := true
 
 ## Opto as he leaves Greblo's cruiser: the storm version, the power-up after
 ## Dvornik (+40 health, +20% damage, longer shields) and what he makes of his
-## shield since the brig: Shield Armour, Hammer, Cage and Hand, 100 material in all
+## shield since the brig: Shield Armour, Hammer and Hand, 100 material in all
 ## (scripts/actors/opto_shapes.gd). ArenaOptoAi fights for him. Plain "opto" is this
 ## version while opto_cruiser is true (--opto=cruiser).
 const CRUISER_OPTO := "opto:cruiser"
