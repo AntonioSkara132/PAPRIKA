@@ -306,8 +306,8 @@ func _chvarak() -> bool:
 	if port == null:
 		return false
 
-	# Board again and lose the ship battle. The MC has one life: being downed in
-	# the fight loads the last save, which puts the player back on the pad.
+	# Board again, lose the ship battle and go down in the fight: there is a save, but the
+	# fight can't be won, so the ship goes down instead of the save loading.
 	_interact_service(port, "diplomatic_ship")
 	_skip_to_choices()
 	_choose("Board the ship")
@@ -318,8 +318,14 @@ func _chvarak() -> bool:
 	port.player.take_damage(9999, port.player.global_position)
 	for frame in 3:
 		await get_tree().process_frame
+	_check(FileAccess.file_exists(state.SAVE_PATH) and game.world == port and state.defeated_persistent_enemies.has(state.CRASH_FLAG) and port.ambushers().is_empty() and ui.scene_playing() and _scene_has_line("falling"), "being downed in the fight brings the ship down, with a save too")
+	_end_scene()
+	for frame in 3:
+		await get_tree().process_frame
+	_check(game.world is EngineeriaWorld, "and the story goes on in Engineeria")
+	_quick_load()
+	await get_tree().process_frame
 	port = game.world as ChvarakWorld
-	_check(port != null and state.current_planet == "chvarak" and not state.defeated_persistent_enemies.has(state.CRASH_FLAG) and not port.flying() and port.ambushers().is_empty(), "being downed in the fight loads the save on the pad instead of crashing the ship")
 	if port == null:
 		return false
 	ui.cancel_scene()

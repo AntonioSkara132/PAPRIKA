@@ -123,7 +123,45 @@ func _run() -> void:
 	_check(not get_tree().paused, "Android back resumes")
 	_check(not ProjectSettings.get_setting("application/config/quit_on_go_back", true), "back does not quit the app")
 	_check(touch.hit(Vector2(320, 40)) == "", "the middle of the screen is left to the game")
+	await _ship_battle()
 	_finish()
+
+## The buttons of a ship battle are drawn over it, and they fly and fire.
+func _ship_battle() -> void:
+	game._switch_world("chvarak")
+	for frame in 5:
+		await get_tree().process_frame
+	game.game_ui.cancel_scene()
+	var battle: ShipBattle = game.world.open_ship_battle("hacker_ship", ChvarakWorld.HACKER_BATTLE_LINES, ChvarakWorld.BATTLE_CREW, func(_result: String) -> void: pass, "diplomatic_ship")
+	for frame in 3:
+		await get_tree().process_frame
+	_check(touch.ship_mode and touch.pad_visible and touch._root.is_visible_in_tree(), "the ship buttons show in a ship battle")
+	_check(touch.layer > (battle.get_parent() as CanvasLayer).layer, "above the battle, not under it")
+	var shown: Array = touch.pad_buttons().map(func(button: Array) -> String: return button[0])
+	_check(shown == ["attack", "ship_fire_left", "ship_fire_right"], "no hook or turbo on a ship without them")
+	battle.player_hook = true
+	battle.player.turbo_installed = true
+	_check(touch.pad_buttons().size() == touch.SHIP_BUTTONS.size(), "both once she has them")
+	battle.player_hook = false
+	var heading := battle.player.heading
+	_touch(0, touch.STICK_HOME, true)
+	_drag(0, touch.STICK_HOME + Vector2(60, 0))
+	for frame in 20:
+		await get_tree().process_frame
+	_touch(0, touch.STICK_HOME + Vector2(60, 0), false)
+	_check(absf(angle_difference(battle.player.heading, heading)) > 0.02, "the joystick turns the ship")
+	for button: Array in touch.pad_buttons():
+		if button[0] in ["ship_fire_left", "ship_fire_right"]:
+			var side := "left" if button[0] == "ship_fire_left" else "right"
+			_check(battle.player.ready_to_fire(side), side + " side is loaded")
+			_touch(1, button[3], true)
+			await get_tree().process_frame
+			_touch(1, button[3], false)
+			_check(not battle.player.ready_to_fire(side), button[1] + " fires it")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("XDG_DATA_HOME") + "/ship.png")
+	game.world.close_ship_battle()
 
 func _touch(index: int, point: Vector2, pressed: bool) -> void:
 	var event := InputEventScreenTouch.new()

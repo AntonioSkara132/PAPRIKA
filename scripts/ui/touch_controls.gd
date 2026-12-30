@@ -23,7 +23,9 @@ extends CanvasLayer
 
 const OptoShapes := preload("res://scripts/actors/opto_shapes.gd")
 const PartyTouch := preload("res://scripts/ui/party_touch.gd")
-const LAYER := 1001
+## Above the ship battles and the bar games (GameWorld._battle_layer, 1001),
+## which would otherwise cover the buttons.
+const LAYER := 1002
 const VIEW := Vector2(640, 360)
 ## The size of the touch controls: 1.0 is the first layout, 1.3 is what
 ## Antonio asked for ("a little bit larger"). Button positions, radii, hit
@@ -231,16 +233,43 @@ static func free_band() -> Vector2:
 ## The right-hand buttons in screen coordinates: [action, label, hint, centre, radius].
 func pad_buttons() -> Array:
 	var scaled := []
-	var buttons: Array = SHIP_BUTTONS if ship_mode else FOOT_BUTTONS
-	var side := "" if ship_mode else side_button()
+	var bar_game := bar_game_on()
+	var buttons: Array = _ship_buttons() if ship_mode else ([FOOT_BUTTONS[0]] if bar_game else FOOT_BUTTONS)
+	var side := "" if ship_mode or bar_game else side_button()
 	if side != "":
 		buttons = buttons + [SIDE_BUTTONS[side]]
-	var special := "" if ship_mode else special_button()
+	var special := "" if ship_mode or bar_game else special_button()
 	if special != "":
 		buttons = buttons + [SPECIAL_BUTTONS[special]]
 	for button: Array in buttons:
 		scaled.append([button[0], button[1], button[2], VIEW + (button[3] as Vector2) * SCALE, float(button[4]) * SCALE])
 	return scaled
+
+## SHIP_BUTTONS without the hook and the turbo on a ship that has none. The
+## Needle has no broadsides: her two side buttons dodge.
+func _ship_buttons() -> Array:
+	var battle: Node = null
+	for node in get_tree().get_nodes_in_group("ship_battle"):
+		if not node.is_queued_for_deletion():
+			battle = node
+	var shown := []
+	for button: Array in SHIP_BUTTONS:
+		if button[0] == "ship_hook" and battle is ShipBattle and not battle.player_hook:
+			continue
+		if button[0] == "ship_turbo" and not (battle is ShipBattle and battle.player != null and battle.player.turbo_installed):
+			continue
+		var label := String(button[1])
+		if battle is NeedleEscape:
+			label = {"ship_fire_left": "Left", "ship_fire_right": "Right"}.get(button[0], label)
+		shown.append([button[0], label] + button.slice(2))
+	return shown
+
+## Darts and table soccer: only the joystick, Hit and Esc do anything there.
+func bar_game_on() -> bool:
+	for node in get_tree().get_nodes_in_group("bar_game"):
+		if (node as CanvasItem).is_visible_in_tree() and not node.is_queued_for_deletion():
+			return true
+	return false
 
 ## Which of SIDE_BUTTONS shows now, or "".
 func side_button() -> String:
@@ -273,11 +302,11 @@ func _world() -> Node:
 
 ## Who can be taken over (PartyTouch.members), or none during a ship battle.
 func party_members() -> Array[Dictionary]:
-	return [] as Array[Dictionary] if ship_mode else PartyTouch.members(_world())
+	return [] as Array[Dictionary] if ship_mode or bar_game_on() else PartyTouch.members(_world())
 
 ## The order the others are on, or "" when there is no orders button.
 func party_order() -> String:
-	return "" if ship_mode else PartyTouch.order(_world())
+	return "" if ship_mode or bar_game_on() else PartyTouch.order(_world())
 
 func face_center(index: int, count: int) -> Vector2:
 	return Vector2(VIEW.x * 0.5 + (index - (count - 1) * 0.5) * FACE_STEP, FACE_Y)
