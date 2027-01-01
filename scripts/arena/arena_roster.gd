@@ -98,7 +98,7 @@ const POWERS := {
 	"malko": "broadsword, war pipes, tree throw, fake jump, jump, glitch wall",
 	"cena": "invisible, ignores armor", "pjeskers": "cooks, heals allies, traps", "flasta": "rage, pink echo, second form",
 	"sevina": "spear thrust and throw, spear ring, phalanx, camera strike, vault, spear field",
-	"hank": "rocket fan, rocket line, star burst, barrage, evade",
+	"hank": "rocket fan, rocket line, star burst, barrage, evade, Hitbox Slip",
 	"raja": "pounce, claw combo, roar stun, circling, tail sweep",
 	"zeravica": "fire ball, fire whips, scorched ground, Fire Girl, hot air",
 	"bailiff": "cuffs on a chain", "two_tone": "copies, tracks", "sleeper": "slow bubble, yawns",
@@ -599,6 +599,7 @@ static func spawn(world: ArenaWorld, id: String, team: int, at: Vector2, tag: St
 			# (no plate to turn blows, no wiping), at DVORNIK_PLAIN_STATS
 			var dvornik := KrpaFoes.dvornik(world, at, sid)
 			dvornik.definition.merge(DVORNIK_PLAIN_STATS, true)
+			dvornik.aimed_throws = true  # as in the duel on Smokva
 			dvornik.max_health = int(DVORNIK_PLAIN_STATS["max_health"])
 			dvornik.health = dvornik.max_health
 			node = dvornik

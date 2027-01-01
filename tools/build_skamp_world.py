@@ -105,7 +105,7 @@ OUTSIDE_POINTS = {
     # places to look at, and the well on the square
     "well": (564, 452), "nettle_tree": (500, 476), "chapel": (518, 214), "lighthouse": (900, 830),
     "kiwi_ship": (1160, 394), "fish_market": (902, 652), "breakwater": (960, 780),
-    "fishing_boat": (732, 744),  # on the west pier, beside the boat with the sail
+    "fishing_boat": (740, 744),  # on the west pier, beside the boat with the sail
     # the placeholder figures: at Opto's stall on the square, and in Dalibor's yard
     "opto_stall": (448, 446), "dalibor_yard": (700, 244),
     # where the villagers walk (SkampWorld.VILLAGERS)
@@ -145,11 +145,12 @@ def roof_area():
     """The rooftop route's floor: the flat terraces, the planks along the tiled ridges and
     the plank bridges and joins between the roofs (create_skamp_concept.roof_level)."""
     x_start = FIRST["x"] - 24
+    top, bottom = c.ROOF_PLANKS[0] + 1, c.ROOF_PLANKS[1]
     walk, blocked = [], []
     for k, h in enumerate(ROUTE):
         x0, x1 = h["x"] - x_start, h["x"] + h["w"] - x_start - 1
         if h["roof"] == "tile":
-            walk.append((x0 + 1, 38, x1 - 1, 46))
+            walk.append((x0 + 1, top, x1 - 1, bottom))
         else:
             walk.append((x0 + 2, 20, x1 - 2, 64))
             if k % 2 == 0:
@@ -159,10 +160,10 @@ def roof_area():
                 blocked.append((x1 - 9, 52, x1 - 4, 60))
     for a, b in zip(ROUTE, ROUTE[1:]):
         xa, xb = a["x"] + a["w"] - x_start, b["x"] - x_start
-        walk.append((xa - 4, 38, xb + 4, 46))  # a plank bridge, or where two roofs meet
+        walk.append((xa - 4, top, xb + 4, bottom))  # a plank bridge, or where two roofs meet
     ex = LAST["x"] + LAST["w"] - x_start
     sx = FIRST["x"] - x_start
-    walk.append((sx - 11, 38, sx + 3, 46))  # the top of the stairs down at the west end
+    walk.append((sx - 11, 34, sx + 3, 50))  # the top of the stairs down at the west end
     points = {"roofs_east_at": (ex - 5, 42), "roofs_east": (ex + 5, 40),
               "roofs_west": (sx - 7, 40), "roofs_west_at": (sx + 8, 42)}
     # Where Flaps waits for the party in the last part of the raid: the flat roof nearest

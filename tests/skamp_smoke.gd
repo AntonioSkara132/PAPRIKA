@@ -214,6 +214,7 @@ func _check_links() -> void:
 	var path := world.tiled_loader.get_walk_path(world.player.global_position, world.marker("roofs_east_at"))
 	_check(world.area() == "roofs" and not path.is_empty(), "the rooftop route can be walked from the west end to the east end")
 	await _capture("roofs")
+	await _check_roof_crossings()
 	world._spots["roofs_east"].interact(world.player)
 	_check(world.area() == "village" and world.player.global_position.distance_to(world.marker("roof_ladder_at")) < 1.0, "down the ladder at the east end")
 	world.move_player(world.marker("arrival"))
@@ -239,6 +240,52 @@ func _link_into(id: String) -> String:
 		if world.area(world.marker(to)) == id:
 			return to
 	return "arrival"
+
+## Flaps, Scoot and Opto each walk between spots all over the roofs, corners included, with
+## their own steering. Nobody may get stuck at a plank bridge.
+func _check_roof_crossings() -> void:
+	var spots := PackedVector2Array()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var box := Rect2(world.marker("roofs_rect_origin"), world.marker("roofs_rect_end") - world.marker("roofs_rect_origin"))
+	while spots.size() < 13:
+		var at := box.position + Vector2(rng.randf(), rng.randf()) * box.size
+		if world.tiled_loader.is_walkable_position(at) and (spots.is_empty() or at.distance_to(spots[-1]) > 150.0):
+			spots.append(world.tiled_loader.nearest_walkable_position(at))
+	var player_at := world.player.global_position
+	world.player.global_position = world.marker("arrival")
+	var had_opto := world.party_opto != null
+	if not had_opto:
+		world._add_opto(spots[0])
+	var walkers: Array[CharacterBody2D] = [world.party_opto]
+	for kind in ["flaps", "scoot"]:
+		var kiwi := SkampKiwi.create(kind, spots[0])
+		world.actors_root.add_child(kiwi)
+		walkers.append(kiwi)
+	for walker in walkers:
+		walker.set_physics_process(false)
+		walker.global_position = Vector2(-500, -500)
+	for walker in walkers:
+		var stuck := []
+		for leg in spots.size() - 1:
+			walker.global_position = spots[leg]
+			var frames := 0
+			while walker.global_position.distance_to(spots[leg + 1]) > 14.0 and frames < 900:
+				if frames % 30 == 0:
+					walker.set("_repath" if walker is OptoFighter else "_ground_repath_timer", 0.0)
+				if walker is OptoFighter:
+					(walker as OptoFighter)._walk_to(spots[leg + 1], 70.0)
+				else:
+					(walker as SkampKiwi)._move_toward(spots[leg + 1], 70.0)
+				frames += 1
+				await get_tree().physics_frame
+			if frames >= 900:
+				stuck.append(walker.global_position - box.position)
+		_check(stuck.is_empty(), "%s crosses the roofs without getting stuck (%d of %d: %s)" % [walker.name, stuck.size(), spots.size() - 1, stuck])
+		walker.global_position = Vector2(-500, -500)
+	for walker in walkers.slice(1):
+		walker.queue_free()
+	world.player.global_position = player_at
 
 ## Saving and loading outside, in Opto's kitchen and on the roofs.
 func _check_save_and_load() -> void:
@@ -338,6 +385,14 @@ func _check_tavern_and_fishing() -> void:
 	var pier := world.marker("fishing_boat")
 	var stand := world.tiled_loader.nearest_walkable_position(pier)
 	_check(stand.distance_to(pier) < 20.0, "the boat is in reach from the pier (%d px)" % stand.distance_to(pier))
+	# Walking straight down from anywhere in front of the pier's planks gets onto it.
+	for x: float in [718.0, 728.0, 738.0]:
+		world.player.global_position = Vector2(x, 660)
+		Input.action_press("move_down")
+		for i in 90:
+			await get_tree().physics_frame
+		Input.action_release("move_down")
+		_check(world.player.global_position.distance_to(pier) < 60.0 and world.player.global_position.y > 700.0, "from the quay at %d the player walks onto the pier (%s)" % [x, world.player.global_position])
 	world._on_spot("fishing_boat")
 	var trip: FishingGame = world.fishing
 	_check(world.fishing_open() and world.player.ui_is_open(), "the boat goes out and the player stands still")

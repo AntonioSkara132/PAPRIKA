@@ -1096,8 +1096,8 @@ static func _hostiles_of(tree: SceneTree, teams, team: int) -> Array[Node2D]:
 			continue
 		if node is Enemy and (node as Enemy).health <= 0:
 			continue
-		# Held in Julius's gold, the MC is out of the fight.
-		if node.is_in_group("trapped"):
+		# Julius's gold takes a fighter out; Hank's slip gives him a separate target.
+		if node.is_in_group("trapped") or node.is_in_group("shifted_hitbox_owner"):
 			continue
 		out.append(node)
 	return out

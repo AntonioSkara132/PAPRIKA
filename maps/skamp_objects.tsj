@@ -4,7 +4,7 @@
   "name": "skamp_objects",
   "tilewidth": 1280,
   "tileheight": 2896,
-  "tilecount": 190,
+  "tilecount": 189,
   "columns": 0,
   "tiles": [
     {
@@ -1048,55 +1048,55 @@
     {
       "id": 173,
       "image": "../assets/art/skamp/sprite_163.png",
-      "imagewidth": 8,
-      "imageheight": 8
-    },
-    {
-      "id": 174,
-      "image": "../assets/art/skamp/sprite_164.png",
       "imagewidth": 104,
       "imageheight": 74
     },
     {
-      "id": 175,
-      "image": "../assets/art/skamp/sprite_165.png",
+      "id": 174,
+      "image": "../assets/art/skamp/sprite_164.png",
       "imagewidth": 8,
       "imageheight": 6
     },
     {
-      "id": 176,
-      "image": "../assets/art/skamp/sprite_166.png",
+      "id": 175,
+      "image": "../assets/art/skamp/sprite_165.png",
       "imagewidth": 20,
       "imageheight": 14
     },
     {
-      "id": 177,
-      "image": "../assets/art/skamp/sprite_167.png",
+      "id": 176,
+      "image": "../assets/art/skamp/sprite_166.png",
       "imagewidth": 34,
       "imageheight": 16
     },
     {
-      "id": 178,
-      "image": "../assets/art/skamp/sprite_168.png",
+      "id": 177,
+      "image": "../assets/art/skamp/sprite_167.png",
       "imagewidth": 40,
       "imageheight": 30
+    },
+    {
+      "id": 178,
+      "image": "../assets/art/skamp/sprite_168.png",
+      "imagewidth": 24,
+      "imageheight": 18
     },
     {
       "id": 179,
       "image": "../assets/art/skamp/sprite_169.png",
       "imagewidth": 24,
-      "imageheight": 18
+      "imageheight": 16
     },
     {
       "id": 180,
       "image": "../assets/art/skamp/sprite_170.png",
-      "imagewidth": 24,
+      "imagewidth": 38,
       "imageheight": 16
     },
     {
       "id": 181,
       "image": "../assets/art/skamp/sprite_171.png",
-      "imagewidth": 38,
+      "imagewidth": 48,
       "imageheight": 16
     },
     {
@@ -1114,14 +1114,14 @@
     {
       "id": 184,
       "image": "../assets/art/skamp/sprite_174.png",
-      "imagewidth": 48,
-      "imageheight": 16
+      "imagewidth": 44,
+      "imageheight": 50
     },
     {
       "id": 185,
       "image": "../assets/art/skamp/sprite_175.png",
-      "imagewidth": 44,
-      "imageheight": 50
+      "imagewidth": 48,
+      "imageheight": 30
     },
     {
       "id": 186,
@@ -1138,12 +1138,6 @@
     {
       "id": 188,
       "image": "../assets/art/skamp/sprite_178.png",
-      "imagewidth": 48,
-      "imageheight": 30
-    },
-    {
-      "id": 189,
-      "image": "../assets/art/skamp/sprite_179.png",
       "imagewidth": 20,
       "imageheight": 46
     }

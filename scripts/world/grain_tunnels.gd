@@ -228,6 +228,8 @@ func open() -> void:
 	world._refresh_status()
 
 func clear() -> void:
+	if is_instance_valid(world.party_opto):
+		world.party_opto.saves_shield = false
 	group = 0
 	_busy = false
 	_clear_people()
@@ -274,6 +276,8 @@ func _place(index: int) -> void:
 		world.party_opto.cancel_cast()
 		world.party_opto.end_shield()
 		world.party_opto.shield_cooldown = 0.0
+		# Here _step_companion raises it, when the people need it.
+		world.party_opto.saves_shield = true
 		world.party_opto.set_order("follow")
 	world.player.glitch_meter = world.player.glitch_meter_max()
 	world.player._ground_cooldowns["ground_wall"] = 0.0

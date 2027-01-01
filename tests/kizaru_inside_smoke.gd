@@ -153,7 +153,7 @@ func _check_spots() -> void:
 	smokva.move_player(smokva.marker("kz_lower_bunks"))
 	smokva._spots["kz_lower_bunks"].interact(smokva.player)
 	ui.cancel_scene()
-	_check(GameState.health == GameState.max_health, "a bunk on the lower deck restores health")
+	_check(GameState.health == 10, "a bunk on the lower deck is a rest, not a heal")
 	smokva.move_player(smokva.marker("kz_main_hole"))
 	smokva._spots["kz_main_hole"].interact(smokva.player)
 	ui.cancel_scene()

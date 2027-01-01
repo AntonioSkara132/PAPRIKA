@@ -15,6 +15,9 @@ extends SokolEnemy
 ## He sidesteps ordinary blows: a hit that is not Davor's Cut (DonatFighter.cutting) misses him
 ## EVADE_CHANCE of the time while his sidestep is ready (every EVADE_EVERY seconds). Davor's Cut
 ## has no wind-up, so he never sees it coming.
+## In the hall and arena, Hitbox Slip moves the spot that takes hits away from his body.
+## His body keeps firing, then dashes to the bright copy in the last SLIP_DASH seconds.
+## Hitting the copy hurts him without a sidestep; the dash itself deals no damage.
 
 const FAN := 5
 const FAN_WARN := 0.9
@@ -32,6 +35,11 @@ const SHELL_RADIUS := 15.0
 const EVADE_CHANCE := 0.85
 const EVADE_EVERY := 0.5
 const EVADE_STEP := 22.0
+const SLIP_SECONDS := 1.65
+const SLIP_REST := 7.0
+const SLIP_DISTANCE := 58.0
+const SLIP_TELL := 0.3
+const SLIP_DASH := 0.18
 const ATTACK_EVERY := Vector2(1.6, 2.4)
 const COLORS := [Color("ff5d6c"), Color("ffd447"), Color("6ee7ff"), Color("b07bff"), Color("8cff7a")]
 const RED := Color(1.0, 0.3, 0.3, 0.6)
@@ -45,6 +53,15 @@ var _attack_in := 1.4
 var _evade_ready := 0.0
 var _barrage_done := false
 var _word_wait := 0.0
+var slip_enabled := true
+var _slip_wait := 4.0
+var _slip_left := 0.0
+var _hurtbox: SlippedHitbox
+var _body_layer := 0
+var _slip_from := Vector2.ZERO
+var _slip_to := Vector2.ZERO
+var _joining := false
+var _join_from := Vector2.ZERO
 
 func configure(kind: String, texture_path: String, position_in_world: Vector2, stable_id: String) -> void:
 	super.configure(kind, texture_path, position_in_world, stable_id)
@@ -52,12 +69,17 @@ func configure(kind: String, texture_path: String, position_in_world: Vector2, s
 	escape_share = 0.0
 
 func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
-	if health <= 0 or amount <= 0:
+	if health <= 0 or amount <= 0 or is_instance_valid(_hurtbox):
 		return
 	if not DonatFighter.cutting and _evade_ready <= 0.0 and _rng.randf() < EVADE_CHANCE:
 		_evade(source_position)
 		return
-	super.take_damage(amount, source_position)
+	_hurt(amount, source_position)
+
+func _hurt(amount: int, from: Vector2) -> void:
+	super.take_damage(amount, from)
+	if health <= 0:
+		_end_slip()
 	if health > 0 and not _barrage_done and health <= max_health * BARRAGE_SHARE:
 		_barrage_done = true
 		_attack_in = 0.0
@@ -91,11 +113,123 @@ func _physics_process(delta: float) -> void:
 		return
 	_attack_in -= delta
 	var target := _target()
+	_step_slip(delta, target)
+	if _joining:
+		velocity = Vector2.ZERO
+		return
 	if target != null and _attack_in <= 0.0:
 		_fire(attack if attack != "" else _choose(target), target)
 		attack = ""
 		return
 	super._physics_process(delta)
+
+func _step_slip(delta: float, target: Node2D) -> void:
+	if is_instance_valid(_hurtbox):
+		_slip_left -= delta
+		if _slip_left <= SLIP_DASH:
+			if not _joining:
+				_joining = true
+				_join_from = global_position
+				GlitchFx.afterimage(_sprite)
+			global_position = _join_from.lerp(_hurtbox.global_position, clampf(1.0 - _slip_left / SLIP_DASH, 0.0, 1.0))
+			if _slip_left <= 0.0:
+				_end_slip()
+		else:
+			var travel := clampf((SLIP_SECONDS - _slip_left) / SLIP_TELL, 0.0, 1.0)
+			_hurtbox.global_position = _slip_from.lerp(_slip_to, travel)
+		return
+	_slip_wait = maxf(0.0, _slip_wait - delta)
+	if slip_enabled and _slip_wait <= 0.0 and target != null and global_position.distance_to(target.global_position) < 70.0:
+		_start_slip(target.global_position)
+
+func _start_slip(threat: Vector2) -> bool:
+	var step := (global_position - threat).normalized()
+	if step.is_zero_approx():
+		step = Vector2.RIGHT
+	var world := get_tree().get_first_node_in_group("game_world") as GameWorld
+	_slip_wait = 0.5
+	for way: Vector2 in [step, step.orthogonal(), -step.orthogonal(), -step]:
+		var clear := true
+		if world != null and world.tiled_loader != null:
+			for i in range(1, 9):
+				if not world.tiled_loader.is_walkable_position(global_position + way * (SLIP_DISTANCE * i / 8.0)):
+					clear = false
+					break
+		if not clear:
+			continue
+		_joining = false
+		_slip_from = global_position
+		_slip_to = _slip_from + way * SLIP_DISTANCE
+		_slip_wait = SLIP_REST
+		_slip_left = SLIP_SECONDS
+		_body_layer = collision_layer
+		_hurtbox = SlippedHitbox.new(self)
+		_hurtbox.position = position
+		var teams := _teams()
+		if teams != null:
+			teams.register(_hurtbox, teams.team_of(self), false, "Hank's hitbox", "hank_hitbox")
+		get_parent().add_child(_hurtbox)
+		collision_layer = 0
+		add_to_group("shifted_hitbox_owner")
+		remove_from_group("damageable")
+		shout("Hitbox Slip!")
+		return true
+	return false
+
+func _end_slip() -> void:
+	if not is_instance_valid(_hurtbox):
+		return
+	if health > 0 and not is_queued_for_deletion():
+		global_position = _hurtbox.global_position
+	_joining = false
+	_hurtbox.collision_layer = 0
+	_hurtbox.remove_from_group("damageable")
+	_hurtbox.queue_free()
+	_hurtbox = null
+	remove_from_group("shifted_hitbox_owner")
+	if health > 0 and not is_queued_for_deletion():
+		collision_layer = _body_layer
+		add_to_group("damageable")
+	_evade_ready = 1.0
+
+func _exit_tree() -> void:
+	if is_instance_valid(_hurtbox):
+		_hurtbox.queue_free()
+
+## A target with no attacks or health of its own. It sends hits straight to Hank.
+class SlippedHitbox extends Enemy:
+	var hank: HankBoss
+
+	func _init(owner_body: HankBoss) -> void:
+		hank = owner_body
+		enemy_id = "hank_hitbox"
+		collision_layer = hank.collision_layer
+		collision_mask = 0
+		var hit_shape := hank._collision.duplicate() as CollisionShape2D
+		add_child(hit_shape)
+		var echo := hank._sprite.duplicate() as Sprite2D
+		echo.modulate = Color("efa3ff")
+		add_child(echo)
+		var ring := Line2D.new()
+		for i in range(17):
+			var angle := TAU * i / 16.0
+			ring.add_point(Vector2(cos(angle) * 11.0, sin(angle) * 5.0))
+		ring.width = 1.5
+		ring.default_color = Color("ffd1ff")
+		add_child(ring)
+
+	func _ready() -> void:
+		add_to_group("damageable")
+
+	func _physics_process(_delta: float) -> void:
+		z_index = 100 + int(global_position.y)
+
+	func seconds_until_hit(target: Node2D) -> float:
+		return hank.seconds_until_hit(target) if is_instance_valid(hank) else INF
+
+	func take_damage(amount: int, from: Vector2 = Vector2.ZERO) -> void:
+		if amount > 0 and is_instance_valid(hank) and hank._hurtbox == self and not OptoFighter.shielded(self):
+			hank._hurt(amount, from)
 
 func _target() -> Node2D:
 	var best: Node2D

@@ -10,7 +10,7 @@
   "tilewidth": 8,
   "tileheight": 8,
   "nextlayerid": 6,
-  "nextobjectid": 299,
+  "nextobjectid": 298,
   "layers": [
     {
       "id": 1,
@@ -13505,18 +13505,18 @@
         1,
         0,
         0,
-        0,
-        0,
-        0,
-        0,
         1,
         1,
         1,
         1,
+        0,
+        0,
         0,
         0,
         0,
         0,
+        0,
+        0,
         1,
         1,
         1,
@@ -13665,14 +13665,14 @@
         1,
         1,
         1,
-        0,
-        0,
-        0,
-        0,
+        1,
         1,
         1,
         1,
         1,
+        1,
+        0,
+        0,
         0,
         0,
         0,
@@ -13693,7 +13693,7 @@
         0,
         0,
         0,
-        1,
+        0,
         1,
         1,
         1,
@@ -13814,7 +13814,6 @@
         0,
         0,
         0,
-        1,
         1,
         1,
         1,
@@ -13834,8 +13833,8 @@
         1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -13853,7 +13852,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -13991,11 +13991,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14013,7 +14012,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14112,7 +14112,6 @@
         0,
         0,
         0,
-        1,
         1,
         1,
         1,
@@ -14154,8 +14153,8 @@
         1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14173,7 +14172,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14311,11 +14311,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14333,7 +14332,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14471,11 +14471,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14493,7 +14492,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14631,11 +14631,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14653,7 +14652,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14791,11 +14791,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14813,7 +14812,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14951,11 +14951,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -14973,7 +14972,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15111,11 +15111,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15133,7 +15132,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15147,7 +15147,6 @@
         0,
         0,
         0,
-        1,
         1,
         1,
         1,
@@ -15274,8 +15273,8 @@
         1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15293,7 +15292,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15431,11 +15431,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15453,7 +15452,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15466,7 +15466,6 @@
         0,
         0,
         0,
-        1,
         1,
         1,
         1,
@@ -15594,7 +15593,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15751,10 +15751,10 @@
         1,
         1,
         1,
-        1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -15784,7 +15784,6 @@
         1,
         0,
         0,
-        1,
         1,
         1,
         1,
@@ -15914,7 +15913,8 @@
         1,
         0,
         0,
-        1,
+        0,
+        0,
         1,
         1,
         1,
@@ -53463,7 +53463,6 @@
         1,
         1,
         1,
-        1,
         0,
         0,
         0,
@@ -53474,21 +53473,6 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
         0,
         0,
         0,
@@ -53500,7 +53484,6 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -53510,26 +53493,7 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
+        0,
         0,
         0,
         0,
@@ -53539,6 +53503,42 @@
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         1,
         1,
         1,
@@ -53611,9 +53611,6 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
         1,
         1,
         1,
@@ -53634,21 +53631,6 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
         0,
         0,
         0,
@@ -53660,7 +53642,6 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -53670,25 +53651,37 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -53699,6 +53692,13 @@
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         1,
         1,
         1,
@@ -53931,8 +53931,6 @@
         0,
         0,
         0,
-        1,
-        1,
         1,
         1,
         1,
@@ -53942,7 +53940,6 @@
         1,
         1,
         1,
-        1,
         0,
         0,
         0,
@@ -53954,21 +53951,6 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
         0,
         0,
         0,
@@ -53980,7 +53962,6 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -53990,25 +53971,13 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -54019,6 +53988,37 @@
         0,
         0,
         0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         1,
         1,
         1,
@@ -54091,7 +54091,6 @@
         0,
         0,
         0,
-        1,
         1,
         1,
         1,
@@ -54114,21 +54113,6 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
         0,
         0,
         0,
@@ -54140,7 +54124,6 @@
         0,
         0,
         0,
-        1,
         0,
         0,
         0,
@@ -54150,26 +54133,43 @@
         0,
         0,
         0,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
-        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
         0,
         0,
         0,
@@ -59690,7 +59690,7 @@
           "id": 158,
           "name": "skamp_scenery",
           "gid": 257,
-          "x": 700,
+          "x": 668,
           "y": 676,
           "width": 24,
           "height": 18,
@@ -59844,7 +59844,7 @@
           "id": 172,
           "name": "skamp_scenery",
           "gid": 271,
-          "x": 886,
+          "x": 932,
           "y": 682,
           "width": 8,
           "height": 8,
@@ -59855,7 +59855,7 @@
           "id": 173,
           "name": "skamp_scenery",
           "gid": 272,
-          "x": 932,
+          "x": 978,
           "y": 682,
           "width": 8,
           "height": 8,
@@ -59866,17 +59866,6 @@
           "id": 174,
           "name": "skamp_scenery",
           "gid": 273,
-          "x": 978,
-          "y": 682,
-          "width": 8,
-          "height": 8,
-          "rotation": 0,
-          "visible": true
-        },
-        {
-          "id": 175,
-          "name": "skamp_scenery",
-          "gid": 274,
           "x": 160,
           "y": 688,
           "width": 104,
@@ -59885,9 +59874,9 @@
           "visible": true
         },
         {
-          "id": 176,
+          "id": 175,
           "name": "skamp_scenery",
-          "gid": 275,
+          "gid": 274,
           "x": 186,
           "y": 690,
           "width": 8,
@@ -59896,9 +59885,9 @@
           "visible": true
         },
         {
-          "id": 177,
+          "id": 176,
           "name": "skamp_scenery",
-          "gid": 276,
+          "gid": 275,
           "x": 214,
           "y": 692,
           "width": 20,
@@ -59907,9 +59896,9 @@
           "visible": true
         },
         {
-          "id": 178,
+          "id": 177,
           "name": "skamp_scenery",
-          "gid": 277,
+          "gid": 276,
           "x": 800,
           "y": 700,
           "width": 34,
@@ -59918,9 +59907,9 @@
           "visible": true
         },
         {
-          "id": 179,
+          "id": 178,
           "name": "skamp_scenery",
-          "gid": 278,
+          "gid": 277,
           "x": 300,
           "y": 700,
           "width": 40,
@@ -59929,9 +59918,9 @@
           "visible": true
         },
         {
-          "id": 180,
+          "id": 179,
           "name": "skamp_scenery",
-          "gid": 279,
+          "gid": 278,
           "x": 360,
           "y": 700,
           "width": 24,
@@ -59940,9 +59929,9 @@
           "visible": true
         },
         {
-          "id": 181,
+          "id": 180,
           "name": "skamp_scenery",
-          "gid": 280,
+          "gid": 279,
           "x": 252,
           "y": 704,
           "width": 24,
@@ -59951,9 +59940,9 @@
           "visible": true
         },
         {
-          "id": 182,
+          "id": 181,
           "name": "skamp_scenery",
-          "gid": 281,
+          "gid": 280,
           "x": 620,
           "y": 704,
           "width": 38,
@@ -59962,11 +59951,22 @@
           "visible": true
         },
         {
+          "id": 182,
+          "name": "skamp_scenery",
+          "gid": 281,
+          "x": 748,
+          "y": 708,
+          "width": 48,
+          "height": 16,
+          "rotation": 0,
+          "visible": true
+        },
+        {
           "id": 183,
           "name": "skamp_scenery",
           "gid": 282,
-          "x": 736,
-          "y": 708,
+          "x": 900,
+          "y": 712,
           "width": 48,
           "height": 16,
           "rotation": 0,
@@ -59976,8 +59976,8 @@
           "id": 184,
           "name": "skamp_scenery",
           "gid": 283,
-          "x": 888,
-          "y": 712,
+          "x": 660,
+          "y": 724,
           "width": 48,
           "height": 16,
           "rotation": 0,
@@ -59987,17 +59987,6 @@
           "id": 185,
           "name": "skamp_scenery",
           "gid": 284,
-          "x": 674,
-          "y": 724,
-          "width": 48,
-          "height": 16,
-          "rotation": 0,
-          "visible": true
-        },
-        {
-          "id": 186,
-          "name": "skamp_scenery",
-          "gid": 285,
           "x": 40,
           "y": 740,
           "width": 44,
@@ -60006,11 +59995,22 @@
           "visible": true
         },
         {
+          "id": 186,
+          "name": "skamp_scenery",
+          "gid": 285,
+          "x": 752,
+          "y": 752,
+          "width": 48,
+          "height": 30,
+          "rotation": 0,
+          "visible": true
+        },
+        {
           "id": 187,
           "name": "skamp_scenery",
           "gid": 286,
-          "x": 740,
-          "y": 752,
+          "x": 902,
+          "y": 760,
           "width": 48,
           "height": 30,
           "rotation": 0,
@@ -60020,7 +60020,7 @@
           "id": 188,
           "name": "skamp_scenery",
           "gid": 287,
-          "x": 890,
+          "x": 250,
           "y": 760,
           "width": 48,
           "height": 30,
@@ -60031,17 +60031,6 @@
           "id": 189,
           "name": "skamp_scenery",
           "gid": 288,
-          "x": 250,
-          "y": 760,
-          "width": 48,
-          "height": 30,
-          "rotation": 0,
-          "visible": true
-        },
-        {
-          "id": 190,
-          "name": "skamp_scenery",
-          "gid": 289,
           "x": 896,
           "y": 842,
           "width": 20,
@@ -60060,7 +60049,7 @@
       "type": "objectgroup",
       "objects": [
         {
-          "id": 191,
+          "id": 190,
           "name": "arrival",
           "type": "marker",
           "point": true,
@@ -60071,7 +60060,7 @@
           "visible": true
         },
         {
-          "id": 192,
+          "id": 191,
           "name": "respawn",
           "type": "marker",
           "point": true,
@@ -60082,7 +60071,7 @@
           "visible": true
         },
         {
-          "id": 193,
+          "id": 192,
           "name": "veki_post",
           "type": "marker",
           "point": true,
@@ -60093,7 +60082,7 @@
           "visible": true
         },
         {
-          "id": 194,
+          "id": 193,
           "name": "lasta_door",
           "type": "marker",
           "point": true,
@@ -60104,7 +60093,7 @@
           "visible": true
         },
         {
-          "id": 195,
+          "id": 194,
           "name": "opto_door",
           "type": "marker",
           "point": true,
@@ -60115,7 +60104,7 @@
           "visible": true
         },
         {
-          "id": 196,
+          "id": 195,
           "name": "opto_door_at",
           "type": "marker",
           "point": true,
@@ -60126,7 +60115,7 @@
           "visible": true
         },
         {
-          "id": 197,
+          "id": 196,
           "name": "opto_stairs",
           "type": "marker",
           "point": true,
@@ -60137,7 +60126,7 @@
           "visible": true
         },
         {
-          "id": 198,
+          "id": 197,
           "name": "opto_stairs_at",
           "type": "marker",
           "point": true,
@@ -60148,7 +60137,7 @@
           "visible": true
         },
         {
-          "id": 199,
+          "id": 198,
           "name": "tavern_door",
           "type": "marker",
           "point": true,
@@ -60159,7 +60148,7 @@
           "visible": true
         },
         {
-          "id": 200,
+          "id": 199,
           "name": "tavern_door_at",
           "type": "marker",
           "point": true,
@@ -60170,7 +60159,7 @@
           "visible": true
         },
         {
-          "id": 201,
+          "id": 200,
           "name": "tavern_stairs",
           "type": "marker",
           "point": true,
@@ -60181,7 +60170,7 @@
           "visible": true
         },
         {
-          "id": 202,
+          "id": 201,
           "name": "tavern_stairs_at",
           "type": "marker",
           "point": true,
@@ -60192,7 +60181,7 @@
           "visible": true
         },
         {
-          "id": 203,
+          "id": 202,
           "name": "loft_door",
           "type": "marker",
           "point": true,
@@ -60203,7 +60192,7 @@
           "visible": true
         },
         {
-          "id": 204,
+          "id": 203,
           "name": "loft_door_at",
           "type": "marker",
           "point": true,
@@ -60214,7 +60203,7 @@
           "visible": true
         },
         {
-          "id": 205,
+          "id": 204,
           "name": "roof_ladder",
           "type": "marker",
           "point": true,
@@ -60225,7 +60214,7 @@
           "visible": true
         },
         {
-          "id": 206,
+          "id": 205,
           "name": "roof_ladder_at",
           "type": "marker",
           "point": true,
@@ -60236,7 +60225,7 @@
           "visible": true
         },
         {
-          "id": 207,
+          "id": 206,
           "name": "roof_stairs",
           "type": "marker",
           "point": true,
@@ -60247,7 +60236,7 @@
           "visible": true
         },
         {
-          "id": 208,
+          "id": 207,
           "name": "roof_stairs_at",
           "type": "marker",
           "point": true,
@@ -60258,7 +60247,7 @@
           "visible": true
         },
         {
-          "id": 209,
+          "id": 208,
           "name": "well",
           "type": "marker",
           "point": true,
@@ -60269,7 +60258,7 @@
           "visible": true
         },
         {
-          "id": 210,
+          "id": 209,
           "name": "nettle_tree",
           "type": "marker",
           "point": true,
@@ -60280,7 +60269,7 @@
           "visible": true
         },
         {
-          "id": 211,
+          "id": 210,
           "name": "chapel",
           "type": "marker",
           "point": true,
@@ -60291,7 +60280,7 @@
           "visible": true
         },
         {
-          "id": 212,
+          "id": 211,
           "name": "lighthouse",
           "type": "marker",
           "point": true,
@@ -60302,7 +60291,7 @@
           "visible": true
         },
         {
-          "id": 213,
+          "id": 212,
           "name": "kiwi_ship",
           "type": "marker",
           "point": true,
@@ -60313,7 +60302,7 @@
           "visible": true
         },
         {
-          "id": 214,
+          "id": 213,
           "name": "fish_market",
           "type": "marker",
           "point": true,
@@ -60324,7 +60313,7 @@
           "visible": true
         },
         {
-          "id": 215,
+          "id": 214,
           "name": "breakwater",
           "type": "marker",
           "point": true,
@@ -60335,18 +60324,18 @@
           "visible": true
         },
         {
-          "id": 216,
+          "id": 215,
           "name": "fishing_boat",
           "type": "marker",
           "point": true,
-          "x": 732,
+          "x": 740,
           "y": 744,
           "width": 0,
           "height": 0,
           "visible": true
         },
         {
-          "id": 217,
+          "id": 216,
           "name": "opto_stall",
           "type": "marker",
           "point": true,
@@ -60357,7 +60346,7 @@
           "visible": true
         },
         {
-          "id": 218,
+          "id": 217,
           "name": "dalibor_yard",
           "type": "marker",
           "point": true,
@@ -60368,7 +60357,7 @@
           "visible": true
         },
         {
-          "id": 219,
+          "id": 218,
           "name": "walk_square_w",
           "type": "marker",
           "point": true,
@@ -60379,7 +60368,7 @@
           "visible": true
         },
         {
-          "id": 220,
+          "id": 219,
           "name": "walk_square_e",
           "type": "marker",
           "point": true,
@@ -60390,7 +60379,7 @@
           "visible": true
         },
         {
-          "id": 221,
+          "id": 220,
           "name": "walk_square_s",
           "type": "marker",
           "point": true,
@@ -60401,7 +60390,7 @@
           "visible": true
         },
         {
-          "id": 222,
+          "id": 221,
           "name": "walk_upper_w",
           "type": "marker",
           "point": true,
@@ -60412,7 +60401,7 @@
           "visible": true
         },
         {
-          "id": 223,
+          "id": 222,
           "name": "walk_upper_e",
           "type": "marker",
           "point": true,
@@ -60423,7 +60412,7 @@
           "visible": true
         },
         {
-          "id": 224,
+          "id": 223,
           "name": "walk_upper_m",
           "type": "marker",
           "point": true,
@@ -60434,7 +60423,7 @@
           "visible": true
         },
         {
-          "id": 225,
+          "id": 224,
           "name": "walk_middle_w",
           "type": "marker",
           "point": true,
@@ -60445,7 +60434,7 @@
           "visible": true
         },
         {
-          "id": 226,
+          "id": 225,
           "name": "walk_middle_e",
           "type": "marker",
           "point": true,
@@ -60456,7 +60445,7 @@
           "visible": true
         },
         {
-          "id": 227,
+          "id": 226,
           "name": "walk_quay_w",
           "type": "marker",
           "point": true,
@@ -60467,7 +60456,7 @@
           "visible": true
         },
         {
-          "id": 228,
+          "id": 227,
           "name": "walk_quay_e",
           "type": "marker",
           "point": true,
@@ -60478,7 +60467,7 @@
           "visible": true
         },
         {
-          "id": 229,
+          "id": 228,
           "name": "walk_quay_m",
           "type": "marker",
           "point": true,
@@ -60489,7 +60478,7 @@
           "visible": true
         },
         {
-          "id": 230,
+          "id": 229,
           "name": "walk_shore_w",
           "type": "marker",
           "point": true,
@@ -60500,7 +60489,7 @@
           "visible": true
         },
         {
-          "id": 231,
+          "id": 230,
           "name": "walk_shore_e",
           "type": "marker",
           "point": true,
@@ -60511,7 +60500,7 @@
           "visible": true
         },
         {
-          "id": 232,
+          "id": 231,
           "name": "walk_chapel",
           "type": "marker",
           "point": true,
@@ -60522,7 +60511,7 @@
           "visible": true
         },
         {
-          "id": 233,
+          "id": 232,
           "name": "walk_west_lane",
           "type": "marker",
           "point": true,
@@ -60533,7 +60522,7 @@
           "visible": true
         },
         {
-          "id": 234,
+          "id": 233,
           "name": "walk_headland",
           "type": "marker",
           "point": true,
@@ -60544,7 +60533,7 @@
           "visible": true
         },
         {
-          "id": 235,
+          "id": 234,
           "name": "walk_tavern_lane",
           "type": "marker",
           "point": true,
@@ -60555,7 +60544,7 @@
           "visible": true
         },
         {
-          "id": 236,
+          "id": 235,
           "name": "walk_harbour_stairs",
           "type": "marker",
           "point": true,
@@ -60566,7 +60555,7 @@
           "visible": true
         },
         {
-          "id": 237,
+          "id": 236,
           "name": "kiwi_ramp",
           "type": "marker",
           "point": true,
@@ -60577,7 +60566,7 @@
           "visible": true
         },
         {
-          "id": 238,
+          "id": 237,
           "name": "raid_a_party",
           "type": "marker",
           "point": true,
@@ -60588,7 +60577,7 @@
           "visible": true
         },
         {
-          "id": 239,
+          "id": 238,
           "name": "raid_b_party",
           "type": "marker",
           "point": true,
@@ -60599,7 +60588,7 @@
           "visible": true
         },
         {
-          "id": 240,
+          "id": 239,
           "name": "raid_b_burrow",
           "type": "marker",
           "point": true,
@@ -60610,7 +60599,7 @@
           "visible": true
         },
         {
-          "id": 241,
+          "id": 240,
           "name": "raid_b_opto",
           "type": "marker",
           "point": true,
@@ -60621,7 +60610,7 @@
           "visible": true
         },
         {
-          "id": 242,
+          "id": 241,
           "name": "dalibor_lasta",
           "type": "marker",
           "point": true,
@@ -60632,7 +60621,7 @@
           "visible": true
         },
         {
-          "id": 243,
+          "id": 242,
           "name": "cellar_door_at",
           "type": "marker",
           "point": true,
@@ -60643,7 +60632,7 @@
           "visible": true
         },
         {
-          "id": 244,
+          "id": 243,
           "name": "cellar_door",
           "type": "marker",
           "point": true,
@@ -60654,7 +60643,7 @@
           "visible": true
         },
         {
-          "id": 245,
+          "id": 244,
           "name": "cellar_rect_origin",
           "type": "marker",
           "point": true,
@@ -60665,7 +60654,7 @@
           "visible": true
         },
         {
-          "id": 246,
+          "id": 245,
           "name": "cellar_rect_end",
           "type": "marker",
           "point": true,
@@ -60676,7 +60665,7 @@
           "visible": true
         },
         {
-          "id": 247,
+          "id": 246,
           "name": "kitchen_door_at",
           "type": "marker",
           "point": true,
@@ -60687,7 +60676,7 @@
           "visible": true
         },
         {
-          "id": 248,
+          "id": 247,
           "name": "kitchen_door",
           "type": "marker",
           "point": true,
@@ -60698,7 +60687,7 @@
           "visible": true
         },
         {
-          "id": 249,
+          "id": 248,
           "name": "kitchen_stairs",
           "type": "marker",
           "point": true,
@@ -60709,7 +60698,7 @@
           "visible": true
         },
         {
-          "id": 250,
+          "id": 249,
           "name": "kitchen_stairs_at",
           "type": "marker",
           "point": true,
@@ -60720,7 +60709,7 @@
           "visible": true
         },
         {
-          "id": 251,
+          "id": 250,
           "name": "seat_opto",
           "type": "marker",
           "point": true,
@@ -60731,7 +60720,7 @@
           "visible": true
         },
         {
-          "id": 252,
+          "id": 251,
           "name": "seat_dalibor",
           "type": "marker",
           "point": true,
@@ -60742,7 +60731,7 @@
           "visible": true
         },
         {
-          "id": 253,
+          "id": 252,
           "name": "kitchen_rect_origin",
           "type": "marker",
           "point": true,
@@ -60753,7 +60742,7 @@
           "visible": true
         },
         {
-          "id": 254,
+          "id": 253,
           "name": "kitchen_rect_end",
           "type": "marker",
           "point": true,
@@ -60764,7 +60753,7 @@
           "visible": true
         },
         {
-          "id": 255,
+          "id": 254,
           "name": "bedroom_stairs_at",
           "type": "marker",
           "point": true,
@@ -60775,7 +60764,7 @@
           "visible": true
         },
         {
-          "id": 256,
+          "id": 255,
           "name": "bedroom_stairs",
           "type": "marker",
           "point": true,
@@ -60786,7 +60775,7 @@
           "visible": true
         },
         {
-          "id": 257,
+          "id": 256,
           "name": "bedroom_hatch",
           "type": "marker",
           "point": true,
@@ -60797,7 +60786,7 @@
           "visible": true
         },
         {
-          "id": 258,
+          "id": 257,
           "name": "bedroom_hatch_at",
           "type": "marker",
           "point": true,
@@ -60808,7 +60797,7 @@
           "visible": true
         },
         {
-          "id": 259,
+          "id": 258,
           "name": "bedrooms_rect_origin",
           "type": "marker",
           "point": true,
@@ -60819,7 +60808,7 @@
           "visible": true
         },
         {
-          "id": 260,
+          "id": 259,
           "name": "bedrooms_rect_end",
           "type": "marker",
           "point": true,
@@ -60830,7 +60819,7 @@
           "visible": true
         },
         {
-          "id": 261,
+          "id": 260,
           "name": "terrace_hatch_at",
           "type": "marker",
           "point": true,
@@ -60841,7 +60830,7 @@
           "visible": true
         },
         {
-          "id": 262,
+          "id": 261,
           "name": "terrace_hatch",
           "type": "marker",
           "point": true,
@@ -60852,7 +60841,7 @@
           "visible": true
         },
         {
-          "id": 263,
+          "id": 262,
           "name": "terrace_pergola",
           "type": "marker",
           "point": true,
@@ -60863,7 +60852,7 @@
           "visible": true
         },
         {
-          "id": 264,
+          "id": 263,
           "name": "terrace_rect_origin",
           "type": "marker",
           "point": true,
@@ -60874,7 +60863,7 @@
           "visible": true
         },
         {
-          "id": 265,
+          "id": 264,
           "name": "terrace_rect_end",
           "type": "marker",
           "point": true,
@@ -60885,7 +60874,7 @@
           "visible": true
         },
         {
-          "id": 266,
+          "id": 265,
           "name": "tavern_room_door_at",
           "type": "marker",
           "point": true,
@@ -60896,7 +60885,7 @@
           "visible": true
         },
         {
-          "id": 267,
+          "id": 266,
           "name": "tavern_room_door",
           "type": "marker",
           "point": true,
@@ -60907,7 +60896,7 @@
           "visible": true
         },
         {
-          "id": 268,
+          "id": 267,
           "name": "tavern_grill",
           "type": "marker",
           "point": true,
@@ -60918,7 +60907,7 @@
           "visible": true
         },
         {
-          "id": 269,
+          "id": 268,
           "name": "tavern_counter",
           "type": "marker",
           "point": true,
@@ -60929,7 +60918,7 @@
           "visible": true
         },
         {
-          "id": 270,
+          "id": 269,
           "name": "tavern_room_rect_origin",
           "type": "marker",
           "point": true,
@@ -60940,7 +60929,7 @@
           "visible": true
         },
         {
-          "id": 271,
+          "id": 270,
           "name": "tavern_room_rect_end",
           "type": "marker",
           "point": true,
@@ -60951,7 +60940,7 @@
           "visible": true
         },
         {
-          "id": 272,
+          "id": 271,
           "name": "tavern_upper_door_at",
           "type": "marker",
           "point": true,
@@ -60962,7 +60951,7 @@
           "visible": true
         },
         {
-          "id": 273,
+          "id": 272,
           "name": "tavern_upper_door",
           "type": "marker",
           "point": true,
@@ -60973,7 +60962,7 @@
           "visible": true
         },
         {
-          "id": 274,
+          "id": 273,
           "name": "tavern_balcony",
           "type": "marker",
           "point": true,
@@ -60984,7 +60973,7 @@
           "visible": true
         },
         {
-          "id": 275,
+          "id": 274,
           "name": "tavern_upper_rect_origin",
           "type": "marker",
           "point": true,
@@ -60995,7 +60984,7 @@
           "visible": true
         },
         {
-          "id": 276,
+          "id": 275,
           "name": "tavern_upper_rect_end",
           "type": "marker",
           "point": true,
@@ -61006,7 +60995,7 @@
           "visible": true
         },
         {
-          "id": 277,
+          "id": 276,
           "name": "store_door_at",
           "type": "marker",
           "point": true,
@@ -61017,7 +61006,7 @@
           "visible": true
         },
         {
-          "id": 278,
+          "id": 277,
           "name": "store_door",
           "type": "marker",
           "point": true,
@@ -61028,7 +61017,7 @@
           "visible": true
         },
         {
-          "id": 279,
+          "id": 278,
           "name": "store_ladder",
           "type": "marker",
           "point": true,
@@ -61039,7 +61028,7 @@
           "visible": true
         },
         {
-          "id": 280,
+          "id": 279,
           "name": "store_ladder_at",
           "type": "marker",
           "point": true,
@@ -61050,7 +61039,7 @@
           "visible": true
         },
         {
-          "id": 281,
+          "id": 280,
           "name": "store_boat",
           "type": "marker",
           "point": true,
@@ -61061,7 +61050,7 @@
           "visible": true
         },
         {
-          "id": 282,
+          "id": 281,
           "name": "loft_store_rect_origin",
           "type": "marker",
           "point": true,
@@ -61072,7 +61061,7 @@
           "visible": true
         },
         {
-          "id": 283,
+          "id": 282,
           "name": "loft_store_rect_end",
           "type": "marker",
           "point": true,
@@ -61083,7 +61072,7 @@
           "visible": true
         },
         {
-          "id": 284,
+          "id": 283,
           "name": "upper_loft_hatch_at",
           "type": "marker",
           "point": true,
@@ -61094,7 +61083,7 @@
           "visible": true
         },
         {
-          "id": 285,
+          "id": 284,
           "name": "upper_loft_hatch",
           "type": "marker",
           "point": true,
@@ -61105,7 +61094,7 @@
           "visible": true
         },
         {
-          "id": 286,
+          "id": 285,
           "name": "loft_hoist",
           "type": "marker",
           "point": true,
@@ -61116,7 +61105,7 @@
           "visible": true
         },
         {
-          "id": 287,
+          "id": 286,
           "name": "loft_upper_rect_origin",
           "type": "marker",
           "point": true,
@@ -61127,7 +61116,7 @@
           "visible": true
         },
         {
-          "id": 288,
+          "id": 287,
           "name": "loft_upper_rect_end",
           "type": "marker",
           "point": true,
@@ -61138,7 +61127,7 @@
           "visible": true
         },
         {
-          "id": 289,
+          "id": 288,
           "name": "roofs_east_at",
           "type": "marker",
           "point": true,
@@ -61149,7 +61138,7 @@
           "visible": true
         },
         {
-          "id": 290,
+          "id": 289,
           "name": "roofs_east",
           "type": "marker",
           "point": true,
@@ -61160,7 +61149,7 @@
           "visible": true
         },
         {
-          "id": 291,
+          "id": 290,
           "name": "roofs_west",
           "type": "marker",
           "point": true,
@@ -61171,7 +61160,7 @@
           "visible": true
         },
         {
-          "id": 292,
+          "id": 291,
           "name": "roofs_west_at",
           "type": "marker",
           "point": true,
@@ -61182,7 +61171,7 @@
           "visible": true
         },
         {
-          "id": 293,
+          "id": 292,
           "name": "raid_c_flaps",
           "type": "marker",
           "point": true,
@@ -61193,7 +61182,7 @@
           "visible": true
         },
         {
-          "id": 294,
+          "id": 293,
           "name": "roofs_rect_origin",
           "type": "marker",
           "point": true,
@@ -61204,7 +61193,7 @@
           "visible": true
         },
         {
-          "id": 295,
+          "id": 294,
           "name": "roofs_rect_end",
           "type": "marker",
           "point": true,
@@ -61215,7 +61204,7 @@
           "visible": true
         },
         {
-          "id": 296,
+          "id": 295,
           "name": "lasta_at",
           "type": "marker",
           "point": true,
@@ -61226,7 +61215,7 @@
           "visible": true
         },
         {
-          "id": 297,
+          "id": 296,
           "name": "kiwi_ship_top_left",
           "type": "marker",
           "point": true,
@@ -61237,7 +61226,7 @@
           "visible": true
         },
         {
-          "id": 298,
+          "id": 297,
           "name": "kiwi_ship_bottom",
           "type": "marker",
           "point": true,

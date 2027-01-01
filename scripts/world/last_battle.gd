@@ -121,7 +121,6 @@ const TOWN_LINES := [
 	["Donat", "It doesn't go slowly. (He sits down by the chair.) But I've got the book. We could read it."],
 	["", "At the back of the crowd the baker puts a roll down on the edge of the well, next to Donat's hand, and goes away again without saying anything."],
 	["Donat", "(After a while.) ...It's still warm."],
-	["", "(To be continued.)"],
 ]
 const HARBOUR_LINES := [["Sergeant", "Nobody goes down there until it's stopped creaking. The silo's got a ship in one side and a grain in the top. I'm not writing THAT report."]]
 ## What the people of the town say afterwards.
@@ -289,6 +288,8 @@ func start(number: int) -> void:
 	world.party_donat.glitch_meter = world.party_donat.glitch_meter_max()
 	world.player.glitch_meter = world.player.glitch_meter_max()
 	world.party_opto.shield_cooldown = 0.0
+	# BugBeard calls all of the swarm only while the shield can be up in time for it.
+	world.party_opto.saves_shield = true
 	boss = BugbeardLast.new()
 	boss.configure("touch_bugbeard", BugbeardBoss.ART % "full_1", world._walkable(at("bugbeard")), "touch_bugbeard")
 	boss.middle = middle()
@@ -370,6 +371,7 @@ func clear() -> void:
 		_shelter_over()
 		_clear_floor()
 		if world.with_opto():
+			world.party_opto.saves_shield = false
 			for companion in world.fight.companions():
 				companion.get_up_seconds = 0.0
 			world.party.player_playable = true

@@ -347,6 +347,7 @@ func _ready() -> void:
 		push_error("Skamp map could not be loaded.")
 		return
 	move_child(tiled_loader, 0)
+	tiled_loader.keep_routes_off_walls(3.0)
 	# The space between the separate areas is black.
 	var dark := ColorRect.new()
 	dark.name = "Dark"
@@ -462,6 +463,8 @@ func story_status_text() -> String:
 		return "Evening. Dalibor is waiting in the kitchen. You are in %s." % body
 	if not has_flag("farewell"):
 		return "Opto has joined the party. Dalibor waits by the Lasta to say goodbye. You are in %s." % body
+	if repair_visit():
+		return "Back on Skamp to repair the Lasta. The workbench is in the net loft on the quay; Veki waits by the Lasta to fly on to Smokva and Dvornik's ship. You are in %s." % body
 	return "Skamp, a fishing village that flies no flag. Veki waits by the Lasta on the meadow. 1-4: your body, Donat's, Davor's, Opto's. You are in %s." % body
 
 func has_flag(id: String) -> bool:
@@ -707,6 +710,13 @@ func next_line(who: String, lines: Array) -> String:
 	_talks[who] = count + 1
 	return String(lines[count % lines.size()])
 
+## True when the party turned back from the flight to Smokva, after the Snow
+## Turtles and before Dvornik's ship is beaten, to repair the Lasta here.
+func repair_visit() -> bool:
+	var flags := GameState.defeated_persistent_enemies
+	var flight := SmokvaWorld.SKAMP_FLIGHT_PREFIX
+	return has_flag("farewell") and flags.has(flight + "turtles_done") and not flags.has(flight + "kizaru_ship_beaten") and not flags.has(flight + "done")
+
 ## Veki waits by the Lasta and flies back to Smokva. While the Kiwis are in
 ## Skamp, and until Opto has said goodbye, she waits.
 func talk_to_veki() -> void:
@@ -721,6 +731,13 @@ func talk_to_veki() -> void:
 		return
 	if raid_on() or (has_flag("space_battle_won") and not has_flag("raid_started")) or (has_flag("kiwis_fled") and not has_flag("opto_joined")):
 		_tell("Veki", "Not with Kiwis in the streets, and not before Dalibor has had his say. I'll keep the engine warm." if not has_flag("kiwis_fled") else "Dalibor wants a word with you first. Go and eat; I'll keep the engine warm.")
+		return
+	if repair_visit():
+		var hull := "The workbench is in the net loft, by the quay. " if GameState.lasta_hull() < GameState.lasta_max_hull() else "She's as good as new. "
+		_tell("Veki", hull + "Dvornik's ship isn't going anywhere. Shall we go back up?", [
+			_choice("Fly on to Smokva", func() -> void: story_travel_requested.emit("smokva")),
+			_choice("Not yet", Callable()),
+		])
 		return
 	_tell("Veki", "Quiet place. I like quiet places; nobody shoots at the hull. Back to Smokva, or do you want to look around first?", [
 		_choice("Fly to Smokva", func() -> void: story_travel_requested.emit("smokva")),

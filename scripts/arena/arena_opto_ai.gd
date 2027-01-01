@@ -10,7 +10,8 @@ extends RefCounted
 ## What he does, first match first:
 ##   - Ball Run through his target when he sees a hit coming within DODGE_LEAD
 ##     and his armour is off or he is hurt;
-##   - the bubble when his plates are nearly gone, or he or an ally near him is hurt;
+##   - the bubble whenever it is ready and an enemy is close to him or to an ally it
+##     would cover, or one of them is hurt (OptoFighter._wants_shield);
 ##   - Shield Link to a hurt ally (OptoFighter._ai_link);
 ##   - the Large Ring for two or more opponents, or for one while his hands are empty;
 ##   - the Cage, while OptoShapes.CAGE_ON is on (it is off): he takes the armour off for the material, shuts his target in
@@ -139,7 +140,7 @@ func _count(power: String) -> void:
 func _wants_bubble(opto: OptoFighter, shapes: Node2D, health: float) -> bool:
 	if health < HURT or not shapes.locked.is_empty() or (shapes.armour_on and shapes.plates < THIN_PLATES):
 		return true
-	return opto._someone_hurt_nearby()
+	return opto._wants_shield()
 
 ## Seconds until his next Hammer or Hand blow lands on `victim`, INF when it can't
 ## reach it. For the Evades of the MC and Donat (OptoFighter.seconds_until_hit). A

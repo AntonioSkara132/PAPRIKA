@@ -1,0 +1,211 @@
+{
+	"active_jobs": {},
+	"bugbeard_health": -1,
+	"camp_defeated_ids": [],
+	"camp_unlocked": false,
+	"completed_unique_jobs": [],
+	"controlled_member_id": "player",
+	"cruiser_locker": {},
+	"current_area": "exterior",
+	"current_planet": "ambar",
+	"davor_health": 460,
+	"defeated_persistent_enemies": [
+		"rudnik_passage_earned",
+		"skoljka_arrival",
+		"skoljka_housing_fixed",
+		"skoljka_pumps_restarted",
+		"skoljka_relay_proved",
+		"skoljka_workers_rescued",
+		"skoljka_intake_repaired",
+		"skoljka_depot_evidence",
+		"skoljka_climax_won",
+		"skoljka_aftermath",
+		"iskra_investigation_otpornik_passes",
+		"otpornik_lasta_bought",
+		"otpornik_arrival",
+		"rock_davor_taken",
+		"smokva_course_set",
+		"smokva_parrots_beaten",
+		"smokva_donat_joined",
+		"smokva_ship_battle_won",
+		"bavarin_martin_beaten",
+		"bavarin_davor_freed",
+		"smokva_flight_seen",
+		"smokva_flight_done",
+		"smokva_back_seen",
+		"smokva_kizaru_news",
+		"skamp_opto_joined",
+		"skamp_farewell",
+		"skamp_flight_started",
+		"smokva_dvornik_beaten",
+		"smokva_davor_armored",
+		"ambar_julius_met",
+		"ambar_market_won",
+		"ambar_eastgate_won",
+		"ambar_farm_won",
+		"ambar_luster_won",
+		"ambar_yard_won",
+		"ambar_palace_entered",
+		"ambar_hall_won",
+		"ambar_pjeskers_won",
+		"ambar_cena_won",
+		"ambar_ballroom_met",
+		"ambar_ballroom_won",
+		"ambar_nikola_thrown",
+		"ambar_nikola_half",
+		"ambar_nikola_beaten",
+		"ambar_julius_erased",
+		"brine_merged"
+	],
+	"dijkhaven_position": [],
+	"donat_health": 320,
+	"equipment": {
+		"armor": "",
+		"clothing": "",
+		"weapon": "stick"
+	},
+	"field_regrowth": {},
+	"fishing_ready_at": 0.0,
+	"gold": 0,
+	"health": 132,
+	"inventory": {
+		"bread": 1,
+		"stick": 1
+	},
+	"iskra_gang_state": {},
+	"iskra_investigation_state": {},
+	"iskra_storage": {},
+	"lasta_damage": 0,
+	"lasta_parts": [],
+	"lasta_storage": {},
+	"legacy_camp_roster": false,
+	"max_health": 132,
+	"military_barracks_position": [
+		256.0,
+		340.0
+	],
+	"military_cannon_hits": [],
+	"military_cannon_phase": "empty",
+	"military_cannon_round_active": false,
+	"military_meal_credits": 0,
+	"military_stage": "none",
+	"military_storage": {},
+	"military_stored_equipment": {
+		"armor": "",
+		"clothing": "",
+		"weapon": ""
+	},
+	"military_trap_equipped": false,
+	"military_trap_mine_position": [],
+	"military_trap_progress": 0,
+	"military_trap_round_active": false,
+	"olgra_health": -1,
+	"oliver_position": [],
+	"opto_health": 160,
+	"planet_positions": {
+		"ambar": [
+			560.0,
+			656.0
+		],
+		"artichoke": [
+			304.0,
+			134.0
+		],
+		"bavarin": [
+			200.0,
+			824.0
+		],
+		"brudet": [
+			1450.0,
+			706.0
+		],
+		"chvarak": [
+			144.0,
+			262.0
+		],
+		"engineeria": [
+			232.0,
+			1002.0
+		],
+		"iskra": [
+			3448.0,
+			824.0
+		],
+		"kalafat": [
+			60.0,
+			180.0
+		],
+		"ledomat": [
+			300.0,
+			214.0
+		],
+		"otpornik": [
+			2392.0,
+			1144.0
+		],
+		"paprika": [
+			846.0,
+			1386.0
+		],
+		"phoenix": [
+			212.0,
+			1180.0
+		],
+		"pomidor": [
+			976.0,
+			1102.0
+		],
+		"rock": [
+			232.0,
+			472.0
+		],
+		"rock77": [
+			252.0,
+			748.0
+		],
+		"skamp": [
+			204.0,
+			316.0
+		],
+		"skoljka": [
+			1120.0,
+			200.0
+		],
+		"skrapa": [
+			780.0,
+			646.0
+		],
+		"smokva": [
+			248.0,
+			408.0
+		],
+		"station": [
+			224.0,
+			384.0
+		],
+		"transfer_station": [
+			132.0,
+			508.0
+		]
+	},
+	"play_seconds": 0.05,
+	"player_hold_position": [
+		0.0,
+		0.0
+	],
+	"player_order": "follow",
+	"player_position": [
+		560.0,
+		656.0
+	],
+	"potion_health": 0,
+	"schema": 27,
+	"selected_arrows": "basic_arrow",
+	"squad_deployed": false,
+	"squad_members": {},
+	"squad_recruits": [],
+	"team_defeated_ids": [],
+	"team_job_id": "",
+	"touch_position": [],
+	"tracked_job_id": ""
+}

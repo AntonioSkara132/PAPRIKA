@@ -1,0 +1,539 @@
+{
+  "type": "tileset",
+  "version": "1.10",
+  "name": "oliver_objects",
+  "tilewidth": 2112,
+  "tileheight": 3848,
+  "tilecount": 88,
+  "columns": 0,
+  "tiles": [
+    {
+      "id": 0,
+      "image": "../assets/art/oliver/area_lock.png",
+      "imagewidth": 248,
+      "imageheight": 130
+    },
+    {
+      "id": 1,
+      "image": "../assets/art/oliver/area_hall.png",
+      "imagewidth": 372,
+      "imageheight": 195
+    },
+    {
+      "id": 2,
+      "image": "../assets/art/oliver/area_wreck.png",
+      "imagewidth": 768,
+      "imageheight": 352
+    },
+    {
+      "id": 3,
+      "image": "../assets/art/oliver/area_duel.png",
+      "imagewidth": 768,
+      "imageheight": 352
+    },
+    {
+      "id": 4,
+      "image": "../assets/art/oliver/area_escort.png",
+      "imagewidth": 640,
+      "imageheight": 360
+    },
+    {
+      "id": 5,
+      "image": "../assets/art/oliver/escort_prop_00.png",
+      "imagewidth": 35,
+      "imageheight": 38
+    },
+    {
+      "id": 6,
+      "image": "../assets/art/oliver/escort_prop_01.png",
+      "imagewidth": 22,
+      "imageheight": 29
+    },
+    {
+      "id": 7,
+      "image": "../assets/art/oliver/escort_prop_02.png",
+      "imagewidth": 37,
+      "imageheight": 37
+    },
+    {
+      "id": 8,
+      "image": "../assets/art/oliver/escort_prop_03.png",
+      "imagewidth": 68,
+      "imageheight": 28
+    },
+    {
+      "id": 9,
+      "image": "../assets/art/oliver/escort_prop_04.png",
+      "imagewidth": 39,
+      "imageheight": 20
+    },
+    {
+      "id": 10,
+      "image": "../assets/art/oliver/escort_prop_05.png",
+      "imagewidth": 41,
+      "imageheight": 35
+    },
+    {
+      "id": 11,
+      "image": "../assets/art/oliver/escort_prop_06.png",
+      "imagewidth": 24,
+      "imageheight": 26
+    },
+    {
+      "id": 12,
+      "image": "../assets/art/oliver/escort_prop_07.png",
+      "imagewidth": 32,
+      "imageheight": 38
+    },
+    {
+      "id": 13,
+      "image": "../assets/art/oliver/escort_prop_08.png",
+      "imagewidth": 23,
+      "imageheight": 20
+    },
+    {
+      "id": 14,
+      "image": "../assets/art/oliver/escort_prop_09.png",
+      "imagewidth": 24,
+      "imageheight": 26
+    },
+    {
+      "id": 15,
+      "image": "../assets/art/oliver/escort_prop_10.png",
+      "imagewidth": 41,
+      "imageheight": 35
+    },
+    {
+      "id": 16,
+      "image": "../assets/art/oliver/escort_prop_11.png",
+      "imagewidth": 15,
+      "imageheight": 14
+    },
+    {
+      "id": 17,
+      "image": "../assets/art/oliver/escort_prop_12.png",
+      "imagewidth": 31,
+      "imageheight": 83
+    },
+    {
+      "id": 18,
+      "image": "../assets/art/oliver/escort_prop_13.png",
+      "imagewidth": 15,
+      "imageheight": 31
+    },
+    {
+      "id": 19,
+      "image": "../assets/art/oliver/escort_prop_14.png",
+      "imagewidth": 19,
+      "imageheight": 27
+    },
+    {
+      "id": 20,
+      "image": "../assets/art/oliver/escort_prop_15.png",
+      "imagewidth": 25,
+      "imageheight": 20
+    },
+    {
+      "id": 21,
+      "image": "../assets/art/oliver/escort_prop_16.png",
+      "imagewidth": 37,
+      "imageheight": 42
+    },
+    {
+      "id": 22,
+      "image": "../assets/art/oliver/area_bay.png",
+      "imagewidth": 550,
+      "imageheight": 320
+    },
+    {
+      "id": 23,
+      "image": "../assets/art/oliver/area_elektrika.png",
+      "imagewidth": 560,
+      "imageheight": 320
+    },
+    {
+      "id": 24,
+      "image": "../assets/art/oliver/area_town.png",
+      "imagewidth": 960,
+      "imageheight": 864
+    },
+    {
+      "id": 25,
+      "image": "../assets/art/oliver/town_prop_00.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 26,
+      "image": "../assets/art/oliver/town_prop_01.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 27,
+      "image": "../assets/art/oliver/town_prop_02.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 28,
+      "image": "../assets/art/oliver/town_prop_03.png",
+      "imagewidth": 83,
+      "imageheight": 68
+    },
+    {
+      "id": 29,
+      "image": "../assets/art/oliver/town_prop_04.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 30,
+      "image": "../assets/art/oliver/town_prop_05.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 31,
+      "image": "../assets/art/oliver/town_prop_06.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 32,
+      "image": "../assets/art/oliver/town_prop_07.png",
+      "imagewidth": 61,
+      "imageheight": 90
+    },
+    {
+      "id": 33,
+      "image": "../assets/art/oliver/town_prop_08.png",
+      "imagewidth": 120,
+      "imageheight": 75
+    },
+    {
+      "id": 34,
+      "image": "../assets/art/oliver/town_prop_09.png",
+      "imagewidth": 94,
+      "imageheight": 64
+    },
+    {
+      "id": 35,
+      "image": "../assets/art/oliver/town_prop_10.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 36,
+      "image": "../assets/art/oliver/town_prop_11.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 37,
+      "image": "../assets/art/oliver/town_prop_12.png",
+      "imagewidth": 57,
+      "imageheight": 64
+    },
+    {
+      "id": 38,
+      "image": "../assets/art/oliver/town_prop_13.png",
+      "imagewidth": 65,
+      "imageheight": 84
+    },
+    {
+      "id": 39,
+      "image": "../assets/art/oliver/town_prop_14.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 40,
+      "image": "../assets/art/oliver/town_prop_15.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 41,
+      "image": "../assets/art/oliver/town_prop_16.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 42,
+      "image": "../assets/art/oliver/town_prop_17.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 43,
+      "image": "../assets/art/oliver/town_prop_18.png",
+      "imagewidth": 65,
+      "imageheight": 62
+    },
+    {
+      "id": 44,
+      "image": "../assets/art/oliver/town_prop_19.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 45,
+      "image": "../assets/art/oliver/town_prop_20.png",
+      "imagewidth": 57,
+      "imageheight": 92
+    },
+    {
+      "id": 46,
+      "image": "../assets/art/oliver/town_prop_21.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 47,
+      "image": "../assets/art/oliver/town_prop_22.png",
+      "imagewidth": 57,
+      "imageheight": 92
+    },
+    {
+      "id": 48,
+      "image": "../assets/art/oliver/town_prop_23.png",
+      "imagewidth": 61,
+      "imageheight": 68
+    },
+    {
+      "id": 49,
+      "image": "../assets/art/oliver/town_prop_24.png",
+      "imagewidth": 65,
+      "imageheight": 62
+    },
+    {
+      "id": 50,
+      "image": "../assets/art/oliver/town_prop_25.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 51,
+      "image": "../assets/art/oliver/town_prop_26.png",
+      "imagewidth": 83,
+      "imageheight": 90
+    },
+    {
+      "id": 52,
+      "image": "../assets/art/oliver/town_prop_27.png",
+      "imagewidth": 57,
+      "imageheight": 70
+    },
+    {
+      "id": 53,
+      "image": "../assets/art/oliver/town_prop_28.png",
+      "imagewidth": 61,
+      "imageheight": 90
+    },
+    {
+      "id": 54,
+      "image": "../assets/art/oliver/town_prop_29.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 55,
+      "image": "../assets/art/oliver/town_prop_30.png",
+      "imagewidth": 83,
+      "imageheight": 90
+    },
+    {
+      "id": 56,
+      "image": "../assets/art/oliver/town_prop_31.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 57,
+      "image": "../assets/art/oliver/town_prop_32.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 58,
+      "image": "../assets/art/oliver/town_prop_33.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 59,
+      "image": "../assets/art/oliver/town_prop_34.png",
+      "imagewidth": 61,
+      "imageheight": 90
+    },
+    {
+      "id": 60,
+      "image": "../assets/art/oliver/town_prop_35.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 61,
+      "image": "../assets/art/oliver/town_prop_36.png",
+      "imagewidth": 65,
+      "imageheight": 86
+    },
+    {
+      "id": 62,
+      "image": "../assets/art/oliver/town_prop_37.png",
+      "imagewidth": 57,
+      "imageheight": 70
+    },
+    {
+      "id": 63,
+      "image": "../assets/art/oliver/town_prop_38.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 64,
+      "image": "../assets/art/oliver/town_prop_39.png",
+      "imagewidth": 61,
+      "imageheight": 68
+    },
+    {
+      "id": 65,
+      "image": "../assets/art/oliver/town_prop_40.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 66,
+      "image": "../assets/art/oliver/town_prop_41.png",
+      "imagewidth": 65,
+      "imageheight": 62
+    },
+    {
+      "id": 67,
+      "image": "../assets/art/oliver/town_prop_42.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 68,
+      "image": "../assets/art/oliver/town_prop_43.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 69,
+      "image": "../assets/art/oliver/town_prop_44.png",
+      "imagewidth": 65,
+      "imageheight": 84
+    },
+    {
+      "id": 70,
+      "image": "../assets/art/oliver/town_prop_45.png",
+      "imagewidth": 57,
+      "imageheight": 70
+    },
+    {
+      "id": 71,
+      "image": "../assets/art/oliver/town_prop_46.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 72,
+      "image": "../assets/art/oliver/town_prop_47.png",
+      "imagewidth": 57,
+      "imageheight": 86
+    },
+    {
+      "id": 73,
+      "image": "../assets/art/oliver/town_prop_48.png",
+      "imagewidth": 61,
+      "imageheight": 90
+    },
+    {
+      "id": 74,
+      "image": "../assets/art/oliver/town_prop_49.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 75,
+      "image": "../assets/art/oliver/town_prop_50.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 76,
+      "image": "../assets/art/oliver/town_prop_51.png",
+      "imagewidth": 83,
+      "imageheight": 68
+    },
+    {
+      "id": 77,
+      "image": "../assets/art/oliver/town_prop_52.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 78,
+      "image": "../assets/art/oliver/town_prop_53.png",
+      "imagewidth": 83,
+      "imageheight": 68
+    },
+    {
+      "id": 79,
+      "image": "../assets/art/oliver/town_prop_54.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 80,
+      "image": "../assets/art/oliver/town_prop_55.png",
+      "imagewidth": 61,
+      "imageheight": 68
+    },
+    {
+      "id": 81,
+      "image": "../assets/art/oliver/town_prop_56.png",
+      "imagewidth": 30,
+      "imageheight": 34
+    },
+    {
+      "id": 82,
+      "image": "../assets/art/oliver/town_prop_57.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 83,
+      "image": "../assets/art/oliver/town_prop_58.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 84,
+      "image": "../assets/art/oliver/town_prop_59.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 85,
+      "image": "../assets/art/oliver/town_prop_60.png",
+      "imagewidth": 42,
+      "imageheight": 45
+    },
+    {
+      "id": 86,
+      "image": "../assets/art/oliver/area_lab.png",
+      "imagewidth": 336,
+      "imageheight": 248
+    },
+    {
+      "id": 87,
+      "image": "../assets/art/oliver/area_smith.png",
+      "imagewidth": 336,
+      "imageheight": 248
+    }
+  ]
+}

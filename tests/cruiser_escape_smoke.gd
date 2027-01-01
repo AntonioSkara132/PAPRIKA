@@ -101,20 +101,31 @@ func _break_out() -> void:
 	var opto := world.party_opto
 	await _frames(2)
 	_check(opto.shapes != null and opto.shapes.armour_known(), "Opto knows Shield Armour from the cruiser on")
-	_check(opto.glitch_evade() and opto.shapes.armour_on and opto.shapes.available == 70.0, "C puts the plates on; they take up 30 material")
+	_check(opto.glitch_evade() and opto.shapes.armour_on and opto.shapes.available == 60.0, "C puts the plates on; they take up 40 material")
+	_check(opto.armor == 10, "the plates raise Opto's armor stat to 10")
 	await _shot("armour")
+	var before_phase := opto.health
+	var plates_before := opto.shapes.plates
+	Player.land_blow(opto, 25, world.player.global_position, true)
+	_check(before_phase - opto.health == 25, "Phase Strike bypasses the plates and armor 10")
+	_check(opto.shapes.armour_on and opto.shapes.plates == plates_before and opto.armor == 10,
+		"Phase Strike passes through rather than damaging or removing the plates")
+	opto.revive(opto.max_health)
 	var hp := opto.health
 	opto.take_damage(25)
 	_check(opto.health == hp and opto.shapes.plates == 15.0, "the plates take the hit first")
 	await _frames(60 * 5)
 	_check(opto.shapes.plates > 15.0, "damaged plates grow back after a pause")
+	var overflow := 60 - ceili(opto.shapes.plates)
 	opto.take_damage(60)
-	_check(opto.health < hp and not opto.shapes.armour_on and opto.shapes.available == 70.0, "broken armour falls off; its 30 stays locked (%s, %s, %s)" % [opto.health, opto.shapes.armour_on, opto.shapes.available])
+	_check(hp - opto.health == GameData.armored_damage(overflow, 10), "armor 10 reduces the damage left over from the hit that breaks the plates")
+	_check(opto.armor == OptoFighter.ARMOR_OPTO, "Opto returns to base armor after the plates break")
+	_check(opto.health < hp and not opto.shapes.armour_on and opto.shapes.available == 60.0, "broken armour falls off; its 40 stays locked (%s, %s, %s)" % [opto.health, opto.shapes.armour_on, opto.shapes.available])
 	await _frames(60 * 5)
 	_check(opto.shapes.available == 100.0, "after a few seconds the material is free again (%s)" % opto.shapes.available)
 	_check(opto.raise_shield() or opto.casting == "shield", "the big shield goes up")
 	await _frames(40)
-	_check(opto.shapes.available == 60.0, "the big shield takes up 40")
+	_check(opto.shapes.available == 40.0, "the big shield takes up 60")
 	opto.end_shield()
 	opto.revive(opto.max_health)
 	_check(world.only_walk_and_talk() and ui.equipment_label.text.contains("locker"), "his weapons are still in the locker")
@@ -200,11 +211,37 @@ func _deck() -> void:
 	_check(opto.shapes.held.is_empty() and opto.shapes.available == 100.0, "F again puts it away")
 	_check(not opto.shapes.cast("hand", Vector2.RIGHT), "Hand is not learned yet")
 	await _shot("bunks_fight")
+	_check_bubble_material(opto)
 	await _kill_foes()
 	await _wait_scene()
 	await _advance_all()
 	await _wait_quiet()
 	_check(world.has_flag(CruiserEscape.BUNKS_FLAG) and world.jobs.fight == "", "the bunks are clear")
+
+func _check_bubble_material(opto: OptoFighter) -> void:
+	var shapes := opto.shapes
+	opto.end_shield()
+	opto.cancel_cast()
+	opto.shield_cooldown = 0.0
+	_check(opto.glitch_evade() and shapes.toggle_held("hammer") and shapes.available == 10.0,
+		"Opto can still wear the plates and hold the Hammer")
+	_check(not opto.raise_shield() and opto.shield_cooldown == 0.0 and shapes.held.has("hammer"),
+		"the bubble needs the Hammer put away; a failed cast costs no cooldown")
+	var health := opto.health
+	opto.health = 1
+	# The story AI uses this step when the player is in another body.
+	opto._ai_powers()
+	opto.health = health
+	_check(opto.casting == "shield" and shapes.held.is_empty() and not shapes.armour_on and opto.armor == OptoFighter.ARMOR_OPTO,
+		"Opto on his own trades the Hammer and plates for the bubble")
+	_check(shapes.available == 40.0 and not shapes.toggle_held("hammer") and not shapes.toggle_held("hand"),
+		"the bubble reserves material even during its warning")
+	opto._finish_cast()
+	_check(opto.shield_up() and shapes.available == 40.0 and not shapes.toggle_held("hammer") and not shapes.toggle_held("hand"),
+		"neither weapon fits while the bubble is up")
+	opto.end_shield()
+	_check(shapes.available == 100.0 and shapes.toggle_held("hammer"), "the weapon fits again once the bubble is gone")
+	shapes.toggle_held("hammer")
 
 func _hall() -> void:
 	world.move_player(world._walkable(escape.at("catwalk")))

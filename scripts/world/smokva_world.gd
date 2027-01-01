@@ -560,7 +560,7 @@ func story_status_text() -> String:
 			return "Smokva is free, and Davor wears Dvornik's Elite Armor. Veki on the pad flies the party to Ambar, where Julius lives."
 		return "Smokva is free, and Dvornik's Elite Armor is yours."
 	if dvornik_duel_active and is_instance_valid(dvornik):
-		return "Duel with Dvornik (%d/%d). Red rings, a gold line and dotted lines show what comes; beer and mud make him stop to wipe his armor." % [dvornik.health, dvornik.max_health]
+		return "Duel with Dvornik (%d/%d). Red rings, a gold line and dotted lines show what comes; beer and mud make him stop to wipe his armor. Each time his armor cracks he learns a new trick." % [dvornik.health, dvornik.max_health]
 	if dvornik_waiting():
 		return "Dvornik waits in Krešo's yard. Cross the bridge; you fight him alone. The others watch from the Lasta."
 	if kizaru_fight_active:
@@ -1247,7 +1247,7 @@ func open_kizaru_battle() -> ShipBattle:
 func _kizaru_battle_finished(result: String) -> void:
 	if result != "boarded":
 		_scene([
-			_line("Veki", "(Breathing hard.) We're out of his range. She'll hold. Tell me when you want another go at him."),
+			_line("Veki", "(Breathing hard.) We're out of his range. She'll hold. Tell me when you want another go at him, or if you'd rather go back to Skamp and patch her up first."),
 		])
 		return
 	set_skamp_flight_flag("kizaru_ship_beaten")
@@ -2277,7 +2277,7 @@ func _flight_status() -> String:
 		if left.is_empty() and skamp_flight_flag("kizaru_ship_beaten"):
 			return "On the Lasta, over Smokva, with Dvornik's ship on the hook's chain. Krešo is aboard it. Talk to Veki to cross the chain."
 		if left.is_empty() and skamp_flight_flag("turtles_done"):
-			return "On the Lasta, flying to Smokva. The Snow Turtles say Dvornik's ship is on Smokva. Talk to Veki at the helm."
+			return "On the Lasta, flying to Smokva. The Snow Turtles say Dvornik's ship is on Smokva. Talk to Veki at the helm to go on, or to go back to Skamp and repair the Lasta first."
 		if left.is_empty():
 			return "On the Lasta, flying to Smokva. The training is done: talk to Veki at the helm."
 		return "On the Lasta, flying to Smokva from Skamp. Train with %s on the top deck." % " and ".join(left)
@@ -2314,7 +2314,14 @@ func _talk_to_veki_in_flight() -> void:
 		turtles_spotted()
 		return
 	if flight() == "skamp" and not skamp_flight_flag("kizaru_ship_beaten"):
-		kizaru_spotted()
+		# The last chance to repair the Lasta before Dvornik's ship. The flight
+		# stays open, so Veki on Skamp brings the party back to this point.
+		var hull := "She's in one piece." if GameState.lasta_hull() >= GameState.lasta_max_hull() else "The hull's at %d of %d." % [GameState.lasta_hull(), GameState.lasta_max_hull()]
+		_tell("Veki", "Smokva's close, and so is Dvornik's ship. %s There's a workbench in Skamp's net loft, if you want her patched up first. What'll it be?" % hull, [
+			_choice("Go on to Smokva", kizaru_spotted),
+			_choice("Back to Skamp for repairs", func() -> void: story_travel_requested.emit("skamp")),
+			_choice("Not yet", Callable()),
+		])
 		return
 	if flight() == "skamp" and not skamp_flight_flag("kizaru_admins_beaten"):
 		_tell("Veki", "I've got them on the chain. Go across when you're ready; I'm not letting go.", [

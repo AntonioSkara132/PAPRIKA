@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://346echf5e48l"
-path="res://.godot/imported/sprite_179.png-272a7f506c0570fef9813658130299a9.ctex"
+uid="uid://dql4gyfumf638"
+path="res://.godot/imported/town_prop_16.png-071132fa60ae77b0cf7d97cb101a30cd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/art/skamp/sprite_179.png"
-dest_files=["res://.godot/imported/sprite_179.png-272a7f506c0570fef9813658130299a9.ctex"]
+source_file="res://assets/art/oliver/town_prop_16.png"
+dest_files=["res://.godot/imported/town_prop_16.png-071132fa60ae77b0cf7d97cb101a30cd.ctex"]
 
 [params]
 

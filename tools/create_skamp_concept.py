@@ -899,7 +899,8 @@ def villagers():
 COAST = [(0, 716), (60, 710), (110, 714), (170, 708), (260, 712), (360, 706), (470, 704), (560, 694), (600, 680),
          (990, 680), (1012, 664), (1040, 610), (1066, 552), (1100, 508), (1150, 492), (1210, 484), (1280, 478)]
 QUAY = [(596, 644), (1000, 644), (1016, 662), (996, 682), (600, 682)]
-PIERS = [((716, 680), (734, 792)), ((870, 680), (886, 770))]
+# Four walking cells wide each, so a person steps onto one without lining up exactly.
+PIERS = [((712, 680), (743, 792)), ((864, 680), (895, 770))]
 BREAKWATER = [(1004, 676), (990, 744), (956, 800), (906, 834)]
 TAVERN_TERRACE = (104, 672, 168, 728)  # on posts over the water, west of the tavern
 HEADLAND = [(1070, 240), (1150, 214), (1230, 220), (1272, 250), (1276, 470), (1200, 480), (1120, 496), (1080, 470), (1060, 380)]
@@ -1156,13 +1157,19 @@ def dashed(d, pts, color, dash=5, gap=4, width=2):
             t += dash + gap
 
 
-def plank_bridge(d, xa, xb, y):
-    """Planks across an alley between two roofs, with a rope on each side."""
-    d.rectangle((xa, y - 4, xb, y + 4), fill=WOOD_LIGHT, outline=INK)
+def plank_bridge(d, xa, xb, y, half=4):
+    """Planks across an alley between two roofs, `half` px to each side of y, with a rope on
+    each side."""
+    d.rectangle((xa, y - half, xb, y + half), fill=WOOD_LIGHT, outline=INK)
     for x in range(int(xa) + 3, int(xb), 3):
-        d.line((x, y - 3, x, y + 3), fill=WOOD_DARK)
-    d.line((xa, y - 6, xb, y - 6), fill=TRAP_DARK)
-    d.line((xa, y + 6, xb, y + 6), fill=TRAP_DARK)
+        d.line((x, y - half + 1, x, y + half - 1), fill=WOOD_DARK)
+    d.line((xa, y - half - 2, xb, y - half - 2), fill=TRAP_DARK)
+    d.line((xa, y + half + 2, xb, y + half + 2), fill=TRAP_DARK)
+
+
+# The planks across the rooftop route, from top to bottom in roof_level's picture: five walking
+# cells, so that several fighters can pass each other on them.
+ROOF_PLANKS = (31, 53)
 
 
 def roof_walk(spec):
@@ -1250,18 +1257,20 @@ def village(img):
                  [GRAPE, PUMPKIN, (110, 60, 110)], [(236, 220, 160), (200, 160, 90)]][i]
         put(stall([(200, 70, 60), (70, 110, 160), (90, 150, 90), (220, 170, 60)][i], goods), x, y)
     # the harbour: boats, racks of drying fish and nets, traps, bollards, crates
-    boats = [(boat(), 736, 708), (boat((230, 200, 140), (190, 70, 50), True), 740, 752), (boat(), 674, 724),
-             (boat((210, 226, 236), (60, 120, 90)), 888, 712), (boat((240, 236, 226), (190, 70, 50), True), 890, 760),
+    boats = [(boat(), 748, 708), (boat((230, 200, 140), (190, 70, 50), True), 752, 752), (boat(), 660, 724),
+             (boat((210, 226, 236), (60, 120, 90)), 900, 712), (boat((240, 236, 226), (190, 70, 50), True), 902, 760),
              (boat(length=30), 800, 700), (boat((236, 230, 200), (70, 110, 160), length=34), 620, 704),
              (boat((240, 236, 226), (60, 120, 90), True), 250, 760)]
     for b, x, y in boats:
         put(b, x, y, "boat")
     for x, fish in ((604, False), (790, True), (936, False), (960, True)):
         put(drying_rack(fish), x, 670)
-    for x in (700, 760, 830, 900):
+    # The traps leave the way onto both piers (PIERS) open.
+    for x in (668, 760, 830, 900):
         put(traps_prop(), x, 676)
     for x in range(610, 990, 46):
-        put(bollard(), x, 682)
+        if not any(a[0] - 8 < x < b[0] for a, b in PIERS):
+            put(bollard(), x, 682)
     for x, y in ((760, 660), (772, 664), (840, 658)):
         put(crate(), x, y)
     put(drying_rack(False), 300, 700)
@@ -1629,9 +1638,9 @@ def roof_level(route, figures=True):
             for y in range(y0 + 2, y1, 3):
                 d.line((x0 + 1, y, x1 - 1, y), fill=rd)
             d.line((x0, (y0 + y1) // 2, x1, (y0 + y1) // 2), fill=shade(rc, 40), width=2)  # ridge
-            d.rectangle((x0 + 1, 38, x1 - 1, 46), fill=WOOD_LIGHT, outline=INK)  # planks along the ridge
+            d.rectangle((x0 + 1, ROOF_PLANKS[0], x1 - 1, ROOF_PLANKS[1]), fill=WOOD_LIGHT, outline=INK)  # planks along the ridge
             for x in range(x0 + 4, x1, 4):
-                d.line((x, 39, x, 45), fill=WOOD_DARK)
+                d.line((x, ROOF_PLANKS[0] + 1, x, ROOF_PLANKS[1] - 1), fill=WOOD_DARK)
             d.rectangle((x0 + 6, 22, x0 + 12, 30), fill=STONE, outline=INK)  # chimney
         else:
             d.rectangle((x0, y0, x1, y1), fill=TERRACE, outline=INK)
@@ -1650,9 +1659,11 @@ def roof_level(route, figures=True):
     for a, b in zip(route, route[1:]):
         xa, xb = a["x"] + a["w"] - x_start, b["x"] - x_start
         if xb - xa > 2:
-            plank_bridge(d, xa - 3, xb + 3, 42)
-        elif a["floors"] != b["floors"]:
-            ladder_v(d, xa - 3, 26, 36)  # a short ladder up the extra storey
+            plank_bridge(d, xa - 3, xb + 3, sum(ROOF_PLANKS) // 2, (ROOF_PLANKS[1] - ROOF_PLANKS[0]) // 2)
+        else:  # the roofs touch: a wide step over their low walls
+            d.rectangle((xa - 5, ROOF_PLANKS[0], xb + 4, ROOF_PLANKS[1]), fill=WOOD, outline=INK)
+            for y in range(ROOF_PLANKS[0] + 3, ROOF_PLANKS[1], 3):
+                d.line((xa - 4, y, xb + 3, y), fill=WOOD_LIGHT)
     first, last = route[0], route[-1]
     ex = last["x"] + last["w"] - x_start
     ladder_v(d, ex + 4, 30, 80)

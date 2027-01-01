@@ -42,6 +42,9 @@ extends GameWorld
 ## The story runs from the flags (_continue), so a save opens where it was left.
 ## Saves belong to Phoenix, as Dijkhaven's do; the place is GameState.touch_position.
 
+signal oliver_requested
+
+const OLIVER_FLAG := "oliver_flight"
 const MAP := "res://maps/touch.tmj"
 const PEOPLE := "res://assets/art/touch/people/%s.png"
 const PROPS := "res://assets/art/touch/props/%s.png"
@@ -639,7 +642,7 @@ func story_status_text() -> String:
 	if not has_flag(REGROUP_FLAG):
 		return "Back to the well in the square."
 	if top.done():
-		return "Touch is free, and has bread for years. (To be continued.)"
+		return "Touch is free. Find Veki at the escort southwest of the wheat to fly to Engineeria."
 	if top.active:
 		return top.status()
 	if quay.active:
@@ -791,6 +794,11 @@ func talk_to(id: String) -> void:
 	if _scene_on or fight.running():
 		return
 	match id:
+		"veki" when story and top.done():
+			_play([["Veki", "Donat's brought enough bread for the trip to Engineeria. And the trip back. Ready?"]], Callable(), [
+				{"label": "Fly to Engineeria", "action": func() -> void: oliver_requested.emit()},
+				{"label": "Stay on Touch", "action": Callable()},
+			])
 		"keeper":
 			_service("touch_inn", "The Last Sheaf")
 		"sergeant", "guard_1", "guard_2" when not has_flag(GATE_FLAG):
@@ -1057,6 +1065,7 @@ func _start_hank(id: String) -> void:
 	party.select(1)
 	var hank := HankBoss.new()
 	hank.configure("touch_hank", CREW % "hank", _hank_spot(upstairs), "touch_hank")
+	hank.slip_enabled = not upstairs
 	_add_boss(hank)
 	_refresh_status()
 
