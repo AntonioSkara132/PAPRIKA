@@ -219,6 +219,7 @@ var iskra_gang_state: Dictionary = {}
 var dijkhaven_position: Array = []
 ## The party's place on Touch (TouchWorld).
 var touch_position: Array = []
+var oliver_position: Array = []
 ## What BugBeard had left after the fight on the silo (SiloRoof), for his next one; -1 before it.
 var bugbeard_health := -1
 ## MC's armor in the guards' locker on Greblo's cruiser (CruiserEscape): {"worn": the armor he had on,
@@ -349,6 +350,7 @@ func start_new_game() -> void:
 	iskra_gang_state.clear()
 	dijkhaven_position = []
 	touch_position = []
+	oliver_position = []
 	bugbeard_health = -1
 	cruiser_locker = {}
 	iskra_investigation_state.clear()
@@ -1888,6 +1890,7 @@ func save_game(announce: bool = true) -> bool:
 		"iskra_gang_state": iskra_gang_state,
 		"dijkhaven_position": dijkhaven_position,
 		"touch_position": touch_position,
+		"oliver_position": oliver_position,
 		"bugbeard_health": bugbeard_health,
 		"cruiser_locker": cruiser_locker,
 		"iskra_investigation_state": iskra_investigation_state,
@@ -2092,6 +2095,7 @@ func load_game(path: String = "") -> bool:
 		military_storage[item_id] = int(military_storage[item_id])
 	iskra_gang_state = data.get("iskra_gang_state", {}).duplicate(true)
 	dijkhaven_position = data["dijkhaven_position"].duplicate() if _valid_point(data.get("dijkhaven_position", null)) else []
+	oliver_position = data["oliver_position"].duplicate() if _valid_point(data.get("oliver_position", null)) else []
 	touch_position = data["touch_position"].duplicate() if _valid_point(data.get("touch_position", null)) else []
 	bugbeard_health = int(data.get("bugbeard_health", -1))
 	cruiser_locker = _valid_locker(data.get("cruiser_locker", {}))

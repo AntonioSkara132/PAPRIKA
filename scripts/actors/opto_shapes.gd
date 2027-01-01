@@ -5,7 +5,7 @@ extends Node2D
 const SUPPLY := 100.0
 const COST := {"hammer": 50, "cage": 50, "hand": 50}
 const KEYS := {"hammer": "F Hammer", "cage": "B Cage", "hand": "Y Hand"}
-const SHIELD_COST := 40
+const SHIELD_COST := 60
 ## A shape that is broken (plates smashed, cage torn open) keeps its share for this long.
 const BROKEN_LOCK_SECONDS := 4.0
 const ACTION := {"hammer": "glitch_trap", "cage": "glitch_wall", "hand": "glitch_wave"}
@@ -27,8 +27,9 @@ const PUSH_REST := 3.0
 ## material. Hits wear the plates down before his health; after ARMOUR_REGROW_DELAY
 ## seconds without a hit they grow back at ARMOUR_REGROW per second.
 const ARMOUR_FLAG := "phoenix_cruiser_cell_open"
-const ARMOUR_RESERVE := 30
+const ARMOUR_RESERVE := 40
 const ARMOUR_POOL := 40.0
+const ARMOUR_STAT := 10
 const ARMOUR_REGROW_DELAY := 4.0
 const ARMOUR_REGROW := 5.0
 const CYAN := Color("7ef2ff")
@@ -77,7 +78,11 @@ var cargo := Vector2.INF
 var cargo_motion := Vector2.ZERO
 var _cart_hits: Array[Enemy] = []
 var _hud: Label
-var armour_on := false
+var armour_on := false:
+	set(value):
+		armour_on = value
+		if is_instance_valid(opto):
+			opto.refresh_armor()
 var plates := ARMOUR_POOL
 var _since_hit := 99.0
 
@@ -92,7 +97,7 @@ func occupied() -> float:
 		total += COST["cage"]
 	if armour_on:
 		total += ARMOUR_RESERVE
-	if opto.shield_up():
+	if opto.shield_up() or opto.casting == "shield":
 		total += SHIELD_COST
 	for lock: Array in locked:
 		total += float(lock[0])
@@ -115,7 +120,7 @@ func short_of(cost: float, what: String) -> bool:
 
 ## C: plates on or off. Off gives the material back; on ends the bubble shield.
 func toggle_armour() -> bool:
-	if not armour_known() or opto.down:
+	if not armour_known() or opto.down or opto.casting == "shield":
 		return false
 	if armour_on:
 		armour_on = false
@@ -130,18 +135,21 @@ func toggle_armour() -> bool:
 
 ## Takes what the plates can from a hit; returns what is left for his health.
 func absorb(amount: int) -> int:
-	if not armour_on or amount <= 0:
+	if not armour_on or amount <= 0 or GameData.phased_blow:
 		return amount
 	_since_hit = 0.0
 	var taken := mini(amount, ceili(plates))
 	plates = maxf(plates - taken, 0.0)
-	if plates <= 0.0:
-		# The last plate falls off: the armour is gone and its share stays locked a while.
-		armour_on = false
-		plates = ARMOUR_POOL
-		lock(ARMOUR_RESERVE)
-		GameState.notify("The Shield Armour breaks.")
 	return amount - taken
+
+## Remove broken plates after the hit so their armor stat applies to any damage left over.
+func break_spent_plates() -> void:
+	if not armour_on or plates > 0.0:
+		return
+	armour_on = false
+	plates = ARMOUR_POOL
+	lock(ARMOUR_RESERVE)
+	GameState.notify("The Shield Armour breaks.")
 
 static func knows(shape: String) -> bool:
 	return (CAGE_ON or shape != "cage") and GameState.defeated_persistent_enemies.has("phoenix_cruiser_" + shape)

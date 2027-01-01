@@ -90,6 +90,7 @@ func _fight(id: String) -> void:
 	print("%s: Opto down %s returning %s rolling %s health %d/%d visible %s; held %s" % [id, opto.down, opto.returning, opto.rolling(), opto.health, opto.max_health, opto.visible, str(world.get("_fight_held"))])
 	_place(allies, spot)
 	# The real shield, raised by Opto.
+	_no_new_shield = false
 	opto.shield_cooldown = 0.0
 	opto.casting = ""
 	_check(opto.raise_shield(), "%s: Opto raises his shield" % id)
@@ -108,7 +109,8 @@ func _fight(id: String) -> void:
 		_check(OptoFighter.shielded(body), "%s: %s is in the bubble" % [id, body.name])
 	await _direct_paths(id, allies, true)
 	await _ai_fight(id, allies, spot, true)
-	# Without the bubble the same attacks hurt.
+	# Without the bubble the same attacks hurt. He would raise the next one as soon as he can.
+	_no_new_shield = true
 	bubble.left = 0.0
 	await _frames(3)
 	if is_instance_valid(bubble):
@@ -161,11 +163,16 @@ func _place(allies: Array[Node2D], spot: Vector2) -> void:
 		if body is Enemy:
 			body.set_physics_process(false)
 
+## True while Opto may not raise a shield on his own: healing him also readies his powers.
+var _no_new_shield := false
+
 func _heal(allies: Array[Node2D]) -> void:
 	GameState.restore_health()
 	for body in allies:
 		if body is RaidSoldier:
 			(body as RaidSoldier).revive((body as RaidSoldier).max_health)
+			if body is OptoFighter and _no_new_shield:
+				(body as OptoFighter).shield_cooldown = 10000.0
 		elif body is Enemy:
 			(body as Enemy).health = (body as Enemy).max_health
 

@@ -35,9 +35,11 @@ extends RaidSoldier
 ## The shield and the Golden Armor are never up together: raising one ends
 ## the other.
 ##
-## On his own, before the training, he raises the shield when someone of the
-## party within SHIELD_HELP_DISTANCE is below SHIELD_HELP_SHARE of their
-## health, and uses the ring when at least two enemies it can reach are inside
+## On his own he raises the shield whenever it is ready and somebody it would
+## cover has an enemy within SHIELD_THREAT, is below SHIELD_HURT_SHARE of their
+## health in a fight, or someone within SHIELD_HELP_DISTANCE is below
+## SHIELD_HELP_SHARE (_wants_shield). Every fight starts with all his powers
+## ready (revive). He uses the ring when at least two enemies it can reach are inside
 ## it. After the training he also uses the Small Ring when an enemy is inside
 ## its reach, and the Golden Armor when he is hurt while no shield is up.
 ## In a fight on his own on "follow" (Q) he stays back to support
@@ -122,6 +124,8 @@ const SHIELD_SPEED_SHARE := 0.7
 const SHIELD_COOLDOWN := 12.0
 const SHIELD_HELP_DISTANCE := 70.0
 const SHIELD_HELP_SHARE := 0.4
+const SHIELD_THREAT := 60.0
+const SHIELD_HURT_SHARE := 0.75
 ## Support: how far behind the player's body he stands, how close an enemy
 ## must come before he fights it with the boat hook, and how far from the
 ## player's body an enemy counts.
@@ -189,6 +193,9 @@ var moving_shield: OptoShield
 ## has the trained powers to practise with before the training is done.
 var practising := false
 ## True while the moving bubble slows him down.
+## Set where the shield is needed for something the world does itself (the tunnels under
+## Touch and the last battle): on his own he then raises it only for someone badly hurt.
+var saves_shield := false
 var _slowed := false
 var _glow: Node2D
 var _cast_left := 0.0
@@ -268,6 +275,21 @@ func grow_to_full_health() -> void:
 	health = mini(health, max_health)
 	if _health_bar != null:
 		_refresh_health_bar()
+
+## Fights and new tries revive everybody to full health; his powers are ready then too.
+func revive(new_health: int) -> void:
+	super.revive(new_health)
+	if new_health >= max_health:
+		ready_powers()
+
+func ready_powers() -> void:
+	ring_cooldown = 0.0
+	small_ring_cooldown = 0.0
+	shield_cooldown = 0.0
+	armor_cooldown = 0.0
+	ball_run_cooldown = 0.0
+	ball_roll_cooldown = 0.0
+	link_cooldown = 0.0
 
 ## True once Davor has trained him on the flight from Skamp.
 static func trained() -> bool:
@@ -548,7 +570,7 @@ func golden_armor() -> bool:
 	armor_cooldown = GOLDEN_ARMOR_COOLDOWN
 	end_shield()
 	golden_left = GOLDEN_ARMOR_SECONDS
-	armor = GOLDEN_ARMOR
+	refresh_armor()
 	_sprite.self_modulate = GOLD_TINT
 	_glow = Node2D.new()
 	_glow.name = "GoldenGlow"
@@ -566,9 +588,15 @@ func golden_armor() -> bool:
 	KizaruSeal.power_used(self, "golden_armor")
 	return true
 
+func refresh_armor() -> void:
+	if shapes != null and shapes.armour_on:
+		armor = Shapes.ARMOUR_STAT
+	else:
+		armor = GOLDEN_ARMOR if golden() else ARMOR_OPTO
+
 func end_golden_armor() -> void:
 	golden_left = 0.0
-	armor = ARMOR_OPTO
+	refresh_armor()
 	if _sprite != null:
 		_sprite.self_modulate = Color.WHITE
 	if is_instance_valid(_glow):
@@ -787,9 +815,10 @@ func take_damage(amount: int, source_position: Vector2 = Vector2.ZERO) -> void:
 	var before := health
 	if shapes != null:
 		amount = shapes.absorb(amount)
-		if amount <= 0:
-			return
-	super.take_damage(amount, source_position)
+	if amount > 0:
+		super.take_damage(amount, source_position)
+	if shapes != null:
+		shapes.break_spent_plates()
 	if down:
 		return
 	# On his own, a blow that gets through with no shield up brings his armour.
@@ -901,15 +930,16 @@ func _wants_support() -> bool:
 		return false
 	return _world.nearest_foe(anchor.global_position, SUPPORT_SIGHT) != null
 
-## On his own: the shield for someone hurt nearby, the Large Ring for two or
+## On his own: the shield (_wants_shield), the Large Ring for two or
 ## more enemies (one while supporting), and after the training the Small Ring
 ## for one close enemy.
 func _ai_powers() -> void:
 	if not fights:
 		return
-	if shield_ready() and _someone_hurt_nearby():
-		raise_shield()
-		return
+	if shield_ready() and _wants_shield():
+		_free_for_shield()
+		if raise_shield():
+			return
 	if ring_ready() and ring_targets().size() >= (1 if _supporting else 2):
 		ring_attack()
 		return
@@ -989,6 +1019,32 @@ func _ai_ball() -> void:
 				ball_roll(direction)
 				return
 
+## On his own: whether the shield would help now. The Golden Armor is left to run out
+## first unless somebody is badly hurt, since the shield ends it.
+func _wants_shield() -> bool:
+	if shield_up():
+		return false
+	if _someone_hurt_nearby():
+		return true
+	if saves_shield or practising or golden() or _world == null:
+		return false
+	for body in get_tree().get_nodes_in_group("party_target"):
+		if not body is Node2D or global_position.distance_to((body as Node2D).global_position) > SHIELD_RADIUS:
+			continue
+		var at := (body as Node2D).global_position
+		if _world.nearest_foe(at, SHIELD_THREAT) != null:
+			return true
+		if _health_share(body) < SHIELD_HURT_SHARE and _world.nearest_foe(at, SUPPORT_SIGHT) != null:
+			return true
+	return false
+
+## The Hammer or the Hand left in his hands by the player goes away if the shield needs its material.
+func _free_for_shield() -> void:
+	if shapes == null or not Shapes.armour_known():
+		return
+	while not shapes.held.is_empty() and shapes.available + (Shapes.ARMOUR_RESERVE if shapes.armour_on else 0) < Shapes.SHIELD_COST:
+		shapes.toggle_held(String(shapes.held[-1]))
+
 func _someone_hurt_nearby() -> bool:
 	for body in get_tree().get_nodes_in_group("party_target"):
 		if not body is Node2D or global_position.distance_to((body as Node2D).global_position) > SHIELD_HELP_DISTANCE:
@@ -1029,7 +1085,7 @@ func _strike(target: Node2D) -> void:
 ## reads them here, with the same checks as Player._unhandled_input (a panel open, the
 ## game paused, the dream).
 func _input(event: InputEvent) -> void:
-	if not (event is InputEventKey or event is InputEventAction) or event.is_echo():
+	if not event is InputEventKey or event.is_echo():
 		return
 	if shapes != null and shapes.handle(event):
 		get_viewport().set_input_as_handled()

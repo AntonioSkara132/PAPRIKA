@@ -89,6 +89,12 @@ class KrpaDvornik extends Dvornik:
 	const KRPA_CRACKS := ["Is that all?", "I've had worse from Krešo's beer.", "Still standing. Still standing."]
 	const KRPA_BEATEN := "...I stood. Tell her I stood."
 
+	## Without his armor he has his plain pace and none of the duel's tricks.
+	func _init() -> void:
+		pace = 1.0
+		tricks = false
+		aimed_throws = false
+
 	func _ready() -> void:
 		super._ready()
 		_sprite.texture = load(PLAIN) as Texture2D

@@ -53,6 +53,8 @@ func _run() -> void:
 	for i in FIGHTS:
 		GameState.defeated_persistent_enemies.erase("smokva_dvornik_beaten")
 		ui.cancel_scene()
+		# A win doesn't refill health, and each duel is measured from full.
+		GameState.restore_health()
 		smokva.start_dvornik_duel(false)
 		while ui.scene_playing():
 			ui.advance_scene()

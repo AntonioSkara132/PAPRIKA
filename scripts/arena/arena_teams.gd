@@ -188,7 +188,7 @@ func is_beaten(node: Node) -> bool:
 ## True when the other team may pick this fighter as a target right now:
 ## standing, visible, not under the ground and not in Sandro's disguise.
 func is_targetable(node: Node) -> bool:
-	if is_beaten(node) or node.is_in_group("trapped"):
+	if is_beaten(node) or node.is_in_group("trapped") or node.is_in_group("shifted_hitbox_owner"):
 		return false
 	if node is Player:
 		return true

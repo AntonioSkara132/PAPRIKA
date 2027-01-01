@@ -24,6 +24,7 @@ const WORLD_SCRIPTS := {
 	"krizmani_rock": "res://scripts/world/krizmani_rock_world.gd",
 	"dijkhaven": "res://scripts/world/dijkhaven_world.gd",
 	"touch": "res://scripts/world/touch_world.gd",
+	"oliver": "res://scripts/world/oliver_world.gd",
 	"phoenix": "res://scripts/world/phoenix_world.gd",
 	"rock77": "res://scripts/world/rock77_world.gd",
 	"transfer_station": "res://scripts/world/transfer_station_world.gd",
@@ -65,6 +66,8 @@ func _theme() -> String:
 			return "flagship"
 		if ship_area in ["flight", "lower", "deck", "board"]:
 			return "lasta_flight"
+	if _location == "oliver":
+		return "" if world.area == "wreck" else "engineeria"
 	return _location
 
 func _process(_delta: float) -> void:
@@ -255,6 +258,12 @@ func _on_dijkhaven() -> void:
 	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "dijkhaven") and game_ui != null:
 		game_ui.refresh_location()
 
+func _on_oliver() -> void:
+	_close_ui()
+	world.capture_player_position()
+	if _switch_world(GameState.current_planet, false, Vector2.ZERO, "oliver"):
+		GameState.save_game(false)
+
 func _on_touch() -> void:
 	_close_ui()
 	if world != null and world.has_method("capture_player_position"):
@@ -277,6 +286,8 @@ func world_area(planet: String, area: String) -> String:
 		# On the way home through the Republic, the Coyotes not yet beaten.
 		if flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.JOURNEY_FLAG) and not flags.has(PhoenixWorld.FLAG_PREFIX + CoyoteRaidWorld.DONE_FLAG):
 			return "coyote_raid"
+		if flags.has(PhoenixWorld.FLAG_PREFIX + TouchWorld.OLIVER_FLAG):
+			return "oliver"
 		# Landed from the stolen escort: Touch.
 		if flags.has(PhoenixWorld.FLAG_PREFIX + TouchWorld.JOURNEY_FLAG):
 			return "touch"
@@ -395,8 +406,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 	if area == "dijkhaven":
 		location = "dijkhaven"
 	# The Republic grain planet BugBeard besieges.
-	if area == "touch":
-		location = "touch"
+	if area in ["touch", "oliver"]:
+		location = area
 	if not WORLD_SCRIPTS.has(location):
 		GameState.notify("That destination is unavailable.")
 		return false
@@ -436,6 +447,7 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		"krizmani_rock": "KrizmaniRockWorld",
 		"dijkhaven": "DijkhavenWorld",
 		"touch": "TouchWorld",
+		"oliver": "OliverWorld",
 		"phoenix": "PhoenixWorld",
 		"rock77": "Rock77World",
 		"transfer_station": "TransferStationWorld",
@@ -485,6 +497,8 @@ func _switch_world(planet: String, traveling: bool = false, departure: Vector2 =
 		world.connect("rock_requested", _on_krizmani_rock)
 	if world.has_signal("dijkhaven_requested"):
 		world.connect("dijkhaven_requested", _on_dijkhaven)
+	if world.has_signal("oliver_requested"):
+		world.connect("oliver_requested", _on_oliver)
 	if world.has_signal("touch_requested"):
 		world.connect("touch_requested", _on_touch)
 	# The new player reports its own prompt on its first update; drop the old world's.

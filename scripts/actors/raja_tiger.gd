@@ -17,8 +17,8 @@ extends SokolEnemy
 ## (escape_share 0). There the roar also stuns for ROAR_STUN seconds (their physics stops), and:
 ##
 ## - circling: between moves he runs round his target CIRCLE_RADIUS away until he is behind it
-##   (opposite its facing), then a short red line and he lunges in for "claw_damage". The ring
-##   is out of sword reach; whoever comes in to SWIPE_RADIUS gets a quick claw with no warning,
+##   (opposite its facing), then a short red line and he lunges in for "claw_damage". Anyone
+##   who comes within SWIPE_RADIUS gets a quick claw with no warning,
 ##   once every CIRCLE_CLAW_EVERY seconds.
 ## - tail: when his target is behind him (against `facing`) and close, a red arc behind him for
 ##   TAIL_WARN, then "tail_damage" to whoever is in it, pushed TAIL_PUSH away where that is walkable.
@@ -38,8 +38,8 @@ const SWIPE_RADIUS := 34.0
 const ROAR_WARN := 0.85
 const ROAR_RADIUS := 72.0
 const ROAR_STUN := 0.8
-## He circles out of sword reach and comes in for his attacks.
-const CIRCLE_RADIUS := 70.0
+## He circles outside his quick claw range and comes in for his attacks.
+const CIRCLE_RADIUS := 48.0
 ## While circling, a quick claw with no warning at anyone who comes within SWIPE_RADIUS, this often.
 const CIRCLE_CLAW_EVERY := 0.8
 const CIRCLE_SPEED := 2.4

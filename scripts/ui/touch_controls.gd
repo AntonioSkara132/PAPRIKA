@@ -223,6 +223,9 @@ func _game_ui() -> Node:
 func _ui_blocks_pad() -> bool:
 	if get_tree().paused:
 		return true
+	var world := _world()
+	if world != null and world.has_method("cinematic_active") and world.cinematic_active():
+		return true
 	var ui := _game_ui()
 	if ui == null:
 		return false
@@ -267,7 +270,13 @@ func pad_buttons() -> Array:
 	var special := "" if ship_mode or bar_game else special_button()
 	if special != "":
 		buttons = buttons + [SPECIAL_BUTTONS[special]]
+	var world := _world()
+	var peaceful := not ship_mode and not bar_game and world != null and world.has_method("only_walk_and_talk") and bool(world.call("only_walk_and_talk"))
 	for button: Array in buttons:
+		if peaceful and button[0] != "interact":
+			continue
+		if button[0] == "switch_weapon" and world is GameWorld and world.controlled_actor() is DonatFighter:
+			continue
 		scaled.append([button[0], button[1], button[2], VIEW + (button[3] as Vector2) * SCALE, float(button[4]) * SCALE])
 	return scaled
 

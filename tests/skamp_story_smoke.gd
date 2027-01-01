@@ -548,6 +548,35 @@ func _check_opto_alone() -> void:
 	for node in get_tree().get_nodes_in_group("opto_shield"):
 		node.queue_free()
 	GameState.restore_health()
+	# Everybody whole: an enemy close to the player he would cover is enough, once it is ready.
+	var close := SkampKiwi.create("scoot", at + Vector2(40, 0))
+	world.actors_root.add_child(close)
+	close.set_physics_process(false)
+	opto.health = opto.max_health
+	opto.casting = ""
+	opto.shield_cooldown = 0.0
+	await _frames(2)
+	_check(opto.casting == "shield", "and with an enemy close, though nobody is hurt")
+	await _frames(int(OptoFighter.SHIELD_WARN_SECONDS * 60) + 4)
+	for node in get_tree().get_nodes_in_group("opto_shield"):
+		node.queue_free()
+	opto.saves_shield = true
+	opto.shield_cooldown = 0.0
+	await _frames(2)
+	_check(opto.casting != "shield", "where the world needs his shield he keeps it")
+	opto.saves_shield = false
+	close.global_position = at + Vector2(400, 0)
+	opto.cancel_cast()
+	await _frames(2)
+	_check(opto.casting != "shield", "and with nobody near he keeps it too")
+	world.actors_root.remove_child(close)
+	close.queue_free()
+	opto.shield_cooldown = 9.0
+	opto.link_cooldown = 9.0
+	opto.revive(opto.max_health / 2)
+	_check(opto.shield_cooldown > 0.0, "half revived in a fight, his powers go on cooling down")
+	opto.revive(opto.max_health)
+	_check(opto.shield_cooldown == 0.0 and opto.link_cooldown == 0.0, "a fight or a new try starts with his powers ready")
 	# Two enemies inside the ring.
 	var dummies: Array[SkampKiwi] = []
 	for kind in ["scoot", "snoot"]:

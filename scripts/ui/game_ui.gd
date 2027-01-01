@@ -243,7 +243,7 @@ func open_service(service_id: String, display_name: String) -> void:
 		"skamp_food": _build_skamp_food_shop()
 		"skamp_tavern": _build_skamp_tavern()
 		"smokva_arms": _build_smokva_arms()
-		"skamp_clothing", "dijkhaven_clothing", "dijkhaven_forge": _build_gear_shop(service_id)
+		"skamp_clothing", "dijkhaven_clothing", "dijkhaven_forge", "elektrika_clothing", "elektrika_forge": _build_gear_shop(service_id)
 		"dijkhaven_food": _build_dijkhaven_food_shop()
 		"touch_inn", "touch_bakery": _build_touch_food_shop(service_id)
 		"station_depot": _build_station_depot()
@@ -1213,6 +1213,12 @@ func _build_gear_shop(service_id: String) -> void:
 		"dijkhaven_clothing":
 			_add_body("The Republic's outfitter. Navy and gold for people who want to be left alone by the police, and tulip yellow for people from Dijkhaven, who don't care.")
 			sections = {"Clothing": ["navy_gold_tunic", "tulip_tunic"]}
+		"elektrika_clothing":
+			_add_body("The tailor dyes the cloth with leaves and berries from the greenhouses.")
+			sections = {"Clothing": ["green_tunic", "purple_tunic", "blue_tunic", "orange_tunic"]}
+		"elektrika_forge":
+			_add_body("The river drives the hammer. The smith finishes each blade by hand.")
+			sections = {"Swords": ["iron_sword"], "Spears": ["iron_spear"], "Bows": ["iron_bow"], "Armor": ["iron_armor"]}
 		"dijkhaven_forge":
 			_add_body("The smith does the engine works' small iron all week and blades on Saturdays. Tvrdium needs a paper from the capital, and nobody here has seen one.")
 			sections = {"Swords": ["iron_sword"], "Spears": ["iron_spear"], "Bows": ["iron_bow"], "Armor": ["iron_armor"]}
@@ -1233,7 +1239,7 @@ func _build_gear_shop(service_id: String) -> void:
 			var equip_button := _add_action_button(equip_text, func() -> void: GameState.equip_item(item_id); _reopen_service())
 			equip_button.disabled = equipped or available <= 0
 			_add_action_button("Buy another %s — %d gold" % [definition["name"], int(definition["buy"])], func() -> void: GameState.buy_item(item_id); _reopen_service())
-	if service_id in ["north_forge", "river_forge", "pomidor_forge", "iskra_forge", "bavarin_forge", "dijkhaven_forge"]:
+	if service_id in ["north_forge", "river_forge", "pomidor_forge", "iskra_forge", "bavarin_forge", "dijkhaven_forge", "elektrika_forge"]:
 		var arrow_id := "bronze_arrow" if service_id == "north_forge" else "iron_arrow"
 		var arrows := GameData.item(arrow_id)
 		_add_heading("Arrows")
@@ -2013,7 +2019,7 @@ func _equip_recruit(villager_id: String, slot: String, item_id: String) -> void:
 	_reopen_service()
 
 func _reopen_service() -> void:
-	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_tavern", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge", "touch_inn", "touch_bakery"] or _active_service_id.begins_with(SHIPYARD_PREFIX):
+	if _active_service_id in ["iskra_food", "iskra_forge", "food", "north_food", "skoljka_food", "skoljka_apothecary", "skoljka_clothing", "forge", "north_forge", "river_forge", "clothing", "north_clothing", "work_office", "mercenary", "north_mercenary", "military_hq", "river_market", "river_library", "river_town_hall", "travel", "pomidor_forge", "pomidor_clothing", "pomidor_market", "beer_hall", "pomidor_library", "phoenix_library", "bavarin_forge", "bavarin_food", "bavarin_clothing", "skamp_food", "skamp_tavern", "skamp_clothing", "dijkhaven_food", "dijkhaven_clothing", "dijkhaven_forge", "elektrika_clothing", "elektrika_forge", "touch_inn", "touch_bakery"] or _active_service_id.begins_with(SHIPYARD_PREFIX):
 		open_service(_active_service_id, _active_service_name)
 	elif _active_service_id == "inventory":
 		_refresh_inventory_panel()

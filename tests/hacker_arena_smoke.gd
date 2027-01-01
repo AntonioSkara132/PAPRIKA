@@ -79,6 +79,35 @@ func _check_ledomat_donat() -> void:
 	_check(not ArenaRoster.can_fight(["donat"], [ArenaRoster.LEDOMAT_DONAT]), "the two Donats cannot fight in one match")
 	_check(ArenaRoster.display_name(ArenaRoster.LEDOMAT_DONAT) == "Donat (Ledomat)", "the after-Ledomat Donat is named Donat (Ledomat)")
 
+## In a running fight he throws at a real opponent: the ring moves with it
+## while he lifts the barrel, then locks and stays.
+func _check_arena_throw(dvornik: Dvornik, id: String) -> void:
+	var moved := false
+	var locked := false
+	var stayed := true
+	var foe: Node2D
+	for entry in world.teams.fighters:
+		if entry["node"] != dvornik:
+			foe = entry["node"]
+	# The throw is started by hand, while the opponent walks up; the running
+	# fight does the rest.
+	for i in 20:
+		await get_tree().physics_frame
+	dvornik._drop_power()
+	dvornik._start_throw(foe)
+	if is_instance_valid(dvornik._ring):
+		var start := dvornik._ring_at
+		var lock_at := Vector2.INF
+		while is_instance_valid(dvornik) and dvornik.power() == "throw" and is_instance_valid(dvornik._ring):
+			if dvornik._throw_target == null:
+				if not lock_at.is_finite():
+					lock_at = dvornik._ring_at
+					locked = true
+				stayed = stayed and dvornik._ring_at == lock_at
+			moved = moved or dvornik._ring_at.distance_to(start) > 4.0
+			await get_tree().physics_frame
+	_check(moved and locked and stayed, "%s's barrel ring follows its target in a fight, then locks (moved %s, locked %s, stayed %s)" % [id, moved, locked, stayed])
+
 ## Dvornik with and without the Elite Armor: his plate turns blows only in it.
 func _check_elite_dvornik() -> void:
 	var stats := {}
@@ -89,6 +118,9 @@ func _check_elite_dvornik() -> void:
 				var dvornik := entry["node"] as Dvornik
 				dvornik.take_damage(100)
 				stats[id] = [dvornik.max_health, dvornik.max_health - dvornik.health]
+				var elite_now: bool = id == ArenaRoster.ELITE_DVORNIK
+				_check(dvornik.tricks == elite_now and is_equal_approx(dvornik.pace, Dvornik.PACE if elite_now else 1.0), "%s has the duel's pace and tricks only in the Elite Armor" % id)
+				await _check_arena_throw(dvornik, id)
 		await get_tree().physics_frame
 	var plain: Array = stats.get("dvornik_plain", [0, 0])
 	var elite: Array = stats.get(ArenaRoster.ELITE_DVORNIK, [0, 0])

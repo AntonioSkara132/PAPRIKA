@@ -10,7 +10,9 @@ extends SmokvaBrawler
 ##
 ## - Throw (super strength): he lifts a beer barrel or one of Krešo's tables
 ##   over his head while a red ring (RedRing) shows where it will land, then
-##   throws it. It hits whoever is in the ring for throw_damage. A barrel
+##   throws it. The ring follows the MC, ahead of him if he runs, and locks
+##   THROW_LOCK seconds before the throw; turning or stopping then gets out of
+##   it. It hits whoever is in the ring for throw_damage. A barrel
 ##   bursts and leaves a beer puddle (Puddle).
 ## - Gold dash (super speed): a gold line shows the way, then he dashes along
 ##   it, leaving gold afterimages and hitting whoever is on it for
@@ -48,7 +50,19 @@ extends SmokvaBrawler
 ## Armor: at each quarter of his health gold plates crack off (the cracked
 ## sprites), he stops for CRACK_PAUSE to look at the damage, and from then on
 ## he is SPEED_PER_CRACK faster and his gaps between powers are
-## GAP_PER_CRACK shorter. His warnings keep their length, so he stays fair.
+## GAP_PER_CRACK shorter. Each crack also adds a trick (`tricks`), and he keeps
+## the earlier ones:
+## - First: he links two powers (LINK_CHANCE). After a throw, an exploding bolt
+##   or a turning bolt he goes straight on to a dash or a volley at wherever
+##   the MC has moved, and only then is he open.
+## - Second: he aims where the MC is running (_aim_point), so running straight
+##   on leads into the ring or the line; stopping or turning gets out of it.
+## - Third: LAST_DASH_MIN to LAST_DASH_MAX dashes in a row, and a second volley
+##   whose bolts fly through the gaps of the first.
+##
+## Pace: `pace` divides his warnings and the waits between powers, and speeds
+## up his dash and everything he throws or shoots. No warning gets shorter than
+## MIN_WARN and his openings keep their length.
 ##
 ## Nobody dies: at 0 health he sits down and `beaten` is emitted.
 ## `hold(root, on)` stops or starts him and his effects for a scene;
@@ -73,6 +87,7 @@ const PUNCH_OPEN := 0.5
 const THROW_WARN := 0.9
 const THROW_FLIGHT := 0.45
 const THROW_RADIUS := 18.0
+const THROW_LOCK := 0.1
 const THROW_OPEN := 0.6
 const THROW_MIN := 36.0
 const THROW_MAX := 190.0
@@ -121,6 +136,15 @@ const WIPE_SECONDS := 2.4
 const WIPE_COOLDOWN := 5.0
 const CRACK_PAUSE := 0.7
 
+const PACE := 1.4
+const MIN_WARN := 0.28
+const LINK_CHANCE := 0.7
+## How far ahead of a running target he aims at most.
+const LEAD_MAX := 60.0
+const LAST_DASH_MIN := 4
+const LAST_DASH_MAX := 5
+const SECOND_VOLLEY_WARN := 0.6
+
 const LAVENDER := Color(0.77, 0.66, 1.0)
 const GOLD := Color(1.0, 0.86, 0.35)
 const BEER := Color(0.84, 0.59, 0.16)
@@ -144,12 +168,21 @@ const DIRTY_LINES := {
 	"beer": ["Beer! On the gold!", "Krešo's beer. On me. Unbelievable.", "That will stain. That will STAIN."],
 	"mud": ["Mud! Mud on an Istrator!", "Do you know how long this takes to polish?", "Disgusting. Hold still. No. Not you."],
 }
-const CRACK_LINES := ["My plate! Do you know what that plate cost?", "That was hand-polished!", "Fine. Lighter is faster."]
+const CRACK_LINES := ["My plate! Fine. No more taking turns.", "That was hand-polished! Run, then. I'll be there first.", "Fine. Lighter is faster."]
 const BEATEN_LINE := "Not. The. Face."
 
 ## Blows his plate has turned, and after how many the next goes through (0:
 ## never; see the Guard paragraph above).
 var guarded_hits := 0
+## See Pace and Armor above.
+var pace := PACE
+var tricks := true
+## The ring of a throw follows the target until it locks (see Throw above).
+var aimed_throws := true
+## True while a second power follows the one he is doing.
+var _linked := false
+var _second_volley := false
+var _volley_aim := Vector2.RIGHT
 var phase_through_after := 0
 ## Out of the fight, sitting on the ground.
 var sitting := false
@@ -168,6 +201,7 @@ var _cloth: Node2D
 ## Where a ring was put for the throw or the exploding bolt.
 var _ring_at := Vector2.INF
 var _ring: RedRing
+var _throw_target: Node2D
 var _prop: Sprite2D
 var _prop_kind := "barrel"
 var _thrown: Thrown
@@ -214,6 +248,47 @@ func speed_share() -> float:
 
 func gap_share() -> float:
 	return maxf(0.3, 1.0 - GAP_PER_CRACK * stage)
+
+## A warning of `seconds` at his pace.
+func warn_time(seconds: float) -> float:
+	return minf(seconds, maxf(MIN_WARN, seconds / pace))
+
+func dash_speed() -> float:
+	return GOLD_DASH_SPEED * pace
+
+## Where to aim at `target` for a blow that lands in `seconds`: at its feet,
+## or ahead of it if it is running and he leads (`lead`: throws always, the
+## rest from the second crack on). `over`: it flies over what is in the way.
+func _aim_point(target: Node2D, seconds: float, lead: bool = tricks and stage >= 2, over: bool = false) -> Vector2:
+	var at := target.global_position
+	if not lead or not target is CharacterBody2D:
+		return at
+	# The real velocity: zero for a target pushing against a wall.
+	var ahead := at + ((target as CharacterBody2D).get_real_velocity() * seconds).limit_length(LEAD_MAX)
+	# Not past a wall the target would run into.
+	var ray := PhysicsRayQueryParameters2D.create(at, ahead, DASH_BLOCKERS, [get_rid(), (target as CharacterBody2D).get_rid()])
+	var wall := get_world_2d().direct_space_state.intersect_ray(ray)
+	if not wall.is_empty():
+		ahead = wall["position"]
+	# A barrel flies over the furniture; a bolt or a dash needs a free way.
+	return ahead if over or _clear_line(ahead) else at
+
+## Goes straight on to a second power if this one was linked. False if he
+## stops here and is open.
+func _follow_up() -> bool:
+	if not _linked:
+		return false
+	_linked = false
+	var target := _nearest_target()
+	if _crack_pending or target == null or not _clear_line(target.global_position):
+		return false
+	if global_position.distance_to(target.global_position) >= DASH_FROM and _last_power != "dash" and _rng.randf() < 0.65:
+		_dashes_left = 1 if stage < 3 else 2
+		_dash_target = target
+		_start_dash(target, DASH_FIRST_WARN)
+	else:
+		_start_volley(target)
+	return true
 
 func _speed() -> float:
 	return float(definition.get("speed", 56.0)) * speed_share()
@@ -282,9 +357,10 @@ func _choose_power(target: Node2D, distance: float) -> bool:
 		return false
 	var choice: String = options[_rng.randi() % options.size()]
 	_last_power = choice
+	_linked = tricks and stage >= 1 and choice in ["throw", "explode", "curve"] and _rng.randf() < LINK_CHANCE
 	match choice:
 		"dash":
-			_dashes_left = _rng.randi_range(DASH_CHAIN_MIN, DASH_CHAIN_MAX)
+			_dashes_left = _rng.randi_range(LAST_DASH_MIN, LAST_DASH_MAX) if tricks and stage >= 3 else _rng.randi_range(DASH_CHAIN_MIN, DASH_CHAIN_MAX)
 			_dash_target = target
 			_start_dash(target, DASH_FIRST_WARN)
 		"throw": _start_throw(target)
@@ -323,7 +399,7 @@ func _finish() -> void:
 	_power = ""
 	power_state = Power.NONE
 	state = State.CHASE
-	_gap = POWER_GAP * gap_share()
+	_gap = POWER_GAP * gap_share() / pace
 	_sprite.modulate = _base_modulate()
 	_sprite.scale = Vector2.ONE
 	_sprite.position = _sprite_rest()
@@ -337,6 +413,8 @@ func _step(delta: float) -> void:
 				_open(PUNCH_OPEN)
 		"throw":
 			velocity = Vector2.ZERO
+			if power_state == Power.WARN and aimed_throws and _throw_target != null:
+				_follow_with_ring()
 			if power_state == Power.WARN and _power_time <= 0.0:
 				_release_throw()
 		"dash":
@@ -379,7 +457,7 @@ func _step(delta: float) -> void:
 # ---------- the backhand ----------
 
 func _start_punch(target: Node2D) -> void:
-	_begin("punch", PUNCH_WARN)
+	_begin("punch", warn_time(PUNCH_WARN))
 	_punch_target = target
 	_sprite.modulate = Color(1.0, 0.25, 0.25)
 
@@ -392,10 +470,11 @@ func _land_punch() -> void:
 # ---------- the throw ----------
 
 func _start_throw(target: Node2D) -> void:
-	_begin("throw", THROW_WARN)
+	_begin("throw", warn_time(THROW_WARN))
 	throws += 1
 	_prop_kind = "barrel" if _rng.randf() < 0.6 else "table"
-	_ring_at = target.global_position
+	_ring_at = _aim_point(target, THROW_LOCK + THROW_FLIGHT / pace, aimed_throws, true)
+	_throw_target = target
 	_ring = RedRing.make(get_parent(), _ring_at, THROW_RADIUS)
 	_prop = Sprite2D.new()
 	_prop.texture = load(ART + _prop_kind + ".png") as Texture2D
@@ -403,6 +482,16 @@ func _start_throw(target: Node2D) -> void:
 	_prop.position = Vector2(0, -44)
 	add_child(_prop)
 	shout("Catch!" if _prop_kind == "barrel" else "Krešo won't miss one table.")
+
+func _follow_with_ring() -> void:
+	if not _usable(_throw_target) or not is_instance_valid(_ring):
+		_throw_target = null
+		return
+	_ring_at = _aim_point(_throw_target, THROW_LOCK + THROW_FLIGHT / pace, true, true)
+	_ring.position = _ring_at
+	if _power_time <= THROW_LOCK:
+		_ring.lock()
+		_throw_target = null
 
 func _release_throw() -> void:
 	if is_instance_valid(_prop):
@@ -413,16 +502,18 @@ func _release_throw() -> void:
 	_thrown.from = global_position + Vector2(0, -40)
 	_thrown.to = _ring_at
 	_thrown.damage = int(definition.get("throw_damage", 24))
+	_thrown.flight = THROW_FLIGHT / pace
 	_thrown.ring = _ring
 	_ring = null
 	get_parent().add_child(_thrown)
-	_open(THROW_OPEN)
+	if not _follow_up():
+		_open(THROW_OPEN)
 
 # ---------- the gold dash ----------
 
 func _start_dash(target: Node2D, warn: float) -> void:
-	_begin("dash", warn)
-	_dash_direction = (target.global_position - global_position).normalized()
+	_begin("dash", warn_time(warn))
+	_dash_direction = (_aim_point(target, _power_time + global_position.distance_to(target.global_position) / dash_speed()) - global_position).normalized()
 	if _dash_direction == Vector2.ZERO:
 		_dash_direction = Vector2.RIGHT
 	_clear_warning()
@@ -436,7 +527,7 @@ func _start_dash(target: Node2D, warn: float) -> void:
 	_sprite.modulate = Color(1.25, 1.1, 0.7)
 
 func _step_gold_dash(delta: float) -> void:
-	var step := minf(GOLD_DASH_SPEED * delta, _dash_left)
+	var step := minf(dash_speed() * delta, _dash_left)
 	var start := global_position
 	var collision := move_and_collide(_dash_direction * step)
 	_dash_left -= global_position.distance_to(start)
@@ -461,7 +552,7 @@ func _step_gold_dash(delta: float) -> void:
 			_open(DASH_TIRED_SECONDS)
 
 func _start_hop(target: Node2D) -> void:
-	_begin("hop", HOP_WARN)
+	_begin("hop", warn_time(HOP_WARN))
 	var away := (global_position - target.global_position).normalized()
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT
@@ -485,7 +576,7 @@ func _free_run(direction: Vector2, length: float) -> float:
 	return length if collision == null else collision.get_travel().length()
 
 func _step_hop(delta: float) -> void:
-	var step := minf(GOLD_DASH_SPEED * delta, _dash_left)
+	var step := minf(dash_speed() * delta, _dash_left)
 	var start := global_position
 	var collision := move_and_collide(_dash_direction * step)
 	_dash_left -= global_position.distance_to(start)
@@ -495,7 +586,7 @@ func _step_hop(delta: float) -> void:
 		_gold_afterimage()
 	if collision != null or _dash_left <= 0.5:
 		_finish()
-		_gap = HOP_GAP
+		_gap = HOP_GAP / pace
 
 func _gold_afterimage() -> void:
 	if _sprite == null or _sprite.texture == null or get_parent() == null:
@@ -515,9 +606,9 @@ func _gold_afterimage() -> void:
 # ---------- the crossbow ----------
 
 func _start_explode(target: Node2D) -> void:
-	_begin("explode", EXPLODE_WARN)
+	_begin("explode", warn_time(EXPLODE_WARN))
 	explosions += 1
-	_ring_at = target.global_position
+	_ring_at = _aim_point(target, _power_time + global_position.distance_to(target.global_position) / (EXPLODE_SPEED * pace) + EXPLODE_FUSE / pace)
 	_ring = RedRing.make(get_parent(), _ring_at, EXPLODE_RADIUS)
 
 func _release_explode() -> void:
@@ -525,22 +616,33 @@ func _release_explode() -> void:
 	_boom.from = global_position + Vector2(0, -12)
 	_boom.to = _ring_at
 	_boom.damage = int(definition.get("explode_damage", 26))
+	_boom.speed = EXPLODE_SPEED * pace
+	_boom._fuse = EXPLODE_FUSE / pace
 	_boom.ring = _ring
 	_ring = null
 	get_parent().add_child(_boom)
-	_open(EXPLODE_OPEN)
+	if not _follow_up():
+		_open(EXPLODE_OPEN)
 
 func _start_volley(target: Node2D) -> void:
-	_begin("volley", VOLLEY_WARN)
+	_begin("volley", warn_time(VOLLEY_WARN))
 	volleys += 1
+	_second_volley = tricks and stage >= 3
 	# The bolts leave the crossbow at chest height and fly at the MC's chest, which the
 	# Projectile hit shape covers.
-	var aim := (target.global_position - global_position).normalized()
+	var distance := global_position.distance_to(target.global_position)
+	_volley_aim = (_aim_point(target, _power_time + distance / (VOLLEY_SPEED * pace)) - global_position).normalized()
+	_show_volley(VOLLEY_COUNT)
+	shout("Five Banishing bolts. Let's see what you are.")
+
+## `count` faint lines fanned out round _volley_aim. One bolt fewer than the
+## last volley fans into the gaps between its lines.
+func _show_volley(count: int) -> void:
 	_volley_lines.clear()
 	_clear_warning()
 	var holder := Node2D.new()
-	for i in VOLLEY_COUNT:
-		var direction := aim.rotated(deg_to_rad(VOLLEY_SPREAD_DEGREES * (i - (VOLLEY_COUNT - 1) / 2.0)))
+	for i in count:
+		var direction := _volley_aim.rotated(deg_to_rad(VOLLEY_SPREAD_DEGREES * (i - (count - 1) / 2.0)))
 		_volley_lines.append(direction)
 		var line := Line2D.new()
 		line.width = 1.0
@@ -549,26 +651,32 @@ func _start_volley(target: Node2D) -> void:
 		holder.add_child(line)
 	_warning = holder
 	add_child(holder)
-	shout("Five Banishing bolts. Let's see what you are.")
 
 func _release_volley() -> void:
 	for direction in _volley_lines:
 		var bolt := Projectile.new()
 		get_parent().add_child(bolt)
-		bolt.configure(global_position + Vector2(0, -4), direction, int(definition.get("bolt_damage", 12)), VOLLEY_SPEED, VOLLEY_RANGE, false)
+		bolt.configure(global_position + Vector2(0, -4), direction, int(definition.get("bolt_damage", 12)), VOLLEY_SPEED * pace, VOLLEY_RANGE, false)
 		bolt.collision_mask |= DASH_BLOCKERS
 		bolt.add_to_group("dvornik_effect")
 		for child in bolt.get_children():
 			if child is Polygon2D:
 				(child as Polygon2D).color = LAVENDER
 	_volley_lines.clear()
+	if _second_volley and not _crack_pending:
+		_second_volley = false
+		_begin("volley", warn_time(SECOND_VOLLEY_WARN))
+		_show_volley(VOLLEY_COUNT - 1)
+		shout("And the gaps.")
+		return
+	_second_volley = false
 	_open(VOLLEY_OPEN)
 
 func _start_curve(target: Node2D) -> void:
-	_begin("curve", CURVE_WARN)
+	_begin("curve", warn_time(CURVE_WARN))
 	turns += 1
 	var from := global_position + Vector2(0, -8)
-	var to := target.global_position + Vector2(0, -4)
+	var to := _aim_point(target, _power_time + global_position.distance_to(target.global_position) / (CURVE_SPEED * pace)) + Vector2(0, -4)
 	var along := to - from
 	var side := 1.0 if _rng.randf() < 0.5 else -1.0
 	var bend := from + along * 0.5 + along.normalized().orthogonal() * CURVE_BEND * side
@@ -577,13 +685,15 @@ func _start_curve(target: Node2D) -> void:
 	_turning = TurningBolt.new()
 	_turning.path = PackedVector2Array([from, bend, end])
 	_turning.damage = int(definition.get("curve_damage", 18))
-	_turning.wait = CURVE_WARN
+	_turning.wait = _power_time
+	_turning.speed = CURVE_SPEED * pace
 	get_parent().add_child(_turning)
 	shout("Hide behind the table. Go on.")
 
 func _release_curve() -> void:
 	_turning = null
-	_open(CURVE_OPEN)
+	if not _follow_up():
+		_open(CURVE_OPEN)
 
 # ---------- dirt ----------
 
@@ -717,16 +827,16 @@ func seconds_until_hit(target: Node2D) -> float:
 				soonest = maxf(0.0, _power_time)
 		"throw":
 			if power_state == Power.WARN and _ring_at.is_finite() and at.distance_to(_ring_at) <= THROW_RADIUS + 2.0:
-				soonest = maxf(0.0, _power_time) + THROW_FLIGHT
+				soonest = maxf(0.0, _power_time) + THROW_FLIGHT / pace
 		"explode":
 			if power_state == Power.WARN and _ring_at.is_finite() and at.distance_to(_ring_at) <= EXPLODE_RADIUS + 2.0:
-				soonest = maxf(0.0, _power_time) + global_position.distance_to(_ring_at) / EXPLODE_SPEED + EXPLODE_FUSE
+				soonest = maxf(0.0, _power_time) + global_position.distance_to(_ring_at) / (EXPLODE_SPEED * pace) + EXPLODE_FUSE / pace
 		"dash":
 			var offset := at - global_position
 			var along := offset.dot(_dash_direction)
 			var reach := GOLD_DASH_LENGTH if power_state == Power.WARN else _dash_left
 			if along >= 0.0 and along <= reach + 8.0 and absf(offset.dot(_dash_direction.orthogonal())) <= DASH_HIT_RADIUS:
-				soonest = along / GOLD_DASH_SPEED + (maxf(0.0, _power_time) if power_state == Power.WARN else 0.0)
+				soonest = along / dash_speed() + (maxf(0.0, _power_time) if power_state == Power.WARN else 0.0)
 	if is_instance_valid(_thrown):
 		soonest = minf(soonest, _thrown.seconds_to(at))
 	if is_instance_valid(_boom):
@@ -765,6 +875,9 @@ func _drop_power() -> void:
 		_turning.queue_free()
 	_turning = null
 	_volley_lines.clear()
+	_second_volley = false
+	_linked = false
+	_throw_target = null
 	_punch_target = null
 	_dashes_left = 0
 	if _power == "dash":
@@ -823,6 +936,7 @@ static func clear_effects(root: Node) -> void:
 ## Red on the ground where a throw or an exploding bolt will land.
 class RedRing extends Node2D:
 	var radius := 18.0
+	var _rim: Line2D
 
 	static func make(parent: Node, at: Vector2, ring_radius: float) -> RedRing:
 		var ring := RedRing.new()
@@ -847,7 +961,13 @@ class RedRing extends Node2D:
 		rim.width = 1.5
 		rim.default_color = Color(1.0, 0.3, 0.3, 0.9)
 		add_child(rim)
+		_rim = rim
 		create_tween().set_loops().tween_property(self, "modulate:a", 0.55, 0.2).from(1.0)
+
+	## It stays where it is from now on: a thicker, brighter rim.
+	func lock() -> void:
+		_rim.width = 3.0
+		_rim.default_color = Color(1.0, 0.75, 0.3)
 
 	func covers(at: Vector2) -> bool:
 		var offset := at - global_position
@@ -866,13 +986,14 @@ static func _hit_ring(ring: RedRing, at: Vector2, radius: float, damage: int, tr
 
 # ---------- a thrown barrel or table ----------
 
-## Flies in an arc from his hands to the ring in THROW_FLIGHT and lands. A
+## Flies in an arc from his hands to the ring in `flight` seconds and lands. A
 ## barrel bursts and leaves beer; a table breaks into splinters.
 class Thrown extends Node2D:
 	var kind := "barrel"
 	var from := Vector2.ZERO
 	var to := Vector2.ZERO
 	var damage := 24
+	var flight := THROW_FLIGHT
 	var ring: RedRing
 	var _time := 0.0
 	var _sprite: Sprite2D
@@ -887,19 +1008,19 @@ class Thrown extends Node2D:
 
 	func _physics_process(delta: float) -> void:
 		_time += delta
-		if _time >= THROW_FLIGHT:
+		if _time >= flight:
 			_land()
 			return
 		_place()
 
 	func _place() -> void:
-		var t := clampf(_time / THROW_FLIGHT, 0.0, 1.0)
+		var t := clampf(_time / flight, 0.0, 1.0)
 		position = from.lerp(to, t) + Vector2(0, -sin(PI * t) * 40.0)
 		_sprite.rotation = t * TAU * (1.0 if kind == "table" else 0.5)
 
 	func seconds_to(point: Vector2) -> float:
 		var offset := point - to
-		return maxf(0.0, THROW_FLIGHT - _time) if Vector2(offset.x, offset.y / 0.6).length() <= THROW_RADIUS + 2.0 else INF
+		return maxf(0.0, flight - _time) if Vector2(offset.x, offset.y / 0.6).length() <= THROW_RADIUS + 2.0 else INF
 
 	func _land() -> void:
 		set_physics_process(false)
@@ -924,11 +1045,12 @@ class Thrown extends Node2D:
 
 # ---------- the exploding bolt ----------
 
-## Flies straight to the ring, sticks there and bursts EXPLODE_FUSE later.
+## Flies straight to the ring, sticks there and bursts when its fuse runs out.
 class ExplodingBolt extends Node2D:
 	var from := Vector2.ZERO
 	var to := Vector2.ZERO
 	var damage := 26
+	var speed := EXPLODE_SPEED
 	var ring: RedRing
 	var _stuck := false
 	var _fuse := EXPLODE_FUSE
@@ -945,7 +1067,7 @@ class ExplodingBolt extends Node2D:
 
 	func _physics_process(delta: float) -> void:
 		if not _stuck:
-			var step := EXPLODE_SPEED * delta
+			var step := speed * delta
 			if position.distance_to(to) <= step:
 				position = to
 				_stuck = true
@@ -961,7 +1083,7 @@ class ExplodingBolt extends Node2D:
 		var offset := point - to
 		if Vector2(offset.x, offset.y / 0.6).length() > EXPLODE_RADIUS + 2.0:
 			return INF
-		return (0.0 if _stuck else position.distance_to(to) / EXPLODE_SPEED) + maxf(0.0, _fuse)
+		return (0.0 if _stuck else position.distance_to(to) / speed) + maxf(0.0, _fuse)
 
 	func _burst() -> void:
 		set_physics_process(false)
@@ -994,6 +1116,7 @@ class TurningBolt extends Node2D:
 	var path := PackedVector2Array()
 	var damage := 18
 	var wait := CURVE_WARN
+	var speed := CURVE_SPEED
 	var at := Vector2.ZERO
 	var _leg := 0
 	var _flying := false
@@ -1028,7 +1151,7 @@ class TurningBolt extends Node2D:
 				_bolt.color = LAVENDER
 				add_child(_bolt)
 			return
-		var step := CURVE_SPEED * delta
+		var step := speed * delta
 		while step > 0.0 and _leg < path.size() - 1:
 			var next := path[_leg + 1]
 			var left := at.distance_to(next)
@@ -1060,7 +1183,7 @@ class TurningBolt extends Node2D:
 			var next := path[i + 1]
 			var closest := Geometry2D.get_closest_point_to_segment(aim, from, next)
 			if closest.distance_to(aim) <= CURVE_RADIUS + 2.0:
-				return extra + (travelled + from.distance_to(closest)) / CURVE_SPEED
+				return extra + (travelled + from.distance_to(closest)) / speed
 			travelled += from.distance_to(next)
 			from = next
 		return INF

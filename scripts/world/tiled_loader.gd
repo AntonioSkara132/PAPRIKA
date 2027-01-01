@@ -608,6 +608,22 @@ func set_walk_cost(world_position: Vector2, weight: float) -> void:
 	if _navigation.is_in_boundsv(cell):
 		_navigation.set_point_weight_scale(cell, maxf(1.0, weight))
 
+## Makes routes keep a tile away from walls where there is room. For maps with 8 px tiles: a
+## body is 12 px wide there, so one that walks along a wall's edge catches on its corners.
+func keep_routes_off_walls(weight: float) -> void:
+	if _navigation == null:
+		return
+	var region := _navigation.region
+	for y in range(region.position.y, region.end.y):
+		for x in range(region.position.x, region.end.x):
+			var cell := Vector2i(x, y)
+			if _navigation.is_point_solid(cell):
+				continue
+			for near: Vector2i in [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1)]:
+				if _navigation.is_in_boundsv(cell + near) and _navigation.is_point_solid(cell + near):
+					_navigation.set_point_weight_scale(cell, weight)
+					break
+
 func is_walkable_position(world_position: Vector2) -> bool:
 	return _walkable_on_grid(_navigation, world_position)
 

@@ -10,6 +10,8 @@ const Atlas = preload("res://scripts/data/planet_atlas.gd")
 const SCENES := ["paprika", "brudet", "artichoke", "iskra", "smokva", "bavarin", "skamp", "ambar", "dijkhaven", "touch"]
 const SCENE_NAMES := {"paprika": "Paprika", "brudet": "Brudet", "artichoke": "Artichoke", "iskra": "Iskra", "smokva": "Smokva", "bavarin": "Bavarin", "skamp": "Skamp", "ambar": "Ambar", "dijkhaven": "Dijkhaven", "touch": "Touch"}
 const PhoneSaves := preload("res://scripts/ui/phone_saves.gd")
+const AMBAR_SAVE := "user://paprika_save.Ambar_End_-_Bjelko_Flashback.json"
+const BEFORE_AMBAR := "user://paprika_save.Before_Ambar_Flashback.json"
 const SLIDE_SECONDS := 6.0
 const FADE_SECONDS := 1.4
 ## How far each picture drifts while shown, as a share of its width and height.
@@ -346,6 +348,13 @@ func _focus_first() -> void:
 ## Every save in user://: the main save, the backup and named copies
 ## (paprika_save.<name>.json), newest first.
 static func save_files() -> Array[Dictionary]:
+	if not FileAccess.file_exists(AMBAR_SAVE):
+		var checkpoint := FileAccess.get_file_as_string("res://assets/saves/ambar_flashback.json")
+		if not checkpoint.is_empty():
+			var file := FileAccess.open(AMBAR_SAVE, FileAccess.WRITE)
+			if file != null:
+				file.store_string(checkpoint)
+				file.close()
 	var found: Array[Dictionary] = []
 	var dir := DirAccess.open("user://")
 	if dir == null:
@@ -377,6 +386,8 @@ func _show_saves() -> void:
 		var path: String = save["path"]
 		var button := _page_button("%s\n      %s  ·  %d gold  ·  %s" % [save["label"], save["planet"], save["gold"], when.substr(0, 16)], func() -> void:
 			PhoneSaves.keep_progress(path)
+			if path == AMBAR_SAVE and FileAccess.file_exists(GameState.SAVE_PATH) and not FileAccess.file_exists(BEFORE_AMBAR):
+				DirAccess.copy_absolute(ProjectSettings.globalize_path(GameState.SAVE_PATH), ProjectSettings.globalize_path(BEFORE_AMBAR))
 			load_requested.emit(path))
 		button.custom_minimum_size.y = 36
 		button.set_meta("save_path", path)

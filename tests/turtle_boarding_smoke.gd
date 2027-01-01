@@ -442,7 +442,8 @@ func _check_win() -> void:
 	_check(smokva.skamp_flight_flag("turtles_done") and not smokva.turtle_fight_active and smokva.area() == "deck" and smokva.in_flight(), "the Turtles leave; the party is on the deck, still in flight")
 	_check(all.contains("Try not to hook a moon") and smokva.skamp_flight_flag("hook"), "the Turtles fit their hook to the Lasta")
 	# After the Turtles, Veki takes the Lasta into the battle with Dvornik's Istrator ship.
-	smokva._talk_to_veki()
+	await _check_repair_visit()
+	_go_on()
 	_check(_scene_texts().contains("navy and gold ship lifts off") and _scene_texts().contains("still standing on the pad"), "Dvornik's ship lifts off the pad without him")
 	_skip()
 	await _frames(2)
@@ -454,8 +455,9 @@ func _check_win() -> void:
 	smokva.ship_battle._finish()
 	await _frames(2)
 	_check(not smokva.skamp_flight_flag("kizaru_ship_beaten") and _scene_texts().contains("another go"), "losing it, Veki pulls out and offers another try")
+	_check(_scene_texts().contains("Skamp"), "she also offers Skamp for repairs")
 	_skip()
-	smokva._talk_to_veki()
+	_go_on()
 	_skip()
 	await _frames(2)
 	_check(smokva.ship_battle_open() and smokva.ship_battle.enemy_id == "kizaru_ship", "the battle can be tried again")
@@ -474,6 +476,46 @@ func _check_win() -> void:
 	smokva._talk_to_veki()
 	_check(ui._scene_choices.size() == 2 and smokva.in_flight() and not smokva.ship_battle_open(), "Veki holds the Istrator ship on the chain and offers the crossing")
 	ui.cancel_scene()
+
+## Veki's first choice after the Turtles: on to Smokva and Dvornik's ship.
+func _go_on() -> void:
+	smokva._talk_to_veki()
+	ui._end_scene(ui._scene_choices[0]["action"])
+
+## After the Turtles Veki flies back to Skamp for repairs, and from there back
+## into the same flight, also after a save and load on Skamp.
+func _check_repair_visit() -> void:
+	GameState.set_lasta_hull(GameState.lasta_max_hull() - 20)
+	_check(smokva.story_status_text().contains("Skamp"), "the status mentions the repairs on Skamp")
+	smokva._talk_to_veki()
+	_check(ui._scene_choices.size() == 3 and String(ui._scene_choices[1]["label"]).contains("Skamp") and not smokva.ship_battle_open(), "Veki offers Smokva, Skamp for repairs, or waiting")
+	ui._end_scene(ui._scene_choices[1]["action"])
+	await _frames(5)
+	var skamp := game.world as SkampWorld
+	_check(skamp != null and GameState.current_planet == "skamp", "she flies back to Skamp")
+	if skamp == null:
+		return
+	_check(not ui.scene_playing() and not skamp.raid_on() and not skamp.kiwi_ship.visible and skamp.shops_open(), "Skamp is at peace and the shops are open")
+	_check(skamp.party.companions.size() == 3 and skamp.opto_in_party(), "Donat, Davor and Opto are along")
+	_check(skamp.story_status_text().contains("workbench"), "the status points to the workbench")
+	GameState.gold = 500
+	skamp._on_spot("store_boat")
+	_check(ui._scene_choices.size() == 2, "the workbench offers work on the Lasta")
+	ui._end_scene(ui._scene_choices[0]["action"])
+	_check(GameState.repair_lasta() > 0 and GameState.lasta_hull() == GameState.lasta_max_hull(), "the Lasta is repaired")
+	ui.close_modal()
+	skamp.capture_player_position()
+	_check(GameState.save_game() and game._load_saved_game(), "a save and load on Skamp")
+	await _frames(3)
+	skamp = game.world as SkampWorld
+	_check(skamp != null and skamp.repair_visit(), "the load stays on Skamp, on the same visit")
+	skamp.talk_to_veki()
+	_check(ui._scene_choices.size() == 2 and _scene_texts().contains("Dvornik"), "Veki offers to fly on")
+	ui._end_scene(ui._scene_choices[0]["action"])
+	await _frames(5)
+	smokva = game.world as SmokvaWorld
+	_check(smokva != null and smokva.in_flight() and smokva.in_ship() and not ui.scene_playing(), "the party is back on the Lasta, in the same flight")
+	_check(smokva.skamp_flight_flag("turtles_done") and not smokva.turtle_fight_active and GameState.lasta_hull() == GameState.lasta_max_hull(), "the Turtles don't come again and the repair holds")
 
 func _skip() -> void:
 	while ui.scene_playing() and ui.scene_lines_left() > 0:

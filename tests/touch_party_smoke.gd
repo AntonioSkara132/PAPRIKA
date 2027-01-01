@@ -62,6 +62,7 @@ func _run() -> void:
 	_check(party.controlled == 1, "a tap on Donat puts the player in his body")
 	var dash: Vector2 = touch.VIEW + (touch.OWN_MOVE_BUTTONS["dash"][3] as Vector2) * touch.SCALE
 	_check(touch.own_move_button() == "dash" and touch.hit(dash) == "glitch_dash", "his body has a Dash button")
+	_check(not touch.pad_buttons().any(func(b: Array) -> bool: return b[0] == "switch_weapon"), "Donat has no Swap button")
 	await _picture("donat_body")
 	var donat_was := world.party_donat.global_position
 	world.party_donat.glitch_meter = world.party_donat.glitch_meter_max()
@@ -83,6 +84,7 @@ func _run() -> void:
 	_check(touch.own_move_button() == "" and touch.special_button() == "shield", "Opto's own move is his Shield button")
 	await _tap(touch.face_center(0, 3))
 	_check(party.controlled == 0, "the first face goes back to the MC")
+	_check(touch.pad_buttons().any(func(b: Array) -> bool: return b[0] == "switch_weapon"), "Swap comes back with the MC")
 
 	world.party_opto.hold_at(world.player.global_position + Vector2(-100, 30), "hold")
 	world.party_opto.global_position = world.player.global_position + Vector2(-100, 30)

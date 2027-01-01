@@ -349,7 +349,7 @@ func _check_landing() -> void:
 	GameState.defeated_persistent_enemies.append(SmokvaWorld.SKAMP_FLIGHT_PREFIX + "turtles_hooked")
 	GameState.defeated_persistent_enemies.append(SmokvaWorld.SKAMP_FLIGHT_PREFIX + "turtles_done")
 	smokva._talk_to_veki()
-	_check(not _scene_texts().contains("Land on") and ui._scene_choices.is_empty() and smokva.in_flight(), "after the Turtles Veki does not land next to Dvornik's ship")
+	_check(not ui._scene_choices.any(func(choice: Dictionary) -> bool: return String(choice["label"]).contains("Land on")) and ui._scene_choices.size() == 3 and smokva.in_flight(), "after the Turtles Veki does not land next to Dvornik's ship")
 	ui.cancel_scene()
 	_check(smokva.story_status_text().contains("Dvornik"), "the status says Dvornik's ship is on Smokva")
 	smokva.land_on_smokva()

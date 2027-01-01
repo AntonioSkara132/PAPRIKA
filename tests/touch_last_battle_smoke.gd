@@ -39,6 +39,8 @@ func _ready() -> void:
 		await _ending()
 	if part in ["", "fights"]:
 		await _fights()
+	if part in ["", "oliver"]:
+		await _oliver()
 	print("touch_last_battle_smoke: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(1 if failures else 0)
 
@@ -480,7 +482,7 @@ func _ending() -> void:
 	await _frames(20)
 	await _shot("town")
 	told = await _read()
-	_check(told.contains("bread for years") and told.contains("clown") and told.contains("tiger") and told.contains("torches") and told.contains("To be continued"), "bread, and Hank, Raja and Žeravica")
+	_check(told.contains("bread for years") and told.contains("clown") and told.contains("tiger") and told.contains("torches") and told.contains("still warm"), "bread, and Hank, Raja and Žeravica")
 	await _reload()
 	_check(world.area == "touch" and not ui.scene_playing() and world.top.done() and world.party.playable(donat()) and world.party.playable(opto()), "a save afterwards opens in the town, all three together")
 	_check(world.story_status_text().contains("free"), "with a new task text")
@@ -685,3 +687,314 @@ func _check(ok: bool, what: String) -> void:
 	if not ok:
 		failures += 1
 		print("FAIL: ", what)
+
+func _oliver() -> void:
+	set_flags()
+	_flag(LastBattle.UP_FLAG, true)
+	_flag(LastBattle.DONE_FLAG, true)
+	await _go()
+	_check(world.top.done() and world.folk.veki.is_in_group("interactable"), "Veki is available after BugBeard")
+	world.talk_to("veki")
+	_check(ui._scene_choices.size() == 2, "choice to leave Touch or stay")
+	ui._end_scene(ui._scene_choices[1].action)
+	_check(game.world == world and not world.has_flag(TouchWorld.OLIVER_FLAG), "stay in town")
+	GameState.health -= 5
+	var hp := GameState.health
+	world.talk_to("veki")
+	ui._end_scene(ui._scene_choices[0].action)
+	await _frames(6)
+	_check(game.world.name == "OliverWorld" and not ui.scene_picture.visible, "aboard the stolen escort in the game world")
+	if game.world.name != "OliverWorld":
+		return
+	var ship: Node = game.world
+	_check(ship.area == "escort" and ship.player.visible and ship.people.escort_helm_at.visible, "Veki is at the helm")
+	await _shot("flight")
+	var told := await _read()
+	_check(told.contains("grain barges") and not ship.people.escort_ramp_at.visible, "the ramp is closed during pursuit")
+	await _frames(8)
+	_check(ship.player._current_interactable == ship.people.escort_helm_at, "the player starts beside the helm")
+	var use := InputEventAction.new()
+	use.action = "interact"
+	use.pressed = true
+	ship.player._unhandled_input(use)
+	await _frames(12)
+	if ship.flight == null:
+		_check(false, "taking the helm opens the flight")
+		return
+	var start: Vector2 = ship.flight.bow.position
+	await _until(func() -> bool: return ui.scene_playing(), 210)
+	_check(ship.flight.bow.position.x < start.x and not ui.scene_picture.visible, "the warship moves across the escort's path")
+	await _shot("hail")
+	told = await _read()
+	_check(told.contains("prisoners") and told.contains("aft lock"), "explain the stolen escort before docking")
+	_check(game._load_saved_game(), "reload while at the helm")
+	await _frames(5)
+	_check(ship.flight.steering and not ui.scene_playing(), "the player can still steer after loading")
+	await _shot("steer")
+	_keys(Vector2.RIGHT)
+	await _until(func() -> bool: return ship.flight == null, 245)
+	_keys(Vector2.ZERO)
+	_check(ship.flight == null and ship.area == "escort" and ship.people.escort_ramp_at.visible, "steer to the aft lock and open the ramp")
+	if ship.flight != null:
+		return
+	await _read()
+	_check(game._load_saved_game(), "load on the docked escort")
+	await _frames(6)
+	var ramp: Vector2 = ship.markers.escort_ramp_at
+	_check(not ship.tiled_loader.get_walk_path(ship.player.position, ramp).is_empty(), "path from the cockpit through the hold to the ramp")
+	ship.player.position = ramp
+	await _frames(9)
+	ship.player._unhandled_input(use)
+	await _read()
+	_check(game._load_saved_game(), "load at the docking lock")
+	await _frames(4)
+	_check(ship.area == "lock" and not ui.scene_playing(), "arrival does not repeat")
+	for id in ["passage", "back", "passage", "commander"]:
+		var at: Vector2 = ship.markers[id]
+		_check(not ship.tiled_loader.get_walk_path(ship.player.position, at).is_empty(), "path to " + id)
+		ship.player.position = at
+		await _frames(9)
+		_check(ship.player._current_interactable == ship.people[id], "interaction prompt for " + id)
+		if id == "commander":
+			await _shot("hall")
+		var key := InputEventAction.new()
+		key.action = "interact"
+		key.pressed = true
+		ship.player._unhandled_input(key)
+		await _frames(2)
+		if id == "passage":
+			_check(game._load_saved_game(), "load hall checkpoint")
+			await _frames(4)
+			_check(ship.area == "hall", "still in the hall")
+	told = await _read()
+	_check(ship._has(ship.DISMISSED) and ship.people.to_bay.visible, "the commander sends us to the west door")
+	for id in ["to_bay", "bay_donat", "bay_opto", "bay_veki"]:
+		var spot: Vector2 = ship.markers[id]
+		_check(not ship.tiled_loader.get_walk_path(ship.player.position, spot).is_empty(), "walk to " + id)
+		ship.player.position = spot
+		await _frames(10)
+		ship.player._unhandled_input(use)
+		await _frames(2)
+		if id == "to_bay":
+			_check(ship.area == "bay" and game._load_saved_game(), "save and load on the boarding deck")
+			await _frames(5)
+			await _shot("bay")
+		else:
+			told = await _read()
+			_check(told.length() > 0, "speak to " + id)
+	_check(told.contains("actually made it") and told.contains("Sleep"), "the Lastans get a moment together")
+	await _talk_until(func() -> bool: return ship.flight != null and ui.scene_playing())
+	_check(not ui.scene_picture.visible and ship.flight != null, "Oliver approaches in a second escort")
+	await _read()
+	await _until(func() -> bool: return ship.flight != null and ship.flight.opening > 0.45, 130)
+	await _shot("split")
+	_check(ship.flight != null and ship.flight.stern.to_local(ship.flight.boat.global_position).distance_to(Vector2(2, 51)) < 0.1 and ship.flight.stern.position.x > 280, "escort stays with the stern")
+	await _until(func() -> bool: return ship.fracture != null, 130)
+	await _frames(22)
+	await _shot("tear")
+	_check(ship.fracture != null and ship.people.bay_donat.rotation < 0, "the slash crosses the hangar and knocks Donat over")
+	await _until(func() -> bool: return ship.area == "wreck", 100)
+	_check(ship.area == "wreck" and ship.shot != null, "the cut opens the wreck")
+	_check(game._load_saved_game(), "load after the cut")
+	await _frames(105)
+	_check(ship.people.istrator.position.x > ship.markers.istrator.x + 45, "Oliver flies over the gap")
+	await _shot("airborne")
+	await _until(func() -> bool: return ui.scene_playing(), 160)
+	_check(ship.player.rotation == 0 and ship.people.istrator.position == ship.markers.istrator, "MC rises and Oliver walks in")
+	await _shot("wreck")
+	told = await _read()
+	_check(told.contains("First Istrator Oliver") and told.contains("play games") and told.contains("Can they walk?") and told.contains("New Republic will win"), "recognition and ultimatum")
+	_check(GameState.health == hp, "flight preserves health")
+	await _frames(63)
+	await _shot("donat_crosses")
+	await _until(func() -> bool: return ship.area == "duel", 150)
+	_check(game._load_saved_game(), "load after Oliver speaks")
+	await _frames(4)
+	_check(ship.area == "duel" and not ui.scene_playing() and ship._has(ship.MET), "resume after Oliver's entrance")
+	await _duel(ship)
+
+func _duel(ship: Node) -> void:
+	var hero: Player = ship.player
+	var first: Node = ship.duel.boss
+	var origin: Vector2 = ship.duel.position
+	var diagonal := Vector2(1, -1).normalized()
+	var start := origin + Vector2(157, 202)
+	var cut_point := start + diagonal * 146
+	ship.duel.break_floor(start, diagonal)
+	_check(not ship.tiled_loader.is_walkable_position(cut_point) and ship.tiled_loader.is_walkable_position(cut_point + Vector2(0, 40)), "only the struck diagonal becomes a hole")
+	_check(ship.duel.wreckage.broken > 0, "diagonal splits an escort")
+	await _frames(42)
+	await _shot("diagonal")
+	GameState.health = 1
+	await _until(func() -> bool: return first.move == "sweep", 100)
+	hero.position = first.position + Vector2.LEFT * 130
+	var start_angle: float = first.blade.rotation
+	_check(not first._label.visible, "the sword signals the sweep without text")
+	await _until(func() -> bool: return first.move == "swing", 70)
+	await _frames(8)
+	await _shot("half_swing")
+	_check(absf(absf(first.blade.rotation - start_angle) - PI / 2) < 0.2, "blade crosses the middle of the arc")
+	await _frames(7)
+	_check(is_equal_approx(absf(first.blade.rotation - start_angle), PI), "full 180 degree stroke")
+	await _shot("full_swing")
+	await _frames(9)
+	_check(ship.duel != null and ship.duel.waves[0].radius > 70 and GameState.health == 1, "light travels before reaching a distant target")
+	await _shot("moving_wave")
+	await _until(func() -> bool: return ui.scene_playing(), 20)
+	_check(ship.duel == null and GameState.health == GameState.max_health and not ship._has(ship.SAVED), "a lethal opening sweep means a normal retry")
+	await _read()
+	var deck: Node = ship.duel
+	var foe: Node = deck.boss
+	_check(foe != first and deck.cuts == 0 and foe.swings == 0, "fresh opponent and floor after a loss")
+	_check(ship.tiled_loader.is_walkable_position(cut_point) and deck.wreckage.broken == 0, "retry restores the severed floor and escort")
+	var hp := GameState.health
+	var edge := Vector2.ZERO
+	var seen := {}
+	var start_hp: int = foe.health
+	var max_chain := 0
+	var counter_hp := 0
+	var first_hit := false
+	var evaded_triple := false
+	var crossed_wave := false
+	for frame in 4200:
+		if not is_instance_valid(foe) or foe.stopped:
+			break
+		var direction := Vector2.ZERO
+		var gap: Vector2 = foe.position - hero.position
+		if foe.move in ["sweep", "swing"]:
+			max_chain = maxi(max_chain, foe.chain)
+			if foe.move == "swing" and foe.left < 0.12 and not hero.is_phasing():
+				if hero.glitch_evade() and foe.chain == 3:
+					evaded_triple = true
+		if foe.swings == 1 and not deck.waves.is_empty() and not crossed_wave:
+			crossed_wave = deck.waves[0].passed and hero.is_phasing()
+		if foe.move == "lift":
+			if edge == Vector2.ZERO:
+				edge = foe.position + foe.slash_dir * 60
+				_check(ship.tiled_loader.is_walkable_position(edge), "deck starts intact")
+			if absf((hero.position - foe.position).cross(foe.slash_dir)) < 26:
+				direction = foe.slash_dir.orthogonal()
+		if foe.move == "jump" and foe.left < 0.56 and not seen.has("air"):
+			seen.air = true
+			await _shot("jump_height")
+		if foe.move == "jump" and hero.position.distance_to(foe.aim) < 56:
+			direction = -foe.slash_dir
+		if foe.move == "stuck":
+			if not first_hit:
+				_check(crossed_wave and not hero.is_phasing(), "the wave crossed during Evade and the phase ended")
+				_check(GameState.health == hp and foe.swings > 0, "Evade and a sidestep avoid the first two attacks")
+				_check(not ship.tiled_loader.is_walkable_position(edge), "a real hole in the navigation grid")
+				_check(deck.wreckage.broken > 0, "a wave destroys hangar equipment")
+				first_hit = true
+			if foe.counter and counter_hp == 0:
+				counter_hp = GameState.health
+			if gap.length() > 15:
+				direction = gap.normalized()
+			else:
+				hero.facing = gap.normalized()
+				hero._attack()
+		if foe.move not in seen or foe.chain > 1 and not seen.has(foe.chain):
+			seen[foe.move] = true
+			seen[foe.chain] = true
+			await _shot("oliver_%s_%d" % [foe.move, foe.chain])
+		_keys(direction)
+		await _frames(1)
+	_keys(Vector2.ZERO)
+	if not is_instance_valid(foe):
+		_check(false, "survive to Oliver's final flurry")
+		return
+	print("OLIVER %.2fs: %d sweeps, %d slams, %d panels lost, %d punches, %d MC hits, %d HP left" % [foe.elapsed, foe.swings, foe.buried, deck.cuts, foe.punches, foe.blows, GameState.health])
+	_check(foe.blows > 0 and foe.health < start_hp, "the sword can hit Oliver while his blade is buried")
+	_check(foe.jumps > 0, "Oliver lands a jump strike")
+	_check(foe.punches > 0 and counter_hp > GameState.health, "Oliver punches back")
+	_check(max_chain == 3 and seen.has(2) and deck.cuts >= 4, "the deck breaks up as chains reach two and three")
+	_check(evaded_triple, "even evading the first stroke cannot stop the triple flurry")
+	_check(foe.stopped and GameState.health == 1, "Opto intervenes instead of a respawn")
+	await _until(func() -> bool: return ui.scene_playing(), 90)
+	await _shot("bubble")
+	var told := await _read()
+	_check(told.contains("VEKI") and deck.bubble != null, "Opto calls for Veki and shields the MC")
+	await _frames(35)
+	await _shot("thrown")
+	_check(hero.position.x > deck.position.x + 200 and hero.position.x < deck.position.x + 460, "the MC travels inside the bubble")
+	await _until(func() -> bool: return ui.scene_playing(), 170)
+	await _shot("rope")
+	_check(deck.rope != null and deck.rope.points.size() > 10, "Opto catches Oliver in flight")
+	told = await _read()
+	_check(told.contains("Saved my friend") and ship._has(ship.SAVED), "Opto stays behind without a bargain")
+	_check(game._load_saved_game(), "reload the ending")
+	await _frames(159)
+	await _shot("escape_wave")
+	_check(ship.escape != null and ship.escape.cuts >= 1, "light waves cut through the ships as Veki leaves")
+	await _frames(290)
+	_check(ship.escape.cuts == 3, "three waves, no view of either fighter")
+	await _shot("elektrika_orbit")
+	await _until(func() -> bool: return ui.scene_playing(), 250)
+	_check(ship._has(ship.LANDED) and ship.area == "elektrika" and GameState.health == 1, "land on Elektrika without healing")
+	await _read()
+	_check(game._load_saved_game(), "load on Elektrika")
+	await _frames(8)
+	await _frames(150)
+	await _shot("elektrika")
+	_check(ship.area == "elektrika" and ship.duel == null and ship.escape == null and hero.is_physics_processing() and hero.visible, "resume in the meadow without repeating the escape")
+	for id in ["field_veki", "field_donat", "field_keeper"]:
+		_check(not ship.tiled_loader.get_walk_path(hero.position, ship.markers[id]).is_empty(), "walk on Elektrika to " + id)
+	await _village(ship)
+
+func _use_at(ship: Node, id: String) -> void:
+	var at: Vector2 = ship.markers[id]
+	_check(ship._rect(ship.area).has_point(at) and not ship.tiled_loader.get_walk_path(ship.player.position, at).is_empty(), "route to " + id)
+	ship.player.position = at
+	await _frames(10)
+	_check(ship.player._current_interactable == ship.people[id], "prompt for " + id)
+	var key := InputEventAction.new()
+	key.action = "interact"
+	key.pressed = true
+	ship.player._unhandled_input(key)
+	await _frames(3)
+
+func _village(ship: Node) -> void:
+	await _use_at(ship, "town_bridge")
+	_check(ship.area == "town" and game._load_saved_game(), "arrive and reload in Alderstream")
+	await _frames(12)
+	if ship.area != "town":
+		return
+	await _shot("fields")
+	var wagon: Vector2 = ship.village.wagon.position
+	for id in ["farmer", "keeper", "botanist", "mechanic", "swimmer", "drink"]:
+		await _use_at(ship,id)
+		await _shot(id)
+		var words := await _read()
+		_check(not words.is_empty() and (id != "farmer" or words.contains("Paprika")), "conversation at " + id)
+	_check(wagon.distance_to(ship.village.wagon.position)>15, "wagon cultivates the field")
+	for id in ["baker", "tailor"]:
+		await _use_at(ship,id)
+		_check(ui.modal_overlay.visible, "shop at " + id)
+		ui.close_modal()
+	for i in [0,5,6,9,12]:
+		await _use_at(ship,"tram_%d" % i)
+		_check(ship.village.riding and not ship.player.visible, "board at %d" % i)
+		await _frames(55)
+		await _shot("tram_%d" % i)
+		await _until(func() -> bool: return not ship.village.riding, 440)
+		var next: int = {0:5,5:6,6:9,9:12,12:0}[i]
+		_check(ship.player.visible and ship.player.is_physics_processing() and ship.player.position.distance_to(ship.markers["tram_%d" % next])<5, "arrive at %d" % next)
+	for room in ["lab", "smith"]:
+		await _use_at(ship,room+"_door")
+		_check(game._load_saved_game(), "reload in " + room)
+		await _frames(12)
+		_check(ship.area == room, "resume inside " + room)
+		await _shot(room)
+		await _use_at(ship,room+"_loft")
+		await _read()
+		if room == "lab":
+			for i in 3:
+				await _use_at(ship,"plant_%d" % i)
+				_check(not (await _read()).is_empty(), "plant label %d" % i)
+		else:
+			await _use_at(ship,"smith_shop")
+			_check(ui.modal_overlay.visible, "smith sells equipment")
+			ui.close_modal()
+		await _use_at(ship,room+"_exit")
+	await _use_at(ship,"meadow")
+	_check(ship.area == "elektrika" and GameState.health == 1, "walk back to Veki without healing")

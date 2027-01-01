@@ -237,6 +237,7 @@ func _story(opto: bool) -> void:
 	_check(world.fight.fight == "hank" and world.area == "hall", "Hank comes down to the hall")
 	await _shot("hank_hall_%s" % opto)
 	await _cut_test()
+	await _hank_slip_test()
 	await _win(TouchWorld.SCHOOL_FLAG, true)
 	await _talk_until(func() -> bool: return world.has_flag(TouchWorld.MASTER_FLAG))
 	_check(world.has_flag(TouchWorld.MASTER_FLAG) and not world.folk["master"].visible, "the Fencing Master is carried to the tunnels")
@@ -378,6 +379,36 @@ func _cut_test() -> void:
 	await _shot("cut")
 	_check(donat.cut_cooldown > 3.0 and not donat.davor_cut(), "then it has to wait")
 	world.fight.hold(false)
+
+func _hank_slip_test() -> void:
+	var hank := world._hank()
+	var donat := world.party_donat
+	var hp := hank.health
+	var at := hank.global_position
+	_check(hank._start_slip(donat.global_position), "Hank starts Hitbox Slip in the hall")
+	if not is_instance_valid(hank._hurtbox):
+		return
+	_check(not world.teams.is_targetable(hank) and world.teams.is_targetable(hank._hurtbox), "attackers target the copy, not Hank's body")
+	hank.take_damage(30, donat.global_position)
+	_check(hank.health == hp, "hitting the body does nothing while the copy is out")
+	hank.attack = "stars"
+	hank._attack_in = 0.0
+	await _frames(18)
+	_check(hank._hurtbox.global_position.distance_to(at) > 30.0, "the hitbox moves away from where it started")
+	_check(hank.attack == "" and hank._attack_in > 0.0, "Hank still fires while the hitbox is away")
+	hank._hurtbox.take_damage(30, donat.global_position)
+	_check(hank.health < hp, "hitting the copy hurts Hank")
+	# Step the end directly to check the destination before his normal AI walks again.
+	var destination := hank._hurtbox.global_position
+	var before_dash := hank.global_position
+	hank._slip_left = HankBoss.SLIP_DASH
+	hank._step_slip(HankBoss.SLIP_DASH / 2.0, donat)
+	_check(hank._joining and hank.global_position.distance_to(destination) < before_dash.distance_to(destination), "Hank visibly moves towards his hitbox")
+	var donat_hp := donat.health
+	hank._step_slip(HankBoss.SLIP_DASH, donat)
+	_check(hank.global_position.distance_to(destination) < 0.1 and donat.health == donat_hp, "his body reaches the hitbox without dealing dash damage")
+	_check(not is_instance_valid(hank._hurtbox) and world.teams.is_targetable(hank) and hank.collision_layer != 0, "Hank can be hit at the new position")
+	_check(hank._evade_ready == 1.0, "he cannot sidestep for one second after arriving")
 
 func _win(flag: String, cut: bool = false) -> void:
 	DonatFighter.cutting = cut

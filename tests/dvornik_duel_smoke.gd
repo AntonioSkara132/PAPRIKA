@@ -40,6 +40,7 @@ func _run() -> void:
 	await _check_landing()
 	await _check_duel_start()
 	await _check_powers()
+	await _check_tricks()
 	await _check_dirt_and_cracks()
 	await _check_knockout()
 	await _check_load()
@@ -103,13 +104,25 @@ func _check_powers() -> void:
 	_check(dvornik.seconds_until_hit(player) < 2.0, "the throw can be seen coming")
 	await _capture("throw")
 	player.global_position += Vector2(60, 0)
-	await _seconds(Dvornik.THROW_WARN + Dvornik.THROW_FLIGHT + 0.2)
+	await _frames(2)
+	_check(dvornik._ring_at.distance_to(player.global_position) < 2.0, "the ring follows the MC while he lifts the barrel")
+	Input.action_press("move_right")
+	await _frames(3)
+	_check(dvornik._ring_at.x > player.global_position.x + 25.0, "and goes ahead of him when he runs")
+	Input.action_release("move_right")
+	await _seconds(dvornik.warn_time(Dvornik.THROW_WARN) - Dvornik.THROW_LOCK)
+	var locked := dvornik._ring_at
+	player.global_position += Vector2(-60, 0)
+	await _seconds(0.05)
+	_check(dvornik._throw_target == null and (dvornik._ring_at == locked), "it locks just before the throw")
+	await _seconds(0.6)
 	var beer := get_tree().get_nodes_in_group("dvornik_puddle").filter(func(p) -> bool: return (p as Dvornik.Puddle).kind == "beer")
 	_check(beer.size() == 1, "a thrown barrel bursts into a beer puddle")
 	for node in beer:
 		node.queue_free()
 	await _until_free(dvornik)
 	_place(dvornik, player)
+	dvornik._wipe_cooldown = 99.0  # no stop in the yard's mud
 	dvornik._dash_cooldown = 0.0
 	dvornik._dashes_left = 3
 	dvornik._dash_target = player
@@ -133,7 +146,7 @@ func _check_powers() -> void:
 	dvornik._start_volley(player)
 	_check(dvornik._volley_lines.size() == 5, "the volley shows five lines")
 	await _capture("volley")
-	await _seconds(Dvornik.VOLLEY_WARN + 0.05)
+	await _seconds(dvornik.warn_time(Dvornik.VOLLEY_WARN) + 0.05)
 	var bolts := actors_projectiles()
 	_check(bolts.size() == 5, "five Banishing bolts fly")
 	health = GameState.health
@@ -147,6 +160,52 @@ func _check_powers() -> void:
 	_check(dvornik.seconds_until_hit(player) < 3.0, "the turning bolt can be seen coming")
 	await _capture("curve")
 	await _seconds(2.0)
+	GameState.restore_health()
+
+## What each crack in his armor adds (Dvornik, Armor): linked powers, aiming
+## ahead of a running MC, longer dash chains and a second volley.
+func _check_tricks() -> void:
+	var dvornik := smokva.dvornik
+	var player := smokva.player
+	await _until_free(dvornik)
+	_check(dvornik.warn_time(Dvornik.THROW_WARN) < Dvornik.THROW_WARN and dvornik.warn_time(0.3) >= Dvornik.MIN_WARN, "his warnings are shorter, but never below MIN_WARN")
+	_place(dvornik, player)
+	Input.action_press("move_down")
+	await _frames(3)
+	_check(dvornik._aim_point(player, 0.5) == player.global_position, "in whole armor he aims where the MC stands")
+	Input.action_release("move_down")
+	dvornik.stage = 1
+	dvornik._last_power = "explode"
+	dvornik._start_explode(player)
+	dvornik._linked = true
+	await _seconds(dvornik.warn_time(Dvornik.EXPLODE_WARN) + 0.05)
+	_check(dvornik.power() in ["dash", "volley"], "after the first crack he goes straight from one power to the next (%s)" % dvornik.power())
+	dvornik._drop_power()
+	dvornik._gap = 99.0
+	GameState.restore_health()
+	_place(dvornik, player)
+	dvornik.stage = 2
+	Input.action_press("move_down")
+	await _frames(3)
+	var ahead := dvornik._aim_point(player, 0.5) - player.global_position
+	_check(ahead.y > 40.0 and ahead.length() <= Dvornik.LEAD_MAX, "after the second he aims ahead of a running MC")
+	Input.action_release("move_down")
+	await _frames(3)
+	_check(dvornik._aim_point(player, 0.5) == player.global_position, "and at his feet when he stands")
+	dvornik.stage = 3
+	dvornik._start_volley(player)
+	var first := dvornik._volley_lines.duplicate()
+	await _seconds(dvornik.warn_time(Dvornik.VOLLEY_WARN) + 0.05)
+	var gaps := dvornik._volley_lines.duplicate()
+	_check(dvornik.power() == "volley" and gaps.size() == Dvornik.VOLLEY_COUNT - 1, "after the third a second volley follows the first")
+	var between := gaps.size() == first.size() - 1
+	for i in gaps.size():
+		between = between and absf(gaps[i].angle_to(first[i])) > 0.1 and absf(gaps[i].angle_to(first[i + 1])) > 0.1
+	_check(between, "its bolts fly through the gaps")
+	await _seconds(dvornik.warn_time(Dvornik.SECOND_VOLLEY_WARN) + 0.05)
+	_check(dvornik.is_open(), "then he is open")
+	dvornik.stage = 0
+	await _until_free(dvornik)
 	GameState.restore_health()
 
 func _check_dirt_and_cracks() -> void:
@@ -248,9 +307,14 @@ func _check_win() -> void:
 func actors_projectiles() -> Array:
 	return smokva.actors_root.get_children().filter(func(node) -> bool: return node is Projectile and not (node as Projectile).from_player)
 
-## Puts the MC 90 px left of Dvornik, after the short invulnerability of a hit.
+## Puts Dvornik on his mark in the open yard and the MC 90 px from him with a free way between, after the short invulnerability of a hit.
 func _place(dvornik: Dvornik, player: Node2D) -> void:
-	player.global_position = dvornik.global_position + Vector2(-90, 0)
+	dvornik.global_position = smokva._walkable(SmokvaWorld.DVORNIK_AT)
+	for i in 16:
+		var at := dvornik.global_position + Vector2(-90, 0).rotated(TAU * i / 16.0)
+		if smokva.tiled_loader.is_walkable_position(at) and dvornik._clear_line(at) and dvornik._clear_line(at + Vector2(0, 45)):
+			player.global_position = at
+			break
 	player._invulnerability = 0.0
 
 ## Waits until Dvornik is not in the middle of a power.
