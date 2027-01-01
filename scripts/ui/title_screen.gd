@@ -11,6 +11,8 @@ const SCENES := ["paprika", "brudet", "artichoke", "iskra", "smokva", "bavarin",
 const SCENE_NAMES := {"paprika": "Paprika", "brudet": "Brudet", "artichoke": "Artichoke", "iskra": "Iskra", "smokva": "Smokva", "bavarin": "Bavarin", "skamp": "Skamp", "ambar": "Ambar", "dijkhaven": "Dijkhaven", "touch": "Touch"}
 const PhoneSaves := preload("res://scripts/ui/phone_saves.gd")
 const AMBAR_SAVE := "user://paprika_save.Ambar_End_-_Bjelko_Flashback.json"
+# Only replace the original, unequipped checkpoint. Keep player edits.
+const ORIGINAL_AMBAR_SHA256 := "c7f65f5b63a48e38836b67698cfd84f3e886de6228f7a7cd13292f9a0fed9f97"
 const BEFORE_AMBAR := "user://paprika_save.Before_Ambar_Flashback.json"
 const SLIDE_SECONDS := 6.0
 const FADE_SECONDS := 1.4
@@ -348,7 +350,7 @@ func _focus_first() -> void:
 ## Every save in user://: the main save, the backup and named copies
 ## (paprika_save.<name>.json), newest first.
 static func save_files() -> Array[Dictionary]:
-	if not FileAccess.file_exists(AMBAR_SAVE):
+	if not FileAccess.file_exists(AMBAR_SAVE) or FileAccess.get_sha256(AMBAR_SAVE) == ORIGINAL_AMBAR_SHA256:
 		var checkpoint := FileAccess.get_file_as_string("res://assets/saves/ambar_flashback.json")
 		if not checkpoint.is_empty():
 			var file := FileAccess.open(AMBAR_SAVE, FileAccess.WRITE)

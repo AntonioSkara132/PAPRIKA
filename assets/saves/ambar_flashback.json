@@ -60,16 +60,20 @@
 	"dijkhaven_position": [],
 	"donat_health": 320,
 	"equipment": {
-		"armor": "",
+		"armor": "iron_armor",
 		"clothing": "",
-		"weapon": "stick"
+		"weapon": "iron_spear"
 	},
 	"field_regrowth": {},
 	"fishing_ready_at": 0.0,
-	"gold": 0,
+	"gold": 300,
 	"health": 132,
 	"inventory": {
+		"berry_pie": 3,
 		"bread": 1,
+		"iron_armor": 1,
+		"iron_spear": 1,
+		"stew": 3,
 		"stick": 1
 	},
 	"iskra_gang_state": {},

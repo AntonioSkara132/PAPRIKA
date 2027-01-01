@@ -30,6 +30,12 @@ func _run() -> void:
 		GameState.defeated_persistent_enemies.append("ambar_" + flag)
 	GameState.max_health = GameState.GRADUATED_MAX_HEALTH + GameState.BRINE_MAX_HEALTH_BONUS
 	GameState.become_brine()
+	GameState.gold = 300
+	for item in ["iron_armor", "iron_spear"]:
+		GameState.add_item(item)
+		GameState.equip_item(item)
+	GameState.add_item("stew", 3)
+	GameState.add_item("berry_pie", 3)
 	GameState.restore_health()
 	game._on_story_travel_requested("ambar")
 	for i in 3:
