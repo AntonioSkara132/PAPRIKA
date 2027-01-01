@@ -20,6 +20,8 @@ func _ready():
 			break
 	for i in 12:await get_tree().process_frame
 	assert(game.world.name == "AmbarWorld" and game.game_ui.scene_playing())
+	assert(GameState.equipment.armor == "iron_armor" and GameState.equipment.weapon == "iron_spear")
+	assert(GameState.gold == 300 and GameState.inventory.stew == 3 and GameState.inventory.berry_pie == 3)
 	print(game.game_ui._scene_lines[0].text)
 	for i in 3:
 		game.game_ui.advance_scene()
